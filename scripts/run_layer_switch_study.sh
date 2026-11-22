@@ -41,7 +41,7 @@ for part in $PARTS; do
     # time error of TOLT; compare with the 'time' part)
     python3 $S --program tnse --exe $EXE --base $BASE --name uniform \
         --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=$TOLT \
-              output_write_vtk=false output_write_ps=false adaptive_write_mesh=false $EXTRA \
+              output_write_vtk=false output_write_ps=false $EXTRA \
         --vary refinement_n_initial_steps=$LEVELS
     ;;
   adaptive)
