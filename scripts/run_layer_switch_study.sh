@@ -60,7 +60,7 @@ for part in $PARTS; do
       if grep -q "\"run\": \"${study}_" $J 2>/dev/null; then
         python3 $P/layer_switch_plot.py "$J:${study}_*" --panels "dt,cells,L2(u),L2(p),error,eta" \
             --title "$NAME: $study" --out $OUT/${PREFIX}_${study}_time
-        python3 $P/layer_switch_convergence.py "$J:${study}_*" --after 0.5 \
+        python3 $P/layer_switch_convergence.py "$J:${study}_*" --after 0.5 --window 0.3 0.7 \
             --out $OUT/${PREFIX}_${study}_maxt | tee $OUT/${PREFIX}_${study}_maxt.txt
       fi
     done
