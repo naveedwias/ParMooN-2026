@@ -51,7 +51,21 @@ condor_wait condor_logs/build.log
 tail condor_logs/build.out
 ```
 
-The last lines of `condor_logs/build.out` list the programs with `ok` or `MISSING`. Compiler
+The build job configures as by hand, i.e. with
+
+```bash
+cmake -D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt ../ParMooN-2026/
+```
+
+(the `CMAKE_OPTIONS` in the `environment` line of `build.sub`, relative to the build folder).
+It configures only if the build folder has no `CMakeCache.txt` yet. A build folder that was
+configured by hand before is used as it is, and the job only runs `make`. PETSc provides
+BLAS, LAPACK and UMFPACK, so the PETSc folder (and MPI, if PETSc was built with it) must be
+visible on the execute machines at the same path. The build job and every run job check this
+with `ldd` and stop with a message naming the missing library.
+
+The last lines of `condor_logs/build.out` give the PETSc folder found by cmake and list the
+programs with `ok`, `MISSING` (not built) or `LIBS` (built, but a shared library is not found). Compiler
 errors are in `condor_logs/build.out` and `condor_logs/build.err`. The first build runs cmake and
 takes several minutes. After a later `git pull`, the same `condor_submit` compiles only what has
 changed. To configure again from scratch (e.g. after a compiler change), remove

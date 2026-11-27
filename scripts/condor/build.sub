@@ -6,13 +6,16 @@
 #   condor_submit ../ParMooN-2026/scripts/condor/build.sub
 #   condor_wait condor_logs/build.log      (waits until the build has finished)
 #   tail condor_logs/build.out              (the last lines list the programs, "ok" or "MISSING")
-# The first build configures with cmake and takes several minutes. Later builds (after
+# The first build configures with cmake (with PETSc, see CMAKE_OPTIONS) and takes several minutes.
+# A build folder configured by hand before is used as it is (only make). Later builds (after
 # git pull) only compile what has changed. A fresh configuration: rm CMakeCache.txt first.
 # Do not submit runs (ls_*.sub) while the build job is running.
 
 executable  = ../ParMooN-2026/scripts/condor/build_parmoon.sh
 arguments   = $(request_cpus)
-environment = "PARMOON_DIR=../ParMooN-2026"
+# the usual configuration (cmake -D PETSC_DIR=... -D PETSC_ARCH=... ../ParMooN-2026/), used only
+# if the build folder has no CMakeCache.txt yet; the path is relative to the build folder
+environment = "PARMOON_DIR=../ParMooN-2026 CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
 
 request_cpus   = 8
 request_memory = 8GB

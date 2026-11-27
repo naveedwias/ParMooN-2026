@@ -48,6 +48,9 @@ for a in "$@"; do
   prev="$a"
 done
 [ -x "$exe" ] || { echo "program $exe not found in $(pwd) (submit from the build folder)"; exit 1; }
+# shared libraries (PETSc, MPI, ...) must be visible on this machine
+missing=$(ldd "$exe" 2>/dev/null | grep "not found")
+[ -z "$missing" ] || { echo "libraries of $exe not found on $(hostname):"; echo "$missing"; exit 1; }
 
 python3 "$R/scripts/transient_study.py" "${args[@]}"
 status=$?

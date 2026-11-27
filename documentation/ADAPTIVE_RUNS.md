@@ -29,7 +29,10 @@ E=../ParMooN-2026/data/input_files
 S=../ParMooN-2026/scripts/transient_study.py
 ```
 
-On the institute's Condor pool, the build is a Condor job as well (after every `git pull`):
+With PETSc (which provides BLAS, LAPACK and UMFPACK), the configuration is
+`cmake -D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt ../ParMooN-2026/`.
+
+On the institute's Condor pool, the build is a Condor job as well (after every `git pull`): It uses the same PETSc options (`build.sub`) if the build folder is not configured yet:
 
 ```bash
 mkdir -p condor_logs
