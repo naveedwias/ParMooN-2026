@@ -4,7 +4,7 @@
 # Run from the build folder (where condor_submit was called) after the jobs have finished
 # (condor_q shows none of them). It can be run again at any time: finished runs are merged
 # again, new ones are added. Parts (default: all):
-#   bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh [space] [pairs] [time] [checks] [overlap]
+#   bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh [space] [pairs] [time] [checks] [overlap] [figures]
 #
 # Merged run stores (one line per run in <prefix>_runs.jsonl, figures next to it):
 #   space    nu1e-2/<prefix>/, nu1e-3/<prefix>/      uniform_* and adaptive_* runs
@@ -12,13 +12,15 @@
 #   time     time_ex1/                               time_*, final_a_t03, be_* runs
 #   checks   uniform_short/, first_step/             eff_* runs (t <= 0.02), pressure_* runs
 #   overlap  overlap/                                overlap runs of both examples
+#   figures  paper_figures/                          Figures 1-11 of the manuscript
+#            (scripts/layer_switch_paper_figures.py; figures whose runs are missing are skipped)
 # <prefix> is tnse_layer_switch_x0y0 (Example 1) or tnse_layer_switch_x1y0 (Example 2).
 shopt -s nullglob
 R=${PARMOON_DIR:-../ParMooN-2026}
 P=$R/scripts
 M="python3 $R/scripts/condor/merge_runs.py"
 C=condor_runs
-PARTS=${*:-space pairs time checks overlap}
+PARTS=${*:-space pairs time checks overlap figures}
 pre() { if [ "$1" = 1 ]; then echo tnse_layer_switch_x0y0; else echo tnse_layer_switch_x1y0; fi; }
 ab() { if [ "$1" = 1 ]; then echo a; else echo b; fi; }
 merge() { local dest=$1; shift; if [ $# -gt 0 ]; then $M "$dest" "$@"; else echo "$dest: no job folders yet"; fi; }
@@ -75,7 +77,10 @@ for part in $PARTS; do
       python3 $P/layer_switch_indicator_check.py overlap | tee overlap/indicator_check.txt
     fi
     ;;
+  figures)
+    python3 $P/layer_switch_paper_figures.py --root . --out paper_figures
+    ;;
   *)
-    echo "unknown part '$part' (space, pairs, time, checks, overlap)"; exit 1 ;;
+    echo "unknown part '$part' (space, pairs, time, checks, overlap, figures)"; exit 1 ;;
   esac
 done

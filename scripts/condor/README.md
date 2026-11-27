@@ -15,6 +15,7 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 | `ls_overlap.sub` | overlapping switch intervals, both examples (2 jobs, pilot) |
 | `merge_runs.py` | merges the run stores of the jobs into one store per study |
 | `collect_layer_switch.sh` | merges everything and draws the figures |
+| `../layer_switch_paper_figures.py` | Figures 1-11 of the manuscript from the merged stores |
 
 Example 1 is `layer_switch_a` (example 36 of ParMooN, layers move to x = 0, y = 0), and
 Example 2 is `layer_switch_b` (example 37, layers move to x = 1, y = 0). The input files are
@@ -79,6 +80,7 @@ It merges the job folders into one run store per study and draws the figures.
 | `time` | `time_ex1/` | `time_tolt.png`, `time_tolt_maxt.png/.txt` |
 | `checks` | `uniform_short/`, `first_step/` | (tables only, in the run stores) |
 | `overlap` | `overlap/` | `overlap_time.png`, `overlap_maxt.png/.txt`, `indicator_check.txt` |
+| `figures` | `paper_figures/` | the PNG files of Figures 1-11 of the manuscript, under the file names of its `\includegraphics` |
 
 One part only: `collect_layer_switch.sh pairs`. The script can be run while jobs are still
 running. It merges what has finished and can be repeated later (a run that finished
@@ -87,6 +89,35 @@ replaces one that failed). One study by hand:
 ```bash
 python3 ../ParMooN-2026/scripts/condor/merge_runs.py nu1e-3/tnse_layer_switch_x0y0 condor_runs/space/ex1_nu1e-3_*
 ```
+
+## Figures of the manuscript
+
+The last part of `collect_layer_switch.sh` runs
+
+```bash
+python3 ../ParMooN-2026/scripts/layer_switch_paper_figures.py --root . --out paper_figures
+```
+
+which draws Figures 1-11 of the manuscript from the merged stores into `paper_figures/`.
+Copy the PNG files into the `figures/` folder of the manuscript. The files keep the names of
+the LaTeX source, so no `\includegraphics` changes. Which figure needs which jobs:
+
+| Figure | Jobs |
+| --- | --- |
+| 1, 3, 6a, 7 | `ls_pairs.sub` (nu = 1e-3, Example 1, with the mesh files) |
+| 2 | `ls_pairs.sub`, `ls_time.sub`, `ls_checks.sub` |
+| 4, 5 | `ls_pairs.sub` (nu = 1e-2 and 1e-3), `ls_time.sub` (nu = 1e-4) |
+| 6b | `ls_pairs.sub` (P2/P1, nu = 1e-2 and 1e-3), `ls_time.sub` (nu = 1e-4), mesh files |
+| 8 | `ls_checks.sub` |
+| 9 | `ls_pairs.sub`, `ls_time.sub` |
+| 10 | `ls_space.sub` |
+| 11 | `ls_pairs.sub` (both examples, nu = 1e-2 and 1e-3) |
+
+A figure whose runs are missing is skipped with a message, so the script can run while
+jobs are still running. One figure only: `layer_switch_paper_figures.py fig10b`
+(names: `fig1` ... `fig5`, `fig6`, `fig6b`, `fig7a`, `fig7b`, `fig8`, `fig8b`, `fig9`, `fig10`,
+`fig10b`, `fig11`, numbered as in the manuscript). Figure 6 is drawn from the mesh files
+(`vtk/*mesh_t*.vtk`), so it no longer needs ParaView.
 
 ## Cost (from the runs on the workstation)
 

@@ -92,6 +92,8 @@ Where the output is (relative to the build folder):
 - `condor_runs/<group>/<name>/`, the run store of every job (`<prefix>_runs.jsonl`, `_runs.csv`, `_failed.log`, mesh files in `<prefix>_files/<run>/vtk/`);
 - after `bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh`, one merged store per study with its figures, namely `nu1e-2/<prefix>/` and `nu1e-3/<prefix>/` (ls_space), `pairs_nu1e-2/` and `pairs_nu1e-3/` (ls_pairs), `time_ex1/` (ls_time), `uniform_short/` and `first_step/` (ls_checks), and `overlap/` (ls_overlap).
 
+The last step of `collect_layer_switch.sh` draws Figures 1-11 of the manuscript into `paper_figures/` (`scripts/layer_switch_paper_figures.py`, file names as in the LaTeX source).
+
 Every job writes its own folder, because two machines must not write the same run store. The lock of `scripts/run_store.py` now stores the host and refuses a folder that is locked on another machine.
 
 ## 2. The examples (commit `5935c75`)

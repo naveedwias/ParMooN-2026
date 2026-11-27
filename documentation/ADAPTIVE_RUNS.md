@@ -132,7 +132,7 @@ At the institute, simulations run as Condor jobs. A submit file queues the runs 
 
 - `run_tnse_study.sh`, the job script. It prints the host, the date and the arguments, activates the conda environment (`CONDA_ENV`, default `myenv`), sets `OMP_NUM_THREADS=1` (ParMooN is sequential), and runs `scripts/transient_study.py` with the arguments of the submit file. A short name after `--base`, e.g. `layer_switch_a`, stands for `data/input_files/tnse2d_adaptive_spg_layer_switch_a.dat`.
 - `ls_space.sub`, `ls_pairs.sub`, `ls_time.sub`, `ls_checks.sub`, `ls_overlap.sub`, the submit files of the layer-switch studies. One line of the queue list is one simulation, with one CPU and the memory of its `mem` column.
-- `merge_runs.py` and `collect_layer_switch.sh`, which merge the run stores of the jobs and draw the figures.
+- `merge_runs.py` and `collect_layer_switch.sh`, which merge the run stores of the jobs and draw the figures. The figures of the manuscript come from `scripts/layer_switch_paper_figures.py` (into `paper_figures/`).
 
 From the build folder:
 
