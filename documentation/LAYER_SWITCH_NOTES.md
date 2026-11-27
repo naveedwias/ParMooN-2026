@@ -65,6 +65,35 @@ The script writes to `tnse_layer_switch_x0y0/` (example 36) or `tnse_layer_switc
 | `<prefix>_files/<run>/vtk/<prefix>_<i>.vtk` | velocity, pressure and time derivative at the same times |
 | `<prefix>_<name>_tables.pdf`, `_flow.pdf`, `_summary.txt` | plots of the table and a summary |
 
+### Running on the institute's Condor pool
+
+The studies of the manuscript run as Condor jobs, one simulation per job, in parallel on different machines. The files are in `scripts/condor/`, and `scripts/condor/README.md` explains them in full. In short, from the build folder:
+
+```bash
+mkdir -p condor_logs
+chmod +x ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+condor_submit ../ParMooN-2026/scripts/condor/ls_pairs.sub
+condor_q
+```
+
+What each submit file runs (Example 1 = `layer_switch_a`, example 36; Example 2 = `layer_switch_b`, example 37):
+
+| Submit file | Jobs | Runs | Used in the manuscript |
+|---|---|---|---|
+| `ls_space.sub` | 32 | P2/P1, nu = 1e-2 and 1e-3, both examples: uniform h = 1/8 ... 1/128 and adaptive TOL1 = 5e-2, 2.5e-2, 1.25e-2 | Figure 10, Table 8 |
+| `ls_pairs.sub` | 16 | P2/P1, P3/P2, P2/P2, P1/P1 on adaptive meshes, nu = 1e-2 and 1e-3, both examples, with mesh files | Figures 1-3, 6, 7, 11, Tables 2, 4, 6, 9 |
+| `ls_time.sub` | 6 | Example 1: TOLT = 1e-3, 1e-4, 1e-5; nu = 1e-4 on [0, 0.3]; backward Euler step after every mesh change or only after coarsening on [0.5, 0.65] | Figures 4, 5, 9 |
+| `ls_checks.sub` | 18 | Example 1 on uniform meshes for t <= 0.02, three viscosities; first step (semidiscrete or backward Euler) on the smooth example 23 | Figure 8, Tables 3, 7, Remark 2.3 |
+| `ls_overlap.sub` | 2 | both examples with the switch intervals [0.3, 0.6] and [0.4, 0.7] (pilot) | not yet |
+
+Where the output is (relative to the build folder):
+
+- `condor_logs/<group>_<name>.out/.err/.log`, the output of ParMooN and Condor for every job;
+- `condor_runs/<group>/<name>/`, the run store of every job (`<prefix>_runs.jsonl`, `_runs.csv`, `_failed.log`, mesh files in `<prefix>_files/<run>/vtk/`);
+- after `bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh`, one merged store per study with its figures, namely `nu1e-2/<prefix>/` and `nu1e-3/<prefix>/` (ls_space), `pairs_nu1e-2/` and `pairs_nu1e-3/` (ls_pairs), `time_ex1/` (ls_time), `uniform_short/` and `first_step/` (ls_checks), and `overlap/` (ls_overlap).
+
+Every job writes its own folder, because two machines must not write the same run store. The lock of `scripts/run_store.py` now stores the host and refuses a folder that is locked on another machine.
+
 ## 2. The examples (commit `5935c75`)
 
 File `include/Examples/TNSE_2D/TNSE_layer_switch.h`, examples 36 and 37 in `Example_TimeNSE2D.C`, input files `tnse2d_adaptive_spg_layer_switch_a.dat` / `_b.dat`.

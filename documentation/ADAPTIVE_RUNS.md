@@ -126,6 +126,28 @@ python3 $S --program tcd --base $E/tcd2d_adaptive_tr_ex4.dat --name ex4_tol --ou
     --vary adaptive_tol1/adaptive_tol2=6e-3/3e-4,3e-3/1.5e-4,1.5e-3/7.5e-5
 ```
 
+## Running on the institute's Condor pool
+
+At the institute, simulations run as Condor jobs. A submit file queues the runs as separate jobs, and a job script passes the arguments through. For the adaptive time-dependent Navier-Stokes program, these files are in `scripts/condor/`:
+
+- `run_tnse_study.sh`, the job script. It prints the host, the date and the arguments, activates the conda environment (`CONDA_ENV`, default `myenv`), sets `OMP_NUM_THREADS=1` (ParMooN is sequential), and runs `scripts/transient_study.py` with the arguments of the submit file. A short name after `--base`, e.g. `layer_switch_a`, stands for `data/input_files/tnse2d_adaptive_spg_layer_switch_a.dat`.
+- `ls_space.sub`, `ls_pairs.sub`, `ls_time.sub`, `ls_checks.sub`, `ls_overlap.sub`, the submit files of the layer-switch studies. One line of the queue list is one simulation, with one CPU and the memory of its `mem` column.
+- `merge_runs.py` and `collect_layer_switch.sh`, which merge the run stores of the jobs and draw the figures.
+
+From the build folder:
+
+```bash
+mkdir -p condor_logs
+chmod +x ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+condor_submit ../ParMooN-2026/scripts/condor/ls_space.sub
+condor_q
+bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh     # when the jobs have finished
+```
+
+The Condor logs are in `condor_logs/`, the run store of every job is in `condor_runs/<group>/<name>/`, and the merged stores with the figures are in `nu1e-2/`, `nu1e-3/`, `pairs_nu1e-2/`, `pairs_nu1e-3/`, `time_ex1/`, `uniform_short/`, `first_step/` and `overlap/`. `scripts/condor/README.md` lists the jobs, their cost, and every output file. `LAYER_SWITCH_NOTES.md` (section 1) says which figures and tables of the manuscript each submit file produces.
+
+A new study needs a new submit file of the same form. Each line of its queue list needs its own `--outdir`, since the jobs run on different machines and must not share a run store.
+
 ## Convergence studies versus DoFs
 
 Vary the refinement level for the points of a curve and any other parameter for the curves:

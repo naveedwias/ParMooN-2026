@@ -15,14 +15,16 @@ folder per run (the layout of the anisotropic AFC study, scripts/aniso_afc/store
                         drawn from them
 
 Every run is computed in a temporary folder (<folder>/.scratch, removed afterwards); a lock
-(<folder>/.lock) prevents two run steps in the same folder (a lock of a process that no longer
-exists is taken over). Run folders of earlier versions: scripts/convert_ns_runs.py.
+(<folder>/.lock, process id and host) prevents two run steps in the same folder (a lock of a process
+that no longer exists on this host is taken over; a lock written on another host, e.g. by another
+Condor job, is refused, so every Condor job needs its own folder). Run folders of earlier versions: scripts/convert_ns_runs.py.
 """
 import csv
 import fnmatch
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -94,9 +96,17 @@ class RunStore:
     def lock(self):
         os.makedirs(self.folder, exist_ok=True)
         lk = os.path.join(self.folder, ".lock")
+        host = socket.gethostname()
         if os.path.exists(lk):
+            words = open(lk).read().split()
+            lock_host = words[1] if len(words) > 1 else host
+            if lock_host != host:
+                # a process on another machine (e.g. another Condor job) cannot be checked
+                # from here; refuse instead of writing the same store from two machines
+                sys.exit(f"{lk} was written by process {words[0]} on {lock_host}; give every job "
+                         f"its own --outdir, or remove {lk} if that job has ended")
             try:
-                pid = int(open(lk).read().split()[0])
+                pid = int(words[0])
                 os.kill(pid, 0)
                 sys.exit(f"another run step (process {pid}) is running in {self.folder}; wait for it, "
                          f"or stop it (kill {pid}) and start again")
@@ -105,7 +115,7 @@ class RunStore:
             except PermissionError:
                 sys.exit(f"{lk} belongs to a running process of another user")
         with open(lk, "w") as f:
-            f.write(f"{os.getpid()}\n")
+            f.write(f"{os.getpid()} {host}\n")
         self.lockfile = lk
         shutil.rmtree(os.path.join(self.folder, ".scratch"), ignore_errors=True)   # leftovers
 

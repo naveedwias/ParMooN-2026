@@ -1,0 +1,32 @@
+# Layer-switch Examples 1 and 2 with overlapping switch intervals (pilot, not yet in the manuscript)
+# old layers switched off on [0.3, 0.6], new layers switched on on [0.4, 0.7], P2/P1, nu = 1e-3, final settings; 2 jobs.
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL,
+# next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/ls_overlap.sub
+#   condor_q
+# Every job runs one simulation (ParMooN is sequential, so one CPU) and writes its own run
+# store, condor_runs/overlap/<name>/<prefix>_runs.jsonl. When all jobs have finished:
+#   bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh
+# merges the stores into one folder per study and draws the figures (README.md).
+# Example 1 = layer_switch_a (old example 36), Example 2 = layer_switch_b (old example 37).
+
+executable  = ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+arguments   = $(args)
+environment = "PARMOON_DIR=../ParMooN-2026 CONDA_ENV=myenv"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/overlap_$(name).out
+error  = condor_logs/overlap_$(name).err
+log    = condor_logs/overlap_$(name).log
+
+queue name, mem, args from (
+  ex1_overlap, 8GB,  --program tnse --base layer_switch_a --name overlap --set output_write_vtk=false layer_switch_d=0.4 layer_switch_c=0.6 --outdir condor_runs/overlap/ex1_overlap
+  ex2_overlap, 8GB,  --program tnse --base layer_switch_b --name overlap --set output_write_vtk=false layer_switch_d=0.4 layer_switch_c=0.6 --outdir condor_runs/overlap/ex2_overlap
+)

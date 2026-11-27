@@ -1,0 +1,62 @@
+# Layer-switch Examples 1 and 2: adaptive against uniform meshes (Figure 10, Table 8 of the manuscript)
+# P2/P1, nu = 1e-2 and 1e-3, uniform h = 1/8 ... 1/128 and adaptive TOL1 = 5e-2, 2.5e-2, 1.25e-2 on [0, 1]; 32 jobs.
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL,
+# next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/ls_space.sub
+#   condor_q
+# Every job runs one simulation (ParMooN is sequential, so one CPU) and writes its own run
+# store, condor_runs/space/<name>/<prefix>_runs.jsonl. When all jobs have finished:
+#   bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh
+# merges the stores into one folder per study and draws the figures (README.md).
+# Example 1 = layer_switch_a (old example 36), Example 2 = layer_switch_b (old example 37).
+
+executable  = ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+arguments   = $(args)
+environment = "PARMOON_DIR=../ParMooN-2026 CONDA_ENV=myenv"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/space_$(name).out
+error  = condor_logs/space_$(name).err
+log    = condor_logs/space_$(name).log
+
+queue name, mem, args from (
+  ex1_nu1e-2_uniform_L3,            4GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/space/ex1_nu1e-2_uniform_L3
+  ex1_nu1e-2_uniform_L4,            4GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/space/ex1_nu1e-2_uniform_L4
+  ex1_nu1e-2_uniform_L5,            4GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/space/ex1_nu1e-2_uniform_L5
+  ex1_nu1e-2_uniform_L6,            8GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/space/ex1_nu1e-2_uniform_L6
+  ex1_nu1e-2_uniform_L7,            16GB, --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=7 --no-meshes --outdir condor_runs/space/ex1_nu1e-2_uniform_L7
+  ex1_nu1e-2_adaptive_tol1_5e-2,    8GB,  --program tnse --base layer_switch_a --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=5e-2/2.5e-3 --outdir condor_runs/space/ex1_nu1e-2_adaptive_tol1_5e-2
+  ex1_nu1e-2_adaptive_tol1_2.5e-2,  8GB,  --program tnse --base layer_switch_a --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=2.5e-2/1.25e-3 --outdir condor_runs/space/ex1_nu1e-2_adaptive_tol1_2.5e-2
+  ex1_nu1e-2_adaptive_tol1_1.25e-2, 8GB,  --program tnse --base layer_switch_a --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=1.25e-2/6.25e-4 --outdir condor_runs/space/ex1_nu1e-2_adaptive_tol1_1.25e-2
+  ex1_nu1e-3_uniform_L3,            4GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/space/ex1_nu1e-3_uniform_L3
+  ex1_nu1e-3_uniform_L4,            4GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/space/ex1_nu1e-3_uniform_L4
+  ex1_nu1e-3_uniform_L5,            4GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/space/ex1_nu1e-3_uniform_L5
+  ex1_nu1e-3_uniform_L6,            8GB,  --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/space/ex1_nu1e-3_uniform_L6
+  ex1_nu1e-3_uniform_L7,            16GB, --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=7 --no-meshes --outdir condor_runs/space/ex1_nu1e-3_uniform_L7
+  ex1_nu1e-3_adaptive_tol1_5e-2,    8GB,  --program tnse --base layer_switch_a --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=5e-2/2.5e-3 --outdir condor_runs/space/ex1_nu1e-3_adaptive_tol1_5e-2
+  ex1_nu1e-3_adaptive_tol1_2.5e-2,  8GB,  --program tnse --base layer_switch_a --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=2.5e-2/1.25e-3 --outdir condor_runs/space/ex1_nu1e-3_adaptive_tol1_2.5e-2
+  ex1_nu1e-3_adaptive_tol1_1.25e-2, 8GB,  --program tnse --base layer_switch_a --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=1.25e-2/6.25e-4 --outdir condor_runs/space/ex1_nu1e-3_adaptive_tol1_1.25e-2
+  ex2_nu1e-2_uniform_L3,            4GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/space/ex2_nu1e-2_uniform_L3
+  ex2_nu1e-2_uniform_L4,            4GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/space/ex2_nu1e-2_uniform_L4
+  ex2_nu1e-2_uniform_L5,            4GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/space/ex2_nu1e-2_uniform_L5
+  ex2_nu1e-2_uniform_L6,            8GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/space/ex2_nu1e-2_uniform_L6
+  ex2_nu1e-2_uniform_L7,            16GB, --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=7 --no-meshes --outdir condor_runs/space/ex2_nu1e-2_uniform_L7
+  ex2_nu1e-2_adaptive_tol1_5e-2,    8GB,  --program tnse --base layer_switch_b --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=5e-2/2.5e-3 --outdir condor_runs/space/ex2_nu1e-2_adaptive_tol1_5e-2
+  ex2_nu1e-2_adaptive_tol1_2.5e-2,  8GB,  --program tnse --base layer_switch_b --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=2.5e-2/1.25e-3 --outdir condor_runs/space/ex2_nu1e-2_adaptive_tol1_2.5e-2
+  ex2_nu1e-2_adaptive_tol1_1.25e-2, 8GB,  --program tnse --base layer_switch_b --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=1.25e-2/6.25e-4 --outdir condor_runs/space/ex2_nu1e-2_adaptive_tol1_1.25e-2
+  ex2_nu1e-3_uniform_L3,            4GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/space/ex2_nu1e-3_uniform_L3
+  ex2_nu1e-3_uniform_L4,            4GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/space/ex2_nu1e-3_uniform_L4
+  ex2_nu1e-3_uniform_L5,            4GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/space/ex2_nu1e-3_uniform_L5
+  ex2_nu1e-3_uniform_L6,            8GB,  --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/space/ex2_nu1e-3_uniform_L6
+  ex2_nu1e-3_uniform_L7,            16GB, --program tnse --base layer_switch_b --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=7 --no-meshes --outdir condor_runs/space/ex2_nu1e-3_uniform_L7
+  ex2_nu1e-3_adaptive_tol1_5e-2,    8GB,  --program tnse --base layer_switch_b --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=5e-2/2.5e-3 --outdir condor_runs/space/ex2_nu1e-3_adaptive_tol1_5e-2
+  ex2_nu1e-3_adaptive_tol1_2.5e-2,  8GB,  --program tnse --base layer_switch_b --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=2.5e-2/1.25e-3 --outdir condor_runs/space/ex2_nu1e-3_adaptive_tol1_2.5e-2
+  ex2_nu1e-3_adaptive_tol1_1.25e-2, 8GB,  --program tnse --base layer_switch_b --name adaptive --set trab2_tolt=1e-5 reynolds_number=1.0e3 output_write_vtk=false --vary adaptive_tol1/adaptive_tol2=1.25e-2/6.25e-4 --outdir condor_runs/space/ex2_nu1e-3_adaptive_tol1_1.25e-2
+)
