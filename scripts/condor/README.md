@@ -7,6 +7,8 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 
 | File | Purpose |
 | --- | --- |
+| `build_parmoon.sh`, `build.sub` | builds the programs as a Condor job (cmake the first time, then make) |
+| `layer_switch.dag` | DAGMan file: the build, then all `ls_*.sub` jobs |
 | `run_tnse_study.sh` | job script: prints host, date, arguments; activates the conda environment; sets `OMP_NUM_THREADS=1`; runs `transient_study.py` with the arguments of the submit file |
 | `ls_space.sub` | adaptive against uniform meshes, both examples (32 jobs) |
 | `ls_pairs.sub` | element pairs P2/P1, P3/P2, P2/P2, P1/P1, both examples (16 jobs) |
@@ -32,6 +34,42 @@ what its line in the submit file says.
   `CONDA_ENV=myenv` in the `environment` line of the submit files.
 - Another place of the repository: change `PARMOON_DIR=../ParMooN-2026` there, and the
   `executable` line.
+
+## Build (after every git pull)
+
+The programs are built once in the shared build folder, and all jobs use them. The build
+uses portable flags (`-O3`, no `-march=native`), so a program built on one machine runs on
+the others of the pool. The first time:
+
+```bash
+cd ParMooN-2026 && git pull && cd ..
+mkdir -p build && cd build
+mkdir -p condor_logs
+chmod +x ../ParMooN-2026/scripts/condor/*.sh
+condor_submit ../ParMooN-2026/scripts/condor/build.sub
+condor_wait condor_logs/build.log
+tail condor_logs/build.out
+```
+
+The last lines of `condor_logs/build.out` list the programs with `ok` or `MISSING`. Compiler
+errors are in `condor_logs/build.out` and `condor_logs/build.err`. The first build runs cmake and
+takes several minutes. After a later `git pull`, the same `condor_submit` compiles only what has
+changed. To configure again from scratch (e.g. after a compiler change), remove
+`CMakeCache.txt` in the build folder first. If the execute machines have no cmake or a different
+compiler, set `CMAKE=...` or `CMAKE_OPTIONS="-DCMAKE_CXX_COMPILER=..."` in the `environment`
+line of `build.sub`. Building on the submit machine (`cmake ../ParMooN-2026 && make
+tnse2d_adaptive_spg`) gives the same program, if the institute allows compiling there.
+
+Do not submit runs while the build job is running. `condor_wait` blocks until it has
+finished. Alternatively, let DAGMan start the runs after a successful build:
+
+```bash
+condor_submit_dag ../ParMooN-2026/scripts/condor/layer_switch.dag
+condor_q -dag
+```
+
+`layer_switch.dag` builds first and then submits all five `ls_*.sub` files. If the build fails,
+no run starts. To leave out a study, remove its line from a copy of the file.
 
 ## Submit
 

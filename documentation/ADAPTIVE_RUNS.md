@@ -29,6 +29,17 @@ E=../ParMooN-2026/data/input_files
 S=../ParMooN-2026/scripts/transient_study.py
 ```
 
+On the institute's Condor pool, the build is a Condor job as well (after every `git pull`):
+
+```bash
+mkdir -p condor_logs
+chmod +x ../ParMooN-2026/scripts/condor/*.sh
+condor_submit ../ParMooN-2026/scripts/condor/build.sub
+condor_wait condor_logs/build.log
+```
+
+`condor_submit_dag ../ParMooN-2026/scripts/condor/layer_switch.dag` builds and then starts all layer-switch runs. See `scripts/condor/README.md`.
+
 ## Convection-diffusion: adaptive SUPG (de Frutos, Garcia-Archilla, John, Novo 2014)
 
 ```bash
@@ -132,6 +143,7 @@ At the institute, simulations run as Condor jobs. A submit file queues the runs 
 
 - `run_tnse_study.sh`, the job script. It prints the host, the date and the arguments, activates the conda environment (`CONDA_ENV`, default `myenv`), sets `OMP_NUM_THREADS=1` (ParMooN is sequential), and runs `scripts/transient_study.py` with the arguments of the submit file. A short name after `--base`, e.g. `layer_switch_a`, stands for `data/input_files/tnse2d_adaptive_spg_layer_switch_a.dat`.
 - `ls_space.sub`, `ls_pairs.sub`, `ls_time.sub`, `ls_checks.sub`, `ls_overlap.sub`, the submit files of the layer-switch studies. One line of the queue list is one simulation, with one CPU and the memory of its `mem` column.
+- `build_parmoon.sh` and `build.sub`, which build the programs as a Condor job, and `layer_switch.dag`, which builds and then submits all runs.
 - `merge_runs.py` and `collect_layer_switch.sh`, which merge the run stores of the jobs and draw the figures. The figures of the manuscript come from `scripts/layer_switch_paper_figures.py` (into `paper_figures/`).
 
 From the build folder:
