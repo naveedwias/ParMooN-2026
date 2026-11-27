@@ -146,6 +146,8 @@ bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh     # when the jobs 
 
 The Condor logs are in `condor_logs/`, the run store of every job is in `condor_runs/<group>/<name>/`, and the merged stores with the figures are in `nu1e-2/`, `nu1e-3/`, `pairs_nu1e-2/`, `pairs_nu1e-3/`, `time_ex1/`, `uniform_short/`, `first_step/` and `overlap/`. `scripts/condor/README.md` lists the jobs, their cost, and every output file. `LAYER_SWITCH_NOTES.md` (section 1) says which figures and tables of the manuscript each submit file produces.
 
+The commands of the earlier local runs, one per study with its output folder, are in `LAYER_SWITCH_LOCAL_COMMANDS.md`.
+
 A new study needs a new submit file of the same form. Each line of its queue list needs its own `--outdir`, since the jobs run on different machines and must not share a run store.
 
 ## Convergence studies versus DoFs

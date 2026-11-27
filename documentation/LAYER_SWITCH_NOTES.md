@@ -65,6 +65,10 @@ The script writes to `tnse_layer_switch_x0y0/` (example 36) or `tnse_layer_switc
 | `<prefix>_files/<run>/vtk/<prefix>_<i>.vtk` | velocity, pressure and time derivative at the same times |
 | `<prefix>_<name>_tables.pdf`, `_flow.pdf`, `_summary.txt` | plots of the table and a summary |
 
+### Commands of the local runs
+
+All commands that produced the results of the manuscript on the workstation (pairs, viscosities, uniform and adaptive meshes, time stepping, checks, overlap), with their output folders and the matching Condor files, are collected in `LAYER_SWITCH_LOCAL_COMMANDS.md`.
+
 ### Running on the institute's Condor pool
 
 The studies of the manuscript run as Condor jobs, one simulation per job, in parallel on different machines. The files are in `scripts/condor/`, and `scripts/condor/README.md` explains them in full. In short, from the build folder:
