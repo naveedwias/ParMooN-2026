@@ -20,6 +20,12 @@ environment = "PARMOON_DIR=../ParMooN-2026 CMAKE_OPTIONS='-D PETSC_DIR=../../Sof
 request_cpus   = 8
 request_memory = 8GB
 
+# the environment of the shell that runs condor_submit (PATH, loaded modules), so that the job
+# uses the same cmake and compiler as a build by hand on the submit machine; if the
+# execute machines have no access to that cmake, set CMAKE=<full path of: which cmake> in
+# the environment line above, or build on the submit machine
+getenv = True
+
 requirements = (TARGET.TotalGPUs == 0)
 
 output = condor_logs/build.out

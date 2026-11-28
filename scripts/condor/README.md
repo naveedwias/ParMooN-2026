@@ -186,6 +186,25 @@ jobs are still running. One figure only: `layer_switch_paper_figures.py fig10b`
 `transient_study.py` stops a simulation after 10 hours (`--timeout 36000`). Add
 `--timeout <seconds>` to a line of a submit file for longer runs.
 
+## Failed build
+
+`CMake Error: Could not find CMAKE_ROOT` in `condor_logs/build.err` means that the execute
+machine has a cmake whose module files are missing. Condor jobs do not get the login
+environment, so the job does not use the cmake of the submit machine. `build.sub` now
+passes the environment of the shell that runs `condor_submit` (`getenv = True`). If that is
+not enough, set `CMAKE=<output of which cmake>` in its `environment` line. Or build on the
+submit machine as usual, which gives the same program:
+
+```bash
+rm -rf CMakeCache.txt CMakeFiles
+cmake -D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt ../ParMooN-2026/
+make -j 8 tnse2d_adaptive_spg
+mkdir -p vtk
+```
+
+A failed configuration can leave `CMakeCache.txt` and `CMakeFiles/` behind. Remove them before
+the next attempt, otherwise the build job skips the configuration.
+
 ## Failed jobs
 
 A job whose simulation failed has a nonzero exit status (see `condor_logs/<group>_<name>.out`),

@@ -22,6 +22,12 @@ TARGETS=${*:-tnse2d_adaptive_spg tcd2d_adaptive_tr oseen2d_spg_adaptive tnse2d_b
 
 [ -f "$R/CMakeLists.txt" ] || { echo "no ParMooN-2026 repository in $R (set PARMOON_DIR)"; exit 1; }
 command -v "$CMAKE" >/dev/null || { echo "$CMAKE not found on $(hostname)"; exit 1; }
+echo "cmake: $(command -v "$CMAKE")"
+# a cmake whose modules are missing (e.g. a different cmake than the one of the login shell)
+"$CMAKE" --version >/dev/null 2>&1 && "$CMAKE" --system-information 2>/dev/null | grep -q CMAKE_ROOT || {
+  echo "$CMAKE on $(hostname) does not work (missing CMAKE_ROOT / modules)."
+  echo "Set CMAKE to the cmake of the submit machine (which cmake) in build.sub, or build on the submit machine."
+  exit 1; }
 echo "Repository: $(cd "$R" && git log --oneline -1 2>/dev/null) on branch $(cd "$R" && git rev-parse --abbrev-ref HEAD 2>/dev/null)"
 
 if [ ! -f CMakeCache.txt ]; then
