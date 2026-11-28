@@ -37,19 +37,32 @@ what its line in the submit file says.
 
 ## Build (after every git pull)
 
-The programs are built once in the shared build folder, and all jobs use them. The build
-uses portable flags (`-O3`, no `-march=native`), so a program built on one machine runs on
-the others of the pool. The first time:
+The programs are built once in the shared build folder, and all jobs use them. The build job
+runs on an execute machine, so the programs link the libraries that the execute machines have.
+The compiler flags are portable (`-O3`, no `-march=native`). The build folder can have any name
+(e.g. `build_condor`), as long as it is next to `ParMooN-2026`. The first time:
 
 ```bash
-cd ParMooN-2026 && git pull && cd ..
-mkdir -p build && cd build
+cd ParMooN-2026 && git pull origin adaptive-refactor && cd ..
+mkdir -p build_condor && cd build_condor
 mkdir -p condor_logs
 chmod +x ../ParMooN-2026/scripts/condor/*.sh
 condor_submit ../ParMooN-2026/scripts/condor/build.sub
 condor_wait condor_logs/build.log
 tail condor_logs/build.out
 ```
+
+The build job builds four programs:
+
+| Target | Program | Used for |
+| --- | --- | --- |
+| `tnse2d_adaptive_spg` | `parMooN_tnse2d_adaptive_spg_SEQUENTIAL` | the layer-switch studies (all `ls_*.sub`) |
+| `tcd2d_adaptive_tr` | `parMooN_tcd2d_adaptive_tr_SEQUENTIAL` | adaptive SUPG for convection-diffusion |
+| `oseen2d_spg_adaptive` | `parMooN_oseen2d_spg_adaptive_SEQUENTIAL` | steady Oseen and Navier-Stokes |
+| `tnse2d_bdf2imex_cip` | `parMooN_tnse2d_bdf2imex_cip_SEQUENTIAL` | BDF2-IMEX with CIP |
+
+To build only some of them, list the targets after `$(request_cpus)` in the `arguments` line of
+`build.sub`, e.g. `arguments = $(request_cpus) tnse2d_adaptive_spg`.
 
 The build job configures as by hand, i.e. with
 
@@ -64,15 +77,29 @@ BLAS, LAPACK and UMFPACK, so the PETSc folder (and MPI, if PETSc was built with 
 visible on the execute machines at the same path. The build job and every run job check this
 with `ldd` and stop with a message naming the missing library.
 
-The last lines of `condor_logs/build.out` give the PETSc folder found by cmake and list the
-programs with `ok`, `MISSING` (not built) or `LIBS` (built, but a shared library is not found). Compiler
+The last lines of `condor_logs/build.out` give the cmake and the PETSc folder that were used and
+list the programs with `ok`, `MISSING` (not built) or `LIBS` (built, but a shared library is not
+found on the build machine).
+
+Check the libraries on an execute machine, not on the submit machine. A program built by the
+Condor job may link system libraries (e.g. `libumfpack.so.5`, `libgfortran.so.4`) that the
+execute machines have but the submit machine has not, so `ldd` on the submit machine can
+report "not found" although the runs work. On an execute machine:
+
+```bash
+condor_run "ldd ./parMooN_tnse2d_adaptive_spg_SEQUENTIAL | grep 'not found'"
+```
+
+No output means that the program runs there. Every run job makes the same check at its start. Compiler
 errors are in `condor_logs/build.out` and `condor_logs/build.err`. The first build runs cmake and
 takes several minutes. After a later `git pull`, the same `condor_submit` compiles only what has
 changed. To configure again from scratch (e.g. after a compiler change), remove
 `CMakeCache.txt` in the build folder first. If the execute machines have no cmake or a different
 compiler, set `CMAKE=...` or `CMAKE_OPTIONS="-DCMAKE_CXX_COMPILER=..."` in the `environment`
-line of `build.sub`. Building on the submit machine (`cmake ../ParMooN-2026 && make
-tnse2d_adaptive_spg`) gives the same program, if the institute allows compiling there.
+line of `build.sub`. Building on the submit machine (configure as above, then `make -j 8 tnse2d_adaptive_spg
+tcd2d_adaptive_tr oseen2d_spg_adaptive tnse2d_bdf2imex_cip` and `mkdir -p vtk`) also works,
+if the institute allows compiling there and the execute machines have the libraries of the
+submit machine (check with `condor_run` as above).
 
 Do not submit runs while the build job is running. `condor_wait` blocks until it has
 finished. Alternatively, let DAGMan start the runs after a successful build:
@@ -198,7 +225,7 @@ submit machine as usual, which gives the same program:
 ```bash
 rm -rf CMakeCache.txt CMakeFiles
 cmake -D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt ../ParMooN-2026/
-make -j 8 tnse2d_adaptive_spg
+make -j 8 tnse2d_adaptive_spg tcd2d_adaptive_tr oseen2d_spg_adaptive tnse2d_bdf2imex_cip
 mkdir -p vtk
 ```
 
