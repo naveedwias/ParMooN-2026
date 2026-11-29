@@ -105,6 +105,11 @@ namespace polynomial_nse
 #include "NSE_2D/Polynomial.h"
 }
 
+namespace pilot_P1
+{
+#include "NSE_2D/pilot_outflow_P1.h"
+}
+
 //============================================================================
 
 Example_NSE2D::Example_NSE2D(const ParameterDatabase& user_input_parameter_db) 
@@ -676,6 +681,29 @@ case 7:
     polynomial_nse::ExampleFile();
     break;
 
+  case 21:
+    exact_solution.push_back( pilot_P1::ExactU1 );
+    exact_solution.push_back( pilot_P1::ExactU2 );
+    exact_solution.push_back( pilot_P1::ExactP );
+
+    /** boundary condition */
+    boundary_conditions.push_back( pilot_P1::BoundCondition );
+    boundary_conditions.push_back( pilot_P1::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+
+    /** boundary values */
+    boundary_data.push_back( pilot_P1::U1BoundValue );
+    boundary_data.push_back( pilot_P1::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+
+    /** coefficients */
+    problem_coefficients = pilot_P1::LinCoeffs;
+
+    // Set dimensionless viscosity
+    pilot_P1::DIMENSIONLESS_VISCOSITY = get_nu();
+    pilot_P1::ExampleFile();
+    break;
+
   default:
     ErrThrow("Unknown Navier-Stokes example",  example_code, " !");
   }
@@ -722,6 +750,7 @@ double Example_NSE2D::get_nu() const
   case 5:
   case 17:
   case 18:
+  case 21:
     {
       nu = this->example_database["reynolds_number"];
       nu = 1./nu;
