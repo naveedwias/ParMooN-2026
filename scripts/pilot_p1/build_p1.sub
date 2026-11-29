@@ -1,0 +1,27 @@
+# Build parMooN_nse2d_SEQUENTIAL of branch pilot-p1-baseline as a Condor job (on an execute
+# machine, so that the program links the libraries of the machines it runs on).
+#
+# Submit from the build folder (an empty folder next to ParMooN-pilot, see README.md):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-pilot/scripts/pilot_p1/build_p1.sh
+#   condor_submit ../ParMooN-pilot/scripts/pilot_p1/build_p1.sub
+#   condor_wait condor_logs/build.log
+#   tail condor_logs/build.out        (last line: "ok ..." or "MISSING"/"LIBS")
+
+executable  = ../ParMooN-pilot/scripts/pilot_p1/build_p1.sh
+arguments   = $(request_cpus)
+# used only if the build folder has no CMakeCache.txt yet; paths relative to the build folder
+environment = "PARMOON_DIR=../ParMooN-pilot CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
+
+request_cpus   = 8
+request_memory = 8GB
+# PATH and modules of the submit shell (same cmake and compiler as a build by hand)
+getenv = True
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/build.out
+error  = condor_logs/build.err
+log    = condor_logs/build.log
+
+queue

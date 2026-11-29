@@ -6,6 +6,8 @@
 #include <LoopInfo.h>
 #include <ParameterDatabase.h>
 #include "ParMooN.h"
+#include <chrono>
+#include <unistd.h>
 
 int main(int argc, char* argv[])
 {
@@ -62,9 +64,19 @@ int main(int argc, char* argv[])
   if(parmoon_db["output_write_ps"])
     domain.PS("Domain.ps", It_Finest, 0);
   
+  // wall-clock times (std::chrono::steady_clock) of setup (spaces, matrix
+  // structures), assembly and solve; printed as one line 'PILOT_TIMING ...'
+  using clock = std::chrono::steady_clock;
+  auto seconds = [](clock::time_point a, clock::time_point b)
+  { return std::chrono::duration<double>(b - a).count(); };
+  auto t_setup = clock::now();
   // create an object of the Navier-Stokes class
   NavierStokes<2> ns(domain, parmoon_db);
+  auto t_assemble = clock::now();
   ns.assemble_linear_terms();
+  auto t_assembled = clock::now();
+  double time_solve = 0.;
+  double time_assemble_nl = 0.;
   // if solution was not zero up to here, you should call 
   //ns.assemble_nonlinear_term();
   
@@ -91,13 +103,17 @@ int main(int argc, char* argv[])
   for(unsigned int k = 1;; k++)
   {
     Output::print<3>(); // new line for a new nonlinear iteration
+    auto t0 = clock::now();
     ns.solve();
+    time_solve += seconds(t0, clock::now());
     
     //no nonlinear iteration for Stokes or Brinkman problems
     if(linear_problem)
       break;
     
+    t0 = clock::now();
     ns.assemble_nonlinear_term();
+    time_assemble_nl += seconds(t0, clock::now());
     
     if(ns.stop_it(k))
     {
@@ -109,6 +125,15 @@ int main(int argc, char* argv[])
   } // end for k
   
   timer.restart_and_print("solving procedure");
+  {
+    char host[256] = "unknown";
+    gethostname(host, sizeof(host) - 1);
+    double time_assembly = seconds(t_assemble, t_assembled) + time_assemble_nl;
+    Output::print(std::setprecision(6), "PILOT_TIMING setup_s=",
+                  seconds(t_setup, t_assemble), " assembly_s=", time_assembly,
+                  " solve_s=", time_solve, " assembly_plus_solve_s=",
+                  time_assembly + time_solve, " host=", host);
+  }
   
   ns.output();
   
