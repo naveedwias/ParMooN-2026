@@ -14,6 +14,16 @@ int main(int argc, char* argv[])
   parmoon::parmoon_initialize(argc, argv);
   ParameterDatabase parmoon_db = ParameterDatabase::parmoon_default_database();
   parmoon_db.merge(NavierStokes<2>::default_nse_database());
+  parmoon_db.add("shishkin_tau", -1.0,
+                 "Width of the fine part of a piecewise uniform Shishkin mesh "
+                 "for a layer at x = 1 on the unit square. A value in (0, 1/2] "
+                 "replaces the initial mesh by TDomain::QuadShishkin(1 - tau, "
+                 "0.5), a 2 x 2 macro mesh split at x = 1 - tau and y = 1/2; "
+                 "after refinement_n_initial_steps = L uniform refinements it "
+                 "has N = 2^(L+1) cells per direction, N/2 of them in "
+                 "[1 - tau, 1]. Needs geo_file UnitSquare and boundary_file "
+                 "Default_UnitSquare. A value <= 0 (default) leaves the mesh "
+                 "unchanged.", -1.0, 0.5);
   parmoon_db.read(argv[1]);
   
   bool linear_problem = (parmoon_db["problem_type"].is(3)
@@ -21,6 +31,23 @@ int main(int argc, char* argv[])
   TDatabase::ParamDB->INTERNAL_PROBLEM_LINEAR = linear_problem;
   
   TDomain domain(parmoon_db);
+
+  // optional piecewise uniform Shishkin mesh (layer at x = 1)
+  double shishkin_tau = parmoon_db["shishkin_tau"];
+  if(shishkin_tau > 0)
+  {
+    std::string geo_file = parmoon_db["geo_file"];
+    std::string boundary_file = parmoon_db["boundary_file"];
+    if(geo_file != "UnitSquare" || boundary_file != "Default_UnitSquare")
+      ErrThrow("shishkin_tau > 0 needs geo_file UnitSquare and boundary_file "
+               "Default_UnitSquare");
+    domain.QuadShishkin(1.0 - shishkin_tau, 0.5);
+    int n_steps = parmoon_db["refinement_n_initial_steps"];
+    int N = 2 << n_steps; // cells per direction after refinement
+    Output::print("Shishkin mesh: tau = ", shishkin_tau, ", N = ", N,
+                  ", h_fine = ", 2. * shishkin_tau / N, ", h_coarse = ",
+                  2. * (1. - shishkin_tau) / N);
+  }
   
   // possibly change parameters in the database, if they are not meaningful now
   check_parameters_consistency_NSE(parmoon_db);
