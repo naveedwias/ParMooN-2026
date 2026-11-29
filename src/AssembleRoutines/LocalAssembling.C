@@ -1630,6 +1630,11 @@ void LocalAssembling<d>::set_parameters_for_nse_supg(LocalAssembling_type type)
       std::bind(OseenRhsSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0));
     this->local_assemblings_routines.push_back(
       std::bind(OseenGradBlockSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0));
+    // grad-div stabilization with the constant mu = graddiv_stab (OseenSingleSUPG
+    // receives delta1 but does not use it)
+    if(std::abs(delta1) > 1e-10)
+      this->local_assemblings_routines.push_back(
+        std::bind(OseenGradDivSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta1));
   }
   else
   {

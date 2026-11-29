@@ -1337,6 +1337,44 @@ void OseenGradBlockSUPG(double Mult, const double* coeff, const double*,
   }
 }
 
+// grad-div stabilization for the SUPG Oseen path (set_parameters_for_nse_supg):
+//   mu (div u, div v)_K on the left-hand side and mu (g, div v)_K on the right-hand side,
+// with the constant mu = stab = graddiv_stab and g = coeff[d+1] (div u = g); unlike
+// NSGradDiv, coeff[d+2] is not read as a reaction coefficient (in the Oseen coefficient
+// layout it is the first component of the convection field).
+template <int d>
+void OseenGradDivSUPG(double Mult, const double *coeff, const double *, double,
+                      const double **OrigValues, const int *N_BaseFuncts,
+                      double ***LocMatrices, double **LocRhs, double stab)
+{
+  if(d==3)
+    ErrThrow("OseenGradDivSUPG: only the 2D case is implemented");
+  double ** MatrixA11 = LocMatrices[0];
+  double ** MatrixA12 = LocMatrices[1];
+  double ** MatrixA21 = LocMatrices[2];
+  double ** MatrixA22 = LocMatrices[3];
+  double * Rhs1 = LocRhs[0];
+  double * Rhs2 = LocRhs[1];
+  int N_U = N_BaseFuncts[0];
+  const double * u_x = OrigValues[2];
+  const double * u_y = OrigValues[3];
+  const double g = coeff[d+1];
+  for(int i = 0; i < N_U; i++)
+  {
+    double v_x = u_x[i];
+    double v_y = u_y[i];
+    for(int j = 0; j < N_U; j++)
+    {
+      MatrixA11[i][j] += Mult * stab * v_x * u_x[j];
+      MatrixA12[i][j] += Mult * stab * v_x * u_y[j];
+      MatrixA21[i][j] += Mult * stab * v_y * u_x[j];
+      MatrixA22[i][j] += Mult * stab * v_y * u_y[j];
+    }
+    Rhs1[i] += Mult * stab * g * v_x;
+    Rhs2[i] += Mult * stab * g * v_y;
+  }
+}
+
 template <int d>
 void OseenRhsSUPG(double Mult, const double *coeff, const double *, double hK,
                   const double**OrigValues, const int *N_BaseFuncts, double ***,
@@ -1765,6 +1803,10 @@ template void OseenGradBlockSUPG<2>(
   double Mult, const double *coeff, const double *param, double hK,
   const double**OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
   double **,double delta0);
+template void OseenGradDivSUPG<2>(
+  double Mult, const double *coeff, const double *param, double hK,
+  const double **OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
+  double **LocRhs, double stab);
 template void OseenRhsSUPG<2>(
   double Mult, const double *coeff, const double *param, double hK,
   const double **OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
@@ -1914,6 +1956,10 @@ template void OseenGradBlockSUPG<3>(
   double Mult, const double *coeff, const double *param, double hK,
   const double**OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
   double **,double delta0);
+template void OseenGradDivSUPG<3>(
+  double Mult, const double *coeff, const double *param, double hK,
+  const double **OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
+  double **LocRhs, double stab);
 template void OseenRhsSUPG<3>(
   double Mult, const double *coeff, const double *param, double hK,
   const double **OrigValues, const int *N_BaseFuncts, double ***LocMatrices,

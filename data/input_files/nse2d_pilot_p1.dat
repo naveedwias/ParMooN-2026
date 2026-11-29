@@ -260,7 +260,9 @@ DELTA1:  0.00
 ## OseenSingle: a Stokes problem), sigma = P0 = 0, Q2/Q1 on quadrilaterals.
 ## Galerkin: space_discretization_type galerkin.
 ## SUPG:     space_discretization_type supg (OseenSingleSUPG/OseenGradBlockSUPG,
-##           delta_K = supg_delta0 h_K^2; no PSPG; graddiv_stab is not used there)
+##           delta_K = supg_delta0 h_K^2; no PSPG, Q2/Q1 is inf-sup stable).
+##           FEM-SUPG of the pilot = supg with graddiv_stab: 1, which adds
+##           OseenGradDivSUPG: mu (div u, div v) with the constant mu = graddiv_stab.
 FLOW_PROBLEM_TYPE: 3
 P0: 0
 space_discretization_type: galerkin

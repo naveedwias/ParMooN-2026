@@ -226,6 +226,13 @@ void OseenSingleSUPG(
   const double**OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
   double **, double delta0, double delta1);
 
+/// grad-div term mu (div u, div v) (and mu (g, div v)) with constant mu = stab, for
+/// the SUPG Oseen path
+template <int d>
+void OseenGradDivSUPG(double Mult, const double *coeff, const double *param, double hK,
+  const double**OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
+  double **LocRhs, double stab);
+
 template <int d>
 void OseenGradBlockSUPG(double Mult, const double *coeff, const double *param, double hK,
   const double**OrigValues, const int *N_BaseFuncts, double ***LocMatrices,
