@@ -510,6 +510,14 @@ ParameterDatabase LocalAssembling<d>::default_local_assembling_database()
          "the stabilization parameter for SUPG (Streamline-Upwind "
          "Petrov Galerkin) is delta0 * h^2, where h is a cell measure (e.g. "
          "diameter), delta0 is this parameter. ", 0., 10.);
+  db.add("supg_delta_type", "h2",
+         "Formula for the SUPG parameter delta_K in the Oseen SUPG path "
+         "(set_parameters_for_nse_supg with problem_type 3 or FLOW_PROBLEM_TYPE "
+         "3). 'h2': delta_K = supg_delta0 * h_K^2 with h_K = Get_hK(CELL_MEASURE) "
+         "(the original behaviour). 'peclet': delta_K = supg_delta0 * h_b / |b| "
+         "if Pe_K = |b| h_b / (2 nu) > 1, else supg_delta0 * h_b^2 / nu, where "
+         "h_b is the extent of the cell in the direction of the convection b at "
+         "the quadrature point (2D only).", {"h2", "peclet"});
   ///@todo add a parameter for the characteristic length L_0 (Brinkman case)
   db.add("graddiv_stab", 0.,
          "the stabilization parameter for Grad-Div is delta0 (nu + sigma L_0^2), "
@@ -1535,6 +1543,45 @@ void LocalAssembling<d>::set_parameters_for_nse_dg()
 }
 
 //========================================================================
+// Coefficient slot (unused by the examples, which fill slots 0..6) that holds
+// h_b, the extent of the cell in the direction of the convection b at the
+// quadrature point, for supg_delta_type 'peclet' in the Oseen SUPG path.
+static constexpr int oseen_supg_h_b_index = 39;
+
+// ManipulateFct: h_b = max_v (x_v . b/|b|) - min_v (x_v . b/|b|) over the cell
+// vertices v (exact for rectangles aligned with b); the diameter if b = 0.
+static void oseen_supg_streamline_size(int n_points, double **coeffs,
+                                       const double **, const TBaseCell *cell)
+{
+  int n_vertices = cell->GetN_Vertices();
+  for(int i = 0; i < n_points; ++i)
+  {
+    double *c = coeffs[i];
+    double b_norm = std::sqrt(c[4]*c[4] + c[5]*c[5]);
+    if(b_norm == 0.)
+    {
+      c[oseen_supg_h_b_index] = cell->GetDiameter();
+      continue;
+    }
+    double e1 = c[4] / b_norm, e2 = c[5] / b_norm;
+    double smin = 1e300, smax = -1e300;
+    for(int v = 0; v < n_vertices; ++v)
+    {
+      double x, y;
+#ifdef __2D__
+      cell->GetVertex(v)->GetCoords(x, y);
+#else
+      double z;
+      cell->GetVertex(v)->GetCoords(x, y, z);
+#endif
+      double s = x * e1 + y * e2;
+      smin = std::min(smin, s);
+      smax = std::max(smax, s);
+    }
+    c[oseen_supg_h_b_index] = smax - smin;
+  }
+}
+
 template <int d>
 void LocalAssembling<d>::set_parameters_for_nse_supg(LocalAssembling_type type)
 {
@@ -1624,12 +1671,43 @@ void LocalAssembling<d>::set_parameters_for_nse_supg(LocalAssembling_type type)
   int fl_prb_type = TDatabase::ParamDB->FLOW_PROBLEM_TYPE;
   if(problem_type==3 || fl_prb_type==3)
   {
-    this->local_assemblings_routines.push_back(
-      std::bind(OseenSingleSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0, delta1));
-    this->local_assemblings_routines.push_back(
-      std::bind(OseenRhsSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0));
-    this->local_assemblings_routines.push_back(
-      std::bind(OseenGradBlockSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0));
+    // Oseen SUPG routines use delta_K = delta0 * hK^2. For supg_delta_type
+    // 'peclet' they receive hK_eff = sqrt(delta_K / delta0) with the
+    // Peclet-switched delta_K; h_b is put into the coefficients by
+    // oseen_supg_streamline_size (see there).
+    bool peclet = db["supg_delta_type"].is("peclet");
+    if(peclet)
+    {
+      if(d != 2)
+        ErrThrow("supg_delta_type 'peclet' is only implemented in 2D");
+      if(delta0 <= 0)
+        ErrThrow("supg_delta_type 'peclet' needs supg_delta0 > 0");
+      this->Manipulate = oseen_supg_streamline_size;
+    }
+    auto with_delta = [peclet, delta0](AssembleFctParam f) -> AssembleFctParam
+    {
+      if(!peclet)
+        return f;
+      return [f, delta0](double Mult, const double *coeff, const double *param,
+                         double, const double **OrigValues,
+                         const int *N_BaseFuncts, double ***LocMatrices,
+                         double **LocRhs)
+      {
+        double nu = coeff[0];
+        double b_norm = std::sqrt(coeff[4]*coeff[4] + coeff[5]*coeff[5]);
+        double h_b = coeff[oseen_supg_h_b_index];
+        double delta = (b_norm * h_b > 2. * nu) ? delta0 * h_b / b_norm
+                                                : delta0 * h_b * h_b / nu;
+        f(Mult, coeff, param, std::sqrt(delta / delta0), OrigValues,
+          N_BaseFuncts, LocMatrices, LocRhs);
+      };
+    };
+    this->local_assemblings_routines.push_back(with_delta(
+      std::bind(OseenSingleSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0, delta1)));
+    this->local_assemblings_routines.push_back(with_delta(
+      std::bind(OseenRhsSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0)));
+    this->local_assemblings_routines.push_back(with_delta(
+      std::bind(OseenGradBlockSUPG<d>, _1, _2, _3, _4, _5, _6, _7, _8, delta0)));
     // grad-div stabilization with the constant mu = graddiv_stab (OseenSingleSUPG
     // receives delta1 but does not use it)
     if(std::abs(delta1) > 1e-10)
