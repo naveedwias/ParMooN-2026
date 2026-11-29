@@ -16,6 +16,12 @@ set(parmoon_tests "")
 
 # add one test executable linked against the library of dimension 'dim'
 # (2 or 3). The executable is named <name>_<dim>d, the ctest entry likewise.
+# tests whose main() reads the solver name from argv[1] (sequential builds: umfpack)
+foreach(_t tnse2d_test tnse2d_rbvms_test cd3d_solvers_test mesh3d_test nse3d_solvers_test
+           tcd3d_solvers_test tnse3d_test)
+  set(PARMOON_TEST_ARGS_${_t} umfpack)
+endforeach()
+
 macro(add_parmoon_test name dim)
   set(_target ${name}_${dim}d)
   add_executable(${_target} "${CMAKE_CURRENT_SOURCE_DIR}/${name}.c++")
@@ -27,7 +33,8 @@ macro(add_parmoon_test name dim)
     add_test(NAME ${_target}
              COMMAND ${MPIEXEC} ${MPIEXEC_NUMPROC_FLAG} 2 $<TARGET_FILE:${_target}>)
   else()
-    add_test(NAME ${_target} COMMAND $<TARGET_FILE:${_target}>)
+    # tests that take the solver as first argument (argv[1]) are run with umfpack
+    add_test(NAME ${_target} COMMAND $<TARGET_FILE:${_target}> ${PARMOON_TEST_ARGS_${name}})
   endif()
   list(APPEND parmoon_tests ${_target})
 endmacro(add_parmoon_test)
