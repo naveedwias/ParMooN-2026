@@ -11,7 +11,8 @@
 #   N       cells per direction (power of 2, >= 4)
 # Run from the build folder (with parMooN_nse2d_SEQUENTIAL). Writes condor_runs/p1/<name>/:
 #   run.dat (input), run.log (ParMooN output), meta.txt (host, CPU, timing, exit code).
-# Settings: PARMOON_DIR (default ../ParMooN-pilot), OUT (default condor_runs/p1).
+# Settings: PARMOON_DIR (default ../ParMooN-pilot), OUT (default condor_runs/p1),
+#   REQUIRE_CPU (optional: exit 3 without running if the CPU model does not contain it).
 nu=$1; method=$2; mesh=$3; N=$4
 R=${PARMOON_DIR:-../ParMooN-pilot}
 OUT=${OUT:-condor_runs/p1}
@@ -27,6 +28,15 @@ name=nu${nu}_${method}_${mesh}_N${N}
 dir=$OUT/$name
 mkdir -p "$dir"
 cd "$dir" || exit 1
+if [ -n "$REQUIRE_CPU" ]; then   # wrong CPU model: record the refusal (collector: exit code 3)
+  cpu0=$(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)
+  case "$cpu0" in
+    *"$REQUIRE_CPU"*) ;;
+    *) printf 'name=%s\nhost=%s\ncpu=%s\nexit_code=3\nreason=CPU is not %s\n' \
+         "$name" "$(hostname)" "$cpu0" "$REQUIRE_CPU" > meta.txt
+       cat meta.txt; exit 3 ;;
+  esac
+fi
 
 log2N=$(python3 -c "import math; print(int(round(math.log2($N))))")
 case $mesh in

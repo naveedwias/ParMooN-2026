@@ -1,0 +1,35 @@
+# Timing rerun on one CPU model (Intel Xeon Gold 6254): same 126 runs as p1.sub, output in
+# condor_runs/p1_6254 and condor_logs/p1_6254_*, so the first production run stays untouched.
+# Reason: the first run landed on 7 CPU models; identical problems differed in time by up to 1.4x.
+# The 6254 hosts are the ones on which the first run found this CPU (leonhard-05 06 07 09 12 14
+# 15 16 19); run_p1.sh also refuses to run (exit 3) if the CPU model does not contain REQUIRE_CPU.
+#
+# Production runs of the FEM baseline for problem P1 (DFG pilot study), 126 jobs:
+#   nu = 1, 1e-2, 1e-3, 1e-4; Galerkin, SUPG (stock), SUPG-Pe (all Q2/Q1, SUPG with grad-div);
+#   Shishkin meshes N = 8 ... 512 for every nu, uniform meshes N = 8 ... 512 for nu >= 1e-2.
+# One job = one run on one core (OMP_NUM_THREADS=1, direct solver UMFPACK) on a machine
+# without GPUs. Time = wall clock of assembly + solve, measured inside ParMooN.
+#
+# Submit from the build folder of this branch (with parMooN_nse2d_SEQUENTIAL, next to
+# ParMooN-pilot, see README.md):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-pilot/scripts/pilot_p1/run_p1.sh
+#   condor_submit ../ParMooN-pilot/scripts/pilot_p1/p1_6254.sub
+# When all jobs have finished (condor_q shows none):
+#   python3 ../ParMooN-pilot/scripts/pilot_p1/collect_p1.py condor_runs/p1_6254 parmoon_P1_6254
+# Memory: N = 256 needed 6.4 GB in a test, N = 512 is estimated at 25-40 GB (not tested).
+
+executable  = ../ParMooN-pilot/scripts/pilot_p1/run_p1.sh
+arguments   = $(nu) $(method) $(mesh) $(N)
+environment = "PARMOON_DIR=../ParMooN-pilot OMP_NUM_THREADS=1 OUT=condor_runs/p1_6254 REQUIRE_CPU='Gold 6254'"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0) && regexp("^leonhard-(05|06|07|09|12|14|15|16|19)([.]|$)", TARGET.Machine)
+
+output = condor_logs/p1_6254_$(name).out
+error  = condor_logs/p1_6254_$(name).err
+log    = condor_logs/p1_6254_$(name).log
+
+queue name, mem, nu, method, mesh, N from ../ParMooN-pilot/scripts/pilot_p1/p1_runs.txt

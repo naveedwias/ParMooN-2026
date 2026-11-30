@@ -86,6 +86,24 @@ hand, e.g.
 Output of every run: `condor_runs/p1/nu<nu>_<method>_<mesh>_N<N>/` with `run.dat`, `run.log`
 and `meta.txt`; Condor's own files in `condor_logs/p1_*`.
 
+## Timing rerun on one CPU model (`p1_6254.sub`)
+
+The first production run (`p1.sub`, 126 runs, all ok) landed on 7 CPU models (Xeon Gold 6154 to
+6548Y+). Identical linear systems (nu = 1, Shishkin with tau = 1/2 equals uniform) took up to 1.4x
+different times at N = 512, so `time_s` was not comparable across runs. `p1_6254.sub` repeats the
+same 126 runs on the Xeon Gold 6254 hosts only (leonhard-05 06 07 09 12 14 15 16 19, the hosts on
+which the first run found this CPU), writing to `condor_runs/p1_6254/` and `condor_logs/p1_6254_*`,
+so the first run is kept. `run_p1.sh` checks the CPU model (`REQUIRE_CPU`) and records a refusal as
+exit code 3. Errors must agree with the first run exactly; only the times change.
+
+```bash
+condor_submit ../ParMooN-pilot/scripts/pilot_p1/p1_6254.sub
+```
+
+```bash
+python3 ../ParMooN-pilot/scripts/pilot_p1/collect_p1.py condor_runs/p1_6254 parmoon_P1_6254
+```
+
 ## Comparison with the PINNs
 
 ```bash
