@@ -73,8 +73,8 @@ problems differed in time by up to 1.43×, so its times are not used. See Sectio
 - `time_s` = **wall-clock assembly + solve**, measured inside ParMooN with
   `std::chrono::steady_clock` (`2DPrograms/NSE2D_ParMooN.C`, line `PILOT_TIMING`): the linear
   assembly, the solve, and the (one) nonlinear-term assembly of the loop. **Excluded:** mesh
-  generation and refinement, setup of spaces and matrix structures (`setup_s`, 2–6 s at
-  N = 512), error computation, output. (assumed from the code; the excluded setup time is in the
+  generation and refinement, setup of spaces and matrix structures (`setup_s`, 2.9–3.4 s at
+  N = 512, ≤ 0.5 % of `time_s`), error computation, output. (assumed from the code; the excluded setup time is in the
   runs CSV.)
 - **One core:** `request_cpus = 1`, and `OMP_NUM_THREADS = OPENBLAS_NUM_THREADS = MKL_NUM_THREADS = 1`
   in the job (checked: scripts). That UMFPACK and its BLAS actually used one thread was **not
@@ -96,7 +96,7 @@ problems differed in time by up to 1.43×, so its times are not used. See Sectio
 - PINN `t_total` (`pinn_strong.py`) is the **training time** (Adam + L-BFGS) from `time.time()`,
   excluding evaluation (assumed from the code). The FEM time is assembly + solve. Both exclude
   error evaluation; both are wall-clock. The FEM time also excludes mesh and setup, which are
-  ≤ 1 % at large N; the PINN time excludes the generation of the collocation points (assumed).
+  ≤ 0.5 % at N = 512; the PINN time excludes the generation of the collocation points (assumed).
 - PINN Stage A0 ran on the same Condor pool with `request_cpus = 1`, `TotalGPUs == 0` and one
   thread (checked: `stageA0.sub`, `run_job.sh`; 65 of 81 result files record
   `torch.get_num_threads() = 1`, the 16 variational ones do not record it).
