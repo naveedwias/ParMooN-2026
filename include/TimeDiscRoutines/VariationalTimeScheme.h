@@ -54,6 +54,16 @@ class VariationalTimeScheme
     /// expected nodal order for smooth data: 2k (cGP), 2k+1 (dG)
     int nodal_order() const { return cgp ? 2 * k : 2 * k + 1; }
 
+    /// Lagrange basis phi_j(s) of the solution on the slab, j = 0..q (dG: phi_0 = 0, the
+    /// basis of the nodes s_1..s_q), and its derivative d phi_j / ds
+    double basis(int j, double s) const;
+    double basis_derivative(int j, double s) const;
+    /// post-processing polynomial zhat in P_{k+1} (Ahmed & Matthies 2016, Sect. 5): zero at the
+    /// nodes of the solution (cGP: s_0..s_q, dG: s_1..s_q), zhat'(1) = 1
+    double pp_value(double s) const;
+    /// (1/2 int_{-1}^{1} zhat^2 ds)^(1/2), the root mean square of zhat on the reference slab
+    double pp_rms() const;
+
     /// print nodes, alpha, betaF, alpha^L and d_ij
     void print() const;
 

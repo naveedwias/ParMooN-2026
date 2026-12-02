@@ -1,0 +1,116 @@
+// =============================================================================
+// SUPG in space with the variational time discretisations cGP(k) / dG(k)
+// (Ahmed & Matthies, J. Sci. Comput. 67 (2016)) for the time-dependent
+// convection-diffusion-reaction equation, 2D, on the finest grid of a domain:
+//
+//   M_s u' + A_s u = f_s,   M_s = (u, v) + (u, delta b.grad v)_h,
+//   A_s = a_SUPG, f_s = (f, v) + (f, delta b.grad v)_h,
+//
+// assembled as in TimeConvectionDiffusionTR (time-independent delta_K). On a slab
+// (t, t + tau] the q nodal vectors U^1..U^q solve
+//   sum_j alpha_ij M_s U^j + tau/2 A_s U^i = tau/2 F_i + tau/2 betaF_i (F_0 - A_s U^0)
+// (one linear block system, UMFPACK; the matrix is factorised once per step
+// length and mesh).
+//
+// Time error indicator (post-processing, Ahmed & Matthies, Sect. 5, Theorem 5):
+//   Pi u = u_h + a zeta,  zeta(t) = tau/2 zhat(s),
+//   cGP: a = M_s^{-1} (F(t+tau) - A_s U^q - M_s u_h'(t+tau)) (residual at the
+//        end of the slab), dG: a = (U^0 - u_h(t^+)) / (tau/2 zhat(-1)) (the jump);
+//   eta_t = || Pi u - u_h ||_{L2(Omega)}, root mean square over the slab
+//         = tau/2 ||a||_{L2(Omega)} rms(zhat).
+// Pi u converges one order faster than u_h (Theorem 5), so eta_t is an
+// asymptotically exact estimate of the root-mean-square error in time of u_h
+// for smooth solutions (to be checked numerically, see the test program).
+//
+// Space: the discrete time derivative d = M_s^{-1} (F_s(t) - A_s u_h(t)) (equal
+// to (Pi u)'(t) at the end of a cGP slab), with which u_h(t) is the SUPG
+// solution of the steady problem with the right-hand side f - d, so that the
+// estimator of John & Novo (CDErrorEstimator type 5) applies as in de Frutos,
+// Garcia-Archilla, John, Novo, CMAME 273 (2014).
+// =============================================================================
+#ifndef TIMECONVECTIONDIFFUSION_VARIATIONALSUPG_H
+#define TIMECONVECTIONDIFFUSION_VARIATIONALSUPG_H
+
+#include "Domain.h"
+#include "ErrorEstimator.h"
+#include "Example_CD2D.h"
+#include "Example_TimeCD2D.h"
+#include "FEFunction2D.h"
+#include "ParameterDatabase.h"
+#include "SolutionTransfer.h"
+#include "SpaceTimeAFC.h"
+#include "VariationalTimeScheme.h"
+
+#include <array>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+class TimeConvectionDiffusion_VariationalSUPG
+{
+  public:
+    static ParameterDatabase default_database();
+    TimeConvectionDiffusion_VariationalSUPG(const TDomain& domain,
+                                            const ParameterDatabase& db,
+                                            const Example_TimeCD2D& example,
+                                            const VariationalTimeScheme& scheme);
+    /// interpolated initial condition, Dirichlet values g(t)
+    void initialize(double t);
+    /// solve the slab (t, t + tau] from the current solution (not accepted yet)
+    void solve_slab(double t, double tau);
+    /// the time indicator eta_t of the last slab
+    double time_indicator() const { return eta_t; }
+    /// accept the last slab: u = U^q, time t + tau
+    void accept();
+    /// d = M_s^{-1} (F_s - A_s u) at the current time (Dirichlet rows: g'(t))
+    void compute_time_derivative();
+    /// John-Novo estimator with u_h and d (calls compute_time_derivative)
+    void estimate(ErrorEstimator<2>& estimator);
+
+    const TCollection* get_collection() const;
+    int get_n_dofs() const { return N; }
+    double get_time() const { return t; }
+    std::vector<SolutionTransfer::Snapshot> record_state() const;
+    /// u from the old mesh, Dirichlet values re-imposed
+    void apply_state(const std::vector<SolutionTransfer::Snapshot>& maps, double time);
+
+    /// errors at the current time: L2, H1-semi, SUPG norm (quadrature of ParMooN);
+    /// min, max of u_h and the integral of u_h (P1: exact)
+    std::array<double, 6> errors() const;
+    /// x y u m per vertex (P1; m = lumped mass weight, area of the patch / 3)
+    void write_nodal(const std::string& file) const;
+    const TFEFunction2D& get_function() const { return *u_fct; }
+
+  private:
+    std::shared_ptr<const TFESpace2D> space;
+    const Example_TimeCD2D& example;
+    Example_CD2D steady_example;
+    ParameterDatabase db;
+    const VariationalTimeScheme& sch;
+    int N;                                      ///< dofs
+    std::vector<char> isfree;
+    std::unique_ptr<SpaceTimeAFC::FreeIndex> fi;
+    SpaceTimeAFC::Csr M, A;                     ///< SUPG mass and stiffness (natural rows)
+    std::vector<double> F_static;               ///< f_s at the start (f = 0: zero)
+    bool static_rhs;
+    std::vector<double> u, d;                   ///< current solution, time derivative
+    std::vector<std::vector<double>> U;         ///< levels of the last slab (0..q)
+    double t = 0.0, tau_last = 0.0, eta_t = 0.0;
+    std::unique_ptr<TFEFunction2D> u_fct, d_fct;
+    std::map<long long, std::shared_ptr<SpaceTimeAFC::SparseLU>> slab_lu;
+    std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
+
+    void assemble(double time, bool matrices, std::vector<double>* F);
+    std::vector<double> load(double time);
+    void dirichlet_values(double time, std::vector<double>& v) const;
+    void dirichlet_time_derivative(double time, std::vector<double>& v) const;
+    /// x = M_s^{-1} r on the free dofs (Dirichlet entries of x unchanged)
+    void mass_solve(const std::vector<double>& r, std::vector<double>& x);
+    double l2_norm(const std::vector<double>& v) const;
+    /// verification: nsub slabs of the scheme sc over (t0, t0 + length] from w
+    std::vector<double> levels_with(const VariationalTimeScheme& sc, double t0, double length,
+                                    int nsub, std::vector<double> w);
+};
+
+#endif // TIMECONVECTIONDIFFUSION_VARIATIONALSUPG_H

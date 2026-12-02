@@ -293,3 +293,52 @@ void VariationalTimeScheme::print() const
       if(d_time(i, j) != 0.0)
         Output::print("  d_", i, j, " = ", d_time(i, j));
 }
+
+double VariationalTimeScheme::basis(int j, double s_) const
+{
+  if(cgp)
+    return lagrange(s, j, s_);
+  if(j == 0)
+    return 0.0;
+  std::vector<double> r(s.begin() + 1, s.end());
+  return lagrange(r, j - 1, s_);
+}
+
+double VariationalTimeScheme::basis_derivative(int j, double s_) const
+{
+  if(cgp)
+    return lagrange_derivative(s, j, s_);
+  if(j == 0)
+    return 0.0;
+  std::vector<double> r(s.begin() + 1, s.end());
+  return lagrange_derivative(r, j - 1, s_);
+}
+
+double VariationalTimeScheme::pp_value(double x) const
+{
+  // zhat(s) = prod_j (s - s_j) / c, c = d/ds prod_j (s - s_j) at s = 1 (s = 1 is a node)
+  int first = cgp ? 0 : 1;
+  double p = 1.0, c = 1.0;
+  for(int j = first; j < (int)s.size(); ++j)
+  {
+    p *= x - s[j];
+    if(std::abs(s[j] - 1.0) > 1e-14)
+      c *= 1.0 - s[j];
+  }
+  return p / c;
+}
+
+double VariationalTimeScheme::pp_rms() const
+{
+  // Gauss-Legendre with 8 points (exact for zhat^2 up to degree 15, i.e. k <= 6)
+  static const double x[8] = {-0.9602898564975363, -0.7966664774136267, -0.5255324099163290,
+                              -0.1834346424956498, 0.1834346424956498, 0.5255324099163290,
+                              0.7966664774136267, 0.9602898564975363};
+  static const double w[8] = {0.1012285362903763, 0.2223810344533745, 0.3137066458778873,
+                              0.3626837833783620, 0.3626837833783620, 0.3137066458778873,
+                              0.2223810344533745, 0.1012285362903763};
+  double sum = 0.0;
+  for(int g = 0; g < 8; ++g)
+    sum += w[g] * pp_value(x[g]) * pp_value(x[g]);
+  return std::sqrt(0.5 * sum);
+}
