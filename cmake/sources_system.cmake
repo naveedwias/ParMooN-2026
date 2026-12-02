@@ -19,6 +19,7 @@ list(APPEND SYST_SOURCES_2D "${PROJECT_SOURCE_DIR}/src/System/NSE_SPG_ErrorEstim
 list(APPEND SYST_SOURCES_2D "${PROJECT_SOURCE_DIR}/src/System/NavierStokes_DG.C")
 list(APPEND SYST_SOURCES_2D "${PROJECT_SOURCE_DIR}/src/System/Darcy.C")
 list(APPEND SYST_SOURCES_2D "${PROJECT_SOURCE_DIR}/src/System/TimeConvectionDiffusion.C")
+list(APPEND SYST_SOURCES_2D "${PROJECT_SOURCE_DIR}/src/System/TimeConvectionDiffusion_VariationalAFC.C")
 list(APPEND SYST_SOURCES_2D "${PROJECT_SOURCE_DIR}/src/System/TimeNavierStokes.C")
 
 # Source files to be added to the 3D library.
@@ -28,6 +29,7 @@ list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/NavierStokes.C")
 #list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/NavierStokes_DG.C")
 list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/Darcy.C")
 list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/TimeConvectionDiffusion.C")
+list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/TimeConvectionDiffusion_VariationalAFC.C")
 list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/TimeNavierStokes.C")
 
 # Source files to be added to both 2D and 3D library

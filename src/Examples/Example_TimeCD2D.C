@@ -79,6 +79,18 @@ namespace fgjn14_example5  // 16
 {
 #include "TCD_2D/FGJN14_Example5.h"
 }
+namespace translating_gaussian
+{
+#include "TCD_2D/translating_gaussian.h"  // 17
+}
+namespace flat_top
+{
+#include "TCD_2D/flat_top.h"  // 18
+}
+namespace corner_heat_kernel
+{
+#include "TCD_2D/corner_heat_kernel.h"  // 19
+}
 
 //=======================================================
 
@@ -441,6 +453,49 @@ Example_TimeCD2D::Example_TimeCD2D(
       problem_coefficients = BilinearCoeffs;
       diffusion_coefficient = getDiffCoeff();
       ExampleFile();
+      break;
+    }
+
+    case 17: // translating Gaussian (galerkit AFC study)
+    case 18: // flat top
+    case 19: // corner heat kernel
+    {
+      double eps = this->example_database["diffusion_coefficient"];
+      double sigma = this->example_database["translating_sigma"];
+      if(example_code == 17)
+      {
+        translating_gaussian::eps = eps;
+        translating_gaussian::sigma = sigma;
+        exact_solution.push_back(translating_gaussian::Exact);
+        initialCondition.push_back(translating_gaussian::InitialCondition);
+        boundary_conditions.push_back(translating_gaussian::BoundCondition);
+        boundary_data.push_back(translating_gaussian::BoundValue);
+        problem_coefficients = translating_gaussian::BilinearCoeffs;
+        translating_gaussian::ExampleFile();
+      }
+      else if(example_code == 18)
+      {
+        flat_top::eps = eps;
+        flat_top::sigma = sigma;
+        flat_top::power = this->example_database["flat_top_power"];
+        exact_solution.push_back(flat_top::Exact);
+        initialCondition.push_back(flat_top::InitialCondition);
+        boundary_conditions.push_back(flat_top::BoundCondition);
+        boundary_data.push_back(flat_top::BoundValue);
+        problem_coefficients = flat_top::BilinearCoeffs;
+        flat_top::ExampleFile();
+      }
+      else
+      {
+        corner_heat_kernel::eps = eps;
+        corner_heat_kernel::sigma = sigma;
+        exact_solution.push_back(corner_heat_kernel::Exact);
+        initialCondition.push_back(corner_heat_kernel::InitialCondition);
+        boundary_conditions.push_back(corner_heat_kernel::BoundCondition);
+        boundary_data.push_back(corner_heat_kernel::BoundValue);
+        problem_coefficients = corner_heat_kernel::BilinearCoeffs;
+        corner_heat_kernel::ExampleFile();
+      }
       break;
     }
 
