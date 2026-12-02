@@ -93,6 +93,9 @@ ParameterDatabase TimeConvectionDiffusion_VariationalAFC<d>::default_database()
          (size_t)0, (size_t)100000);
   db.add("vtafc_anderson_depth", (size_t)10, "hybrid: Anderson depth", (size_t)1,
          (size_t)1000);
+  db.add("vtafc_jacobian", "exact",
+         "Newton's Jacobian: exact (the generalised Jacobian on the current branch of the "
+         "limiters, as galerkit) or fd (coloured finite differences)", {"exact", "fd"});
   db.add("vtafc_bbk_p", 10.0, "exponent p of BBK", 0.0, 1e3);
   db.add("vtafc_gamma_scale", 1.0, "factor of gamma_i of BJK", 0.0, 1e10);
   db.add("vtafc_nodal_output", "",
@@ -314,6 +317,7 @@ void TimeConvectionDiffusion_VariationalAFC<d>::read_options()
   opt.newton.stall = (size_t)db["vtafc_newton_stall"];
   opt.newton.anderson_maxiter = (size_t)db["vtafc_anderson_maxiter"];
   opt.newton.anderson_depth = (size_t)db["vtafc_anderson_depth"];
+  opt.newton.exact_jacobian = db["vtafc_jacobian"].is("exact");
 }
 
 /* ************************************************************************* */

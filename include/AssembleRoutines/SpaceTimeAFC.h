@@ -169,6 +169,9 @@ class AlgebraicStabilisation
     void clear_relaxation() { relax.clear(); }
     /// b_h(u; z, z) = sum_e |b_e(u)| (z_J - z_I)^2
     double bh(const double* u, const double* z) const;
+    /// d (K(u) u) / du on all vertices (N x N), exact on the current smooth branch of the limiter
+    /// (a generalised Jacobian; galerkit AFCOperator.jacobian with the opposite sign)
+    Csr jacobian_Ku(const double* u) const;
 
   private:
     const Csr& A;
@@ -280,6 +283,8 @@ class SlabProblem
     virtual void residual(const std::vector<double>& x, std::vector<double>& R) = 0;
     /// frozen matrix P(x) of the fixed-point step dx = -P^{-1} R (limiters and B frozen at x)
     virtual Csr frozen_matrix(const std::vector<double>& x) = 0;
+    /// exact (generalised) Jacobian dR/dx; false if not available
+    virtual bool jacobian(const std::vector<double>&, Csr&) { return false; }
 };
 
 /** Jacobian by coloured finite differences: row (i, a) depends on the columns (j, b) with b at
@@ -304,6 +309,7 @@ struct NewtonOptions
   std::string solver = "newton";   ///< "newton" or "hybrid"
   int stall = 15;                  ///< hybrid: Newton iterations before Anderson
   int anderson_maxiter = 500, anderson_depth = 10;
+  bool exact_jacobian = true;      ///< false: coloured finite differences
 };
 
 struct NewtonStats
@@ -349,6 +355,7 @@ class Stage1Slab : public SlabProblem
     int size() const override;
     void residual(const std::vector<double>& x, std::vector<double>& R) override;
     Csr frozen_matrix(const std::vector<double>& x) override;
+    bool jacobian(const std::vector<double>& x, Csr& J) override;
     /// the full levels (q + 1) x N of the unknowns x
     std::vector<std::vector<double>> levels(const std::vector<double>& x) const;
   private:
@@ -385,6 +392,7 @@ class SpaceTimeSlab : public SlabProblem
     int size() const override;
     void residual(const std::vector<double>& x, std::vector<double>& R) override;
     Csr frozen_matrix(const std::vector<double>& x) override;
+    bool jacobian(const std::vector<double>& x, Csr& J) override;
     /// the constant low-order slab matrix (alpha^L m, -d_i0, tau/2 (A + D)) for Anderson
     Csr low_order_matrix() const;
     std::vector<std::vector<double>> levels(const std::vector<double>& x) const;
@@ -405,8 +413,16 @@ class SpaceTimeSlab : public SlabProblem
     std::vector<double> rho;
     double G_lo = -inf, G_hi = inf;
     std::vector<std::vector<double>> bs_cache;          ///< b_e(U^i) of the last residual
+    struct LimiterState
+    {
+      std::vector<std::vector<double>> Rp, Rm, Pp, Pm, Qp, Qm;  ///< per level, per vertex
+      std::vector<std::vector<double>> rmax, rmin, umax, umin;  ///< raw and relaxed extrema
+      std::vector<std::vector<double>> mf;                      ///< mass fluxes per level, edge
+      std::vector<double> tn;                                   ///< node theta
+      std::vector<int> kn;                                      ///< key of the node theta
+    };
     void limited_sum(const std::vector<std::vector<double>>& U,
-                     std::vector<std::vector<double>>& S) const;
+                     std::vector<std::vector<double>>& S, LimiterState* st = nullptr) const;
 };
 
 /** "limit to low order" (handoff Sect. 8): high- and low-order slab matrices of one step length,

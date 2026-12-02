@@ -26,7 +26,8 @@ convection-diffusion-reaction problems with P1 on simplices:
   the algebraic part (vertices and edges only; no FE classes): CSR matrices and UMFPACK, edge graph,
   reflected values, gamma of BJK17 (2D and 3D, brute-force hull), the six methods with relaxed bounds,
   second differences (graph, reflect, lsq, reflect+lsq), the smoothness relaxation, the slab problems,
-  the coloured finite-difference Jacobian, Newton (Armijo, frozen fixed-point fallback), Anderson,
+  the exact (generalised) Jacobians (`SpaceTimeAFC_Jacobian.C`) and a coloured finite-difference
+  alternative, Newton (Armijo, frozen fixed-point fallback), Anderson,
   the limit-to-low slab pair, and the time-stepping driver `Runner`.
 - `include/System/TimeConvectionDiffusion_VariationalAFC.h`, `src/System/...C`: ParMooN glue
   (P1 space, assembly of A and M_C with real rows at the Dirichlet vertices, as ParMooN's AFC,
@@ -37,6 +38,7 @@ convection-diffusion-reaction problems with P1 on simplices:
 - Examples: `include/Examples/TCD_2D/{translating_gaussian,flat_top,corner_heat_kernel}.h` (14, 15, 16;
   rotating bodies is the existing example 3), `include/Examples/TCD_3D/{cube_of_ones,gaussian_3d}.h` (5, 6).
 - Tests: `test/variational_time_scheme_test.c++` (coefficients against the handoff tables),
+  `test/spacetime_afc_jacobian_test.c++` (exact Jacobians against central differences),
   `test/tcd2d_vtafc_test.c++` (reference values of galerkit, theta = 1 equivalence, DMP of stage 2 for
   all six methods, bounds of the low-order limiting for tau = 0.05, 1, 20).
 - `scripts/vtafc/compare_galerkit.py`: runs galerkit and ParMooN on the same mesh and compares the
@@ -66,10 +68,12 @@ be compared vertex by vertex. In 3D ParMooN's `Default_UnitCube_Tetra` is not ga
 lumped and consistent mass; stage 2 with and without limiting, relaxations smooth / smooth1 with the
 indicators reflect+lsq, graph, lsq, the consistent-mass correction, the space relaxation, the floor;
 node theta with regularisation for dG(2) and cGP(3) with the hybrid solver; LOW with Galerkin and AFC
-high order; the corner heat kernel with Neumann data; rotating bodies; the flat top). The nodal values
-agree to 1e-9 ... 1.5e-7 (Newton tolerance 1e-10 on the slab residual), except cGP(3) + BJK + hybrid
-(3.4e-6), where both codes leave one step unconverged (the handoff: "cGP(3) improves but is not fully
-robust").
+high order; the corner heat kernel with Neumann data; rotating bodies; the flat top). With the exact
+Jacobian the nodal values agree to <= 3e-15 with identical Newton iteration counts in 26 of the 32
+cases; in the 5 cases with the consistent-mass correction the Newton paths differ (see below) and the
+values agree to 1e-11 ... 1.3e-7 (the largest where one step stops at a residual of 4e-9 > 1e-10);
+cGP(3) + BJK + hybrid solver: 1.4e-6, both codes leave one step unconverged (the handoff: "cGP(3)
+improves but is not fully robust").
 
 The L2 errors of the handoff's Table 11.1 (Gaussian, eps = 1e-4, dG(1), tau = h/2) are reproduced to the
 three printed digits for h = 1/16, 1/32, 1/64 by all ten configurations (Galerkin M_C and M_L, BJK S1,
@@ -77,12 +81,19 @@ SMUAS S1, BJK S2 + M_C, BJK / MC / Kuzmin / SMUAS S2-MR, LOW).
 
 ## Differences to galerkit
 
-- **Jacobian.** ParMooN uses a coloured finite-difference Jacobian for every option (allowed by the
-  handoff, §4.3); galerkit uses the exact generalised Jacobian. The results are the same (above), but
-  Newton needs about 30 % more iterations, and for MC, Kuzmin and SMUAS with S2-MR a few steps do not
-  reach the tolerance 1e-10 within 50 iterations (residuals up to 3e-9), where galerkit converges.
-  The exact Jacobian of galerkit (`afc.py: jacobian`, `afc_spacetime.py: _flux_jac`) is the natural
-  next step.
+- **Jacobian.** Newton uses the exact generalised Jacobian of galerkit (`vtafc_jacobian: exact`,
+  the default; `SpaceTimeAFC_Jacobian.C`): d(K(u)u)/du of the six methods with relaxed bounds, and the
+  slab Jacobians of stage 1 and stage 2 (time fluxes, data fluxes, mass fluxes, pair / node theta,
+  regularisation, patch extrema by level and neighbour). Checked against central differences at
+  random states (`test/spacetime_afc_jacobian_test.c++`, <= 3e-9 relative). With it ParMooN follows
+  galerkit's Newton iterations: identical iteration counts and nodal values to 1e-15 in all cases
+  without the consistent-mass correction. With the consistent-mass correction the mass fluxes of the
+  initial guess (all levels equal) vanish analytically and are +-1e-17 numerically; their sign selects
+  the branch of the kink of P = sum f^+, so ParMooN and galerkit take different (equally valid)
+  generalised Jacobians and Newton paths; the solutions agree to <= 2e-8 where both converge.
+  `vtafc_jacobian: fd` gives the coloured finite-difference Jacobian; it is unreliable where the
+  solution varies by less than the difference step (far field of a Gaussian, ~1e-20) and converges
+  only linearly there. `VTAFC_JACCHECK=1` prints the difference between both per Newton iteration.
 - **BJK at Neumann vertices.** ParMooN always uses galerkit's "hull" rule for gamma_i at vertices on the
   boundary that are not Dirichlet vertices; galerkit's `run()` does not pass these vertices and stops.
 - **Least-squares indicator.** The rank test of the fit uses a Householder QR (|R_kk| <= tol) instead of

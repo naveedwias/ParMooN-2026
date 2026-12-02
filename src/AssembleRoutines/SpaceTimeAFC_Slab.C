@@ -216,7 +216,30 @@ void newton(SlabProblem& p, FDJacobian& jac, std::vector<double>& x, const Newto
     bool accepted = false;
     double rn = res;
     {
-      Csr Jm = jac.compute(p, x, R);
+      Csr Jm;
+      if(!(o.exact_jacobian && p.jacobian(x, Jm)))
+        Jm = jac.compute(p, x, R);
+      else if(std::getenv("VTAFC_JACCHECK"))
+      {
+        // compare the exact with the finite-difference Jacobian (relative to max |J|)
+        Csr Jf = jac.compute(p, x, R);
+        Csr D = add(Jm, 1.0, Jf, -1.0);
+        double dmax = 0.0, jmax = 0.0;
+        int imax = 0, kmax = 0;
+        for(int r = 0; r < D.nrows; ++r)
+          for(int k = D.ptr[r]; k < D.ptr[r + 1]; ++k)
+            if(std::abs(D.val[k]) > dmax)
+            {
+              dmax = std::abs(D.val[k]);
+              imax = r;
+              kmax = D.col[k];
+            }
+        for(double v : Jm.val)
+          jmax = std::max(jmax, std::abs(v));
+        Output::print("    Jacobian check: max |J_exact - J_fd| / max |J| = ", dmax / jmax,
+                      "  at (", imax, ", ", kmax, "): exact ", Jm.get(imax, kmax), ", fd ",
+                      Jf.get(imax, kmax));
+      }
       SparseLU lu(Jm);
       std::vector<double> mR(R.size());
       for(size_t k = 0; k < R.size(); ++k)
@@ -645,7 +668,7 @@ std::vector<std::vector<double>> SpaceTimeSlab::levels(const std::vector<double>
 }
 
 void SpaceTimeSlab::limited_sum(const std::vector<std::vector<double>>& U,
-                                std::vector<std::vector<double>>& S) const
+                                std::vector<std::vector<double>>& S, LimiterState* st) const
 {
   const EdgeGraph& g = op.graph();
   int nE = g.nE;
@@ -684,6 +707,8 @@ void SpaceTimeSlab::limited_sum(const std::vector<std::vector<double>>& U,
     }
   }
   S.assign(q, std::vector<double>(N, 0.0));
+  if(st)
+    st->mf = mf;
   if(opt.low)
     return;
   std::vector<std::vector<double>> Rp(q, std::vector<double>(N, 1.0)),
@@ -725,6 +750,17 @@ void SpaceTimeSlab::limited_sum(const std::vector<std::vector<double>>& U,
           Pm[i - 1][J[e]] += std::min(-f, 0.0);
         }
     }
+    if(st)
+    {
+      st->Pp = Pp;
+      st->Pm = Pm;
+      st->Qp.assign(q, std::vector<double>(N, 0.0));
+      st->Qm.assign(q, std::vector<double>(N, 0.0));
+      st->rmax.assign(q, std::vector<double>(N));
+      st->rmin.assign(q, std::vector<double>(N));
+      st->umax.assign(q, std::vector<double>(N));
+      st->umin.assign(q, std::vector<double>(N));
+    }
     // patch extrema
     std::vector<double> lmax(N, -inf), lmin(N, inf);
     for(int j = 1; j <= q; ++j)
@@ -747,6 +783,11 @@ void SpaceTimeSlab::limited_sum(const std::vector<std::vector<double>>& U,
       {
         double umax = std::max(std::max(mx[a], lmax[a]), data_max[a]);
         double umin = std::min(std::min(mn[a], lmin[a]), data_min[a]);
+        if(st)
+        {
+          st->rmax[i - 1][a] = umax;
+          st->rmin[i - 1][a] = umin;
+        }
         if(!rho.empty())
         {
           umax = std::min(umax + rho[a], G_hi);
@@ -754,6 +795,13 @@ void SpaceTimeSlab::limited_sum(const std::vector<std::vector<double>>& U,
         }
         double Qp = qw[i - 1][a] * (U[i][a] - umax);
         double Qm = qw[i - 1][a] * (U[i][a] - umin);
+        if(st)
+        {
+          st->umax[i - 1][a] = umax;
+          st->umin[i - 1][a] = umin;
+          st->Qp[i - 1][a] = Qp;
+          st->Qm[i - 1][a] = Qm;
+        }
         if(!op.isfree()[a])
           continue;   // R = 1
         if(opt.reg > 0.0)
@@ -771,12 +819,31 @@ void SpaceTimeSlab::limited_sum(const std::vector<std::vector<double>>& U,
   }
   const bool node = opt.node_theta && opt.limit_time;
   std::vector<double> tn;
+  std::vector<int> kn;
   if(node)
   {
+    // theta_a = min over the levels and signs; kn = the key 2 ((i-1) N + a) + sign attaining it
+    // (first in the order level, sign, as numpy's argmin in galerkit)
     tn.assign(N, inf);
-    for(int i = 0; i < q; ++i)
-      for(int a = 0; a < N; ++a)
-        tn[a] = std::min(tn[a], std::min(Rp[i][a], Rm[i][a]));
+    kn.assign(N, -1);
+    for(int a = 0; a < N; ++a)
+      for(int i = 0; i < q; ++i)
+        for(int sg = 0; sg < 2; ++sg)
+        {
+          double r = sg == 0 ? Rp[i][a] : Rm[i][a];
+          if(r < tn[a])
+          {
+            tn[a] = r;
+            kn[a] = 2 * (i * N + a) + sg;
+          }
+        }
+  }
+  if(st)
+  {
+    st->Rp = Rp;
+    st->Rm = Rm;
+    st->tn = tn;
+    st->kn = kn;
   }
   for(int i = 1; i <= q; ++i)
   {
