@@ -350,7 +350,7 @@ void TimeConvectionDiffusion_VariationalAFC<d>::solve()
 
 /* ************************************************************************* */
 template <int d>
-void TimeConvectionDiffusion_VariationalAFC<d>::output()
+std::array<double, 4> TimeConvectionDiffusion_VariationalAFC<d>::errors() const
 {
   TDatabase::TimeDB->CURRENTTIME = t_end;
   std::vector<double> uh(u);
@@ -371,7 +371,6 @@ void TimeConvectionDiffusion_VariationalAFC<d>::output()
               example.get_coeffs(), &aux, 1, &sp, err.data(), false,
               [](const TBaseCell*, int) { return false; }, db);
 #endif
-  // max error at the vertices and the AFC norm (eps |e|_1^2 + d_h(u_h; e, e))^(1/2), e = I_h u - u_h
   double emax = 0.0;
   std::vector<double> z(mesh.N);
   for(int i = 0; i < mesh.N; ++i)
@@ -386,13 +385,21 @@ void TimeConvectionDiffusion_VariationalAFC<d>::output()
     emax = std::max(emax, std::abs(z[i]));
   }
   double dh = op->bh(u.data(), z.data());
+  return {err[0], err[1], emax, std::sqrt(std::max(dh, 0.0))};
+}
+
+/* ************************************************************************* */
+template <int d>
+void TimeConvectionDiffusion_VariationalAFC<d>::output()
+{
+  std::array<double, 4> e = errors();
   double mn = *std::min_element(u.begin(), u.end());
   double mx = *std::max_element(u.begin(), u.end());
   Output::print(std::setprecision(10), "VariationalAFC result at t = ", t_end);
-  Output::print(std::setprecision(10), "  L2      : ", err[0]);
-  Output::print(std::setprecision(10), "  H1-semi : ", err[1]);
-  Output::print(std::setprecision(10), "  max(vtx): ", emax);
-  Output::print(std::setprecision(10), "  d_h     : ", std::sqrt(std::max(dh, 0.0)));
+  Output::print(std::setprecision(10), "  L2      : ", e[0]);
+  Output::print(std::setprecision(10), "  H1-semi : ", e[1]);
+  Output::print(std::setprecision(10), "  max(vtx): ", e[2]);
+  Output::print(std::setprecision(10), "  d_h     : ", e[3]);
   Output::print(std::setprecision(10), "  min u   : ", mn, "   max u: ", mx);
   Output::print(std::setprecision(6), "  bounds [", res.lo, ", ", res.hi,
                 "]  overshoot ", res.max_overshoot, "  undershoot ", res.max_undershoot,

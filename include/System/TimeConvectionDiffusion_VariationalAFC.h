@@ -25,6 +25,7 @@
 #include "FEFunction3D.h"
 #endif
 
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
@@ -49,6 +50,9 @@ class TimeConvectionDiffusion_VariationalAFC
     void solve();
     /// errors at the final time (L2, H1-semi, max at the vertices, AFC norm) and statistics
     void output();
+    /// errors at the final time: L2, H1-semi, max at the vertices, d_h(u_h; e, e)^(1/2) with
+    /// e = I_h u - u_h
+    std::array<double, 4> errors() const;
 
     const SpaceTimeAFC::RunResult& result() const { return res; }
     const std::vector<double>& solution() const { return u; }
