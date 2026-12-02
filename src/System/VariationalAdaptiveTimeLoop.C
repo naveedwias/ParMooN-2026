@@ -101,7 +101,10 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n
   if(initial)
     new_system->initialize(t);   // project u_0 again on the new mesh
   else
+  {
+    new_system->copy_from(*system);
     new_system->apply_state(state, t);
+  }
   system = std::move(new_system);
   Output::print<2>("adaptive: ", n_marked, " marked, ", n_deref, " parents derefined, ",
                    system->get_collection()->GetN_Cells(), " cells");
@@ -179,6 +182,7 @@ void VariationalAdaptiveTimeLoop::run()
     if(adaptive_mesh)
       adapt_mesh(false, nm, nc);
   }
+  system->print_statistics();
   Output::print("VariationalAdaptiveTimeLoop: ", n_accepted, " accepted and ", n_rejected,
                 " rejected steps, ", system->get_collection()->GetN_Cells(), " cells at the end");
 }

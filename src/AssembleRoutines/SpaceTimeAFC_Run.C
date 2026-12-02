@@ -43,65 +43,76 @@ Runner::Runner(AlgebraicStabilisation& op_, const P1Mesh& mesh_, const Csr& Mc_,
       }
 }
 
-RunResult Runner::run(std::vector<double> u, double dt, double T)
+void Runner::set_bounds(double lo, double hi, double G_lo, double G_hi)
 {
-  using clock = std::chrono::steady_clock;
-  RunResult res;
+  lo_ = lo;
+  hi_ = hi;
+  G_lo_ = G_lo;
+  G_hi_ = G_hi;
+  bounds_set_ = true;
+}
+
+void Runner::begin(const std::vector<double>& u)
+{
   int N = op.N(), q = sch.q();
-  FreeIndex fi(op.isfree());
-  int nf = fi.nf();
-  // bounds of the statistics and the global bounds G
-  std::vector<double> gD(N, 0.0);
-  dirichlet(0.0, gD);
-  double lo = opt.lo, hi = opt.hi;
-  if(!opt.bounds_given)
+  fi_.reset(new FreeIndex(op.isfree()));
+  FreeIndex& fi = *fi_;
+  if(!bounds_set_)
   {
-    lo = *std::min_element(u.begin(), u.end());
-    hi = *std::max_element(u.begin(), u.end());
-    for(int a = 0; a < N; ++a)
-      if(fi.pos[a] < 0)
-      {
-        lo = std::min(lo, gD[a]);
-        hi = std::max(hi, gD[a]);
-      }
+    // bounds of the statistics and the global bounds G
+    std::vector<double> gD(N, 0.0);
+    dirichlet(0.0, gD);
+    double lo = opt.lo, hi = opt.hi;
+    if(!opt.bounds_given)
+    {
+      lo = *std::min_element(u.begin(), u.end());
+      hi = *std::max_element(u.begin(), u.end());
+      for(int a = 0; a < N; ++a)
+        if(fi.pos[a] < 0)
+        {
+          lo = std::min(lo, gD[a]);
+          hi = std::max(hi, gD[a]);
+        }
+    }
+    double G_lo = -inf, G_hi = inf;
+    if(opt.bounds_given || f_zero)
+    {
+      G_lo = lo;
+      G_hi = hi;
+    }
+
+    lo_ = lo;
+    hi_ = hi;
+    G_lo_ = G_lo;
+    G_hi_ = G_hi;
+    bounds_set_ = true;
   }
-  res.lo = lo;
-  res.hi = hi;
-  double G_lo = -inf, G_hi = inf;
-  if(opt.bounds_given || f_zero)
-  {
-    G_lo = lo;
-    G_hi = hi;
-  }
-  bool space = opt.limiting == "space", st = opt.limiting == "spacetime",
-       low = opt.limiting == "low";
+  bool space = opt.limiting == "space", low = opt.limiting == "low";
   bool high_afc = opt.high == "afc";
-  const Csr* Mc_ptr = opt.mass == "consistent" ? &Mc : nullptr;
-  // relaxations
-  std::unique_ptr<SmoothnessRelaxation> trel, srel;
   if(!opt.relax.kind.empty() && !space)
-    trel.reset(new SmoothnessRelaxation(op, mesh, opt.relax));
+    trel_.reset(new SmoothnessRelaxation(op, mesh, opt.relax));
   if(!opt.relax_space.empty() && (!low || high_afc))
   {
     RelaxationOptions ro = opt.relax;
     ro.kind = opt.relax_space;
-    srel.reset(new SmoothnessRelaxation(op, mesh, ro));
+    srel_.reset(new SmoothnessRelaxation(op, mesh, ro));
   }
-  FDJacobian jac(op.graph(), fi.idx, q);
-  res.jacobian_colours = jac.colours();
-  std::map<long long, std::shared_ptr<SparseLU>> lowlu;
-  std::map<long long, std::shared_ptr<SlabPair>> pairs;
-  std::vector<std::vector<double>> history(1, u);
-  int nsteps = (int)std::ceil(T / dt - 1e-12);
-  double t = 0.0;
-  if(callback)
-    callback(0, 0.0, u);
-  long n_lim = 0, n_tot = 0;
-  auto t0 = clock::now();
-  for(int n = 1; n <= nsteps; ++n)
-  {
-    double h = std::min(dt, T - t);
-    long long key = std::llround(h / dt * 1e12);
+  jac_.reset(new FDJacobian(op.graph(), fi.idx, q));
+}
+
+std::vector<std::vector<double>> Runner::step(double t, double h, const std::vector<double>& u,
+                                              const std::vector<std::vector<double>>& history,
+                                              RunResult& res, int n)
+{
+  if(!fi_)
+    begin(u);
+  int N = op.N(), q = sch.q();
+  int nf = fi_->nf();
+  bool space = opt.limiting == "space", st = opt.limiting == "spacetime",
+       low = opt.limiting == "low";
+  bool high_afc = opt.high == "afc";
+  const Csr* Mc_ptr = opt.mass == "consistent" ? &Mc : nullptr;
+  long long key = std::llround(h * 1e14);
     SlabData data;
     data.tau = h;
     data.U0 = u;
@@ -114,20 +125,20 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
       if(j >= 1)
         dirichlet(tj, data.Ub[j - 1]);
     }
-    if(srel)
-      op.set_relaxation(srel->rho(history), G_lo, G_hi);
+    if(srel_)
+      op.set_relaxation(srel_->rho(history), G_lo_, G_hi_);
     std::vector<double> x(q * nf);
     for(int j = 0; j < q; ++j)
       for(int p = 0; p < nf; ++p)
-        x[j * nf + p] = u[fi.idx[p]];
+        x[j * nf + p] = u[fi_->idx[p]];
     std::vector<std::vector<double>> U;
     NewtonStats ns;
     bool solved_nonlinear = false;
     if(space || (low && high_afc))
     {
       const Csr* M1 = opt.mass == "consistent" ? &Mc : nullptr;
-      Stage1Slab slab(op, sch, fi, M1, m, data);
-      newton(slab, jac, x, opt.newton, ns);
+      Stage1Slab slab(op, sch, *fi_, M1, m, data);
+      newton(slab, *jac_, x, opt.newton, ns);
       U = slab.levels(x);
       solved_nonlinear = true;
     }
@@ -139,22 +150,22 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
       so.node_theta = opt.time_theta == "node";
       so.reg = opt.reg;
       so.consistent_mass = opt.mass == "consistent";
-      SpaceTimeSlab slab(op, sch, fi, m, Mc_ptr, data, so);
-      if(trel)
-        slab.set_relaxation(trel->rho(history), G_lo, G_hi);
+      SpaceTimeSlab slab(op, sch, *fi_, m, Mc_ptr, data, so);
+      if(trel_)
+        slab.set_relaxation(trel_->rho(history), G_lo_, G_hi_);
       if(opt.newton.solver == "newton")
-        newton(slab, jac, x, opt.newton, ns);
+        newton(slab, *jac_, x, opt.newton, ns);
       else
       {
         NewtonOptions o1 = opt.newton;
         o1.maxiter = std::min(opt.newton.stall, opt.newton.maxiter);
-        newton(slab, jac, x, o1, ns);
+        newton(slab, *jac_, x, o1, ns);
         if(ns.residual > opt.newton.tol)
         {
-          if(!lowlu.count(key))
-            lowlu[key] = std::make_shared<SparseLU>(slab.low_order_matrix());
-          anderson(slab, *lowlu[key], x, opt.newton, ns);
-          newton(slab, jac, x, opt.newton, ns);
+          if(!lowlu_.count(key))
+            lowlu_[key] = std::make_shared<SparseLU>(slab.low_order_matrix());
+          anderson(slab, *lowlu_[key], x, opt.newton, ns);
+          newton(slab, *jac_, x, opt.newton, ns);
         }
       }
       U = slab.levels(x);
@@ -162,10 +173,10 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
     }
     if(low)
     {
-      if(!pairs.count(key))
-        pairs[key] = std::make_shared<SlabPair>(op, sch, fi, m, Mc_ptr, h);
+      if(!pairs_.count(key))
+        pairs_[key] = std::make_shared<SlabPair>(op, sch, *fi_, m, Mc_ptr, h);
       std::vector<std::vector<double>> UH, UL;
-      pairs[key]->solve(data, UH, UL);
+      pairs_[key]->solve(data, UH, UL);
       if(high_afc)
         UH = U;
       double lmax = -inf, lmin = inf;
@@ -176,7 +187,7 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
           lmin = std::min(lmin, UL[j][a]);
         }
       res.low_order_violation = std::max(res.low_order_violation,
-                                         std::max(lmax - hi, lo - lmin));
+                                         std::max(lmax - hi_, lo_ - lmin));
       if(opt.limit)
       {
         bool cgp = false;
@@ -185,18 +196,18 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
         std::vector<std::vector<double>> umax, umin;
         local_bounds(op.graph(), UL, cgp, umax, umin);
         std::vector<double> rho;
-        if(trel)
-          rho = trel->rho(history);
+        if(trel_)
+          rho = trel_->rho(history);
         U.assign(q + 1, std::vector<double>(N));
         U[0] = u;
         for(int i = 1; i <= q; ++i)
           for(int a = 0; a < N; ++a)
           {
             double mx = umax[i - 1][a], mn = umin[i - 1][a];
-            if(trel)
+            if(trel_)
             {
-              mx = std::min(mx + rho[a], G_hi);
-              mn = std::max(mn - rho[a], G_lo);
+              mx = std::min(mx + rho[a], G_hi_);
+              mn = std::max(mn - rho[a], G_lo_);
             }
             double v = std::min(std::max(UH[i][a], mn), mx);
             U[i][a] = v;
@@ -204,8 +215,8 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
             double th = std::abs(dH) > 1e-300 ? (v - UL[i][a]) / dH : 1.0;
             th = std::max(0.0, std::min(1.0, th));
             res.theta_min = std::min(res.theta_min, th);
-            n_lim += th < 1 - 1e-12;
-            n_tot++;
+            n_lim_ += th < 1 - 1e-12;
+            n_tot_++;
           }
       }
       else
@@ -222,6 +233,29 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
       if(ns.residual > opt.newton.tol)
         res.not_converged.push_back(n);
     }
+  return U;
+}
+
+RunResult Runner::run(std::vector<double> u, double dt, double T)
+{
+  using clock = std::chrono::steady_clock;
+  RunResult res;
+  int N = op.N(), q = sch.q();
+  begin(u);
+  res.lo = lo_;
+  res.hi = hi_;
+  res.jacobian_colours = jac_->colours();
+  const double lo = lo_, hi = hi_;
+  std::vector<std::vector<double>> history(1, u);
+  int nsteps = (int)std::ceil(T / dt - 1e-12);
+  double t = 0.0;
+  if(callback)
+    callback(0, 0.0, u);
+  auto t0 = clock::now();
+  for(int n = 1; n <= nsteps; ++n)
+  {
+    double h = std::min(dt, T - t);
+    std::vector<std::vector<double>> U = step(t, h, u, history, res, n);
     double umin_ = inf, umax_ = -inf;
     for(int j = 1; j <= q; ++j)
       for(int a = 0; a < N; ++a)
@@ -247,7 +281,7 @@ RunResult Runner::run(std::vector<double> u, double dt, double T)
   res.u = u;
   res.t = t;
   res.steps = nsteps;
-  res.limited_fraction = n_tot ? double(n_lim) / n_tot : 0.0;
+  res.limited_fraction = n_tot_ ? double(n_lim_) / n_tot_ : 0.0;
   return res;
 }
 } // namespace SpaceTimeAFC

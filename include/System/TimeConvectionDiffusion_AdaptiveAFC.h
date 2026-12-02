@@ -1,0 +1,75 @@
+// =============================================================================
+// Algebraic stabilisation with cGP(k) / dG(k) in time (SpaceTimeAFC, e.g. AFC
+// S2-MR: space-time limiting, relaxed bounds, consistent-mass correction) on the
+// current adaptive mesh, for VariationalAdaptiveTimeLoop (2D, P1).
+//
+//   - the slab is solved by SpaceTimeAFC::Runner::step with the options vtafc_*
+//     of TimeConvectionDiffusion_VariationalAFC (all six spatial methods, stage 1,
+//     stage 2, low); the global bounds G and the bounds of the statistics are those
+//     of the initial data (or vtafc_bound_lo / hi) and are kept on every mesh;
+//   - the history [u_n, u_{n-1}, u_{n-2}] of the smoothness relaxation is
+//     transferred with the solution after a mesh change (interpolation);
+//   - time indicator as for SUPG (post-processing of Ahmed & Matthies applied to
+//     the discrete solution): dG: the jump, a = (U^0 - u_h(t^+)) / (tau/2 zhat(-1));
+//     cGP: the residual at the end of the slab, a = M_C^{-1} (F - K(U^q) U^q -
+//     M_C u_h'); eta_t = tau/2 ||a|| rms(zhat). For a limited solution this is an
+//     indicator (no theory);
+//   - spatial indicator: the John-Novo residual estimator (CDErrorEstimator
+//     type 5) with the time derivative u_h'(t) of the last slab (before the first
+//     slab: d = M_L^{-1} (F - K(u) u)). For AFC this is a heuristic refinement
+//     indicator, the same one as for SUPG, so that both refine by the same
+//     criterion.
+// =============================================================================
+#ifndef TIMECONVECTIONDIFFUSION_ADAPTIVEAFC_H
+#define TIMECONVECTIONDIFFUSION_ADAPTIVEAFC_H
+
+#include "AdaptiveVariationalSystem.h"
+#include "Domain.h"
+#include "Example_CD2D.h"
+#include "Example_TimeCD2D.h"
+#include "ParameterDatabase.h"
+#include "SpaceTimeAFC.h"
+#include "TimeConvectionDiffusion_VariationalAFC.h"
+
+#include <memory>
+#include <vector>
+
+class TimeConvectionDiffusion_AdaptiveAFC : public AdaptiveVariationalSystem
+{
+  public:
+    TimeConvectionDiffusion_AdaptiveAFC(const TDomain& domain, const ParameterDatabase& db,
+                                        const Example_TimeCD2D& example);
+    void initialize(double t) override;
+    void solve_slab(double t, double tau) override;
+    double time_indicator() const override { return eta_t; }
+    void accept() override;
+    void estimate(ErrorEstimator<2>& estimator) override;
+    const TCollection* get_collection() const override;
+    int get_n_dofs() const override { return N; }
+    double get_time() const override { return t; }
+    std::vector<SolutionTransfer::Snapshot> record_state() const override;
+    void apply_state(const std::vector<SolutionTransfer::Snapshot>& maps, double t) override;
+    void copy_from(const AdaptiveVariationalSystem& old) override;
+    std::array<double, 6> errors() const override;
+    void write_nodal(const std::string& file) const override;
+    void print_statistics() const override;
+    const SpaceTimeAFC::RunResult& statistics() const { return res; }
+
+  private:
+    const Example_TimeCD2D& example;
+    Example_CD2D steady_example;
+    std::unique_ptr<TimeConvectionDiffusion_VariationalAFC<2>> afc;
+    std::unique_ptr<SpaceTimeAFC::Runner> runner;
+    int N;
+    std::vector<double> u, m;                       ///< solution, lumped mass
+    std::vector<std::vector<double>> history;       ///< [u_n, u_{n-1}, u_{n-2}]
+    std::vector<std::vector<double>> U;             ///< levels of the last slab
+    double t = 0.0, tau_last = 0.0, eta_t = 0.0;
+    bool have_slab = false;
+    SpaceTimeAFC::RunResult res;                    ///< statistics over all meshes
+    int n_steps = 0;
+    std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
+    double l2_norm(const std::vector<double>& v) const;
+};
+
+#endif // TIMECONVECTIONDIFFUSION_ADAPTIVEAFC_H

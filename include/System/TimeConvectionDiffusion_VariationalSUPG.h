@@ -31,6 +31,7 @@
 #ifndef TIMECONVECTIONDIFFUSION_VARIATIONALSUPG_H
 #define TIMECONVECTIONDIFFUSION_VARIATIONALSUPG_H
 
+#include "AdaptiveVariationalSystem.h"
 #include "Domain.h"
 #include "ErrorEstimator.h"
 #include "Example_CD2D.h"
@@ -47,7 +48,7 @@
 #include <string>
 #include <vector>
 
-class TimeConvectionDiffusion_VariationalSUPG
+class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
 {
   public:
     static ParameterDatabase default_database();
@@ -56,30 +57,30 @@ class TimeConvectionDiffusion_VariationalSUPG
                                             const Example_TimeCD2D& example,
                                             const VariationalTimeScheme& scheme);
     /// interpolated initial condition, Dirichlet values g(t)
-    void initialize(double t);
+    void initialize(double t) override;
     /// solve the slab (t, t + tau] from the current solution (not accepted yet)
-    void solve_slab(double t, double tau);
+    void solve_slab(double t, double tau) override;
     /// the time indicator eta_t of the last slab
-    double time_indicator() const { return eta_t; }
+    double time_indicator() const override { return eta_t; }
     /// accept the last slab: u = U^q, time t + tau
-    void accept();
+    void accept() override;
     /// d = M_s^{-1} (F_s - A_s u) at the current time (Dirichlet rows: g'(t))
     void compute_time_derivative();
     /// John-Novo estimator with u_h and d (calls compute_time_derivative)
-    void estimate(ErrorEstimator<2>& estimator);
+    void estimate(ErrorEstimator<2>& estimator) override;
 
-    const TCollection* get_collection() const;
-    int get_n_dofs() const { return N; }
-    double get_time() const { return t; }
-    std::vector<SolutionTransfer::Snapshot> record_state() const;
+    const TCollection* get_collection() const override;
+    int get_n_dofs() const override { return N; }
+    double get_time() const override { return t; }
+    std::vector<SolutionTransfer::Snapshot> record_state() const override;
     /// u from the old mesh, Dirichlet values re-imposed
-    void apply_state(const std::vector<SolutionTransfer::Snapshot>& maps, double time);
+    void apply_state(const std::vector<SolutionTransfer::Snapshot>& maps, double time) override;
 
     /// errors at the current time: L2, H1-semi, SUPG norm (quadrature of ParMooN);
     /// min, max of u_h and the integral of u_h (P1: exact)
-    std::array<double, 6> errors() const;
+    std::array<double, 6> errors() const override;
     /// x y u m per vertex (P1; m = lumped mass weight, area of the patch / 3)
-    void write_nodal(const std::string& file) const;
+    void write_nodal(const std::string& file) const override;
     const TFEFunction2D& get_function() const { return *u_fct; }
 
   private:

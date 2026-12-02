@@ -114,7 +114,23 @@ TimeConvectionDiffusion_VariationalAFC<d>::TimeConvectionDiffusion_VariationalAF
   db.merge(LocalAssembling<d>::default_local_assembling_database(), true);
   db.merge(TimeDiscretization::default_TimeDiscretization_database(), true);
   db.merge(param_db, false);
-  const TCollection* coll = domain.get_grid_collections().front();
+  init(domain.get_grid_collections().front());
+}
+
+template <int d>
+TimeConvectionDiffusion_VariationalAFC<d>::TimeConvectionDiffusion_VariationalAFC(
+  const TCollection* coll, const ParameterDatabase& param_db, const Example_TimeCD& ex)
+ : db(default_database()), example(ex)
+{
+  db.merge(LocalAssembling<d>::default_local_assembling_database(), true);
+  db.merge(TimeDiscretization::default_TimeDiscretization_database(), true);
+  db.merge(param_db, false);
+  init(coll);
+}
+
+template <int d>
+void TimeConvectionDiffusion_VariationalAFC<d>::init(const TCollection* coll)
+{
   space = std::make_shared<FESpace>(coll, "space", example.get_bc(0), 1);
   build_mesh();
   assemble_matrices();
@@ -318,6 +334,35 @@ void TimeConvectionDiffusion_VariationalAFC<d>::read_options()
   opt.newton.anderson_maxiter = (size_t)db["vtafc_anderson_maxiter"];
   opt.newton.anderson_depth = (size_t)db["vtafc_anderson_depth"];
   opt.newton.exact_jacobian = db["vtafc_jacobian"].is("exact");
+}
+
+/* ************************************************************************* */
+template <int d>
+std::unique_ptr<SpaceTimeAFC::Runner> TimeConvectionDiffusion_VariationalAFC<d>::make_runner()
+{
+  std::unique_ptr<SpaceTimeAFC::Runner> run(
+    new SpaceTimeAFC::Runner(*op, mesh, Mc, *scheme, opt));
+  run->load = [this](double t, std::vector<double>& F) { load(t, F); };
+  run->dirichlet = [this](double t, std::vector<double>& g) { dirichlet(t, g); };
+  run->f_zero = db["vtafc_f_zero"];
+  return run;
+}
+
+template <int d>
+std::vector<double> TimeConvectionDiffusion_VariationalAFC<d>::initial_value(double t) const
+{
+  TDatabase::TimeDB->CURRENTTIME = t;
+  std::vector<double> u0(mesh.N, 0.0);
+  {
+    FEFunction f(space, "u0", u0.data());
+    f.Interpolate(example.get_initial_cond(0));
+  }
+  std::vector<double> g;
+  dirichlet(t, g);
+  for(int i = 0; i < mesh.N; ++i)
+    if(!isfree[i])
+      u0[i] = g[i];
+  return u0;
 }
 
 /* ************************************************************************* */

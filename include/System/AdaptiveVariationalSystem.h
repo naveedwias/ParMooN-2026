@@ -1,0 +1,51 @@
+// =============================================================================
+// Interface of a discretisation with cGP(k) / dG(k) in time for the space-time
+// adaptive loop VariationalAdaptiveTimeLoop: a system lives on one mesh (the
+// finest collection of the domain); after a mesh change the loop creates a new
+// system, copies the time-stepping state (copy_from) and transfers the solution
+// (record_state / apply_state). Implementations: TimeConvectionDiffusion_
+// VariationalSUPG (SUPG, linear) and TimeConvectionDiffusion_AdaptiveAFC
+// (algebraic stabilisation, e.g. AFC S2-MR).
+// =============================================================================
+#ifndef ADAPTIVEVARIATIONALSYSTEM_H
+#define ADAPTIVEVARIATIONALSYSTEM_H
+
+#include "ErrorEstimator.h"
+#include "SolutionTransfer.h"
+
+#include <array>
+#include <string>
+#include <vector>
+
+class TCollection;
+
+class AdaptiveVariationalSystem
+{
+  public:
+    virtual ~AdaptiveVariationalSystem() = default;
+    /// interpolated initial condition at time t
+    virtual void initialize(double t) = 0;
+    /// solve the slab (t, t + tau] from the current solution (not accepted yet)
+    virtual void solve_slab(double t, double tau) = 0;
+    /// time indicator of the last slab
+    virtual double time_indicator() const = 0;
+    /// accept the last slab
+    virtual void accept() = 0;
+    /// spatial estimator / indicator at the current time
+    virtual void estimate(ErrorEstimator<2>& estimator) = 0;
+    virtual const TCollection* get_collection() const = 0;
+    virtual int get_n_dofs() const = 0;
+    virtual double get_time() const = 0;
+    virtual std::vector<SolutionTransfer::Snapshot> record_state() const = 0;
+    virtual void apply_state(const std::vector<SolutionTransfer::Snapshot>& maps, double t) = 0;
+    /// copy the time-stepping state (bounds, statistics) of the system on the old mesh
+    virtual void copy_from(const AdaptiveVariationalSystem&) {}
+    /// L2, H1-semi, a third norm (or -1), min, max, integral of u_h at the current time
+    virtual std::array<double, 6> errors() const = 0;
+    /// x y u m per vertex (P1, m the lumped mass weight)
+    virtual void write_nodal(const std::string& file) const = 0;
+    /// final statistics (Newton iterations, bound violations, ...)
+    virtual void print_statistics() const {}
+};
+
+#endif // ADAPTIVEVARIATIONALSYSTEM_H

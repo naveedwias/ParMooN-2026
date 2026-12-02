@@ -25,6 +25,8 @@
  */
 
 #include <functional>
+#include <map>
+#include <memory>
 #include <limits>
 #include <string>
 #include <vector>
@@ -509,6 +511,19 @@ class Runner
     /// callback(step, t, u) at t = 0 and after every step
     std::function<void(int, double, const std::vector<double>&)> callback;
     RunResult run(std::vector<double> u, double dt, double T);
+    /// global bounds G and the bounds of the statistics (default: from the data at begin())
+    void set_bounds(double lo, double hi, double G_lo, double G_hi);
+    double bound_lo() const { return lo_; }
+    double bound_hi() const { return hi_; }
+    double G_lo() const { return G_lo_; }
+    double G_hi() const { return G_hi_; }
+    /// set up bounds, relaxations and the Jacobian colouring (called by run and step)
+    void begin(const std::vector<double>& u0);
+    /// one slab (t, t + h] from u with history [u_n, u_{n-1}, u_{n-2}]: the levels (q + 1) x N;
+    /// statistics are accumulated in res (n: the step number for res.not_converged)
+    std::vector<std::vector<double>> step(double t, double h, const std::vector<double>& u,
+                                          const std::vector<std::vector<double>>& history,
+                                          RunResult& res, int n = 0);
   private:
     AlgebraicStabilisation& op;
     const P1Mesh& mesh;
@@ -516,6 +531,14 @@ class Runner
     const VariationalTimeScheme& sch;
     RunOptions opt;
     std::vector<double> m;
+    std::unique_ptr<FreeIndex> fi_;
+    std::unique_ptr<SmoothnessRelaxation> trel_, srel_;
+    std::unique_ptr<FDJacobian> jac_;
+    std::map<long long, std::shared_ptr<SparseLU>> lowlu_;
+    std::map<long long, std::shared_ptr<SlabPair>> pairs_;
+    double lo_ = 0.0, hi_ = 0.0, G_lo_ = -inf, G_hi_ = inf;
+    bool bounds_set_ = false;
+    long n_lim_ = 0, n_tot_ = 0;
 };
 
 /// the graph-Laplacian matrix of the edge weights w (off-diagonal w_e, row sums zero), N x N

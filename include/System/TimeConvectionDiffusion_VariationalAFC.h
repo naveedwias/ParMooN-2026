@@ -45,6 +45,10 @@ class TimeConvectionDiffusion_VariationalAFC
     TimeConvectionDiffusion_VariationalAFC(const TDomain& domain,
                                            const ParameterDatabase& param_db,
                                            const Example_TimeCD& example);
+    /// on a given mesh (adaptive meshes: the finest collection of the domain)
+    TimeConvectionDiffusion_VariationalAFC(const TCollection* coll,
+                                           const ParameterDatabase& param_db,
+                                           const Example_TimeCD& example);
 
     /// time stepping on [time_start, time_end] with time_step_length
     void solve();
@@ -55,6 +59,21 @@ class TimeConvectionDiffusion_VariationalAFC
     std::array<double, 4> errors() const;
 
     const SpaceTimeAFC::RunResult& result() const { return res; }
+    /// a Runner of this mesh (load and Dirichlet data of the example), for slab-wise stepping
+    std::unique_ptr<SpaceTimeAFC::Runner> make_runner();
+    /// interpolated initial condition at time t (Dirichlet dofs: boundary data)
+    std::vector<double> initial_value(double t) const;
+    /// set the solution and its time (for errors(), output())
+    void set_solution(const std::vector<double>& uh, double t)
+    { u = uh; t_end = t; }
+    std::shared_ptr<const FESpace> get_space() const { return space; }
+    const SpaceTimeAFC::P1Mesh& get_mesh() const { return mesh; }
+    const SpaceTimeAFC::Csr& get_mass() const { return Mc; }
+    SpaceTimeAFC::AlgebraicStabilisation& get_stabilisation() { return *op; }
+    const VariationalTimeScheme& get_scheme() const { return *scheme; }
+    const SpaceTimeAFC::RunOptions& get_options() const { return opt; }
+    void load(double t, std::vector<double>& F) const;
+    void dirichlet(double t, std::vector<double>& g) const;
     const std::vector<double>& solution() const { return u; }
     int n_dof() const { return mesh.N; }
 
@@ -74,9 +93,8 @@ class TimeConvectionDiffusion_VariationalAFC
 
     void build_mesh();
     void assemble_matrices();
-    void load(double t, std::vector<double>& F) const;
-    void dirichlet(double t, std::vector<double>& g) const;
     void read_options();
+    void init(const TCollection* coll);
 };
 
 #endif // __SYSTEM_TIMECONVECTIONDIFFUSION_VARIATIONALAFC_H__

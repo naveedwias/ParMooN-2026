@@ -8,12 +8,18 @@
 // adaptivity), adaptive_* (mesh), tcd_estimator_mu0, vtsupg_nodal_output.
 // With adaptive_mesh: false and vtsupg_adaptive_time: false the program runs
 // SUPG / cGP(k), dG(k) on a fixed mesh with a fixed step.
+// vtadapt_discretisation: afc replaces SUPG by the algebraic stabilisation of
+// SpaceTimeAFC with the options vtafc_* (e.g. AFC S2-MR: vtafc_limiting
+// spacetime, vtafc_relax smooth1, vtafc_gamma_t 4, vtafc_mass consistent,
+// vtafc_relax_space smooth), see TimeConvectionDiffusion_AdaptiveAFC.h; the time
+// scheme is then vtafc_scheme.
 // =============================================================================
 #include "CDErrorEstimator.h"
 #include "Database.h"
 #include "Domain.h"
 #include "MooNMD_Io.h"
 #include "ParMooN.h"
+#include "TimeConvectionDiffusion_AdaptiveAFC.h"
 #include "TimeConvectionDiffusion_VariationalSUPG.h"
 #include "VariationalAdaptiveTimeLoop.h"
 
@@ -26,7 +32,11 @@ int main(int argc, char* argv[])
   defaults.add("tcd_estimator_mu0", 0., "lower bound mu_0 of c - div(b)/2 in the estimator",
                0., 1.e10);
   defaults.add("vtsupg_nodal_output", "", "file for x y u m at the final time (P1)");
+  defaults.add("vtadapt_discretisation", "supg",
+               "discretisation in space: supg, or afc (SpaceTimeAFC with the vtafc_* options)",
+               {"supg", "afc"});
   defaults.merge(TimeConvectionDiffusion_VariationalSUPG::default_database(), true);
+  defaults.merge(TimeConvectionDiffusion_VariationalAFC<2>::default_database(), true);
   defaults.merge(VariationalAdaptiveTimeLoop::default_database(), true);
   defaults.merge(ErrorEstimator<2>::default_error_estimator_database(), true);
   auto parmoon_db = parmoon::parmoon_initialize(argc, argv);
@@ -38,23 +48,32 @@ int main(int argc, char* argv[])
   TDomain domain(parmoon_db);
   domain.refine_and_get_hierarchy_of_collections(parmoon_db);
   Example_TimeCD2D example(parmoon_db);
-  VariationalTimeScheme scheme(parmoon_db["vtsupg_scheme"].get<std::string>());
+  const bool use_afc = parmoon_db["vtadapt_discretisation"].is("afc");
+  VariationalTimeScheme scheme(
+    parmoon_db[use_afc ? "vtafc_scheme" : "vtsupg_scheme"].get<std::string>());
   CDErrorEstimator<2> estimator(parmoon_db);
   auto t0 = std::chrono::steady_clock::now();
   VariationalAdaptiveTimeLoop loop(
     domain, parmoon_db, estimator,
-    [&]() { return std::unique_ptr<TimeConvectionDiffusion_VariationalSUPG>(
-              new TimeConvectionDiffusion_VariationalSUPG(domain, parmoon_db, example, scheme)); },
+    [&]() -> std::unique_ptr<AdaptiveVariationalSystem>
+    {
+      if(use_afc)
+        return std::unique_ptr<AdaptiveVariationalSystem>(
+          new TimeConvectionDiffusion_AdaptiveAFC(domain, parmoon_db, example));
+      return std::unique_ptr<AdaptiveVariationalSystem>(
+        new TimeConvectionDiffusion_VariationalSUPG(domain, parmoon_db, example, scheme));
+    },
     scheme);
   loop.run();
   double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   auto& sys = loop.get_system();
   auto e = sys.errors();
-  Output::print(std::setprecision(10), "VariationalSUPG result at t = ", sys.get_time(),
+  Output::print(std::setprecision(10), use_afc ? "VariationalAFC (adaptive) result at t = "
+                                               : "VariationalSUPG result at t = ", sys.get_time(),
                 " (", scheme.name(), ")");
   Output::print(std::setprecision(10), "  L2      : ", e[0]);
   Output::print(std::setprecision(10), "  H1-semi : ", e[1]);
-  Output::print(std::setprecision(10), "  SUPG    : ", e[2]);
+  Output::print(std::setprecision(10), use_afc ? "  d_h     : " : "  SUPG    : ", e[2]);
   Output::print(std::setprecision(10), "  min u   : ", e[3], "   max u: ", e[4],
                 "   integral: ", e[5]);
   Output::print("  steps ", loop.accepted(), " accepted, ", loop.rejected(), " rejected; cells ",

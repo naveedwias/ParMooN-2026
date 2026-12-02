@@ -1,6 +1,6 @@
 // =============================================================================
-// Space-time adaptive loop for SUPG with cGP(k) / dG(k) in time
-// (TimeConvectionDiffusion_VariationalSUPG):
+// Space-time adaptive loop for discretisations with cGP(k) / dG(k) in time
+// (AdaptiveVariationalSystem: SUPG or algebraic stabilisation):
 //
 //   (1) solve the slab (t, t + tau] on the current mesh;
 //   (2) time: eta_t (post-processing indicator) > TOLT: reject, repeat with
@@ -21,7 +21,7 @@
 #include "Domain.h"
 #include "ErrorEstimator.h"
 #include "ParameterDatabase.h"
-#include "TimeConvectionDiffusion_VariationalSUPG.h"
+#include "AdaptiveVariationalSystem.h"
 #include "VariationalTimeScheme.h"
 
 #include <fstream>
@@ -34,12 +34,12 @@ class VariationalAdaptiveTimeLoop
 {
   public:
     static ParameterDatabase default_database();
-    typedef std::function<std::unique_ptr<TimeConvectionDiffusion_VariationalSUPG>()> Factory;
+    typedef std::function<std::unique_ptr<AdaptiveVariationalSystem>()> Factory;
     VariationalAdaptiveTimeLoop(TDomain& domain, const ParameterDatabase& db,
                                 ErrorEstimator<2>& estimator, Factory factory,
                                 const VariationalTimeScheme& scheme);
     void run();
-    TimeConvectionDiffusion_VariationalSUPG& get_system() { return *system; }
+    AdaptiveVariationalSystem& get_system() { return *system; }
     const std::string get_table() const { return table.str(); }
     int accepted() const { return n_accepted; }
     int rejected() const { return n_rejected; }
@@ -51,7 +51,7 @@ class VariationalAdaptiveTimeLoop
     ErrorEstimator<2>& estimator;
     Factory factory;
     const VariationalTimeScheme& sch;
-    std::unique_ptr<TimeConvectionDiffusion_VariationalSUPG> system;
+    std::unique_ptr<AdaptiveVariationalSystem> system;
     std::ostringstream table;
     std::ofstream table_file;
     bool adaptive_mesh, adaptive_time, coarsening;

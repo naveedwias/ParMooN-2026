@@ -108,7 +108,7 @@ Csr AlgebraicStabilisation::jacobian_Ku(const double* u) const
     {
       int e = de % nE;
       bool first = de < nE;
-      int s = first ? I[e] : J[e], l = first ? J[e] : I[e];
+      int s = first ? I[e] : J[e];
       double fd = first ? f[e] : -f[e];
       bool inP = (m == Method::BJK) ? true : (first ? own[e] : !own[e]);
       if(inP && fd > 0)
