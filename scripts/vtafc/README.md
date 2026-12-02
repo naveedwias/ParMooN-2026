@@ -105,3 +105,32 @@ SMUAS S1, BJK S2 + M_C, BJK / MC / Kuzmin / SMUAS S2-MR, LOW).
 - **Not ported:** the jump-detector gate (`gate="jump"`, a galerkit commit after the handoff), Kuzmin
   variants (`kuzmin_p`, `r_mu`, `dmp_fix`), F-BBK / S-BBK, SMUAS weights (68), `muas_nodes`, the
   post-processing of Ahmed & Matthies §5, MPI, time-dependent coefficients (as in galerkit).
+
+## SUPG with cGP(k) / dG(k), adaptive in space and time (branch supg-variational-adaptive)
+
+Program `tcd2d_vtsupg` (`2DPrograms/TCD2D_VariationalSUPG_Adaptive.C`, input file
+`data/input_files/tcd2d_variational_supg_adaptive.dat`): SUPG in space (as `TimeConvectionDiffusionTR`),
+cGP(k) / dG(k) in time (one linear block system per slab), `TimeConvectionDiffusion_VariationalSUPG` and
+`VariationalAdaptiveTimeLoop`.
+
+- Time: indicator from the post-processing of Ahmed & Matthies (Sect. 5), eta_t = tau/2 ||a|| rms(zhat)
+  (cGP: residual at the end of the slab, dG: jump); accept if eta_t <= `vtsupg_tolt`, new step
+  tau (0.9 TOLT / eta_t)^(1/(k+1)) within [0.2, 2] tau and [`vtsupg_tau_min`, `vtsupg_tau_max`].
+  Checked against the local time error (reference cGP(3) with 20 substeps, `vtsupg_check_time_error`):
+  effectivity 0.99-1.00 for dG(0), cGP(1), dG(1) and 0.7-1.3 for cGP(2), dG(2), cGP(3) at small tau.
+- Space: John-Novo estimator (CDErrorEstimator type 5) with d = M_s^-1 (F - A u) (= (Pi u)' at the end of a
+  cGP slab), refinement and coarsening with the criterion of `AdaptiveTimeLoop` (`adaptive_*`), initial
+  mesh adaptation, SolutionTransfer (interpolation, not conservative).
+- Exactness: u linear in space and time is reproduced to round-off by dG(0..2), cGP(1..3).
+
+Rotating bodies, one revolution (measures of the nodal values, lumped quadrature; mass change against
+the interpolated initial value):
+
+| run | vertices | steps | L2 | L1 | L2 away from jumps | min / max | mass | time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Galerkin M_C, h = 1/64, dG(1) | 4225 | 100 | 0.095 | 0.046 | 0.031 | -0.25 / 1.34 | 1.5e-5 | 5 s |
+| AFC BJK S2-MR, h = 1/64, dG(1) | 4225 | 100 | 0.094 | 0.027 | 0.0050 | 0 / 0.994 | 7.5e-4 | 226 s |
+| SUPG, h = 1/64, dG(1) | 4225 | 100 | 0.108 | 0.038 | 0.0130 | -0.058 / 1.03 | -2.4e-4 | 1.5 s |
+| adaptive SUPG dG(1), TOL 3e-3 (adB) | 3903 | 99 | 0.090 | 0.029 | 0.0115 | -0.058 / 1.10 | -5.1e-3 | 14 s |
+| adaptive SUPG dG(1), TOL 1e-3 (adA) | 10989 | 269 | 0.063 | 0.016 | 0.0039 | -0.094 / 1.11 | -1.4e-3 | 140 s |
+| adaptive SUPG cGP(2), TOL 1e-3 (adC) | 14547 | 117 | 0.065 | 0.017 | 0.0053 | -0.15 / 1.28 | -1.2e-3 | 84 s |
