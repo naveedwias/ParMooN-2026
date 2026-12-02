@@ -134,3 +134,30 @@ the interpolated initial value):
 | adaptive SUPG dG(1), TOL 3e-3 (adB) | 3903 | 99 | 0.090 | 0.029 | 0.0115 | -0.058 / 1.10 | -5.1e-3 | 14 s |
 | adaptive SUPG dG(1), TOL 1e-3 (adA) | 10989 | 269 | 0.063 | 0.016 | 0.0039 | -0.094 / 1.11 | -1.4e-3 | 140 s |
 | adaptive SUPG cGP(2), TOL 1e-3 (adC) | 14547 | 117 | 0.065 | 0.017 | 0.0053 | -0.15 / 1.28 | -1.2e-3 | 84 s |
+| adaptive AFC BJK S2-MR dG(1), TOL 3e-3 (afcB) | 5446 | 108 | 0.084 | 0.023 | 0.0057 | 0 / 0.999 | -9.0e-3 | 314 s |
+| adaptive AFC BJK S2-MR dG(1), TOL 1e-3 (afcA) | 15638 | 334 | 0.052 | 0.0099 | 0.0023 | 0 / 1.000 | -2.2e-3 | 2976 s |
+
+### AFC on the adaptive meshes
+
+`vtadapt_discretisation: afc` in `tcd2d_vtsupg` runs any `vtafc_*` configuration (here BJK S2-MR:
+`vtafc_limiting spacetime`, `vtafc_relax smooth1`, `vtafc_gamma_t 4`, `vtafc_mass consistent`,
+`vtafc_relax_space smooth`, bounds 0 / 1) in `VariationalAdaptiveTimeLoop` with the same time indicator,
+spatial estimator and tolerances as SUPG (afcB = adB, afcA = adA). Class
+`TimeConvectionDiffusion_AdaptiveAFC`; the Runner is rebuilt on every mesh, the global bounds are kept,
+the history u_n, u_{n-1}, u_{n-2} of the smoothness relaxation is interpolated. With
+`adaptive_mesh: false`, `vtsupg_adaptive_time: false` it reproduces `tcd2d_vtafc` exactly (checked,
+nodal difference 0).
+
+Observations (rotating bodies, checked for these runs only):
+- bounds kept on all meshes (violations <= 3e-8, Newton tolerance level); adaptive SUPG overshoots by 10 %
+  and undershoots by up to 18 % during the run;
+- at equal tolerances AFC has the smaller L1 error and the smaller error away from the jumps; afcA is the
+  most accurate run of the table;
+- AFC loses more mass at remeshing than SUPG (afcB -0.75 % of the integral over the revolution, adB
+  -0.38 %): SolutionTransfer interpolates, and the sharper AFC profile loses more where cells are
+  coarsened. A conservative bound-preserving transfer would remove this (not implemented);
+- the John-Novo estimator (a SUPG estimator, a heuristic for AFC) refines the smeared AFC profile more
+  broadly and the slot less than for SUPG;
+- cost: 20-40 s per 1000 dofs per revolution step budget, i.e. 20x adaptive SUPG at TOL 1e-3 (the Newton
+  method of S2-MR, 25 iterations per slab on average); 2 of 334 slabs in afcA stopped at 50 Newton
+  iterations with residual 1.7e-9.
