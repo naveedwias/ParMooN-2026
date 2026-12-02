@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 namespace SpaceTimeAFC
 {
@@ -258,6 +259,8 @@ void newton(SlabProblem& p, FDJacobian& jac, std::vector<double>& x, const Newto
     x.swap(xn);
     R.swap(Rn);
     res = rn;
+    if(std::getenv("VTAFC_DEBUG"))
+      Output::print("    Newton it ", it, ": |R| = ", res, accepted ? "" : " (fixed point)");
   }
   st.iterations += it;
   st.residual = res;

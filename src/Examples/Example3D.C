@@ -31,6 +31,8 @@ ParameterDatabase Example3D::default_example_database()
       0., 1000000.);
 
   /** TDatabase::ParamDB->PE_NR */
+  db.add("translating_sigma", 0.25,
+         "width sigma of the Time_CD3D example gaussian_3d (6)", 1e-10, 1e10);
   db.add("diffusion_coefficient", 1.,
       "Diffusion coefficient: a factor in front of the diffusion term.",
       0., 1.);

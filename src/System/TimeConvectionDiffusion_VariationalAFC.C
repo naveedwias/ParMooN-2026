@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 
@@ -371,11 +372,13 @@ std::array<double, 4> TimeConvectionDiffusion_VariationalAFC<d>::errors() const
               example.get_coeffs(), &aux, 1, &sp, err.data(), false,
               [](const TBaseCell*, int) { return false; }, db);
 #endif
+  if(std::getenv("VTAFC_DEBUG"))
+    Output::print("GetErrors: ", err[0], " ", err[1], " ", err[2], " ", err[3], " ", err[4]);
   double emax = 0.0;
   std::vector<double> z(mesh.N);
   for(int i = 0; i < mesh.N; ++i)
   {
-    double vals[4];
+    double vals[5];  // u, the d derivatives, the Laplacian (2D: 4, 3D: 5 values)
 #ifdef __2D__
     example.get_exact(0)(mesh.X[2 * i], mesh.X[2 * i + 1], vals);
 #else
