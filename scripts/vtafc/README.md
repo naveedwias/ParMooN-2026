@@ -158,6 +158,6 @@ Observations (rotating bodies, checked for these runs only):
   coarsened. A conservative bound-preserving transfer would remove this (not implemented);
 - the John-Novo estimator (a SUPG estimator, a heuristic for AFC) refines the smeared AFC profile more
   broadly and the slot less than for SUPG;
-- cost: 20-40 s per 1000 dofs per revolution step budget, i.e. 20x adaptive SUPG at TOL 1e-3 (the Newton
-  method of S2-MR, 25 iterations per slab on average); 2 of 334 slabs in afcA stopped at 50 Newton
-  iterations with residual 1.7e-9.
+- cost: about 0.6 ms per dof and step for AFC against 0.04-0.05 ms for SUPG (12-16x, the Newton method of
+  S2-MR, about 25 iterations per slab); afcA also takes more steps and dofs, 21x the time of adA. 2 of 334
+  slabs in afcA stopped at 50 Newton iterations with residual 1.7e-9 (tolerance 1e-10).
