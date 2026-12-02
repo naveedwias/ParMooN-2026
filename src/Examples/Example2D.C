@@ -35,6 +35,11 @@ ParameterDatabase Example2D::default_example_database()
       "Diffusion coefficient: a factor in front of the diffusion term.",
       0., 1.);
   
+  db.add("translating_sigma", 0.1,
+         "width sigma of the Gaussian of the Time_CD2D examples translating_gaussian (14) and "
+         "corner_heat_kernel (16), and of the bump of flat_top (15, use 0.15)", 1e-10, 1e10);
+  db.add("flat_top_power", 2.0, "exponent p of the Time_CD2D example flat_top (15)", 0.1, 100.0);
+
   db.add("diffusion_coefficient_D11", 1.0,
          "Term D11 in symmetric, positive definite diffusion matrix D", 0.0, 1.0e10);
   db.add("diffusion_coefficient_D12", 0.0,
