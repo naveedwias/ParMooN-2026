@@ -162,9 +162,17 @@ std::vector<std::vector<double>> Runner::step(double t, double h, const std::vec
         newton(slab, *jac_, x, o1, ns);
         if(ns.residual > opt.newton.tol)
         {
-          if(!lowlu_.count(key))
-            lowlu_[key] = std::make_shared<SparseLU>(slab.low_order_matrix());
-          anderson(slab, *lowlu_[key], x, opt.newton, ns);
+          if(opt.newton.anderson_matrix == "frozen")
+          {
+            SparseLU P(slab.frozen_matrix(x));
+            anderson(slab, P, x, opt.newton, ns);
+          }
+          else
+          {
+            if(!lowlu_.count(key))
+              lowlu_[key] = std::make_shared<SparseLU>(slab.low_order_matrix());
+            anderson(slab, *lowlu_[key], x, opt.newton, ns);
+          }
           newton(slab, *jac_, x, opt.newton, ns);
         }
       }
@@ -225,6 +233,7 @@ std::vector<std::vector<double>> Runner::step(double t, double h, const std::vec
     if(solved_nonlinear)
     {
       res.newton_total += ns.iterations;
+      res.jacobians += ns.jacobians;
       res.newton_max = std::max(res.newton_max, ns.iterations);
       res.fixed_point_steps += ns.fixed_point_steps;
       res.anderson_steps += ns.anderson_steps;

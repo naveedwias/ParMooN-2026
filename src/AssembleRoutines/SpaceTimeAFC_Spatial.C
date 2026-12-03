@@ -7,6 +7,7 @@
 #include "umfpack.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <map>
 #include <numeric>
@@ -112,6 +113,25 @@ Csr add(const Csr& A, double alpha, const Csr& B, double beta)
 // ============================================================================================
 // SparseLU (UMFPACK): the CSR arrays of A are the CSC arrays of A^T; UMFPACK_At solves A x = b
 // ============================================================================================
+Profile& Profile::get()
+{
+  static Profile p;
+  return p;
+}
+
+void Profile::print() const
+{
+  Output::print("  AFC profile [s]: setup ", setup, ", estimator ", estimate, ", slabs ", step, ", jacobian ", jacobian, " (", n_jacobian, "), symbolic ", symbolic,
+                " (", n_symbolic, "), numeric ", numeric, " (", n_numeric, "), solve ", solve, " (",
+                n_solve, "), residual ", residual, " (", n_residual, "), frozen ", frozen);
+}
+
+double wall_time()
+{
+  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+    .count();
+}
+
 SparseLU::SparseLU(const Csr& A) : At(A)
 {
   if(A.nrows != A.ncols)
@@ -119,12 +139,19 @@ SparseLU::SparseLU(const Csr& A) : At(A)
   int n = A.nrows;
   double Control[UMFPACK_CONTROL];
   umfpack_di_defaults(Control);
+  Profile& pr = Profile::get();
+  double t0 = wall_time();
   int e = umfpack_di_symbolic(n, n, At.ptr.data(), At.col.data(), At.val.data(), &symbolic,
                               Control, nullptr);
+  double t1 = wall_time();
+  pr.symbolic += t1 - t0;
+  pr.n_symbolic++;
   if(e != UMFPACK_OK)
     return;
   e = umfpack_di_numeric(At.ptr.data(), At.col.data(), At.val.data(), symbolic, &numeric,
                          Control, nullptr);
+  pr.numeric += wall_time() - t1;
+  pr.n_numeric++;
   status_ok = (e == UMFPACK_OK);
 }
 
@@ -136,12 +163,19 @@ SparseLU::~SparseLU()
     umfpack_di_free_numeric(&numeric);
 }
 
-bool SparseLU::solve(const double* b, double* x) const
+bool SparseLU::solve(const double* b, double* x, bool refine) const
 {
   if(!status_ok)
     return false;
+  double t0 = wall_time();
+  double Control[UMFPACK_CONTROL];
+  umfpack_di_defaults(Control);
+  if(!refine)
+    Control[UMFPACK_IRSTEP] = 0;
   int e = umfpack_di_solve(UMFPACK_At, At.ptr.data(), At.col.data(), At.val.data(), x, b,
-                           numeric, nullptr, nullptr);
+                           numeric, Control, nullptr);
+  Profile::get().solve += wall_time() - t0;
+  Profile::get().n_solve++;
   return e == UMFPACK_OK;
 }
 

@@ -87,10 +87,16 @@ ParameterDatabase TimeConvectionDiffusion_VariationalAFC<d>::default_database()
   db.add("vtafc_newton_maxiter", (size_t)50, "maximal Newton iterations per slab",
          (size_t)0, (size_t)100000);
   db.add("vtafc_newton_min_step", 1e-4, "smallest step of the Armijo line search", 0.0, 1.0);
+  db.add("vtafc_jacobian_reuse", 0.0,
+         "modified Newton: keep the factorised Jacobian while the full step reduces the residual "
+         "by this factor (0: Newton; e.g. 0.9)", 0.0, 1.0);
   db.add("vtafc_newton_stall", (size_t)15, "hybrid: Newton iterations before Anderson",
          (size_t)0, (size_t)100000);
   db.add("vtafc_anderson_maxiter", (size_t)500, "hybrid: Anderson iterations",
          (size_t)0, (size_t)100000);
+  db.add("vtafc_anderson_matrix", "low",
+         "hybrid: preconditioner of Anderson: low (low-order slab matrix) or frozen (limiters "
+         "frozen at the start, one factorisation per slab)", {"low", "frozen"});
   db.add("vtafc_anderson_depth", (size_t)10, "hybrid: Anderson depth", (size_t)1,
          (size_t)1000);
   db.add("vtafc_jacobian", "exact",
@@ -330,9 +336,11 @@ void TimeConvectionDiffusion_VariationalAFC<d>::read_options()
   opt.newton.tol = db["vtafc_newton_tol"];
   opt.newton.maxiter = (size_t)db["vtafc_newton_maxiter"];
   opt.newton.min_step = db["vtafc_newton_min_step"];
+  opt.newton.reuse = db["vtafc_jacobian_reuse"];
   opt.newton.stall = (size_t)db["vtafc_newton_stall"];
   opt.newton.anderson_maxiter = (size_t)db["vtafc_anderson_maxiter"];
   opt.newton.anderson_depth = (size_t)db["vtafc_anderson_depth"];
+  opt.newton.anderson_matrix = db["vtafc_anderson_matrix"].get<std::string>();
   opt.newton.exact_jacobian = db["vtafc_jacobian"].is("exact");
 }
 
@@ -456,7 +464,8 @@ void TimeConvectionDiffusion_VariationalAFC<d>::output()
   Output::print(std::setprecision(6), "  bounds [", res.lo, ", ", res.hi,
                 "]  overshoot ", res.max_overshoot, "  undershoot ", res.max_undershoot,
                 "  (at t_n: ", res.max_overshoot_tn, ", ", res.max_undershoot_tn, ")");
-  Output::print("  steps ", res.steps, "  Newton iterations ", res.newton_total, " (max ",
+  Output::print("  steps ", res.steps, "  Newton iterations ", res.newton_total, " (Jacobians ",
+                res.jacobians, ", max ",
                 res.newton_max, ")  fixed-point steps ", res.fixed_point_steps,
                 "  Anderson ", res.anderson_steps, "/", res.anderson_its,
                 "  not converged ", res.not_converged.size(), "  residual max ",

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <memory>
 
 namespace SpaceTimeAFC
 {
@@ -206,20 +207,51 @@ Csr FDJacobian::compute(SlabProblem& p, const std::vector<double>& x,
 void newton(SlabProblem& p, FDJacobian& jac, std::vector<double>& x, const NewtonOptions& o,
             NewtonStats& st)
 {
-  std::vector<double> R, Rn, xn, dx(x.size());
+  std::vector<double> R, Rn, xn, dx(x.size()), mR(x.size());
   p.residual(x, R);
   double res = norm2(R);
-  int it = 0;
-  while(res > o.tol && it < o.maxiter)
+  int it = 0, n_jac = 0;
+  const bool reuse = o.reuse > 0.0;
+  const int max_steps = reuse ? 10 * o.maxiter : o.maxiter;
+  std::unique_ptr<SparseLU> lu;   // factorised Jacobian (kept with reuse)
+  bool trust = false;   // the factorisation gave an undamped step
+  auto eval = [&](const std::vector<double>& y, std::vector<double>& Ry) {
+    double tr = wall_time();
+    p.residual(y, Ry);
+    Profile::get().residual += wall_time() - tr;
+    Profile::get().n_residual++;
+    return norm2(Ry);
+  };
+  while(res > o.tol && n_jac < o.maxiter && it < max_steps)
   {
     ++it;
     bool accepted = false;
     double rn = res;
+    for(size_t k = 0; k < R.size(); ++k)
+      mR[k] = -R[k];
+    // (1) modified Newton step with the old factorisation: full step, accept on decrease
+    if(reuse && lu && trust)
+    {
+      if(lu->solve(mR.data(), dx.data(), false) && all_finite(dx))
+      {
+        xn = x;
+        for(size_t k = 0; k < x.size(); ++k)
+          xn[k] += dx[k];
+        rn = eval(xn, Rn);
+        accepted = rn <= o.reuse * res;
+      }
+    }
+    // (2) Newton step with a new Jacobian, Armijo line search
+    if(!accepted)
     {
       Csr Jm;
-      if(!(o.exact_jacobian && p.jacobian(x, Jm)))
+      double tj = wall_time();
+      bool exact = o.exact_jacobian && p.jacobian(x, Jm);
+      if(!exact)
         Jm = jac.compute(p, x, R);
-      else if(std::getenv("VTAFC_JACCHECK"))
+      Profile::get().jacobian += wall_time() - tj;
+      Profile::get().n_jacobian++;
+      if(exact && std::getenv("VTAFC_JACCHECK"))
       {
         // compare the exact with the finite-difference Jacobian (relative to max |J|)
         Csr Jf = jac.compute(p, x, R);
@@ -240,11 +272,10 @@ void newton(SlabProblem& p, FDJacobian& jac, std::vector<double>& x, const Newto
                       "  at (", imax, ", ", kmax, "): exact ", Jm.get(imax, kmax), ", fd ",
                       Jf.get(imax, kmax));
       }
-      SparseLU lu(Jm);
-      std::vector<double> mR(R.size());
-      for(size_t k = 0; k < R.size(); ++k)
-        mR[k] = -R[k];
-      if(lu.ok() && lu.solve(mR.data(), dx.data()) && all_finite(dx))
+      ++n_jac;
+      lu.reset(new SparseLU(Jm));
+      trust = false;
+      if(lu->ok() && lu->solve(mR.data(), dx.data(), false) && all_finite(dx))
       {
         double lam = 1.0;
         while(lam >= o.min_step)
@@ -252,8 +283,7 @@ void newton(SlabProblem& p, FDJacobian& jac, std::vector<double>& x, const Newto
           xn = x;
           for(size_t k = 0; k < x.size(); ++k)
             xn[k] += lam * dx[k];
-          p.residual(xn, Rn);
-          rn = norm2(Rn);
+          rn = eval(xn, Rn);
           if(rn <= (1 - 1e-4 * lam) * res)
           {
             accepted = true;
@@ -261,23 +291,26 @@ void newton(SlabProblem& p, FDJacobian& jac, std::vector<double>& x, const Newto
           }
           lam *= 0.5;
         }
+        // after a damped step the Jacobian is not reused for a full step
+        trust = accepted && lam == 1.0;
+        if(std::getenv("VTAFC_DEBUG"))
+          Output::print("    line search: lambda = ", accepted ? lam : 0.0);
       }
+      else
+        lu.reset();
     }
     if(!accepted)
     {
       st.fixed_point_steps++;
+      lu.reset();
       Csr P = p.frozen_matrix(x);
-      SparseLU lu(P);
-      std::vector<double> mR(R.size());
-      for(size_t k = 0; k < R.size(); ++k)
-        mR[k] = -R[k];
-      if(!lu.ok() || !lu.solve(mR.data(), dx.data()))
+      SparseLU flu(P);
+      if(!flu.ok() || !flu.solve(mR.data(), dx.data()))
         ErrThrow("SpaceTimeAFC::newton: the frozen fixed-point matrix is singular");
       xn = x;
       for(size_t k = 0; k < x.size(); ++k)
         xn[k] += dx[k];
-      p.residual(xn, Rn);
-      rn = norm2(Rn);
+      rn = eval(xn, Rn);
     }
     x.swap(xn);
     R.swap(Rn);
@@ -286,6 +319,7 @@ void newton(SlabProblem& p, FDJacobian& jac, std::vector<double>& x, const Newto
       Output::print("    Newton it ", it, ": |R| = ", res, accepted ? "" : " (fixed point)");
   }
   st.iterations += it;
+  st.jacobians += n_jac;
   st.residual = res;
 }
 
@@ -307,7 +341,7 @@ void anderson(SlabProblem& p, const SparseLU& P, std::vector<double>& x,
     std::vector<double> mR(n);
     for(int k = 0; k < n; ++k)
       mR[k] = -R[k];
-    P.solve(mR.data(), f.data());
+    P.solve(mR.data(), f.data(), false);
     for(int k = 0; k < n; ++k)
       g[k] = x[k] + f[k];
     if(!f_old.empty())
@@ -389,7 +423,10 @@ void anderson(SlabProblem& p, const SparseLU& P, std::vector<double>& x,
     }
     else
       x = g;
+    double tr = wall_time();
     p.residual(x, R);
+    Profile::get().residual += wall_time() - tr;
+    Profile::get().n_residual++;
     res = norm2(R);
     if(res < best_res)
     {

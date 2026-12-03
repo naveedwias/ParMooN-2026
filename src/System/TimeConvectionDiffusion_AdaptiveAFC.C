@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 
@@ -22,9 +23,14 @@ TimeConvectionDiffusion_AdaptiveAFC::TimeConvectionDiffusion_AdaptiveAFC(
                   std::vector<BoundValueFunct2D*>(ex.get_bd(), ex.get_bd() + 1),
                   ex.get_coeffs())
 {
+  double t0 = SpaceTimeAFC::wall_time();
   afc.reset(new TimeConvectionDiffusion_VariationalAFC<2>(domain.GetCollection(It_Finest, 0),
                                                           db, ex));
+  double t1 = SpaceTimeAFC::wall_time();
   runner = afc->make_runner();
+  if(std::getenv("VTAFC_PROFILE"))
+    Output::print("    setup: system ", t1 - t0, " s, runner ", SpaceTimeAFC::wall_time() - t1,
+                  " s");
   const SpaceTimeAFC::Csr& Mc = afc->get_mass();
   N = afc->get_mesh().N;
   m.assign(N, 0.0);
@@ -32,6 +38,7 @@ TimeConvectionDiffusion_AdaptiveAFC::TimeConvectionDiffusion_AdaptiveAFC(
     for(int k = Mc.ptr[a]; k < Mc.ptr[a + 1]; ++k)
       m[a] += Mc.val[k];
   u.assign(N, 0.0);
+  SpaceTimeAFC::Profile::get().setup += SpaceTimeAFC::wall_time() - t0;
 }
 
 void TimeConvectionDiffusion_AdaptiveAFC::initialize(double time)
@@ -67,7 +74,9 @@ void TimeConvectionDiffusion_AdaptiveAFC::solve_slab(double time, double tau)
   tau_last = tau;
   const VariationalTimeScheme& sch = afc->get_scheme();
   const int q = sch.q();
+  double t0 = SpaceTimeAFC::wall_time();
   U = runner->step(t, tau, u, history, res, n_steps + 1);
+  SpaceTimeAFC::Profile::get().step += SpaceTimeAFC::wall_time() - t0;
   // bound violations at the time nodes of the slab
   double lo = runner->bound_lo(), hi = runner->bound_hi();
   for(int j = 1; j <= q; ++j)
@@ -144,6 +153,7 @@ void TimeConvectionDiffusion_AdaptiveAFC::accept()
 
 void TimeConvectionDiffusion_AdaptiveAFC::estimate(ErrorEstimator<2>& estimator)
 {
+  double t0 = SpaceTimeAFC::wall_time();
   auto* cd = dynamic_cast<CDErrorEstimator<2>*>(&estimator);
   if(cd == nullptr)
     ErrThrow("TimeConvectionDiffusion_AdaptiveAFC::estimate needs a CDErrorEstimator");
@@ -179,6 +189,7 @@ void TimeConvectionDiffusion_AdaptiveAFC::estimate(ErrorEstimator<2>& estimator)
   cd->set_time_derivative(&dfct);
   cd->estimate(steady_example, ufct);
   cd->set_time_derivative(nullptr);
+  SpaceTimeAFC::Profile::get().estimate += SpaceTimeAFC::wall_time() - t0;
 }
 
 const TCollection* TimeConvectionDiffusion_AdaptiveAFC::get_collection() const
@@ -245,10 +256,13 @@ void TimeConvectionDiffusion_AdaptiveAFC::print_statistics() const
   Output::print(std::setprecision(6), "  AFC: bounds [", runner->bound_lo(), ", ",
                 runner->bound_hi(), "], overshoot ", res.max_overshoot, ", undershoot ",
                 res.max_undershoot, " (all slabs, all time nodes)");
-  Output::print("  AFC: Newton iterations ", res.newton_total, " (max ", res.newton_max,
+  Output::print("  AFC: Newton iterations ", res.newton_total, " (Jacobians ", res.jacobians,
+                ", max ", res.newton_max,
                 " per slab), fixed-point steps ", res.fixed_point_steps,
                 ", not converged slabs ", res.not_converged.size(), ", residual max ",
                 res.residual_max);
+  if(std::getenv("VTAFC_PROFILE"))
+    SpaceTimeAFC::Profile::get().print();
 }
 
 #endif // __2D__

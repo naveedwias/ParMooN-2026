@@ -58,6 +58,16 @@ struct Csr
 };
 
 /// sparse LU factorisation (UMFPACK)
+/// accumulated wall times (s) of the parts of the nonlinear solver (printed with VTAFC_PROFILE)
+struct Profile
+{
+  double setup = 0, estimate = 0, step = 0, jacobian = 0, symbolic = 0, numeric = 0, solve = 0, residual = 0, frozen = 0;
+  long n_jacobian = 0, n_symbolic = 0, n_numeric = 0, n_solve = 0, n_residual = 0;
+  static Profile& get();
+  void print() const;
+};
+double wall_time();
+
 class SparseLU
 {
   public:
@@ -66,8 +76,9 @@ class SparseLU
     SparseLU(const SparseLU&) = delete;
     SparseLU& operator=(const SparseLU&) = delete;
     bool ok() const { return status_ok; }
-    /// x = A^{-1} b; returns false if the factorisation failed
-    bool solve(const double* b, double* x) const;
+    /// x = A^{-1} b; returns false if the factorisation failed. refine = false: no iterative
+    /// refinement (inside nonlinear iterations, which correct the error by the next residual)
+    bool solve(const double* b, double* x, bool refine = true) const;
   private:
     Csr At;  ///< the matrix (its CSR arrays are passed to UMFPACK as CSC of A^T)
     void* symbolic = nullptr;
@@ -311,12 +322,20 @@ struct NewtonOptions
   std::string solver = "newton";   ///< "newton" or "hybrid"
   int stall = 15;                  ///< hybrid: Newton iterations before Anderson
   int anderson_maxiter = 500, anderson_depth = 10;
+  /// hybrid: preconditioner of Anderson: "low" (low-order slab matrix, factorised once per step
+  /// length) or "frozen" (limiters frozen at the iterate after the Newton steps, per slab)
+  std::string anderson_matrix = "low";
   bool exact_jacobian = true;      ///< false: coloured finite differences
+  /// modified Newton: > 0 keeps the factorised Jacobian as long as the full step with it reduces
+  /// the residual at least by this factor (|R_new| <= reuse |R|), otherwise a new Jacobian is
+  /// computed; maxiter then counts the Jacobians, at most 10 maxiter steps. 0: Newton
+  double reuse = 0.0;
 };
 
 struct NewtonStats
 {
   int iterations = 0, fixed_point_steps = 0, anderson_steps = 0, anderson_its = 0;
+  int jacobians = 0;   ///< Jacobians computed and factorised
   double residual = 0.0;
 };
 
@@ -487,7 +506,7 @@ struct RunResult
   double lo = 0.0, hi = 0.0;       ///< bounds of the violation statistics
   double max_overshoot = 0.0, max_undershoot = 0.0;          ///< over all time nodes
   double max_overshoot_tn = 0.0, max_undershoot_tn = 0.0;    ///< at t_n only
-  int newton_total = 0, newton_max = 0, fixed_point_steps = 0;
+  int newton_total = 0, newton_max = 0, fixed_point_steps = 0, jacobians = 0;
   int anderson_steps = 0, anderson_its = 0;
   double residual_max = 0.0;
   std::vector<int> not_converged;
