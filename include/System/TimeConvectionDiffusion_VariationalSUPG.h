@@ -81,6 +81,11 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::array<double, 6> errors() const override;
     /// x y u m per vertex (P1; m = lumped mass weight, area of the patch / 3)
     void write_nodal(const std::string& file) const override;
+    void copy_from(const AdaptiveVariationalSystem& old) override
+    {
+      if(auto* o = dynamic_cast<const TimeConvectionDiffusion_VariationalSUPG*>(&old))
+        n_solves = o->n_solves;
+    }
     const std::vector<double>& solution() const override { return u; }
     const int* cell_dofs(int c, int& n_local) const override
     {
@@ -104,6 +109,7 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::vector<double> u, d;                   ///< current solution, time derivative
     std::vector<std::vector<double>> U;         ///< levels of the last slab (0..q)
     double t = 0.0, tau_last = 0.0, eta_t = 0.0;
+    int n_solves = 0;   ///< slabs solved (for vtsupg_check_every), carried over by copy_from
     std::unique_ptr<TFEFunction2D> u_fct, d_fct;
     std::map<long long, std::shared_ptr<SpaceTimeAFC::SparseLU>> slab_lu;
     std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;

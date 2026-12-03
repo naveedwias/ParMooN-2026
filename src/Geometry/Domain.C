@@ -1614,7 +1614,7 @@ int TDomain::CloseGrid(int level)
   {
     for (i=0;i<N_Edges;i++)
       {
-        if(Cell->GetClipBoard() & (std::pow(2, i) == 0))
+        if(!((Cell->GetClipBoard() >> i) & 1))   // was: clip & (2^i == 0), i.e. never
     continue;
 
         LocEdge = i;

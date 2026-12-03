@@ -1,0 +1,58 @@
+# Effectivity of the time indicator eta_t (post-processing of cGP / dG) for the rotating bodies,
+# SUPG and AFC S2-MR (Anderson), dG(1); 22 jobs. With vtsupg_check_time_error the program computes, on
+# the checked slabs, the local error of u_h (RMS over the slab, L2 in space, 3-point Gauss rule
+# in time) against a reference from the same start value U^0: SUPG: cGP(3) with 20 substeps;
+# AFC: the same AFC method with 20 and 40 substeps (their difference, ref_change, shows whether
+# the reference is converged). run.log gets one line per checked slab:
+#   check slab (t, t+tau] tau .. eta_t .. error .. Pi_error .. effectivity .. effectivity_coarse_ref .. ref_change ..
+# Jobs:
+#   eff_tau_<m>_n<n>: fixed mesh h = 1/64, fixed tau = 0.5 / n (n = 8 ... 256), the slab
+#     (0.5, 0.5 + tau] is checked: effectivity and error against tau (order of the error);
+#     m = supg, anderson (AFC S2-MR) and norelax (AFC without the time and the space
+#     relaxation, vtafc_relax none, vtafc_relax_space none: S2 with consistent mass). Both
+#     relaxations depend on the history u_n, u_{n-1}, u_{n-2}, so the AFC S2-MR solution
+#     changes with tau by an amount that does not go to 0 (about 4e-5 here); eta_t cannot see it.
+#   eff_adaptive_<m>_<B|A>: the adaptive runs B and A with every 5th / 10th slab checked
+#     (no VTK files; the checks make the AFC runs about 2-3x longer)
+# Submit from the build folder (after the build, see README_vtadapt.md):
+#   condor_submit ../ParMooN-2026/scripts/condor/vtadapt_eff.sub
+# Figures (when finished): bash ../ParMooN-2026/scripts/condor/collect_vtadapt.sh
+#   -> vtadapt_figures/effectivity_tau.png, effectivity_adaptive.png, effectivity.txt
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtadapt.sh
+arguments   = "condor_runs/vtadapt_eff/$(name) $(base) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtadapt_$(name).out
+error  = condor_logs/vtadapt_$(name).err
+log    = condor_logs/vtadapt_$(name).log
+
+queue name, mem, base, args from (
+  eff_tau_supg_n8, 4GB, supg, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.0625 time_end=0.5625 vtsupg_check_every=9
+  eff_tau_supg_n16, 4GB, supg, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.03125 time_end=0.53125 vtsupg_check_every=17
+  eff_tau_supg_n32, 4GB, supg, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.015625 time_end=0.515625 vtsupg_check_every=33
+  eff_tau_supg_n64, 4GB, supg, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.0078125 time_end=0.5078125 vtsupg_check_every=65
+  eff_tau_supg_n128, 4GB, supg, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.00390625 time_end=0.50390625 vtsupg_check_every=129
+  eff_tau_supg_n256, 4GB, supg, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.001953125 time_end=0.501953125 vtsupg_check_every=257
+  eff_tau_anderson_n8, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.0625 time_end=0.5625 vtsupg_check_every=9 vtafc_solver=hybrid
+  eff_tau_anderson_n16, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.03125 time_end=0.53125 vtsupg_check_every=17 vtafc_solver=hybrid
+  eff_tau_anderson_n32, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.015625 time_end=0.515625 vtsupg_check_every=33 vtafc_solver=hybrid
+  eff_tau_anderson_n64, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.0078125 time_end=0.5078125 vtsupg_check_every=65 vtafc_solver=hybrid
+  eff_tau_anderson_n128, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.00390625 time_end=0.50390625 vtsupg_check_every=129 vtafc_solver=hybrid
+  eff_tau_anderson_n256, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.001953125 time_end=0.501953125 vtsupg_check_every=257 vtafc_solver=hybrid
+  eff_tau_norelax_n8, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.0625 time_end=0.5625 vtsupg_check_every=9 vtafc_solver=hybrid vtafc_relax=none vtafc_relax_space=none
+  eff_tau_norelax_n16, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.03125 time_end=0.53125 vtsupg_check_every=17 vtafc_solver=hybrid vtafc_relax=none vtafc_relax_space=none
+  eff_tau_norelax_n32, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.015625 time_end=0.515625 vtsupg_check_every=33 vtafc_solver=hybrid vtafc_relax=none vtafc_relax_space=none
+  eff_tau_norelax_n64, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.0078125 time_end=0.5078125 vtsupg_check_every=65 vtafc_solver=hybrid vtafc_relax=none vtafc_relax_space=none
+  eff_tau_norelax_n128, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.00390625 time_end=0.50390625 vtsupg_check_every=129 vtafc_solver=hybrid vtafc_relax=none vtafc_relax_space=none
+  eff_tau_norelax_n256, 4GB, afc, adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.001953125 time_end=0.501953125 vtsupg_check_every=257 vtafc_solver=hybrid vtafc_relax=none vtafc_relax_space=none
+  eff_adaptive_supg_B, 4GB, supg, vtsupg_check_time_error=true vtsupg_check_every=5 adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+  eff_adaptive_supg_A, 4GB, supg, vtsupg_check_time_error=true vtsupg_check_every=10
+  eff_adaptive_anderson_B, 4GB, afc, vtsupg_check_time_error=true vtsupg_check_every=5 adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3 vtafc_solver=hybrid
+  eff_adaptive_anderson_A, 4GB, afc, vtsupg_check_time_error=true vtsupg_check_every=10 vtafc_solver=hybrid
+)

@@ -17,7 +17,8 @@ the step table, the final solution, the VTK files (mesh, solution, estimator) an
 | --- | --- |
 | `build_vtadapt.sub` | builds `tcd2d_vtsupg` and `tcd2d_vtafc` as a Condor job (as `build.sub`) |
 | `vtadapt.sub` | the 11 runs (below) |
-| `vtadapt.dag` | DAGMan: the build, then the runs |
+| `vtadapt_eff.sub` | effectivity of the time indicator (22 runs, section below) |
+| `vtadapt.dag` | DAGMan: the build, then the runs of `vtadapt.sub` and `vtadapt_eff.sub` |
 | `run_vtadapt.sh` | job script: input file from a base file and `key=value` settings, runs the program, records host, CPU, commit, wall time |
 | `collect_vtadapt.sh` | draws the figures and tables (`scripts/vtafc/vtadapt_plots.py`) |
 | `data/input_files/tcd2d_vtadapt_rotating_{afc,supg}.dat` | base input files (tolerance A, Anderson) |
@@ -116,14 +117,57 @@ writes `vtadapt_figures/`:
 the summary give the CPU of each run, and the wall-time panel says so when the CPUs differ. To
 force one machine, add `&& (Machine == "<host>")` to the `requirements` of `vtadapt.sub`.
 
+## Effectivity of the time indicator (`vtadapt_eff.sub`)
+
+The time step is controlled by eta_t = ||Pi u_h - u_h||, the root mean square over the slab of the
+L2 norm of the correction of the post-processing of cGP / dG (`TimeConvectionDiffusion_VariationalSUPG.h`).
+With `vtsupg_check_time_error: true` the program compares, on every `vtsupg_check_every`-th slab,
+u_h with a reference from the same start value U^0 (SUPG: cGP(3) with `vtsupg_check_substeps`
+= 20 substeps; AFC: the same AFC method with 20 and 40 substeps) and prints
+
+    check slab (t, t+tau] tau .. eta_t .. error .. Pi_error .. effectivity .. effectivity_coarse_ref .. ref_change ..
+
+(effectivity = eta_t / error; ref_change = difference of the two AFC references). The runs:
+
+| Name | What |
+| --- | --- |
+| `eff_tau_{supg,anderson,norelax}_n<n>` | fixed mesh h = 1/64, tau = 0.5/n, n = 8 ... 256; the slab (0.5, 0.5 + tau] is checked; `norelax`: AFC without the time and the space relaxation |
+| `eff_adaptive_{supg,anderson}_{B,A}` | the adaptive runs with every 5th (B) / 10th (A) slab checked |
+
+`collect_vtadapt.sh` draws `effectivity_tau.png` (error and eta_t against tau, effectivity) and
+`effectivity_adaptive.png`, and lists all checked slabs in `effectivity.txt`.
+
+Results of the local runs (checked; one slab per tau, rotating bodies, h = 1/64):
+
+| tau | SUPG | AFC S2-MR | AFC without relaxations |
+| --- | --- | --- | --- |
+| 6.3e-2 | 0.93 | 0.88 | 0.974 |
+| 3.1e-2 | 0.98 | 0.75 | 0.986 |
+| 1.6e-2 | 0.993 | 0.54 | 0.977 |
+| 7.8e-3 | 0.998 | 0.54 | 0.989 |
+| 3.9e-3 | 0.9996 | 0.32 | 0.9998 |
+| 2.0e-3 | 0.9999 | 0.09 | 0.996 |
+
+- SUPG and AFC without relaxations: eta_t is asymptotically exact, the error is O(tau^2). The
+  error of Pi u_h is O(tau^3) for SUPG and about O(tau^2.3) for AFC (the limiter is still active).
+- AFC S2-MR: the error stops decreasing at about 4e-5 (2.5e-5 with only the space relaxation).
+  Both relaxations are computed from the history u_n, u_{n-1}, u_{n-2}, so a different step size
+  changes the bounds of the limiter by an amount that does not vanish with tau; eta_t does not
+  see this part. It matters only when the tolerance approaches it: in the adaptive run B
+  (TOLT = 3e-3, eta_t about 2e-3) the effectivity on the checked slabs is 0.87-0.92 for AFC
+  (median 0.90) and 0.88-0.96 for SUPG (median 0.93).
+
 ## Cost (one core of the cloud workstation, Xeon 2.1 GHz)
 
 | Run | Wall time |
 | --- | --- |
-| `anderson_B`, `anderson_A` | about 100 s, about 600 s (measured, full revolution) |
-| `newton_B`, `newton_A` | about 5x Anderson (measured on t <= π/4 for B: 63 s against 13 s), i.e. roughly 10 min and 1 h (estimate) |
+| `anderson_B`, `anderson_A` | 79 s, about 600 s (measured, full revolution) |
+| `newton_B`, `newton_A` | 312 s (measured, full revolution, 3.9x Anderson), roughly 40 min (estimate) |
 | `anderson_h64`, `newton_h64` | about 30 s, about 4 min (measured before; on t <= π/4: 4 s against 33 s) |
-| SUPG | 1 to 5 min |
+| SUPG | 14 s (B), 1 to 5 min (A) |
+| `eff_tau_*` | 1 to 3 min |
+| `eff_adaptive_*_B` | SUPG 35 s, AFC 6 min |
+| `eff_adaptive_*_A` | SUPG minutes, AFC 1 to 3 h (estimate) |
 | `*_interp` | as the run without `_interp` |
 
 Memory: below 2 GB for all runs (4 GB requested). The job script stops a run after 24 h

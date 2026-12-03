@@ -29,6 +29,11 @@ ParameterDatabase TimeConvectionDiffusion_VariationalSUPG::default_database()
   db.add("vtsupg_check_time_error", false,
          "verification: compute the root-mean-square error over every slab against the exact "
          "solution (3-point Gauss rule in time) and print it with eta_t");
+  db.add("vtsupg_check_every", 1u, "vtsupg_check_time_error: check every n-th slab", 1u,
+         1000000u);
+  db.add("vtsupg_check_substeps", 20u,
+         "vtsupg_check_time_error: substeps of the reference (AFC: also twice as many)", 1u,
+         100000u);
   return db;
 }
 
@@ -310,8 +315,11 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau
     }
   }
   eta_t = 0.5 * tau * l2_norm(a) * sch.pp_rms();
-  if((bool)db["vtsupg_check_time_error"])
+  ++n_solves;
+  if((bool)db["vtsupg_check_time_error"]
+     && n_solves % (int)(size_t)db["vtsupg_check_every"] == 0)
   {
+    double tc0 = SpaceTimeAFC::wall_time();
     // local time error of the slab: u_h and Pi u against a reference from the same U^0
     // (cGP(3), 20 substeps up to each of the 3 Gauss points of the slab)
     static const VariationalTimeScheme ref("cgp3");
@@ -322,7 +330,8 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau
     for(int g = 0; g < 3; ++g)
     {
       double tg = t + 0.5 * tau * (sg[g] + 1.0);
-      std::vector<double> uref = levels_with(ref, t, tg - t, 20, Ukeep[0]);
+      std::vector<double> uref =
+        levels_with(ref, t, tg - t, (int)(size_t)db["vtsupg_check_substeps"], Ukeep[0]);
       std::vector<double> uh(N, 0.0), pu(N);
       for(int j = 0; j <= q; ++j)
         for(int k = 0; k < N; ++k)
@@ -337,9 +346,12 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau
       p2 += 0.5 * wg[g] * std::pow(l2_norm(pu), 2);
     }
     U = Ukeep;
-    Output::print("  slab (", t, ", ", t + tau, "]: eta_t = ", eta_t, " local rms error u_h = ",
-                  std::sqrt(e2), " Pi u = ", std::sqrt(p2), " effectivity ",
-                  eta_t / std::sqrt(e2));
+    // the same format as TimeConvectionDiffusion_AdaptiveAFC::check_time_error (cGP(3) with
+    // 20 substeps is converged: no second reference)
+    Output::print(std::setprecision(6), "  check slab (", t, ", ", t + tau, "] tau ", tau,
+                  " eta_t ", eta_t, " error ", std::sqrt(e2), " Pi_error ", std::sqrt(p2),
+                  " effectivity ", eta_t / std::sqrt(e2), " effectivity_coarse_ref nan",
+                  " ref_change nan (", SpaceTimeAFC::wall_time() - tc0, " s)");
   }
 }
 

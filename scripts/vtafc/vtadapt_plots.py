@@ -12,7 +12,8 @@ Every run folder (condor_runs/vtadapt/<name>/, written by scripts/condor/run_vta
   meta.txt     host, CPU, commit, wall time, exit status
 The name of a run is <method>_<set>[_variant], method supg | newton | anderson, set A | B | h64.
 
-Usage:  vtadapt_plots.py [--root condor_runs/vtadapt] [--out vtadapt_figures] [--no-vtk]
+Usage:  vtadapt_plots.py [--root condor_runs/vtadapt] [--eff-root condor_runs/vtadapt_eff]
+                        [--out vtadapt_figures] [--no-vtk]
 Writes into --out:
   summary.txt / summary.md   one line per run: steps, unknowns, errors at T, bounds, mass drift,
                              nonlinear iterations, wall time, CPU; and the difference of the
@@ -23,6 +24,10 @@ Writes into --out:
   snapshots_<set>.png        u_h at five times, SUPG / Newton / Anderson (from the VTK files)
   meshes_<set>.png           the meshes at the same times, coloured by refinement level
   cuts.png                   u_h(T) along two lines through the bodies against the exact solution
+  effectivity_tau.png        (vtadapt_eff.sub) eta_t and the true local error against tau
+                             on the fixed mesh, and their ratio, SUPG and AFC
+  effectivity_adaptive.png   the effectivity on the checked slabs of the adaptive runs
+  effectivity.txt            all checked slabs
 Runs that are missing or still running are skipped (the script can be run at any time).
 Only numpy and matplotlib are needed.
 """
@@ -37,11 +42,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
+import matplotlib.ticker
 
 # identity colours (fixed order) and the text inks
-COL = {"supg": "#257de0", "newton": "#f47230", "anderson": "#00b894", "exact": "#191919"}
+COL = {"supg": "#257de0", "newton": "#f47230", "anderson": "#00b894", "norelax": "#8e5bd9",
+       "exact": "#191919"}
 LS = {"supg": "-", "newton": "--", "anderson": "-"}
-LABEL = {"supg": "SUPG", "newton": "AFC S2-MR, Newton", "anderson": "AFC S2-MR, Anderson"}
+LABEL = {"supg": "SUPG", "newton": "AFC S2-MR, Newton", "anderson": "AFC S2-MR, Anderson",
+         "norelax": "AFC without relaxations"}
 SETS = {"A": "TOL 1e-3 (A)", "B": "TOL 3e-3 (B)", "h64": "fixed mesh h = 1/64"}
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
@@ -254,8 +262,9 @@ def fig_newton_anderson(runs, out):
     ax[1, 0].set_ylabel("wall time [s]")
     ax[2, 0].set_ylabel("mass change [%]")
     ax[3, 0].set_ylabel("L2 error")
-    fig.suptitle("Rotating bodies, AFC S2-MR + dG(1): Newton (dashed) against Anderson (solid)",
-                 x=0.01, ha="left", fontsize=11, color=INK)
+    fig.suptitle("Rotating bodies, AFC S2-MR + dG(1):" + ("\n" if len(sets) == 1 else " ")
+                 + "Newton (dashed) against Anderson (solid)", x=0.01, ha="left", fontsize=11,
+                 color=INK)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "newton_vs_anderson.png"), dpi=200)
     plt.close(fig)
@@ -440,19 +449,109 @@ def summary(runs, out):
     print(txt)
 
 
+CHECK = re.compile(r"check slab \((\S+), (\S+)\] tau (\S+) eta_t (\S+) error (\S+) Pi_error (\S+) "
+                   r"effectivity (\S+) effectivity_coarse_ref (\S+) ref_change (\S+)")
+
+
+def read_checks(folder):
+    log = os.path.join(folder, "run.log")
+    if not os.path.exists(log):
+        return None
+    rows = [tuple(float(x) for x in m.groups()) for m in CHECK.finditer(open(log, errors="replace").read())]
+    return np.array(rows) if rows else None
+
+
+def effectivity(root, out):
+    if not os.path.isdir(root):
+        return
+    runs = {}
+    for d in sorted(os.listdir(root)):
+        c = read_checks(os.path.join(root, d))
+        if c is not None:
+            runs[d] = c
+    if not runs:
+        return
+    lines = ["# run  t  tau  eta_t  error  Pi_error  effectivity  effectivity(coarse ref)  ref_change"]
+    for name, c in runs.items():
+        for r in c:
+            lines.append(name + "  " + "  ".join(f"{v:.4g}" for v in (r[0], r[2], r[3], r[4], r[5], r[6], r[7], r[8])))
+    open(os.path.join(out, "effectivity.txt"), "w").write("\n".join(lines) + "\n")
+    # tau sweep: the checked slab (0.5, 0.5 + tau] of eff_tau_<m>_n<n>
+    sweep = {}
+    for name, c in runs.items():
+        m = re.match(r"eff_tau_(\w+?)_n(\d+)$", name)
+        if m:
+            r = c[-1]
+            sweep.setdefault(m.group(1), []).append((r[2], r[3], r[4], r[5], r[8]))
+    if sweep:
+        fig, ax = plt.subplots(1, 2, figsize=(9.2, 3.9))
+        for meth, v in sweep.items():
+            v = np.array(sorted(v))
+            ax[0].loglog(v[:, 0], v[:, 2], color=COL.get(meth, INK2), lw=1.6, marker="o", ms=3.5,
+                         label=f"{LABEL.get(meth, meth)}: error of u_h")
+            ax[0].loglog(v[:, 0], v[:, 1], color=COL.get(meth, INK2), lw=1.2, ls=":", marker="s",
+                         ms=3, label=f"{LABEL.get(meth, meth)}: η_t")
+            ax[1].semilogx(v[:, 0], v[:, 1] / v[:, 2], color=COL.get(meth, INK2), lw=1.6, marker="o",
+                           ms=3.5, label=LABEL.get(meth, meth))
+            if np.any(np.isfinite(v[:, 4])):
+                ax[0].loglog(v[:, 0], v[:, 4], color=COL.get(meth, INK2), lw=0.8, ls="--",
+                             label=f"{LABEL.get(meth, meth)}: reference change (20 → 40 substeps)")
+        t0 = np.array([min(x[0] for v in sweep.values() for x in v), max(x[0] for v in sweep.values() for x in v)])
+        e0 = max(np.array(v)[:, 2].max() for v in sweep.values())
+        ax[0].loglog(t0, e0 * (t0 / t0[1]) ** 2, color=INK2, lw=0.7, label="slope 2")
+        ax[0].loglog(t0, e0 * (t0 / t0[1]), color=INK2, lw=0.7, ls="-.", label="slope 1")
+        ax[0].set_xlabel("τ"); ax[0].set_ylabel("RMS over the slab of the L2 error")
+        ax[1].set_xlabel("τ"); ax[1].set_ylabel("effectivity η_t / error")
+        ax[1].axhline(1.0, color=INK2, lw=0.7)
+        ax[1].set_ylim(bottom=0)
+        ax[0].legend(frameon=False, fontsize=6.5, loc="lower right")
+        ax[1].legend(frameon=False, fontsize=7.5, loc="lower right")
+        for a in ax:
+            style(a)
+            a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        fig.suptitle("Time indicator on the slab (0.5, 0.5 + τ], fixed mesh h = 1/64, dG(1)", x=0.01,
+                     ha="left", fontsize=11, color=INK)
+        fig.tight_layout()
+        fig.savefig(os.path.join(out, "effectivity_tau.png"), dpi=200)
+        plt.close(fig)
+    adap = {k: v for k, v in runs.items() if k.startswith("eff_adaptive_")}
+    if adap:
+        sets = sorted({k.split("_")[-1] for k in adap})
+        fig, ax = plt.subplots(1, len(sets), figsize=(4.6 * len(sets), 3.6), squeeze=False)
+        for col, st in enumerate(sets):
+            for k, c in adap.items():
+                if not k.endswith("_" + st):
+                    continue
+                meth = k.split("_")[2]
+                ax[0, col].plot(c[:, 0], c[:, 6], color=COL.get(meth, INK2), lw=0, marker="o", ms=3,
+                                label=f"{LABEL.get(meth, meth)} (median {np.median(c[:, 6]):.2f})")
+            ax[0, col].axhline(1.0, color=INK2, lw=0.7)
+            ax[0, col].set_ylim(bottom=0)
+            ax[0, col].set_title(SETS.get(st, st), loc="left", fontsize=10)
+            ax[0, col].set_xlabel("t")
+            ax[0, col].legend(frameon=False, fontsize=7.5)
+            style(ax[0, col])
+        ax[0, 0].set_ylabel("effectivity η_t / error")
+        fig.tight_layout()
+        fig.savefig(os.path.join(out, "effectivity_adaptive.png"), dpi=200)
+        plt.close(fig)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--root", default="condor_runs/vtadapt")
+    p.add_argument("--eff-root", default="condor_runs/vtadapt_eff")
     p.add_argument("--out", default="vtadapt_figures")
     p.add_argument("--no-vtk", action="store_true", help="no figures from the VTK files")
     a = p.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    effectivity(a.eff_root, a.out)
     if not os.path.isdir(a.root):
         sys.exit(f"{a.root}: no such folder (run from the build folder, or --root)")
     runs = [r for r in (read_run(os.path.join(a.root, d)) for d in sorted(os.listdir(a.root)))
             if r is not None]
     if not runs:
         sys.exit(f"{a.root}: no runs with a table yet")
-    os.makedirs(a.out, exist_ok=True)
     print("runs:", ", ".join(r["name"] + ("" if r["finished"] else " (running/failed)")
                              for r in runs))
     summary(runs, a.out)

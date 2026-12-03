@@ -82,6 +82,11 @@ class TimeConvectionDiffusion_AdaptiveAFC : public AdaptiveVariationalSystem
     SpaceTimeAFC::RunResult res;                    ///< statistics over all meshes
     int n_steps = 0;
     int last_iterations = 0;                        ///< nonlinear iterations of the last slab
+    /// verification of eta_t (vtsupg_check_time_error): every check_every-th slab, the
+    /// local error of u_h against the same AFC method with check_sub and 2 check_sub substeps
+    bool check_time = false;
+    int check_every = 1, check_sub = 20, n_solves = 0;
+    void check_time_error(const std::vector<double>& a);
     std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
     bool conservative_transfer = true;
     double transfer_mass_change = 0.0;   ///< sum over the remeshings of int u_new - int u_old

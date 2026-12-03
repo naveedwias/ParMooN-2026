@@ -30,6 +30,12 @@ TimeConvectionDiffusion_AdaptiveAFC::TimeConvectionDiffusion_AdaptiveAFC(
   double t1 = SpaceTimeAFC::wall_time();
   runner = afc->make_runner();
   conservative_transfer = db["vtafc_transfer"].is("conservative");
+  if(db.contains("vtsupg_check_time_error"))
+  {
+    check_time = db["vtsupg_check_time_error"];
+    check_every = (size_t)db["vtsupg_check_every"];
+    check_sub = (size_t)db["vtsupg_check_substeps"];
+  }
   if(std::getenv("VTAFC_PROFILE"))
     Output::print("    setup: system ", t1 - t0, " s, runner ", SpaceTimeAFC::wall_time() - t1,
                   " s");
@@ -64,6 +70,7 @@ void TimeConvectionDiffusion_AdaptiveAFC::copy_from(const AdaptiveVariationalSys
   transfer_max_rel = old->transfer_max_rel;
   n_transfers = old->n_transfers;
   n_steps = old->n_steps;
+  n_solves = old->n_solves;
 }
 
 double TimeConvectionDiffusion_AdaptiveAFC::l2_norm(const std::vector<double>& v) const
@@ -144,6 +151,68 @@ void TimeConvectionDiffusion_AdaptiveAFC::solve_slab(double time, double tau)
     }
   }
   eta_t = 0.5 * tau * l2_norm(a) * sch.pp_rms();
+  ++n_solves;
+  if(check_time && check_every > 0 && n_solves % check_every == 0)
+    check_time_error(a);
+}
+
+void TimeConvectionDiffusion_AdaptiveAFC::check_time_error(const std::vector<double>& a)
+{
+  // local time error of the slab (t, t + tau] at the 3 Gauss points: u_h and Pi u = u_h + a zeta
+  // against the same AFC method from the same U^0 with ns substeps up to the Gauss point
+  // (ns = check_sub and 2 check_sub: the difference of the two shows whether the reference
+  // is converged); the history of the substeps starts with the history of the slab
+  const VariationalTimeScheme& sch = afc->get_scheme();
+  const int q = sch.q();
+  const double tau = tau_last;
+  const double sg[3] = {-std::sqrt(0.6), 0.0, std::sqrt(0.6)};
+  const double wg[3] = {5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0};
+  double e2[2] = {0, 0}, p2[2] = {0, 0}, r2 = 0.0;
+  double t0 = SpaceTimeAFC::wall_time();
+  for(int g = 0; g < 3; ++g)
+  {
+    const double tg = t + 0.5 * tau * (sg[g] + 1.0);
+    std::vector<double> uh(N, 0.0), pu(N), uref[2];
+    for(int j = 0; j <= q; ++j)
+      for(int k = 0; k < N; ++k)
+        uh[k] += sch.basis(j, sg[g]) * U[j][k];
+    for(int k = 0; k < N; ++k)
+      pu[k] = uh[k] + 0.5 * tau * sch.pp_value(sg[g]) * a[k];
+    for(int l = 0; l < 2; ++l)
+    {
+      const int ns = check_sub * (l + 1);
+      const double h = (tg - t) / ns;
+      std::vector<double> w = U[0];
+      std::vector<std::vector<double>> hist = history;
+      SpaceTimeAFC::RunResult dummy;
+      for(int s = 0; s < ns; ++s)
+      {
+        auto L = runner->step(t + s * h, h, w, hist, dummy, 0);
+        w = L[q];
+        hist.insert(hist.begin(), w);
+        if(hist.size() > 3)
+          hist.resize(3);
+      }
+      uref[l] = w;
+      std::vector<double> d(N), dp(N);
+      for(int k = 0; k < N; ++k)
+      {
+        d[k] = uh[k] - w[k];
+        dp[k] = pu[k] - w[k];
+      }
+      e2[l] += 0.5 * wg[g] * std::pow(l2_norm(d), 2);
+      p2[l] += 0.5 * wg[g] * std::pow(l2_norm(dp), 2);
+    }
+    std::vector<double> dr(N);
+    for(int k = 0; k < N; ++k)
+      dr[k] = uref[1][k] - uref[0][k];
+    r2 += 0.5 * wg[g] * std::pow(l2_norm(dr), 2);
+  }
+  Output::print(std::setprecision(6), "  check slab (", t, ", ", t + tau, "] tau ", tau,
+                " eta_t ", eta_t, " error ", std::sqrt(e2[1]), " Pi_error ", std::sqrt(p2[1]),
+                " effectivity ", eta_t / std::sqrt(e2[1]), " effectivity_coarse_ref ",
+                eta_t / std::sqrt(e2[0]), " ref_change ", std::sqrt(r2), " (",
+                SpaceTimeAFC::wall_time() - t0, " s)");
 }
 
 void TimeConvectionDiffusion_AdaptiveAFC::accept()
