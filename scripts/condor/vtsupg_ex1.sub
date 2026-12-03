@@ -13,6 +13,11 @@
 #     slow: t0 = 0.5 (speed about 0.5), L = 0.2, tau = 0.1 / 2^m, m = 0..5;
 #   eff_adaptive_<scheme>_<TOL>: the PC11 runs with every 10th (5e-3) / 20th (1e-3) slab checked
 #     (each check costs about 60 reference slabs: 1-4 h per job).
+# Reproduction of the paper (README_vtadapt.md, "Known differences"):
+#   paper_mass_<scheme>_<TOL>: the SUPG mass part as printed in the paper, sum_j alpha_ij C(t_j)
+#     U^j (vtsupg_paper_mass_form; not consistent);
+#   paper_hedge_<scheme>_5e-3: delta_K = 0.25 h_K with h_K the edge length (CELL_MEASURE 2)
+#     instead of the diameter.
 # Cost (one core, Xeon 2.1 GHz): about 0.7 s per dG(1) step; the step counts are in
 # README_vtadapt.md. Submit from the build folder (after build_vtadapt.sub):
 #   condor_submit ../ParMooN-2026/scripts/condor/vtsupg_ex1.sub
@@ -103,4 +108,16 @@ queue name, args from (
   eff_adaptive_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_every=20 vtsupg_check_substeps=20
   eff_adaptive_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtsupg_check_time_error=true vtsupg_check_every=10 vtsupg_check_substeps=20
   eff_adaptive_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_every=20 vtsupg_check_substeps=20
+  paper_mass_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 CELL_MEASURE=2
+  paper_mass_dg2_5e-3, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_dg2_1e-3, vtsupg_scheme=dg2 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_dg2_5e-3, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 CELL_MEASURE=2
+  paper_mass_cgp2_5e-3, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_cgp2_5e-3, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 CELL_MEASURE=2
+  paper_mass_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 CELL_MEASURE=2
 )

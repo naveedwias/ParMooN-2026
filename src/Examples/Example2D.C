@@ -38,6 +38,11 @@ ParameterDatabase Example2D::default_example_database()
   db.add("translating_sigma", 0.1,
          "width sigma of the Gaussian of the Time_CD2D examples translating_gaussian (17) and "
          "corner_heat_kernel (19), and of the bump of flat_top (18, use 0.15)", 1e-10, 1e10);
+  db.add("hump_layer_eps", 0.0,
+         "Time_CD2D example 11 (hump changing its height): width parameter of the circular "
+         "layer, d = 2 / sqrt(hump_layer_eps); 0: the diffusion coefficient (original "
+         "example); set it for a small diffusion coefficient, e.g. 1e-4 with eps = 1e-20",
+         0., 1e10);
   db.add("flat_top_power", 2.0, "exponent p of the Time_CD2D example flat_top (18)", 0.1, 100.0);
 
   db.add("diffusion_coefficient_D11", 1.0,

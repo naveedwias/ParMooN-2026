@@ -96,6 +96,8 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::array<double, 6> errors() const override;
     /// x y u m per vertex (P1; m = lumped mass weight, area of the patch / 3)
     void write_nodal(const std::string& file) const override;
+    /// L2 and SUPG norm of u_h - v, v given at the dofs of the current space
+    std::array<double, 2> difference_norms(const std::vector<double>& v) const;
     void copy_from(const AdaptiveVariationalSystem& old) override
     {
       if(auto* o = dynamic_cast<const TimeConvectionDiffusion_VariationalSUPG*>(&old))
@@ -132,6 +134,7 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::map<long long, std::shared_ptr<SpaceTimeAFC::SparseLU>> slab_lu;
     std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
     bool time_dep = false;   ///< coefficients depend on t: matrices at every time node
+    bool paper_mass = false; ///< vtsupg_paper_mass_form: alpha_ij M(t_j) (Ahmed & John 2015)
 
     /// M_s, A_s (if Mo, Ao) and F (if F) at the given time
     void assemble(double time, SpaceTimeAFC::Csr* Mo, SpaceTimeAFC::Csr* Ao,

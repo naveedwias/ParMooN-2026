@@ -44,6 +44,12 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
   db.add("adaptive_coarsening_min_fraction", 0.05,
          "remesh for coarsening only if at least this fraction of the cells is derefined",
          0., 1.);
+  db.add("adaptive_mesh_every", 1u,
+         "adapt the mesh after every n-th accepted step (1: every step; the transfer of u_h to "
+         "a new mesh excites a fast transient that the time indicator sees)", 1u, 100000u);
+  db.add("vtsupg_restart_after_remesh", false,
+         "after a change of the mesh, forget the history of the time step controller (the next "
+         "step from the elementary controller)");
   db.add("adaptive_initial_mesh", true, "adapt the initial mesh to u_0");
   db.add("adaptive_initial_max_steps", 10u, "steps of the initial mesh adaptation", 0u, 1000u);
   db.add("adaptive_table_file", "", "table of the accepted steps (empty: none)");
@@ -82,6 +88,8 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   tol2 = db["adaptive_tol2"];
   speed_exponent = db["adaptive_tol_speed_exponent"];
   bulk = db["adaptive_marking"].is("bulk");
+  mesh_every = (size_t)db["adaptive_mesh_every"];
+  restart_after_remesh = db["vtsupg_restart_after_remesh"];
   bulk_theta = db["adaptive_bulk_theta"];
   bulk_coarsen_theta = db["adaptive_bulk_coarsen_theta"];
   bulk_tol = db["adaptive_bulk_tol"];
@@ -450,8 +458,14 @@ void VariationalAdaptiveTimeLoop::run()
           vtk_next += vtk_dt;
       }
     }
-    if(adaptive_mesh)
-      adapt_mesh(false, nm, nc);
+    if(adaptive_mesh && n_accepted % mesh_every == 0)
+    {
+      bool changed = adapt_mesh(false, nm, nc);
+      // restart of the controller: the indicator of the steps before the change belongs to
+      // another discrete problem; the next step from the elementary controller
+      if(changed && restart_after_remesh)
+        n_hist = 0;
+    }
   }
   system->print_statistics();
   Output::print("VariationalAdaptiveTimeLoop: ", n_accepted, " accepted and ", n_rejected,

@@ -372,6 +372,7 @@ Example_TimeCD2D::Example_TimeCD2D(
       problem_coefficients = BilinearCoeffs;
 
       DiffCoeff = getDiffCoeff();
+      LayerEps = this->example_database["hump_layer_eps"];
       ExampleFile();
      break;
     }

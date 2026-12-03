@@ -29,6 +29,10 @@ ParameterDatabase TimeConvectionDiffusion_VariationalSUPG::default_database()
   db.add("vtsupg_time_dependent_coefficients", false,
          "the coefficients (convection, reaction, delta_K) depend on t: assemble the matrices at "
          "every time node (always on for example 20)");
+  db.add("vtsupg_paper_mass_form", false,
+         "time-dependent coefficients: the SUPG mass part as printed in Ahmed & John (2015), "
+         "sum_j alpha_ij M(t_j) U^j, instead of the consistent sum_j [phi_j'(s_i) M(t_i) + "
+         "(alpha_ij - phi_j'(s_i)) M(t_0)] U^j (only to reproduce the paper; not consistent)");
   db.add("vtsupg_check_time_error", false,
          "verification: compute the root-mean-square error over every slab against the exact "
          "solution (3-point Gauss rule in time) and print it with eta_t");
@@ -85,6 +89,7 @@ TimeConvectionDiffusion_VariationalSUPG::TimeConvectionDiffusion_VariationalSUPG
   u_fct.reset(new TFEFunction2D(space, "u", u.data()));
   d_fct.reset(new TFEFunction2D(space, "dt_u", d.data()));
   static_rhs = db["vtsupg_f_zero"];
+  paper_mass = db["vtsupg_paper_mass_form"];
   time_dep = db["vtsupg_time_dependent_coefficients"]
              || (db.contains("example") && (int)db["example"] == 20);
   if(time_dep && static_rhs)
@@ -246,7 +251,9 @@ std::shared_ptr<SparseLU> TimeConvectionDiffusion_VariationalSUPG::slab_matrix(
     {
       Csr& b = B[(i - 1) * q + j - 1];
       double d1 = sc.basis_derivative(j, sc.nodes()[i]), d0 = sc.alpha(i, j) - d1;
-      if(time_dep)
+      if(time_dep && paper_mass)
+        b = SpaceTimeAFC::add(nd.M[j], sc.alpha(i, j), nd.M[0], 0.0);
+      else if(time_dep)
         b = SpaceTimeAFC::add(nd.M[i], d1, nd.M[0], d0);
       if(i == j)
         b = time_dep ? SpaceTimeAFC::add(b, 1.0, nd.A[i], 0.5 * tau)
@@ -302,12 +309,22 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_levels(const VariationalTime
     for(int j = 0; j <= q; ++j)
     {
       double d1 = sc.basis_derivative(j, sc.nodes()[i]), d0 = sc.alpha(i, j) - d1;
-      if(time_dep)
-        nd.M[i].mult(X[j].data(), tmp.data());
+      if(time_dep && paper_mass)
+      {
+        // literal form of Ahmed & John (2015): sum_j alpha_ij M(t_j) U^j (inconsistent)
+        nd.M[j].mult(X[j].data(), tmp.data());
+        for(int a = 0; a < N; ++a)
+          r[a] -= sc.alpha(i, j) * tmp[a];
+      }
       else
-        tmp = M0X[j];
-      for(int a = 0; a < N; ++a)
-        r[a] -= d1 * tmp[a] + d0 * M0X[j][a];
+      {
+        if(time_dep)
+          nd.M[i].mult(X[j].data(), tmp.data());
+        else
+          tmp = M0X[j];
+        for(int a = 0; a < N; ++a)
+          r[a] -= d1 * tmp[a] + d0 * M0X[j][a];
+      }
       if(j == i)
       {
         An(nd, i).mult(X[j].data(), tmp.data());
@@ -551,6 +568,26 @@ double TimeConvectionDiffusion_VariationalSUPG::estimator_norm() const
                    example.get_coeffs(), &aux, 1, &sp, err.data(), false,
                    [](const TBaseCell*, int) { return false; }, db);
   return err[2];
+}
+
+std::array<double, 2> TimeConvectionDiffusion_VariationalSUPG::difference_norms(
+  const std::vector<double>& v) const
+{
+  // L2 and SUPG norm of u_h - v (v on the same mesh, same numbering of the dofs)
+  if((int)v.size() != N)
+    ErrThrow("difference_norms: ", v.size(), " values for ", N, " dofs");
+  std::vector<double> w(N);
+  for(int i = 0; i < N; ++i)
+    w[i] = u[i] - v[i];
+  TFEFunction2D e(space, "e", w.data());
+  TDatabase::TimeDB->CURRENTTIME = t;
+  TAuxParam2D aux;
+  MultiIndex2D der[3] = {MultiIndex2D::D00, MultiIndex2D::D10, MultiIndex2D::D01};
+  const TFESpace2D* sp = space.get();
+  std::array<double, 5> err;
+  e.GetErrors(zero_function, 3, der, 5, conv_diff_l2_h1_linf_error<2>, example.get_coeffs(),
+              &aux, 1, &sp, err.data(), false, [](const TBaseCell*, int) { return false; }, db);
+  return {err[0], err[2]};
 }
 
 double TimeConvectionDiffusion_VariationalSUPG::convection_max(double time) const

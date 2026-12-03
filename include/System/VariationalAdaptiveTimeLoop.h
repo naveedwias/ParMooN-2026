@@ -87,6 +87,8 @@ class VariationalAdaptiveTimeLoop
     bool bulk = false;
     double bulk_theta = 0.5, bulk_coarsen_theta = 0.01, bulk_tol = 0.0, bulk_ratio = 0.0;
     bool bulk_coarsen_gated = false;
+    size_t mesh_every = 1;
+    bool restart_after_remesh = false;
     /// step size controller: elementary, pc11, pid
     std::string controller;
     double theta, s_min, s_max;

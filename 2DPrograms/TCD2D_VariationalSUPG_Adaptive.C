@@ -25,6 +25,7 @@
 #include "VariationalAdaptiveTimeLoop.h"
 
 #include <chrono>
+#include <fstream>
 #include <iomanip>
 
 int main(int argc, char* argv[])
@@ -33,6 +34,10 @@ int main(int argc, char* argv[])
   defaults.add("tcd_estimator_mu0", 0., "lower bound mu_0 of c - div(b)/2 in the estimator",
                0., 1.e10);
   defaults.add("vtsupg_nodal_output", "", "file for x y u m at the final time (P1)");
+  defaults.add("vtsupg_reference_nodal", "",
+               "file x y u m of a reference solution at the final time on the same mesh (e.g. "
+               "vtsupg_nodal_output of a run with a small step): prints the L2 and SUPG norm of "
+               "u_h - u_ref (time error with the spatial error removed)");
   defaults.add("vtadapt_discretisation", "supg",
                "discretisation in space: supg, or afc (SpaceTimeAFC with the vtafc_* options)",
                {"supg", "afc"});
@@ -89,6 +94,22 @@ int main(int argc, char* argv[])
                 sys.get_collection()->GetN_Cells(), ", dofs ", sys.get_n_dofs(),
                 "; sum of dofs over the steps ", loop.dof_steps());
   Output::print("  solve time ", wall, " s");
+  std::string ref = parmoon_db["vtsupg_reference_nodal"];
+  if(!ref.empty())
+  {
+    auto* supg = dynamic_cast<TimeConvectionDiffusion_VariationalSUPG*>(&sys);
+    if(!supg)
+      ErrThrow("vtsupg_reference_nodal needs vtadapt_discretisation: supg");
+    std::ifstream is(ref);
+    if(!is)
+      ErrThrow("cannot read ", ref);
+    std::vector<double> v;
+    double x, y, uu, m;
+    while(is >> x >> y >> uu >> m)
+      v.push_back(uu);
+    auto d = supg->difference_norms(v);
+    Output::print(std::setprecision(10), "  reference difference L2 ", d[0], " SUPG ", d[1]);
+  }
   std::string nodal = parmoon_db["vtsupg_nodal_output"];
   if(!nodal.empty())
     sys.write_nodal(nodal);
