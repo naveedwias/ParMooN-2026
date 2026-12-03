@@ -28,6 +28,11 @@ namespace rotating_bodies_1
 #include "TCD_2D/Rotating_Bodies.h"
 }
 
+namespace rotating_bodies_variable_speed
+{
+#include "TCD_2D/Rotating_Bodies_Variable_Speed.h"
+}
+
 namespace Geothermal_Energy_TCD2D
 {
   #include "TCD_2D/Geothermal_Energy_TCD2D.h"
@@ -498,6 +503,15 @@ Example_TimeCD2D::Example_TimeCD2D(
       }
       break;
     }
+
+    case 20: // rotating bodies, speed 1 / (1 + 0.98 sin 4t) (Ahmed & John 2015, Example 1)
+      exact_solution.push_back(rotating_bodies_variable_speed::Exact);
+      boundary_conditions.push_back(rotating_bodies_variable_speed::BoundCondition);
+      boundary_data.push_back(rotating_bodies_variable_speed::BoundValue);
+      problem_coefficients = rotating_bodies_variable_speed::BilinearCoeffs;
+      initialCondition.push_back(rotating_bodies_variable_speed::InitialCondition);
+      rotating_bodies_variable_speed::ExampleFile();
+      break;
 
     default:
       ErrThrow("Unknown name of the transient-convection-diffusion (Time_CD2D) "

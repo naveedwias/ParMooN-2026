@@ -26,6 +26,9 @@ ParameterDatabase TimeConvectionDiffusion_VariationalSUPG::default_database()
   ParameterDatabase db("TimeConvectionDiffusion_VariationalSUPG database");
   db.add("vtsupg_scheme", "dg1", "variational time discretisation: cgp<k>, dg<k>");
   db.add("vtsupg_f_zero", true, "f = 0 and time-independent data: the load is assembled once");
+  db.add("vtsupg_time_dependent_coefficients", false,
+         "the coefficients (convection, reaction, delta_K) depend on t: assemble the matrices at "
+         "every time node (always on for example 20)");
   db.add("vtsupg_check_time_error", false,
          "verification: compute the root-mean-square error over every slab against the exact "
          "solution (3-point Gauss rule in time) and print it with eta_t");
@@ -82,11 +85,15 @@ TimeConvectionDiffusion_VariationalSUPG::TimeConvectionDiffusion_VariationalSUPG
   u_fct.reset(new TFEFunction2D(space, "u", u.data()));
   d_fct.reset(new TFEFunction2D(space, "dt_u", d.data()));
   static_rhs = db["vtsupg_f_zero"];
+  time_dep = db["vtsupg_time_dependent_coefficients"]
+             || (db.contains("example") && (int)db["example"] == 20);
+  if(time_dep && static_rhs)
+    static_rhs = false;   // F follows the coefficients (SUPG part of f)
   F_static.assign(N, 0.0);
-  assemble(db["time_start"], true, &F_static);
+  assemble(db["time_start"], &M, &A, &F_static);
 }
 
-void TimeConvectionDiffusion_VariationalSUPG::assemble(double time, bool matrices,
+void TimeConvectionDiffusion_VariationalSUPG::assemble(double time, Csr* Mo, Csr* Ao,
                                                        std::vector<double>* F)
 {
   TDatabase::TimeDB->CURRENTTIME = time;
@@ -109,11 +116,10 @@ void TimeConvectionDiffusion_VariationalSUPG::assemble(double time, bool matrice
   BoundValueFunct2D* bd = example.get_bd(0);
   // natural boundary conditions on all rows (the Dirichlet rows are dropped below)
   Assemble2D(1, &sp, 2, sq, 0, nullptr, 1, &rhs_entries, &sp, &bc, &bd, la, true);
-  if(matrices)
-  {
-    A = to_csr(*A_block);
-    M = to_csr(*M_block);
-  }
+  if(Ao)
+    *Ao = to_csr(*A_block);
+  if(Mo)
+    *Mo = to_csr(*M_block);
   if(F)
     F->assign(rhs_entries, rhs_entries + N);
 }
@@ -123,7 +129,7 @@ std::vector<double> TimeConvectionDiffusion_VariationalSUPG::load(double time)
   if(static_rhs)
     return F_static;
   std::vector<double> F;
-  assemble(time, false, &F);
+  assemble(time, nullptr, nullptr, &F);
   return F;
 }
 
@@ -163,30 +169,34 @@ void TimeConvectionDiffusion_VariationalSUPG::initialize(double time)
   dirichlet_values(t, u);
 }
 
-void TimeConvectionDiffusion_VariationalSUPG::mass_solve(const std::vector<double>& r,
+void TimeConvectionDiffusion_VariationalSUPG::mass_solve(const Csr& Mx,
+                                                         const std::vector<double>& r,
                                                          std::vector<double>& x)
 {
   int nf = fi->nf();
-  if(!mass_lu)
+  std::shared_ptr<SparseLU> lu = (&Mx == &M) ? mass_lu : nullptr;
+  if(!lu)
   {
-    std::vector<std::vector<const Csr*>> blocks(1, std::vector<const Csr*>(1, &M));
+    std::vector<std::vector<const Csr*>> blocks(1, std::vector<const Csr*>(1, &Mx));
     std::vector<std::vector<double>> coef(1, std::vector<double>(1, 1.0));
     std::vector<std::vector<const std::vector<double>*>> diag(
       1, std::vector<const std::vector<double>*>(1, nullptr));
-    mass_lu = std::make_shared<SparseLU>(SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
-    if(!mass_lu->ok())
+    lu = std::make_shared<SparseLU>(SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
+    if(!lu->ok())
       ErrThrow("VariationalSUPG: the mass matrix is singular");
+    if(&Mx == &M)
+      mass_lu = lu;
   }
   // move the Dirichlet columns: r_f - M_fD x_D
   std::vector<double> xD(N, 0.0), MxD(N);
   for(int i = 0; i < N; ++i)
     if(!isfree[i])
       xD[i] = x[i];
-  M.mult(xD.data(), MxD.data());
+  Mx.mult(xD.data(), MxD.data());
   std::vector<double> b(nf), y(nf);
   for(int p = 0; p < nf; ++p)
     b[p] = r[fi->idx[p]] - MxD[fi->idx[p]];
-  mass_lu->solve(b.data(), y.data());
+  lu->solve(b.data(), y.data());
   for(int p = 0; p < nf; ++p)
     x[fi->idx[p]] = y[p];
 }
@@ -198,90 +208,147 @@ double TimeConvectionDiffusion_VariationalSUPG::l2_norm(const std::vector<double
   return f.get_L2_norm();
 }
 
-void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau)
+void TimeConvectionDiffusion_VariationalSUPG::node_data(const VariationalTimeScheme& sc,
+                                                        double t0, double tau, NodeData& nd)
 {
-  const int q = sch.q(), nf = fi->nf();
-  t = time;
-  tau_last = tau;
-  long long key = std::llround(tau * 1e14);
-  if(!slab_lu.count(key))
+  const int q = sc.q();
+  nd.F.assign(q + 1, {});
+  nd.M.clear();
+  nd.A.clear();
+  if(time_dep)
   {
-    std::vector<Csr> MA(q);
-    std::vector<std::vector<const Csr*>> blocks(q, std::vector<const Csr*>(q, nullptr));
-    std::vector<std::vector<double>> coef(q, std::vector<double>(q, 0.0));
-    std::vector<std::vector<const std::vector<double>*>> diag(
-      q, std::vector<const std::vector<double>*>(q, nullptr));
-    for(int i = 0; i < q; ++i)
-      for(int j = 0; j < q; ++j)
-      {
-        if(i == j)
-        {
-          MA[i] = SpaceTimeAFC::add(M, sch.alpha(i + 1, j + 1), A, 0.5 * tau);
-          blocks[i][j] = &MA[i];
-          coef[i][j] = 1.0;
-        }
-        else
-        {
-          blocks[i][j] = &M;
-          coef[i][j] = sch.alpha(i + 1, j + 1);
-        }
-      }
-    if(slab_lu.size() > 8)
-      slab_lu.clear();
-    slab_lu[key] = std::make_shared<SparseLU>(
-      SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
-    if(!slab_lu[key]->ok())
-      ErrThrow("VariationalSUPG: the slab matrix is singular");
+    nd.M.resize(q + 1);
+    nd.A.resize(q + 1);
   }
-  // nodal values: U^0 = u, Dirichlet values at the nodes
-  U.assign(q + 1, std::vector<double>(N, 0.0));
-  U[0] = u;
-  std::vector<std::vector<double>> F(q + 1);
   for(int j = 0; j <= q; ++j)
   {
-    double tj = t + 0.5 * tau * (sch.nodes()[j] + 1.0);
-    F[j] = load(tj);
-    if(j >= 1)
-      dirichlet_values(tj, U[j]);
+    double tj = t0 + 0.5 * tau * (sc.nodes()[j] + 1.0);
+    if(time_dep)
+      assemble(tj, &nd.M[j], &nd.A[j], &nd.F[j]);
+    else
+      nd.F[j] = load(tj);
   }
-  std::vector<double> MU0(N), AU0(N), tmp(N), tmp2(N);
-  M.mult(U[0].data(), MU0.data());
-  A.mult(U[0].data(), AU0.data());
-  std::vector<double> b(q * nf), x(q * nf);
+}
+
+std::shared_ptr<SparseLU> TimeConvectionDiffusion_VariationalSUPG::slab_matrix(
+  const VariationalTimeScheme& sc, double tau, const NodeData& nd)
+{
+  // block (i, j) = D1_ij M(t_i) + D0_ij M(t_0) + delta_ij tau/2 A(t_i); with constant
+  // matrices alpha_ij M + delta_ij tau/2 A
+  const int q = sc.q();
+  std::vector<Csr> B(q * q);
+  std::vector<std::vector<const Csr*>> blocks(q, std::vector<const Csr*>(q, nullptr));
+  std::vector<std::vector<double>> coef(q, std::vector<double>(q, 1.0));
+  std::vector<std::vector<const std::vector<double>*>> diag(
+    q, std::vector<const std::vector<double>*>(q, nullptr));
+  for(int i = 1; i <= q; ++i)
+    for(int j = 1; j <= q; ++j)
+    {
+      Csr& b = B[(i - 1) * q + j - 1];
+      double d1 = sc.basis_derivative(j, sc.nodes()[i]), d0 = sc.alpha(i, j) - d1;
+      if(time_dep)
+        b = SpaceTimeAFC::add(nd.M[i], d1, nd.M[0], d0);
+      if(i == j)
+        b = time_dep ? SpaceTimeAFC::add(b, 1.0, nd.A[i], 0.5 * tau)
+                     : SpaceTimeAFC::add(M, sc.alpha(i, j), A, 0.5 * tau);
+      if(time_dep || i == j)
+        blocks[i - 1][j - 1] = &b;
+      else
+      {
+        blocks[i - 1][j - 1] = &M;
+        coef[i - 1][j - 1] = sc.alpha(i, j);
+      }
+    }
+  auto lu = std::make_shared<SparseLU>(SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
+  if(!lu->ok())
+    ErrThrow("VariationalSUPG: the slab matrix is singular");
+  return lu;
+}
+
+void TimeConvectionDiffusion_VariationalSUPG::solve_levels(const VariationalTimeScheme& sc,
+                                                           double t0, double tau,
+                                                           const NodeData& nd, SparseLU& lu,
+                                                           std::vector<std::vector<double>>& V)
+{
+  const int q = sc.q(), nf = fi->nf();
+  V.resize(q + 1);
+  for(int j = 1; j <= q; ++j)
+  {
+    V[j].assign(N, 0.0);
+    dirichlet_values(t0 + 0.5 * tau * (sc.nodes()[j] + 1.0), V[j]);
+  }
+  // M(t_i) x and M(t_0) x for x = U^0 and the Dirichlet parts of U^j
+  std::vector<std::vector<double>> X(q + 1, std::vector<double>(N, 0.0));
+  X[0] = V[0];
+  for(int j = 1; j <= q; ++j)
+    for(int a = 0; a < N; ++a)
+      if(!isfree[a])
+        X[j][a] = V[j][a];
+  std::vector<std::vector<double>> M0X(q + 1, std::vector<double>(N));
+  for(int j = 0; j <= q; ++j)
+    Mn(nd, 0).mult(X[j].data(), M0X[j].data());
+  std::vector<double> AU0(N), tmp(N), b(q * nf), x(q * nf);
+  An(nd, 0).mult(V[0].data(), AU0.data());
   for(int i = 1; i <= q; ++i)
   {
     std::vector<double> r(N);
     for(int a = 0; a < N; ++a)
     {
-      r[a] = 0.5 * tau * F[i][a] - sch.alpha(i, 0) * MU0[a];
-      if(sch.betaF(i) != 0.0)
-        r[a] += 0.5 * tau * sch.betaF(i) * (F[0][a] - AU0[a]);
+      r[a] = 0.5 * tau * nd.F[i][a];
+      if(sc.betaF(i) != 0.0)
+        r[a] += 0.5 * tau * sc.betaF(i) * (nd.F[0][a] - AU0[a]);
     }
-    // Dirichlet columns of the levels j: - alpha_ij M U^j_D - delta_ij tau/2 A U^i_D
-    for(int j = 1; j <= q; ++j)
+    // - sum_j [D1_ij M(t_i) + D0_ij M(t_0)] X_j - tau/2 A(t_i) X_i (X_0 = U^0, X_j = U^j_D)
+    for(int j = 0; j <= q; ++j)
     {
-      std::vector<double> UD(N, 0.0);
+      double d1 = sc.basis_derivative(j, sc.nodes()[i]), d0 = sc.alpha(i, j) - d1;
+      if(time_dep)
+        nd.M[i].mult(X[j].data(), tmp.data());
+      else
+        tmp = M0X[j];
       for(int a = 0; a < N; ++a)
-        if(!isfree[a])
-          UD[a] = U[j][a];
-      M.mult(UD.data(), tmp.data());
-      for(int a = 0; a < N; ++a)
-        r[a] -= sch.alpha(i, j) * tmp[a];
+        r[a] -= d1 * tmp[a] + d0 * M0X[j][a];
       if(j == i)
       {
-        A.mult(UD.data(), tmp2.data());
+        An(nd, i).mult(X[j].data(), tmp.data());
         for(int a = 0; a < N; ++a)
-          r[a] -= 0.5 * tau * tmp2[a];
+          r[a] -= 0.5 * tau * tmp[a];
       }
     }
     for(int p = 0; p < nf; ++p)
       b[(i - 1) * nf + p] = r[fi->idx[p]];
   }
-  if(!slab_lu[key]->solve(b.data(), x.data()))
+  if(!lu.solve(b.data(), x.data()))
     ErrThrow("VariationalSUPG: slab solve failed");
   for(int j = 1; j <= q; ++j)
     for(int p = 0; p < nf; ++p)
-      U[j][fi->idx[p]] = x[(j - 1) * nf + p];
+      V[j][fi->idx[p]] = x[(j - 1) * nf + p];
+}
+
+void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau)
+{
+  const int q = sch.q();
+  t = time;
+  tau_last = tau;
+  NodeData nd;
+  node_data(sch, t, tau, nd);
+  std::shared_ptr<SparseLU> lu;
+  if(time_dep)
+    lu = slab_matrix(sch, tau, nd);
+  else
+  {
+    long long key = std::llround(tau * 1e14);
+    if(!slab_lu.count(key))
+    {
+      if(slab_lu.size() > 8)
+        slab_lu.clear();
+      slab_lu[key] = slab_matrix(sch, tau, nd);
+    }
+    lu = slab_lu[key];
+  }
+  U.assign(1, u);
+  solve_levels(sch, t, tau, nd, *lu, U);
+  const std::vector<std::vector<double>>& F = nd.F;
   // time indicator from the post-processing
   std::vector<double> a(N, 0.0);
   if(sch.is_cgp())
@@ -294,11 +361,11 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau
       for(int k = 0; k < N; ++k)
         up[k] += c * U[j][k];
     }
-    A.mult(U[q].data(), AUq.data());
-    M.mult(up.data(), Mup.data());
+    An(nd, q).mult(U[q].data(), AUq.data());
+    Mn(nd, q).mult(up.data(), Mup.data());
     for(int k = 0; k < N; ++k)
       r[k] = F[q][k] - AUq[k] - Mup[k];
-    mass_solve(r, a);   // Dirichlet entries of a stay 0
+    mass_solve(Mn(nd, q), r, a);   // Dirichlet entries of a stay 0
   }
   else
   {
@@ -359,73 +426,18 @@ std::vector<double> TimeConvectionDiffusion_VariationalSUPG::levels_with(
   const VariationalTimeScheme& sc, double t0, double length, int nsub, std::vector<double> w)
 {
   // nsub slabs of the scheme sc from w at t0 (no caching: verification only)
-  const int q = sc.q(), nf = fi->nf();
   double tau = length / nsub;
-  std::vector<Csr> MA(q);
-  std::vector<std::vector<const Csr*>> blocks(q, std::vector<const Csr*>(q, nullptr));
-  std::vector<std::vector<double>> coef(q, std::vector<double>(q, 0.0));
-  std::vector<std::vector<const std::vector<double>*>> diag(
-    q, std::vector<const std::vector<double>*>(q, nullptr));
-  for(int i = 0; i < q; ++i)
-    for(int j = 0; j < q; ++j)
-      if(i == j)
-      {
-        MA[i] = SpaceTimeAFC::add(M, sc.alpha(i + 1, j + 1), A, 0.5 * tau);
-        blocks[i][j] = &MA[i];
-        coef[i][j] = 1.0;
-      }
-      else
-      {
-        blocks[i][j] = &M;
-        coef[i][j] = sc.alpha(i + 1, j + 1);
-      }
-  SparseLU lu(SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
+  std::shared_ptr<SparseLU> lu;
   for(int n = 0; n < nsub; ++n)
   {
     double ts = t0 + n * tau;
-    std::vector<std::vector<double>> V(q + 1, std::vector<double>(N, 0.0)), F(q + 1);
-    V[0] = w;
-    for(int j = 0; j <= q; ++j)
-    {
-      F[j] = load(ts + 0.5 * tau * (sc.nodes()[j] + 1.0));
-      if(j >= 1)
-        dirichlet_values(ts + 0.5 * tau * (sc.nodes()[j] + 1.0), V[j]);
-    }
-    std::vector<double> MU0(N), AU0(N), tmp(N), b(q * nf), x(q * nf);
-    M.mult(V[0].data(), MU0.data());
-    A.mult(V[0].data(), AU0.data());
-    for(int i = 1; i <= q; ++i)
-    {
-      std::vector<double> r(N);
-      for(int k = 0; k < N; ++k)
-      {
-        r[k] = 0.5 * tau * F[i][k] - sc.alpha(i, 0) * MU0[k];
-        if(sc.betaF(i) != 0.0)
-          r[k] += 0.5 * tau * sc.betaF(i) * (F[0][k] - AU0[k]);
-      }
-      for(int j = 1; j <= q; ++j)
-      {
-        std::vector<double> UD(N, 0.0);
-        for(int k = 0; k < N; ++k)
-          if(!isfree[k])
-            UD[k] = V[j][k];
-        M.mult(UD.data(), tmp.data());
-        for(int k = 0; k < N; ++k)
-          r[k] -= sc.alpha(i, j) * tmp[k];
-        if(j == i)
-        {
-          A.mult(UD.data(), tmp.data());
-          for(int k = 0; k < N; ++k)
-            r[k] -= 0.5 * tau * tmp[k];
-        }
-      }
-      for(int p = 0; p < nf; ++p)
-        b[(i - 1) * nf + p] = r[fi->idx[p]];
-    }
-    lu.solve(b.data(), x.data());
-    for(int p = 0; p < nf; ++p)
-      V[q][fi->idx[p]] = x[(q - 1) * nf + p];
-    w = V[q];
+    NodeData nd;
+    node_data(sc, ts, tau, nd);
+    if(time_dep || !lu)
+      lu = slab_matrix(sc, tau, nd);
+    std::vector<std::vector<double>> V(1, w);
+    solve_levels(sc, ts, tau, nd, *lu, V);
+    w = V[sc.q()];
   }
   return w;
 }
@@ -438,13 +450,18 @@ void TimeConvectionDiffusion_VariationalSUPG::accept()
 
 void TimeConvectionDiffusion_VariationalSUPG::compute_time_derivative()
 {
-  std::vector<double> F = load(t), Au(N), r(N);
-  A.mult(u.data(), Au.data());
+  Csr Mt, At;
+  std::vector<double> F, Au(N), r(N);
+  if(time_dep)
+    assemble(t, &Mt, &At, &F);
+  else
+    F = load(t);
+  (time_dep ? At : A).mult(u.data(), Au.data());
   for(int k = 0; k < N; ++k)
     r[k] = F[k] - Au[k];
   std::fill(d.begin(), d.end(), 0.0);
   dirichlet_time_derivative(t, d);
-  mass_solve(r, d);
+  mass_solve(time_dep ? Mt : M, r, d);
 }
 
 void TimeConvectionDiffusion_VariationalSUPG::estimate(ErrorEstimator<2>& estimator)

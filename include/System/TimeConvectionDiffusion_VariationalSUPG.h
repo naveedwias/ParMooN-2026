@@ -10,12 +10,19 @@
 // (t, t + tau] the q nodal vectors U^1..U^q solve
 //   sum_j alpha_ij M_s U^j + tau/2 A_s U^i = tau/2 F_i + tau/2 betaF_i (F_0 - A_s U^0)
 // (one linear block system, UMFPACK; the matrix is factorised once per step
-// length and mesh). This is the (k+1)-point Gauss-Lobatto (cGP) / right Radau (dG)
+// length and mesh). With vtsupg_time_dependent_coefficients (b, c, delta_K, f depending on
+// t; set automatically for example 20) M_s, A_s, F are assembled at every node t_{n,j} and
+// the slab equations are those of the quadrature,
+//   sum_j [D1_ij M_s(t_i) + D0_ij M_s(t_0)] U^j + tau/2 A_s(t_i) U^i
+//     = tau/2 F_i + tau/2 betaF_i (F_0 - A_s(t_0) U^0),   D1_ij = phi_j'(s_i), D0 = alpha - D1,
+// (the D0 part is the cGP term of the node t_0 resp. the dG jump at t_n), the slab matrix is
+// factorised every step and the post-processing uses M_s(t_{n+1}), A_s(t_{n+1}).
+// This is the (k+1)-point Gauss-Lobatto (cGP) / right Radau (dG)
 // quadrature of the variational form; the term -tau/2 betaF_i A_s U^0 is missing in
 // eq. (8) of Ahmed & John, CMAME 285 (2015), which without it is inconsistent
 // (sum_j alpha_ij = 0, so a steady state solves it only if betaF_i = 0; cGP(1) would not
-// be Crank-Nicolson). M_s, A_s are assembled once at time_start: the convection field
-// and delta_K must not depend on t (the right-hand side may). For b = b(t) the quadrature
+// be Crank-Nicolson). Without vtsupg_time_dependent_coefficients M_s, A_s are assembled once
+// at time_start (the right-hand side may still depend on t). For b = b(t) the quadrature
 // gives sum_j [phi_j'(s_i) C(t_i) + beta_i phi_j'(-1) C(t_0)] U^j for the SUPG mass part
 // (cGP; dG: beta_i phi_j(-1) C(t_n) in place of beta_i phi_j'(-1) C(t_0)), not alpha_ij C(t_j)
 // as written in that paper.
@@ -121,13 +128,33 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::unique_ptr<TFEFunction2D> u_fct, d_fct;
     std::map<long long, std::shared_ptr<SpaceTimeAFC::SparseLU>> slab_lu;
     std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
+    bool time_dep = false;   ///< coefficients depend on t: matrices at every time node
 
-    void assemble(double time, bool matrices, std::vector<double>* F);
+    /// M_s, A_s (if Mo, Ao) and F (if F) at the given time
+    void assemble(double time, SpaceTimeAFC::Csr* Mo, SpaceTimeAFC::Csr* Ao,
+                  std::vector<double>* F);
+    /// matrices and loads at the nodes t_{n,j}, j = 0..q, of a slab (time_dep: M, A per node)
+    struct NodeData
+    {
+      std::vector<SpaceTimeAFC::Csr> M, A;
+      std::vector<std::vector<double>> F;
+    };
+    void node_data(const VariationalTimeScheme& sc, double t0, double tau, NodeData& nd);
+    const SpaceTimeAFC::Csr& Mn(const NodeData& nd, int j) const { return time_dep ? nd.M[j] : M; }
+    const SpaceTimeAFC::Csr& An(const NodeData& nd, int j) const { return time_dep ? nd.A[j] : A; }
+    /// the slab matrix of sc (restricted to the free dofs)
+    std::shared_ptr<SpaceTimeAFC::SparseLU> slab_matrix(const VariationalTimeScheme& sc,
+                                                        double tau, const NodeData& nd);
+    /// V[1..q] of a slab of sc from V[0] (Dirichlet values set here)
+    void solve_levels(const VariationalTimeScheme& sc, double t0, double tau, const NodeData& nd,
+                      SpaceTimeAFC::SparseLU& lu, std::vector<std::vector<double>>& V);
     std::vector<double> load(double time);
     void dirichlet_values(double time, std::vector<double>& v) const;
     void dirichlet_time_derivative(double time, std::vector<double>& v) const;
-    /// x = M_s^{-1} r on the free dofs (Dirichlet entries of x unchanged)
-    void mass_solve(const std::vector<double>& r, std::vector<double>& x);
+    /// x = Mx^{-1} r on the free dofs (Dirichlet entries of x unchanged); Mx = M_s (the
+    /// factorisation is kept) or the mass matrix at another time (time_dep)
+    void mass_solve(const SpaceTimeAFC::Csr& Mx, const std::vector<double>& r,
+                    std::vector<double>& x);
     double l2_norm(const std::vector<double>& v) const;
     /// verification: nsub slabs of the scheme sc over (t0, t0 + length] from w
     std::vector<double> levels_with(const VariationalTimeScheme& sc, double t0, double length,

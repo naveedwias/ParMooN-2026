@@ -1,0 +1,41 @@
+# Ahmed & John, CMAME 285 (2015), Example 1: rotating bodies with the speed 1 / (1 + 0.98 sin 4t)
+# (example 20, five revolutions), SUPG with Q2 on squares h = 1/64, delta_K = 0.25 h_K, fixed mesh,
+# adaptive time step (post-processing indicator), base file tcd2d_vtsupg_ahmed_john_ex1.dat.
+# Jobs: ex1_<scheme>_<TOL> for dG(1), dG(2), cGP(2), cGP(3) and TOL = 5e-3, 1e-3, 5e-4 with the PC11
+# controller (Table 1 of the paper), and ex1_<scheme>_5e-3_pid with the PID controller.
+# VTK files of u_h at t = j T / 20 (the first accepted step at or after; the mesh is fixed).
+# Cost (one core, Xeon 2.1 GHz): about 0.7 s per dG(1) step; the step counts are in
+# README_vtadapt.md. Submit from the build folder (after build_vtadapt.sub):
+#   condor_submit ../ParMooN-2026/scripts/condor/vtsupg_ex1.sub
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtadapt.sh
+arguments   = "condor_runs/vtsupg_ex1/$(name) ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = 4GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtsupg_$(name).out
+error  = condor_logs/vtsupg_$(name).err
+log    = condor_logs/vtsupg_$(name).log
+
+queue name, args from (
+  ex1_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_dg1_5e-4, vtsupg_scheme=dg1 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_dg2_5e-3, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_dg2_1e-3, vtsupg_scheme=dg2 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_dg2_5e-4, vtsupg_scheme=dg2 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_cgp2_5e-3, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_cgp2_5e-4, vtsupg_scheme=cgp2 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_cgp3_5e-4, vtsupg_scheme=cgp3 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_dg1_5e-3_pid, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+  ex1_dg2_5e-3_pid, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+  ex1_cgp2_5e-3_pid, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+  ex1_cgp3_5e-3_pid, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+)
