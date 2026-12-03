@@ -108,6 +108,7 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
       return space->GetGlobalDOF(c);
     }
     const TFEFunction2D& get_function() const { return *u_fct; }
+    double convection_max(double time) const override;
 
   private:
     std::shared_ptr<const TFESpace2D> space;

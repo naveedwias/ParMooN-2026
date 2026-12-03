@@ -18,6 +18,10 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
   db.add("adaptive_mesh", true, "adapt the mesh (John-Novo estimator)");
   db.add("adaptive_tol1", 1.e-3, "refine cells with eta_K > TOL1", 0., 1e10);
   db.add("adaptive_tol2", 5.e-5, "coarsen cells with eta_K < TOL2", 0., 1e10);
+  db.add("adaptive_tol_speed_exponent", 0.0,
+         "TOL1, TOL2 are multiplied by (max|b(t)| / max|b(t_0)|)^p (0: off; 0.5 compensates "
+         "the speed dependence of the SUPG norm, sum delta_K ||b . grad e||^2 with "
+         "delta_K ~ h_K / |b|, for eps -> 0)", 0., 10.);
   db.add("adaptive_coarsening", true, "coarsen cells");
   db.add("adaptive_max_cell_level", 30u, "maximal refinement level of a cell", 0u, 1000u);
   db.add("adaptive_coarsening_min_fraction", 0.05,
@@ -59,6 +63,7 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   coarsening = db["adaptive_coarsening"];
   tol1 = db["adaptive_tol1"];
   tol2 = db["adaptive_tol2"];
+  speed_exponent = db["adaptive_tol_speed_exponent"];
   tolt = db["vtsupg_tolt"];
   tau = db["time_step_length"];
   tau_min = db["vtsupg_tau_min"];
@@ -206,6 +211,20 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n
   const TCollection* coll = system->get_collection();
   const int n_cells = coll->GetN_Cells();
   std::vector<bool> refine(n_cells, false), coarsen(n_cells, false);
+  // speed-scaled tolerances: (max|b(t)| / max|b(t_0)|)^p, b_0 from the first call
+  double scale = 1.0;
+  if(speed_exponent > 0.0)
+  {
+    double b = system->convection_max(system->get_time());
+    if(b0_max < 0.0)
+      b0_max = b;
+    if(b > 0.0 && b0_max > 0.0)
+      scale = std::pow(b / b0_max, speed_exponent);
+    else if(b < 0.0)
+      ErrThrow("adaptive_tol_speed_exponent: this system cannot evaluate the convection");
+  }
+  tol_scale = scale;
+  const double tol1 = this->tol1 * scale, tol2 = this->tol2 * scale;
   n_marked = n_coarsen = 0;
   for(int c = 0; c < n_cells; ++c)
   {

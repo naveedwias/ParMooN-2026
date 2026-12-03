@@ -18,7 +18,11 @@
 //   (3) space: John-Novo estimator with the discrete time derivative; cells
 //       with eta_K > TOL1 are refined, cells with eta_K < TOL2 coarsened
 //       (TDomain::RefineAndCoarsen), the solution is transferred
-//       (SolutionTransfer), as in AdaptiveTimeLoop (parameters adaptive_*);
+//       (SolutionTransfer), as in AdaptiveTimeLoop (parameters adaptive_*); with
+//       adaptive_tol_speed_exponent p > 0, TOL1 and TOL2 are multiplied by
+//       (max|b(t)| / max|b(t_0)|)^p: for eps -> 0 the SUPG norm that the estimator bounds,
+//       sum_K delta_K ||b . grad e||^2 with delta_K ~ h_K / |b|, grows like |b| for the same
+//       error, so p = 1/2 makes the marking independent of the speed of transport;
 //   (4) the initial mesh is adapted to u_0 with the same criterion.
 // Output (vtadapt_vtk: true): legacy VTK files <dir>/<name>_NNNN.vtk with the mesh,
 // u_h at the vertices (P1) and eta_K, the refinement level per cell, at
@@ -68,6 +72,9 @@ class VariationalAdaptiveTimeLoop
     std::ofstream table_file;
     bool adaptive_mesh, adaptive_time, coarsening;
     double tol1, tol2, tolt, tau, tau_min, tau_max, coarsen_fraction;
+    /// adaptive_tol_speed_exponent p, max|b(t_0)| (set at the first mesh adaptation), the
+    /// current factor (max|b(t)| / max|b(t_0)|)^p of TOL1, TOL2
+    double speed_exponent = 0.0, b0_max = -1.0, tol_scale = 1.0;
     /// step size controller: elementary, pc11, pid
     std::string controller;
     double theta, s_min, s_max;

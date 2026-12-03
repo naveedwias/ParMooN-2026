@@ -531,6 +531,37 @@ std::array<double, 6> TimeConvectionDiffusion_VariationalSUPG::errors() const
   return out;
 }
 
+double TimeConvectionDiffusion_VariationalSUPG::convection_max(double time) const
+{
+  // the coefficient function at all vertices of the mesh at the given time
+  const TCollection* coll = space->GetCollection();
+  std::vector<double> X, Y;
+  for(int c = 0; c < coll->GetN_Cells(); ++c)
+  {
+    const TBaseCell* cell = coll->GetCell(c);
+    for(int v = 0; v < cell->GetN_Vertices(); ++v)
+    {
+      double x, y;
+      cell->GetVertex(v)->GetCoords(x, y);
+      X.push_back(x);
+      Y.push_back(y);
+    }
+  }
+  const int n = X.size();
+  std::vector<double> store(n * 20, 0.0);
+  std::vector<double*> coeffs(n);
+  for(int i = 0; i < n; ++i)
+    coeffs[i] = &store[20 * i];
+  double t_old = TDatabase::TimeDB->CURRENTTIME;
+  TDatabase::TimeDB->CURRENTTIME = time;
+  example.get_coeffs()(n, X.data(), Y.data(), nullptr, coeffs.data());
+  TDatabase::TimeDB->CURRENTTIME = t_old;
+  double bmax = 0.0;
+  for(int i = 0; i < n; ++i)
+    bmax = std::max(bmax, std::hypot(coeffs[i][1], coeffs[i][2]));
+  return bmax;
+}
+
 void TimeConvectionDiffusion_VariationalSUPG::write_nodal(const std::string& file) const
 {
   // P1: lumped weights m_a = sum of |T| / 3 over the cells T containing a

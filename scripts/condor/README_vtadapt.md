@@ -238,3 +238,20 @@ with 20 substeps from the same U^0, the matrices assembled at the nodes of the s
 
 `ex1_plots.py` draws `effectivity_sweep.png` (error and eta_t against tau, effectivity) and
 `effectivity_adaptive.png` (eta_t / error over t) and lists the checks in `effectivity.md`.
+
+### Spatial adaptivity on Example 1 (example 20, P1, dG(1), TOLT = 1e-3, set B: TOL1 3e-3, TOL2 3e-4, level <= 7)
+
+| Run | L2(T) | min, max | mean / max dofs | dofs summed over the steps |
+| --- | --- | --- | --- | --- |
+| fixed h = 1/64 | 0.138 | -0.051, 0.860 | 4225 | 2.3e6 |
+| fixed h = 1/128 | 0.105 | -0.054, 1.050 | 16641 | 1.32e7 |
+| adaptive B | 0.105 | -0.050, 1.048 | 6262 / 7380 | 4.9e6 |
+| adaptive B, `adaptive_tol_speed_exponent: 0.5` | 0.108 | -0.037, 1.046 | 3785 / 4565 | 3.0e6 |
+| as above, TOL1 1.5e-3, TOL2 1.5e-4 | 0.106 | -0.040, 1.049 | 5314 / 5675 | 4.2e6 |
+
+With fixed TOL1, TOL2 the mesh doubles at every maximum of the speed (7.8k cells in the slow
+phase, 13.8k at the peaks), also with 5 times smaller time steps (so not a lag of the mesh).
+For eps -> 0 and delta_K = delta_0 h_K / |b| the semi-discrete SUPG problem in the rotation angle
+does not depend on the speed, but the SUPG norm that the estimator bounds grows like |b|.
+With `adaptive_tol_speed_exponent: 0.5` the mesh stays at about 7.4k cells in all phases; for the
+same L2(T) it needs 15 % fewer unknowns than fixed tolerances.
