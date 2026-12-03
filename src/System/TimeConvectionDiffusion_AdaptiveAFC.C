@@ -165,11 +165,14 @@ void TimeConvectionDiffusion_AdaptiveAFC::check_time_error(const std::vector<dou
   const VariationalTimeScheme& sch = afc->get_scheme();
   const int q = sch.q();
   const double tau = tau_last;
-  const double sg[3] = {-std::sqrt(0.6), 0.0, std::sqrt(0.6)};
-  const double wg[3] = {5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0};
+  // k + 2 Gauss points: exact for the square of the leading error (degree k + 1); three
+  // points (used up to Dec 2026) bias the effectivity of cGP(2), cGP(3), dG(2), dG(3) by
+  // the factors 1.195, 0.713, 1.309, 1.502 in the asymptotic regime (dG(1), cGP(1): exact)
+  std::vector<double> sg, wg;
+  VariationalTimeScheme::gauss_legendre(sch.degree() + 2, sg, wg);
   double e2[2] = {0, 0}, p2[2] = {0, 0}, r2 = 0.0;
   double t0 = SpaceTimeAFC::wall_time();
-  for(int g = 0; g < 3; ++g)
+  for(size_t g = 0; g < sg.size(); ++g)
   {
     const double tg = t + 0.5 * tau * (sg[g] + 1.0);
     std::vector<double> uh(N, 0.0), pu(N), uref[2];

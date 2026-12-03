@@ -405,13 +405,18 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau
   {
     double tc0 = SpaceTimeAFC::wall_time();
     // local time error of the slab: u_h and Pi u against a reference from the same U^0
-    // (cGP(3), 20 substeps up to each of the 3 Gauss points of the slab)
+    // (cGP(3), 20 substeps up to each Gauss point of the slab). The RMS in time with
+    // k + 2 Gauss points, exact up to degree 2k + 3: the leading error of cGP(k) / dG(k) is
+    // a polynomial of degree k + 1 (zhat), its square has degree 2k + 2. (Up to Dec 2026 three
+    // points were used, exact only up to degree 5: for cGP(2), cGP(3), dG(2) that biased
+    // the measured effectivity by the factors 1.195, 0.713, 1.309 in the asymptotic regime;
+    // dG(1) was exact.)
     static const VariationalTimeScheme ref("cgp3");
-    const double sg[3] = {-std::sqrt(0.6), 0.0, std::sqrt(0.6)};
-    const double wg[3] = {5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0};
+    std::vector<double> sg, wg;
+    VariationalTimeScheme::gauss_legendre(sch.degree() + 2, sg, wg);
     double e2 = 0.0, p2 = 0.0;
     std::vector<std::vector<double>> Ukeep = U;
-    for(int g = 0; g < 3; ++g)
+    for(size_t g = 0; g < sg.size(); ++g)
     {
       double tg = t + 0.5 * tau * (sg[g] + 1.0);
       std::vector<double> uref =

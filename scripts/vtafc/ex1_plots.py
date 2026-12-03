@@ -10,6 +10,7 @@ usage: ex1_plots.py <root> [<out>]   root: folder with run folders ex1_<scheme>_
 import glob, os, re, sys
 import numpy as np
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -96,6 +97,7 @@ def effectivity(root, out):
             ax[1, col].set_ylim(0, max(1.5, ax[1, col].get_ylim()[1]))
             for a in ax[:, col]:
                 a.set_xlabel("tau")
+                a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
                 a.grid(True, color="#dddddd", lw=0.5)
             ax[0, col].legend(fontsize=7, loc="lower right")
         fig.savefig(os.path.join(out, "effectivity_sweep.png"), dpi=150)

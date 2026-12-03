@@ -36,6 +36,8 @@ class VariationalTimeScheme
 
     bool is_cgp() const { return cgp; }
     int degree() const { return k; }
+    /// Gauss-Legendre points x and weights w on [-1, 1], n points (exact up to degree 2n-1)
+    static void gauss_legendre(int n, std::vector<double>& x, std::vector<double>& w);
     /// number of unknown time levels per slab
     int q() const { return n_levels; }
     std::string name() const;

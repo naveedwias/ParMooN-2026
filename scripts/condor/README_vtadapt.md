@@ -239,6 +239,28 @@ with 20 substeps from the same U^0, the matrices assembled at the nodes of the s
 `ex1_plots.py` draws `effectivity_sweep.png` (error and eta_t against tau, effectivity) and
 `effectivity_adaptive.png` (eta_t / error over t) and lists the checks in `effectivity.md`.
 
+Local runs of the sweeps at the speed peak (Dec 2026, with the check measuring the RMS in time
+with k + 2 Gauss points; before, three points biased the measured effectivity of cGP(2), cGP(3),
+dG(2) by 1.195, 0.713, 1.309 for small tau, while dG(1) was exact; proved by the degree 2k + 2
+of the square of the leading error, checked: the old cGP(3) values 0.68, 0.70 at tau = 2.5e-4,
+1.25e-4 violated ||Pi u - u_h|| >= ||u - u_h|| - ||u - Pi u||):
+
+| tau | dG(1) | dG(2) | cGP(2) | cGP(3) | error / Pi_error, cGP(2) | error / Pi_error, cGP(3) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4e-3 | 0.78 | 0.63 | 3.02 | 2.29 | 0.32 | 0.40 |
+| 2e-3 | 0.83 | 0.75 | 2.48 | 1.77 | 0.38 | 0.50 |
+| 1e-3 | 0.89 | 0.81 | 1.74 | 0.86 | 0.53 | 0.86 |
+| 5e-4 | 0.93 | 0.88 | 0.70 | 0.71 | 1.42 | 1.85 |
+| 2.5e-4 | 0.96 | 0.96 | 0.86 | 0.92 | 3.1 | 4.3 |
+| 1.25e-4 | 0.98 | 0.99 | 0.96 | 0.98 | 6.0 | 9.2 |
+
+- All four indicators are asymptotically exact at the speed peak (checked). The post-processed
+  solution Pi u_h is more accurate than u_h only for tau <= 5e-4 (cGP) at the peak (speed 45);
+  for larger tau Pi u_h is worse than u_h and the cGP indicators overestimate the error by up to
+  3 (safe, but smaller steps than needed). dG underestimates by at most 1/0.63 there.
+- Orders at tau = 1.25e-4: error k + 1 (dG(1) 1.67, dG(2) 2.97, cGP(2) 3.09, cGP(3) 4.03),
+  error of Pi u_h k + 2 (2.3, 4.0, 4.0, 5.1) (checked; dG(1) still pre-asymptotic).
+
 ### Spatial adaptivity on Example 1 (example 20, P1, dG(1), TOLT = 1e-3, set B: TOL1 3e-3, TOL2 3e-4, level <= 7)
 
 | Run | L2(T) | min, max | mean / max dofs | dofs summed over the steps |
@@ -275,6 +297,83 @@ speed-scaled tolerances (p = 0.5) are about 1.5 % more accurate than bulk markin
 4502 dofs against 0.1075 at 4559), and their mesh is flat. The tolerance mode is unchanged by
 the option (identical table for the first 60 steps of set B).
 
+## Time and space studies, eps = 1e-20 (`scripts/vtafc/run_studies.sh`)
+
+Run locally from the build folder (4 jobs in parallel, about 30 min on the cloud workstation):
+
+    bash ../ParMooN-2026/scripts/vtafc/run_studies.sh studies all
+    python3 ../ParMooN-2026/scripts/vtafc/studies_plots.py studies
+
+`studies_plots.py` writes `time_study.png`, `space_study.png` and `studies.md` (all numbers).
+Input files `tcd2d_vtsupg_time_study.dat`, `tcd2d_vtsupg_space_study.dat`.
+
+### Study A: time error on example 20 (P1-SUPG h = 1/32, T = 1.6, fixed mesh)
+
+The time error ||u_{h,tau}(T) - u_{h,ref}(T)||_L2 with the spatial error removed: the reference is
+cGP(3) with 6400 uniform steps on the same mesh (`vtsupg_reference_nodal`; it differs from the run
+with 3200 steps by 5e-11). T = 1.6 includes the first maximum of the speed (50 at 3 pi / 8).
+Uniform: tau = T / n, n = 25..1600; adaptive: PC11, TOLT = 1e-2..1e-6; no step was rejected.
+
+| Scheme | order at T, uniform (2k+1 dG, 2k cGP) | steps for time error 1e-6: adaptive / uniform | error at T ~ TOL^a | sum r_n / error at TOL 1e-6 |
+| --- | --- | --- | --- | --- |
+| dG(1) | 2.94 | 1311 / 1600 | 1.48 | 6e4 |
+| dG(2) | 4.97 | 167 / 1025 | 1.58 | 3e4 |
+| cGP(2) | 3.97 | 338 / 1600 | 1.30 | 8e2 |
+| cGP(3) | 5.97 | 99 / 604 | 1.40 | 1e3 |
+
+- The uniform orders are the nodal superconvergence orders 2k+1 (dG(k)) and 2k (cGP(k)) at
+  t = T (checked).
+- The adaptive step saves a factor 6 (dG(2), cGP(3)) and 5 (cGP(2)) in steps for the same
+  error; dG(1) only 20 %: its error at T is dominated by the slow phase, where the uniform step
+  is already about right.
+- The error at T falls faster than TOL (TOL^1.3-1.6): the controller bounds the local slab
+  error of order k+1, the error at the nodes is of higher order. The sum of the indicators is
+  therefore no sharp bound of the error at T (too large by 1e3-6e4 at TOL 1e-6), but it is a
+  bound in all adaptive runs (checked; not on the coarsest uniform steps, e.g. cGP(2) with
+  25 steps: sum 0.11, error 0.25).
+
+### Study B: space study, hump (example 11), cGP(2), TOLT 1e-5, T = 0.5
+
+u = 16 sin(pi t) x(1-x) y(1-y) (1/2 + atan(d (r0^2 - |x - (1/2,1/2)|^2)) / pi), b = (2, 3), c = 1,
+eps = 1e-20 in the equation; the layer width is decoupled from eps by `hump_layer_eps`
+(d = 2 / sqrt(1e-4) = 200), since with d = 2 / sqrt(eps) = 2e10 the solution would be a jump and
+f a line source that no quadrature resolves. f is computed from u with eps = 1e-20, so u is the
+exact solution. The quadrature of degree 20 on triangles is used (`INTERNAL_QUAD_RULE` 99; the
+example printed this before without setting it). Errors at T in the SUPG norm
+(sum delta_K ||b . grad e||^2 + c ||e||^2 + eps |e|_1^2)^(1/2) and in L2; wall times of runs
+with 4 jobs in parallel.
+
+| Run | nodes at T | steps (rejected) | SUPG error | L2 error | wall |
+| --- | --- | --- | --- | --- | --- |
+| uniform h = 1/64 | 4225 | 27 (0) | 0.171 | 5.1e-3 | 22 s |
+| uniform h = 1/128 | 16641 | 25 (1) | 0.0622 | 1.1e-3 | 97 s |
+| uniform h = 1/256 | 66049 | 25 (0) | 0.0219 | 2.2e-4 | 460 s |
+| adaptive, TOL1 5e-3, remesh every step | 4666 | 217 (41) | 0.0307 | 7.2e-4 | 214 s |
+| adaptive, TOL1 2.5e-3, remesh every step | 8999 | 241 (29) | 0.0199 | 3.9e-4 | 486 s |
+| adaptive, TOL1 5e-3, remesh every 20th step | 5833 | 131 (13) | 0.0285 | 5.6e-4 | 104 s |
+| adaptive, TOL1 2.5e-3, remesh every 20th step | 10285 | 148 (17) | 0.0198 | 3.3e-4 | 211 s |
+| adaptive, TOL1 1.25e-3, remesh every 20th step | 19196 | 155 (16) | 0.0122 | 2.3e-4 | 362 s |
+
+(TOL2 = TOL1 / 10, all five tolerances in `studies.md`.)
+
+- Uniform: SUPG error O(h^1.5) = O(N^-0.75), L2 O(h^2) asymptotically (checked; rates 1.46,
+  1.51 (SUPG) and 2.19, 2.35 (L2) on the last two refinements).
+- Adaptive: the same SUPG error with 6-7 times fewer nodes than uniform (checked).
+- But the adaptive runs need 5-10 times more time steps than the uniform ones (25-27). Cause
+  (checked): the first slab after a change of the mesh is rejected, because u_h transferred to
+  the new mesh is not a discrete solution there and starts a fast transient that the time
+  indicator resolves; the elementary controller then cuts the step by up to 10 and the step
+  needs about 5 steps (factor 2 each) to recover. With the mesh changed after every step it
+  never recovers: the median step after a change is 1.3e-4, 20 steps later 4.7e-3. With
+  remeshing after every step the adaptive runs are not faster than the uniform ones in wall
+  time; with `adaptive_mesh_every: 20` they are 2.2 times faster at the same SUPG error (211 s
+  against 460 s) and need half the steps. A restart of the controller after a change
+  (`vtsupg_restart_after_remesh`) or dG(1) instead of cGP(2) (damping) do not help (238 and 324
+  steps at TOL1 1e-2, against 257).
+- In this example the hump only changes its height, so the optimal mesh does not move; a
+  remeshing interval in steps is a crude rule that suits it. For moving layers (example 20) the
+  interval must be short enough for the layer to stay inside the refined zone.
+
 ## Recommendations and open points
 
 Collected from the runs above. Status: **checked** = measured in the runs listed here,
@@ -288,34 +387,66 @@ Collected from the runs above. Status: **checked** = measured in the runs listed
 | `adaptive_tol_speed_exponent` | **0.5** when the convection speed varies strongly in time (example 20); **0** (default) for constant speed, where it has no effect. For SUPG with eps -> 0 and delta_K = delta_0 h_K / \|b\|, the SUPG norm bounded by the estimator grows like \|b\| for the same error, and the semi-discrete problem in the rotation angle does not depend on the speed. Set B on example 20: the mesh stays at about 7.4k cells in all phases (instead of doubling at every speed peak); for the same L2(T) it needs 15 % fewer unknowns. Choose TOL1, TOL2 for the speed at t_0 (the scaling is relative to max\|b(t_0)\|). | proved (scaling), checked (runs) |
 | `adaptive_tol_speed_exponent` = 0.34 | the measured growth of the estimate with the speed on the fixed-tolerance run (eta ~ speed^0.34); might balance slightly better than 0.5. Try only if the 15 % matter. | open |
 | `adaptive_marking` | **tolerance** (default), with `adaptive_tol_speed_exponent: 0.5` for strongly varying speed. `bulk` works (same accuracy class, no tuning of TOL1 / TOL2 to the units of the norm), but on example 20 the number of cells drifts by 10 % per revolution and it is 1.5 % less accurate at equal unknowns; use it for short runs or as a first guess when no TOL1 / TOL2 is known. Keep `adaptive_bulk_coarsen_gated: false` (default). | checked |
+| `adaptive_mesh_every` | **10-20** for space-time adaptive runs with a tight TOLT (study B: 2.2 times faster than uniform at the same SUPG error, every step: not faster); 1 (default) adapts after every accepted step. Keep it short enough for moving layers to stay in the refined zone (example 20: not yet tested). `vtsupg_restart_after_remesh` does not help. | checked (study B) |
+| `vtsupg_check_time_error` | measures with k + 2 Gauss points in time since Dec 2026; checks of cGP(2), cGP(3), dG(2), dG(3) before that are biased by 1.195, 0.713, 1.309, 1.502 in the asymptotic regime (dG(1), cGP(1) exact) | proved, checked |
 | `vtsupg_controller` | **pc11** (default). `pid` settles at eta_t = theta^((k+1)/0.525) TOLT (0.43 TOLT for k = 1) instead of theta^(k+1) TOLT (0.64 TOLT), so it takes more steps for the same TOLT; for the same number of steps give PID a larger TOLT. On the rotating bodies with constant speed PC11 and the elementary controller give the same results. | proved (equilibria), checked (runs) |
 | `vtsupg_tolt` against the paper | the TOL of Ahmed & John is not our TOLT: their 5e-3 corresponds roughly to our 1e-4 (cGP(2): 1299 steps here, 1533 there). Choose TOLT by the accuracy needed, not by the paper's values. | checked (step counts) |
 | `vtsupg_tolt` on example 20 | below about 1e-3 the L2 error at T does not improve (spatial error, Q2 h = 1/64: about 0.08; P1 set B: about 0.105); smaller TOLT only costs steps. | checked |
 | `vtsupg_tolt` with AFC S2-MR | do not go below the level where the relaxations stop the time error from decreasing (slab error about 4e-5 on the rotating bodies): the time and the space relaxation depend on the history, eta_t cannot see this part, and the effectivity drops (0.09 at tau = 2e-3). Set B / A (TOLT 3e-3 / 1e-3) are far above it. | checked |
-| scheme on example 20 | dG(1) for robust step control (effectivity 0.78-0.93 at the speed peak, 0.86-1.0 in the adaptive run); cGP(2) / cGP(3) take fewer steps but over- and undershoot more (no damping) and their indicator overestimates the error at the peak by up to 3 for tau >= 1e-3 (safe, but more steps than needed). | checked |
+| scheme on example 20 | dG(1) for robust step control (effectivity 0.78-0.93 at the speed peak, 0.86-1.0 in the adaptive run); cGP(2) / cGP(3) take fewer steps but over- and undershoot more (no damping) and their indicator overestimates the error at the peak by up to 3 for tau >= 1e-3 (safe, but more steps than needed); all four indicators are asymptotically exact (0.96-0.99 at tau = 1.25e-4). For a given time error at T, cGP(3) and dG(2) need 5-6 times fewer steps than dG(1) with adaptive steps (study A). | checked |
 | Newton or Anderson for AFC | Anderson (program default): same meshes and steps as Newton for set B, 3.9 times faster. Compare wall times only on the same CPU. | checked |
 | time-dependent coefficients | SUPG only (`vtsupg_time_dependent_coefficients`, on for example 20); AFC refuses example 20. | checked |
 
 ### Next steps
 
+Done (Dec 2026): the effectivity of cGP(2) / cGP(3) down to tau = 1.25e-4 (above; this found the
+bias of the check), the reproduction of the paper (below), the Condor jobs for the spatial
+adaptivity on example 20 (`vtsupg_ex20_space.sub`). Not done:
+
 | Step | What it would show | Rating | Cost |
 | --- | --- | --- | --- |
-| Bulk marking with a size control: keep Doerfler for where to refine, and adjust theta_c each step so that eta / \|\|\|u_h\|\|\| stays at the anchor (a controller on the mesh size, like PC11 for tau) | an equilibrium for the bulk mode; whether it then matches the speed-scaled tolerances | 5/10 | a day; the speed-scaled tolerances already do what is needed here |
-| Effectivity of cGP(2) / cGP(3) at the speed peak down to tau = 1e-4 | where the post-processed solution starts to be more accurate than u_h (the regime of the paper, tau about 1e-4 in the fast phase); the jobs `eff_sweep_cgp*_fast_n*` of `vtsupg_ex1.sub` | 7/10 | Condor, about 1 h per job |
-| Reproduce the paper's numbers: delta_K with h_K = edge length, and an option with the paper's literal alpha_ij C(t_j) | whether either gives their range [-0.10, 1.19] at T and their step counts (Table 1 grows like TOL^-1 for all schemes; ours like TOL^-1/p with p = 1.7-3.75); explains the paper, does not improve the method | 6/10 | 2 runs of about 20 min, plus the option |
-| AFC with time-dependent convection | assemble the AFC slab (matrices, limiter data) at every time node as for SUPG; needed for example 20 with AFC | 6/10 | a few days (the limiter and the Jacobian use one matrix per slab) |
-| Condor jobs for the spatial adaptivity on example 20 | the runs of the table above (fixed h = 1/64, 1/128; set B with p = 0, 0.5; set A) with VTK output, on one machine type | 5/10 | 30 min to set up |
+| Remeshing without the transient: a remeshing interval in time instead of steps (for moving layers), or accept the first slab after a change with the elementary controller but without rejection while eta_t <= C TOLT | removes the 5-10 times more time steps of the space-time adaptive runs (study B); the interval in steps already halves the cost | 7/10 | a day, plus study B and set B again |
+| AFC with time-dependent convection | assemble the AFC slab (matrices, limiter data) at every time node as for SUPG; needed for example 20 with AFC | 6/10 | a few days (the limiter and the Jacobian use one matrix per slab); not needed for the SUPG studies |
+| Bulk marking with a size control (theta_c from a controller on eta / \|\|\|u_h\|\|\|) | an equilibrium for the bulk mode | 5/10 | a day; the speed-scaled tolerances already do what is needed here |
+| Estimate of the error at T (dual-weighted, or the sum of r_n with the nodal superconvergence) | sum r_n overestimates the error at T by 1e3-6e4 (study A); a sharper bound would let TOLT be chosen from the accuracy needed at T | 5/10 | research, a week or more |
 | Time-dependent coefficients for the time-error check of AFC | the AFC reference uses the matrices of the slab | 3/10 | small, only after AFC supports example 20 |
 
 ### Known differences to Ahmed & John (2015)
 
+Checked again in Dec 2026 with the jobs `paper_mass_*` (the SUPG mass part as printed,
+`vtsupg_paper_mass_form`) and `paper_hedge_*` (delta_K = 0.25 h_K with h_K the edge length,
+`CELL_MEASURE: 2`) of `vtsupg_ex1.sub` (Q2, h = 1/64, five revolutions, PC11):
+
+| Scheme, TOL | consistent: steps, L2(T), min / max | paper mass form | h_K = edge | paper (Table 1) |
+| --- | --- | --- | --- | --- |
+| dG(1), 5e-3 | 308, 0.139, -0.075 / 0.907 | 228, 0.154, -0.072 / 0.861 | 309, 0.139, -0.074 / 0.902 | 1673 |
+| dG(1), 1e-3 | 1228, 0.083, -0.143 / 1.21 | 764, 0.094, -0.094 / 1.11 | | 9095 |
+| dG(2), 5e-3 | 191, 0.107, -0.123 / 1.11 | 140, 0.135, -0.119 / 0.983 | 190, 0.107, -0.121 / 1.12 | 1495 |
+| dG(2), 1e-3 | 503, 0.079, -0.159 / 1.25 | 311, 0.088, -0.129 / 1.18 | | 7396 |
+| cGP(2), 5e-3 | 257, 0.127, -0.456 / 1.18 | 180, 0.165, -0.325 / 1.08 | 269, 0.122, -0.403 / 1.21 | 1533 |
+| cGP(2), 1e-3 | 580, 0.080, -0.230 / 1.35 | 417, 0.099, -0.287 / 1.32 | | 7575 |
+| cGP(3), 5e-3 | 168, 0.101, -0.309 / 1.23 | 121, 0.144, -0.331 / 1.03 | 159, 0.111, -0.272 / 1.16 | 1332 |
+| cGP(3), 1e-3 | 341, 0.076, -0.160 / 1.32 | 270, 0.091, -0.322 / 1.34 | | 6616 |
+
 - Eq. (8) misses -tau/2 beta_i A U^0 on the right-hand side; without it the scheme is
   inconsistent (cGP(1) is not Crank-Nicolson). The code has the term. (proved, checked)
 - With b = b(t) the SUPG mass part is sum_j [phi_j'(s_i) C(t_i) + beta_i phi_j'(-1) C(t_0)] U^j
-  (dG: beta_i phi_j(-1) C(t_n)), not alpha_ij C(t_j); the latter does not converge in a scalar
-  test (error 3e-2 for all tau). Whether the authors' code used the formula as printed is open.
+  (dG: beta_i phi_j(-1) C(t_n)), not alpha_ij C(t_j). The printed form does not converge: in a
+  scalar test the error stays at 3e-2; on example 20 (P1, h = 1/32, delta_K = 0.25 h_K, cGP(2),
+  T = 1.6) the time error stops at 1.2e-3 while the consistent form reaches 1.0e-5 with 1600
+  steps (order 3.9). (checked) With delta_K = delta_0 h_K / |b| (SDFEM_TYPE 0) both forms are
+  identical on example 20, since C(t) then depends only on the direction of b, which does not
+  change with the speed. (proved, checked: identical errors)
+- The printed mass form does not explain the step counts of the paper: it takes 20-40 % fewer
+  steps (not more) and the steps still grow like TOL^-1/p with p = 1.3-2.0 (consistent form:
+  1.2-2.3; paper: 1.0 for all schemes); L2(T) is 10-40 % larger. h_K = edge length changes the
+  steps by less than 5 %. Neither gives the paper's 5-8 times more steps. (checked) The cause
+  is open; the most likely one is the definition of r_n (not specified in time in the paper)
+  or of TOL (e.g. relative, or per unit time). A local tolerance proportional to tau (error per
+  unit step) would give steps ~ TOL^-1/(p-1), i.e. TOL^-1 for dG(1) but not for the other
+  schemes, so it does not explain Table 1 either. (plausible)
 - r_n of the paper is not specified in time; here eta_t is the root mean square over the slab.
 - After a rejection the paper does not say how the step is chosen; here the elementary
-  controller. The paper reports no rejections; PC11 here rejects up to 7 steps at TOL 5e-3
+  controller. The paper reports no rejections; PC11 here rejects up to 8 steps at TOL 5e-3
   (none at 1e-3 and below for most schemes).
 - Fig. 4 of the paper gives 1533 steps for cGP(2) with TOL 1e-3; Table 1 gives 1533 for TOL 5e-3.
