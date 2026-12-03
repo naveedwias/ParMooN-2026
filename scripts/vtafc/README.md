@@ -134,8 +134,14 @@ the interpolated initial value):
 | adaptive SUPG dG(1), TOL 3e-3 (adB) | 3903 | 99 | 0.090 | 0.029 | 0.0115 | -0.058 / 1.10 | -5.1e-3 | 14 s |
 | adaptive SUPG dG(1), TOL 1e-3 (adA) | 10989 | 269 | 0.063 | 0.016 | 0.0039 | -0.094 / 1.11 | -1.4e-3 | 140 s |
 | adaptive SUPG cGP(2), TOL 1e-3 (adC) | 14547 | 117 | 0.065 | 0.017 | 0.0053 | -0.15 / 1.28 | -1.2e-3 | 84 s |
-| adaptive AFC BJK S2-MR dG(1), TOL 3e-3 (afcB) | 5446 | 108 | 0.084 | 0.023 | 0.0057 | 0 / 0.999 | -9.0e-3 | 314 s |
-| adaptive AFC BJK S2-MR dG(1), TOL 1e-3 (afcA) | 15638 | 334 | 0.052 | 0.0099 | 0.0023 | 0 / 1.000 | -2.2e-3 | 2976 s |
+| adaptive AFC BJK S2-MR dG(1), TOL 3e-3 (afcB), Newton, interpolation | 5446 | 108 | 0.084 | 0.023 | 0.0057 | 0 / 0.999 | -9.0e-3 | 314 s |
+| adaptive AFC BJK S2-MR dG(1), TOL 3e-3 (afcB), Anderson, conservative | 5409 | 108 | 0.084 | 0.023 | 0.0051 | 0 / 0.999 | -4.1e-3 | 102 s |
+| adaptive AFC BJK S2-MR dG(1), TOL 1e-3 (afcA), Newton, interpolation | 15638 | 334 | 0.052 | 0.0099 | 0.0023 | 0 / 1.000 | -2.2e-3 | 2976 s |
+| adaptive AFC BJK S2-MR dG(1), TOL 1e-3 (afcA), Anderson, conservative | 15438 | 334 | 0.052 | 0.0098 | 0.0019 | 0 / 1.000 | -8.7e-4 | 582 s |
+
+(The mass column compares with the interpolant of u_0 on the final mesh; the change of the integral
+over the revolution, from the tables: adB -0.38 %, adA -0.079 %, afcB -0.75 % / -0.27 % (interpolation /
+conservative), afcA -0.17 % / -0.042 %.)
 
 ### AFC on the adaptive meshes
 
@@ -144,7 +150,7 @@ the interpolated initial value):
 `vtafc_relax_space smooth`, bounds 0 / 1) in `VariationalAdaptiveTimeLoop` with the same time indicator,
 spatial estimator and tolerances as SUPG (afcB = adB, afcA = adA). Class
 `TimeConvectionDiffusion_AdaptiveAFC`; the Runner is rebuilt on every mesh, the global bounds are kept,
-the history u_n, u_{n-1}, u_{n-2} of the smoothness relaxation is interpolated. With
+the history u_n, u_{n-1}, u_{n-2} of the smoothness relaxation is transferred with u. With
 `adaptive_mesh: false`, `vtsupg_adaptive_time: false` it reproduces `tcd2d_vtafc` exactly (checked,
 nodal difference 0).
 
@@ -153,11 +159,22 @@ Observations (rotating bodies, checked for these runs only):
   and undershoots by up to 18 % during the run;
 - at equal tolerances AFC has the smaller L1 error and the smaller error away from the jumps; afcA is the
   most accurate run of the table;
-- AFC loses more mass at remeshing than SUPG (afcB -0.75 % of the integral over the revolution, adB
-  -0.38 %): SolutionTransfer interpolates, and the sharper AFC profile loses more where cells are
-  coarsened. A conservative bound-preserving transfer would remove this (not implemented);
+- mass at remeshing: with interpolation AFC loses more than SUPG (the sharper profile loses more where
+  cells are coarsened). `vtafc_transfer: conservative` (default) uses an FCT-constrained L2
+  projection with exact moments (SolutionTransfer::p1_moments, intersection of the two meshes): the
+  transfer conserves int u_h to round-off (1e-16 per remeshing; with the re-imposed Dirichlet values
+  1e-7 in total over 334 remeshings) and keeps u in the local range of u_old. The remaining change of
+  the integral (afcA -0.042 %, afcB -0.27 %) comes from the slabs: space-time limiting with node
+  correction factors and the relaxations of S2-MR are not conservative (fixed mesh: +0.075 %);
 - the John-Novo estimator (a SUPG estimator, a heuristic for AFC) refines the smeared AFC profile more
   broadly and the slot less than for SUPG;
-- cost: about 0.6 ms per dof and step for AFC against 0.04-0.05 ms for SUPG (12-16x, the Newton method of
-  S2-MR, about 25 iterations per slab); afcA also takes more steps and dofs, 21x the time of adA. 2 of 334
-  slabs in afcA stopped at 50 Newton iterations with residual 1.7e-9 (tolerance 1e-10).
+- cost (`vtafc_solver: hybrid`, `vtafc_newton_stall: 0`: Anderson acceleration with the factorised
+  low-order slab matrix): Newton is linear here (61 % of its steps damped by the line search, the
+  generalised Jacobian changes too much between iterations for reuse), each step costs a Jacobian and
+  a factorisation; Anderson steps cost one residual and one triangular solve (without UMFPACK's
+  iterative refinement). Same residual tolerance 1e-10, results equal to the solver tolerance
+  (nodal 4e-6). Time: fixed mesh 226 s -> 31 s, afcB 314 s -> 102 s, afcA 2976 s -> 582 s (with the
+  O(N) mesh setup). afcA profile: slabs 430 s (residuals 148, solves 94, factorisations 95),
+  transfer 45 s, setup 30 s, estimator 23 s. Still about 4x adaptive SUPG (adA 140 s).
+  Tried without gain: Jacobian reuse (`vtafc_jacobian_reuse`), the frozen matrix as Anderson
+  preconditioner (`vtafc_anderson_matrix frozen`, -4 %), extrapolated initial guess.
