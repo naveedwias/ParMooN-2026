@@ -61,7 +61,7 @@ struct Csr
 /// accumulated wall times (s) of the parts of the nonlinear solver (printed with VTAFC_PROFILE)
 struct Profile
 {
-  double setup = 0, estimate = 0, step = 0, jacobian = 0, symbolic = 0, numeric = 0, solve = 0, residual = 0, frozen = 0;
+  double setup = 0, estimate = 0, step = 0, jacobian = 0, symbolic = 0, numeric = 0, solve = 0, residual = 0, transfer = 0;
   long n_jacobian = 0, n_symbolic = 0, n_numeric = 0, n_solve = 0, n_residual = 0;
   static Profile& get();
   void print() const;

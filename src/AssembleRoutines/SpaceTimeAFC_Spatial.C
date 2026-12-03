@@ -123,7 +123,7 @@ void Profile::print() const
 {
   Output::print("  AFC profile [s]: setup ", setup, ", estimator ", estimate, ", slabs ", step, ", jacobian ", jacobian, " (", n_jacobian, "), symbolic ", symbolic,
                 " (", n_symbolic, "), numeric ", numeric, " (", n_numeric, "), solve ", solve, " (",
-                n_solve, "), residual ", residual, " (", n_residual, "), frozen ", frozen);
+                n_solve, "), residual ", residual, " (", n_residual, "), transfer ", transfer);
 }
 
 double wall_time()

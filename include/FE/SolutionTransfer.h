@@ -62,6 +62,23 @@ class SolutionTransfer
     static void apply(TFEFunction2D& u, const Snapshot& snapshot);
     static void apply(TFEVectFunct2D& u, const std::vector<Snapshot>& snapshots);
 
+    /// @brief moments of the old function for a P1 space on the new mesh:
+    /// b_i = int u_old phi_i (phi_i the P1 basis of 'space', exact up to round-off for a P1
+    /// snapshot: every new triangle is intersected with the old triangles which overlap it, and
+    /// the product of the two linear functions is integrated exactly on the intersection
+    /// polygons; sum_i b_i = int u_old if both meshes cover the same domain), and the range
+    /// [lo_i, hi_i] of u_old on the support of phi_i (the old cells with a positive-area
+    /// intersection). Basis of a conservative, bound-preserving transfer.
+    static void p1_moments(const Snapshot& snapshot, const TFESpace2D& space,
+                           std::vector<double>& b, std::vector<double>& lo,
+                           std::vector<double>& hi);
+    /// @brief the same for several snapshots of the same mesh (the intersections are computed
+    /// once): b[s], lo[s], hi[s] for snapshots[s]
+    static void p1_moments(const std::vector<const Snapshot*>& snapshots,
+                           const TFESpace2D& space, std::vector<std::vector<double>>& b,
+                           std::vector<std::vector<double>>& lo,
+                           std::vector<std::vector<double>>& hi);
+
     /// @brief point in (affine) triangle test by barycentric coordinates
     static bool point_in_triangle(const double* v, double x, double y,
                                   double tol = 1e-10);

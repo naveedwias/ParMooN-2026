@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
+#include <memory>
 
 #ifdef __2D__
 
@@ -28,6 +29,7 @@ TimeConvectionDiffusion_AdaptiveAFC::TimeConvectionDiffusion_AdaptiveAFC(
                                                           db, ex));
   double t1 = SpaceTimeAFC::wall_time();
   runner = afc->make_runner();
+  conservative_transfer = db["vtafc_transfer"].is("conservative");
   if(std::getenv("VTAFC_PROFILE"))
     Output::print("    setup: system ", t1 - t0, " s, runner ", SpaceTimeAFC::wall_time() - t1,
                   " s");
@@ -58,6 +60,9 @@ void TimeConvectionDiffusion_AdaptiveAFC::copy_from(const AdaptiveVariationalSys
   runner->set_bounds(old->runner->bound_lo(), old->runner->bound_hi(), old->runner->G_lo(),
                      old->runner->G_hi());
   res = old->res;
+  transfer_mass_change = old->transfer_mass_change;
+  transfer_max_rel = old->transfer_max_rel;
+  n_transfers = old->n_transfers;
   n_steps = old->n_steps;
 }
 
@@ -217,18 +222,142 @@ void TimeConvectionDiffusion_AdaptiveAFC::apply_state(
   std::vector<double> g;
   afc->dirichlet(t, g);
   const std::vector<char>& isfree = afc->get_stabilisation().isfree();
-  for(const auto& snap : maps)
+  // exact moments of all levels (one intersection of the meshes); mass_old: int u_old
+  std::vector<std::vector<double>> B, LO, HI;
+  std::unique_ptr<SparseLU> full_lu;
+  {
+    double t0 = SpaceTimeAFC::wall_time();
+    std::vector<const SolutionTransfer::Snapshot*> sp;
+    for(const auto& snap : maps)
+      sp.push_back(&snap);
+    SolutionTransfer::p1_moments(sp, *afc->get_space(), B, LO, HI);
+    if(conservative_transfer)
+    {
+      full_lu.reset(new SparseLU(afc->get_mass()));
+      if(!full_lu->ok())
+        ErrThrow("TimeConvectionDiffusion_AdaptiveAFC: the mass matrix is singular");
+    }
+    SpaceTimeAFC::Profile::get().transfer += SpaceTimeAFC::wall_time() - t0;
+  }
+  for(size_t h = 0; h < maps.size(); ++h)
   {
     std::vector<double> v(N, 0.0);
-    TFEFunction2D f(afc->get_space(), "h", v.data());
-    SolutionTransfer::apply(f, snap);
+    double mass_old = 0.0;
+    for(double x : B[h])
+      mass_old += x;
+    if(conservative_transfer)
+      v = conservative(B[h], LO[h], HI[h], *full_lu);
+    else
+    {
+      TFEFunction2D f(afc->get_space(), "h", v.data());
+      SolutionTransfer::apply(f, maps[h]);
+    }
+    if(h == 0 && std::getenv("VTAFC_DEBUG"))
+    {
+      double mb = 0.0, md = 0.0;
+      for(int k = 0; k < N; ++k)
+      {
+        mb += m[k] * v[k];
+        if(!isfree[k])
+          md += m[k] * (g[k] - v[k]);
+      }
+      Output::print("    transfer: mass old ", mass_old, ", new before Dirichlet ", mb,
+                    " (", mb - mass_old, "), Dirichlet change ", md);
+    }
     for(int k = 0; k < N; ++k)
       if(!isfree[k])
         v[k] = g[k];
+    if(h == 0)
+    {
+      // mass of u_n before and after (before: the exact integral of the old P1 function)
+      double mass_new = 0.0;
+      for(int k = 0; k < N; ++k)
+        mass_new += m[k] * v[k];
+      transfer_mass_change += mass_new - mass_old;
+      if(mass_old != 0.0)
+        transfer_max_rel = std::max(transfer_max_rel,
+                                    std::abs(mass_new - mass_old) / std::abs(mass_old));
+      n_transfers++;
+    }
     history.push_back(v);
   }
   u = history.at(0);
   have_slab = false;
+}
+
+std::vector<double> TimeConvectionDiffusion_AdaptiveAFC::conservative(
+  const std::vector<double>& b, const std::vector<double>& lo, const std::vector<double>& hi,
+  const SparseLU& lu)
+{
+  double t0 = SpaceTimeAFC::wall_time();
+  const Csr& Mc = afc->get_mass();
+  // low order: lumped L2 projection; high order: L2 projection
+  std::vector<double> u(N), uh(N);
+  for(int i = 0; i < N; ++i)
+    u[i] = b[i] / m[i];
+  if(!lu.solve(b.data(), uh.data()))
+    ErrThrow("TimeConvectionDiffusion_AdaptiveAFC: the mass matrix is singular");
+  // antidiffusive fluxes f_ij = m_ij (u^H_i - u^H_j) on the edges i < j
+  std::vector<int> ei, ej;
+  std::vector<double> f;
+  for(int i = 0; i < N; ++i)
+    for(int k = Mc.ptr[i]; k < Mc.ptr[i + 1]; ++k)
+    {
+      int j = Mc.col[k];
+      if(j > i && Mc.val[k] != 0.0)
+      {
+        ei.push_back(i);
+        ej.push_back(j);
+        f.push_back(Mc.val[k] * (uh[i] - uh[j]));
+      }
+    }
+  // iterated Zalesak limiter, bounds: the range of u_old on the support of phi_i
+  const int nE = f.size();
+  std::vector<double> Pp(N), Pm(N), Rp(N), Rm(N);
+  double scale = 0.0;
+  for(int i = 0; i < N; ++i)
+    scale = std::max(scale, std::max(std::abs(hi[i]), std::abs(lo[i])));
+  for(int it = 0; it < 50; ++it)
+  {
+    std::fill(Pp.begin(), Pp.end(), 0.0);
+    std::fill(Pm.begin(), Pm.end(), 0.0);
+    for(int e = 0; e < nE; ++e)
+    {
+      // f_ij enters u_i with +, u_j with -
+      if(f[e] > 0)
+      {
+        Pp[ei[e]] += f[e];
+        Pm[ej[e]] -= f[e];
+      }
+      else
+      {
+        Pm[ei[e]] += f[e];
+        Pp[ej[e]] -= f[e];
+      }
+    }
+    for(int i = 0; i < N; ++i)
+    {
+      double Qp = std::max(0.0, m[i] * (hi[i] - u[i]));
+      double Qm = std::min(0.0, m[i] * (lo[i] - u[i]));
+      Rp[i] = Pp[i] > 0 ? std::min(1.0, Qp / Pp[i]) : 1.0;
+      Rm[i] = Pm[i] < 0 ? std::min(1.0, Qm / Pm[i]) : 1.0;
+    }
+    double change = 0.0;
+    for(int e = 0; e < nE; ++e)
+    {
+      int i = ei[e], j = ej[e];
+      double a = f[e] > 0 ? std::min(Rp[i], Rm[j]) : std::min(Rm[i], Rp[j]);
+      double g = a * f[e];
+      u[i] += g / m[i];
+      u[j] -= g / m[j];
+      f[e] -= g;
+      change = std::max(change, std::max(std::abs(g / m[i]), std::abs(g / m[j])));
+    }
+    if(change <= 1e-14 * std::max(scale, 1e-300))
+      break;
+  }
+  SpaceTimeAFC::Profile::get().transfer += SpaceTimeAFC::wall_time() - t0;
+  return u;
 }
 
 std::array<double, 6> TimeConvectionDiffusion_AdaptiveAFC::errors() const
@@ -261,6 +390,10 @@ void TimeConvectionDiffusion_AdaptiveAFC::print_statistics() const
                 " per slab), fixed-point steps ", res.fixed_point_steps,
                 ", not converged slabs ", res.not_converged.size(), ", residual max ",
                 res.residual_max);
+  Output::print("  AFC: transfers ", n_transfers, (conservative_transfer ? " (conservative)"
+                                                                       : " (interpolation)"),
+                ", mass change ", transfer_mass_change, " in total, largest relative ",
+                transfer_max_rel);
   if(std::getenv("VTAFC_PROFILE"))
     SpaceTimeAFC::Profile::get().print();
 }

@@ -8,7 +8,17 @@
 //     stage 2, low); the global bounds G and the bounds of the statistics are those
 //     of the initial data (or vtafc_bound_lo / hi) and are kept on every mesh;
 //   - the history [u_n, u_{n-1}, u_{n-2}] of the smoothness relaxation is
-//     transferred with the solution after a mesh change (interpolation);
+//     transferred with the solution after a mesh change, vtafc_transfer:
+//       conservative (default): FCT-constrained L2 projection. Exact moments
+//         b_i = int u_old phi_i (SolutionTransfer::p1_moments, intersection of the
+//         two meshes), low order u^L = M_L^{-1} b, high order u^H = M_C^{-1} b,
+//         u = u^L + M_L^{-1} sum_j alpha_ij f_ij, f_ij = m_ij (u^H_i - u^H_j),
+//         alpha_ij by Zalesak's limiter (iterated) with the range of u_old on the
+//         support of phi_i as bounds: int u_h is conserved (up to the Dirichlet
+//         values, which are re-imposed) and u stays in the local range of u_old;
+//         u = u_old where the new mesh only refines the old one (u^H = u_old is
+//         then within the bounds and the iterated limiter accepts it, checked);
+//       interpolation: nodal interpolation (not conservative);
 //   - time indicator as for SUPG (post-processing of Ahmed & Matthies applied to
 //     the discrete solution): dG: the jump, a = (U^0 - u_h(t^+)) / (tau/2 zhat(-1));
 //     cGP: the residual at the end of the slab, a = M_C^{-1} (F - K(U^q) U^q -
@@ -69,6 +79,15 @@ class TimeConvectionDiffusion_AdaptiveAFC : public AdaptiveVariationalSystem
     SpaceTimeAFC::RunResult res;                    ///< statistics over all meshes
     int n_steps = 0;
     std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
+    bool conservative_transfer = true;
+    double transfer_mass_change = 0.0;   ///< sum over the remeshings of int u_new - int u_old
+    double transfer_max_rel = 0.0;       ///< largest |int u_new - int u_old| / |int u_old|
+    int n_transfers = 0;
+    /// the conservative transfer of one snapshot (Dirichlet values not yet imposed)
+    /// the FCT-constrained L2 projection from the moments b and the bounds lo, hi
+    std::vector<double> conservative(const std::vector<double>& b, const std::vector<double>& lo,
+                                     const std::vector<double>& hi,
+                                     const SpaceTimeAFC::SparseLU& mass_lu_full);
     double l2_norm(const std::vector<double>& v) const;
 };
 

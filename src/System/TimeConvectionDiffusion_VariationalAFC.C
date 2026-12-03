@@ -94,6 +94,9 @@ ParameterDatabase TimeConvectionDiffusion_VariationalAFC<d>::default_database()
          (size_t)0, (size_t)100000);
   db.add("vtafc_anderson_maxiter", (size_t)500, "hybrid: Anderson iterations",
          (size_t)0, (size_t)100000);
+  db.add("vtafc_transfer", "conservative",
+         "adaptive meshes: transfer of the solution, conservative (FCT-constrained L2 "
+         "projection) or interpolation", {"conservative", "interpolation"});
   db.add("vtafc_anderson_matrix", "low",
          "hybrid: preconditioner of Anderson: low (low-order slab matrix) or frozen (limiters "
          "frozen at the start, one factorisation per slab)", {"low", "frozen"});
