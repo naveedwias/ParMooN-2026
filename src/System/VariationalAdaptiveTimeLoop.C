@@ -2,10 +2,13 @@
 #include "BaseCell.h"
 #include "Collection.h"
 #include "MooNMD_Io.h"
+#include "Vertex.h"
 
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
+#include <chrono>
+#include <sys/stat.h>
 
 #ifdef __2D__
 
@@ -27,6 +30,14 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
   db.add("vtsupg_tolt", 1e-4, "tolerance TOLT of the time indicator per slab", 0., 1e10);
   db.add("vtsupg_tau_min", 1e-8, "smallest time step", 0., 1e10);
   db.add("vtsupg_tau_max", 0.1, "largest time step", 0., 1e10);
+  db.add("vtadapt_vtk", false, "write VTK files (mesh, u_h, eta_K, level) and a .pvd collection");
+  db.add("vtadapt_vtk_dir", "vtk", "directory of the VTK files (created if missing)");
+  db.add("vtadapt_vtk_name", "tcd2d_vtsupg", "base name of the VTK files");
+  db.add("vtadapt_vtk_snapshots", 16u,
+         "VTK files at t_0 + j (T - t_0) / n, j = 0..n (first accepted step at or after)", 1u,
+         100000u);
+  db.add("vtadapt_vtk_every", 0u, "in addition, every n-th accepted step (0: none)", 0u,
+         100000000u);
   return db;
 }
 
@@ -56,13 +67,128 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   if(adaptive_mesh && (bool)db["adaptive_initial_mesh"])
     adapt_initial_mesh(t0);
   table << "# time  tau  eta_t  cells  dofs  eta_space  L2  H1  SUPG  min  max  integral"
-           "  n_refine  n_coarsen\n";
+           "  n_refine  n_coarsen  iterations  wall\n";
   std::string file = db["adaptive_table_file"];
   if(!file.empty())
   {
     table_file.open(file);
     table_file << table.str() << std::flush;
   }
+  vtk = db["vtadapt_vtk"];
+  if(vtk)
+  {
+    vtk_dir = db["vtadapt_vtk_dir"].get<std::string>();
+    vtk_name = db["vtadapt_vtk_name"].get<std::string>();
+    vtk_every = (size_t)db["vtadapt_vtk_every"];
+    vtk_dt = ((double)db["time_end"] - t0) / (size_t)db["vtadapt_vtk_snapshots"];
+    vtk_next = t0 + vtk_dt;
+    if(!vtk_dir.empty())
+      mkdir(vtk_dir.c_str(), 0755);   // exists already: no harm
+    if(adaptive_mesh)
+      system->estimate(estimator);
+    write_vtk(adaptive_mesh);
+  }
+}
+
+void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
+{
+  const TCollection* coll = system->get_collection();
+  const int n_cells = coll->GetN_Cells();
+  const std::vector<double>& u = system->solution();
+  // points: the vertex dofs (P1: local dof k = vertex k; otherwise the first three local
+  // dofs are not the vertices, and only the mesh and the cell data are written)
+  std::vector<int> point(u.size(), -1), conn(3 * n_cells);
+  std::vector<double> xy;
+  std::vector<double> val;
+  bool p1 = true;
+  int np = 0;
+  for(int c = 0; c < n_cells; ++c)
+  {
+    int nl;
+    system->cell_dofs(c, nl);
+    p1 = p1 && nl == 3 && coll->GetCell(c)->GetN_Vertices() == 3;
+  }
+  if(!p1)
+    point.assign(0, 0);
+  std::vector<const TVertex*> verts;
+  for(int c = 0; c < n_cells; ++c)
+  {
+    const TBaseCell* cell = coll->GetCell(c);
+    int nl;
+    const int* dof = system->cell_dofs(c, nl);
+    for(int k = 0; k < 3; ++k)
+    {
+      const TVertex* v = cell->GetVertex(k);
+      int id;
+      if(p1)
+      {
+        if(point[dof[k]] < 0)
+        {
+          point[dof[k]] = np++;
+          double x, y;
+          v->GetCoords(x, y);
+          xy.push_back(x);
+          xy.push_back(y);
+          val.push_back(u[dof[k]]);
+        }
+        id = point[dof[k]];
+      }
+      else
+      {
+        id = np++;   // no sharing of vertices: cells written separately
+        double x, y;
+        v->GetCoords(x, y);
+        xy.push_back(x);
+        xy.push_back(y);
+      }
+      conn[3 * c + k] = id;
+    }
+  }
+  std::ostringstream fn;
+  fn << vtk_name << "_" << std::setw(4) << std::setfill('0') << vtk_count << ".vtk";
+  std::string path = vtk_dir.empty() ? fn.str() : vtk_dir + "/" + fn.str();
+  std::ofstream os(path);
+  const double t = system->get_time();
+  os << "# vtk DataFile Version 3.0\n" << vtk_name << " t = " << std::setprecision(17) << t
+     << " dofs " << system->get_n_dofs() << "\nASCII\nDATASET UNSTRUCTURED_GRID\n";
+  os << "FIELD FieldData 1\nTIME 1 1 double\n" << t << "\n";
+  os << "POINTS " << np << " double\n" << std::setprecision(12);
+  for(int i = 0; i < np; ++i)
+    os << xy[2 * i] << " " << xy[2 * i + 1] << " 0\n";
+  os << "CELLS " << n_cells << " " << 4 * n_cells << "\n";
+  for(int c = 0; c < n_cells; ++c)
+    os << "3 " << conn[3 * c] << " " << conn[3 * c + 1] << " " << conn[3 * c + 2] << "\n";
+  os << "CELL_TYPES " << n_cells << "\n";
+  for(int c = 0; c < n_cells; ++c)
+    os << "5\n";
+  os << "CELL_DATA " << n_cells << "\nSCALARS level int 1\nLOOKUP_TABLE default\n";
+  for(int c = 0; c < n_cells; ++c)
+    os << coll->GetCell(c)->GetGeoLevel() << "\n";
+  if(with_eta)
+  {
+    os << "SCALARS eta_K double 1\nLOOKUP_TABLE default\n" << std::setprecision(8);
+    for(int c = 0; c < n_cells; ++c)
+      os << estimator.get_eta_K(c) << "\n";
+  }
+  if(p1)
+  {
+    os << "POINT_DATA " << np << "\nSCALARS u double 1\nLOOKUP_TABLE default\n"
+       << std::setprecision(15);
+    for(int i = 0; i < np; ++i)
+      os << val[i] << "\n";
+  }
+  pvd << "    <DataSet timestep=\"" << std::setprecision(17) << t << "\" file=\"" << fn.str()
+      << "\"/>\n";
+  vtk_count++;
+  finish_pvd();   // rewritten after every file, so that it is complete if the run stops
+}
+
+void VariationalAdaptiveTimeLoop::finish_pvd()
+{
+  std::string path = (vtk_dir.empty() ? "" : vtk_dir + "/") + vtk_name + ".pvd";
+  std::ofstream os(path);
+  os << "<?xml version=\"1.0\"?>\n<VTKFile type=\"Collection\" version=\"0.1\">\n"
+        "  <Collection>\n" << pvd.str() << "  </Collection>\n</VTKFile>\n";
 }
 
 bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n_coarsen)
@@ -136,7 +262,10 @@ void VariationalAdaptiveTimeLoop::line(double t, double k, double eta_t, double 
      << system->get_collection()->GetN_Cells() << " " << system->get_n_dofs() << " " << eta;
   for(double v : e)
     os << " " << v;
-  os << " " << nm << " " << nc << "\n";
+  os << " " << nm << " " << nc << " " << step_iterations << " " << std::setprecision(4)
+     << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+            .count() - wall0
+     << "\n";
   table << os.str();
   if(table_file.is_open())
     table_file << os.str() << std::flush;
@@ -146,11 +275,14 @@ void VariationalAdaptiveTimeLoop::run()
 {
   const double T = db["time_end"];
   const double expo = 1.0 / (sch.degree() + 1.0);
+  wall0 = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+            .count();
   while(system->get_time() < T - 1e-12)
   {
     double t = system->get_time();
     double k = std::min(tau, T - t);
     system->solve_slab(t, k);
+    step_iterations += system->slab_iterations();
     double eta_t = system->time_indicator();
     if(adaptive_time && eta_t > tolt && k > tau_min * (1 + 1e-12))
     {
@@ -179,6 +311,19 @@ void VariationalAdaptiveTimeLoop::run()
       eta = estimator.get_estimated_global_error();
     }
     line(system->get_time(), k, eta_t, eta, system->errors(), nm, nc);
+    step_iterations = 0;
+    if(vtk)
+    {
+      const double tn = system->get_time();
+      bool due = tn >= vtk_next - 1e-10 * std::max(1.0, std::abs(T)) || tn >= T - 1e-12
+                 || (vtk_every > 0 && n_accepted % vtk_every == 0);
+      if(due)
+      {
+        write_vtk(adaptive_mesh);
+        while(vtk_next <= tn + 1e-10 * std::max(1.0, std::abs(T)))
+          vtk_next += vtk_dt;
+      }
+    }
     if(adaptive_mesh)
       adapt_mesh(false, nm, nc);
   }

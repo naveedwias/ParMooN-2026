@@ -63,6 +63,9 @@ class TimeConvectionDiffusion_AdaptiveAFC : public AdaptiveVariationalSystem
     std::array<double, 6> errors() const override;
     void write_nodal(const std::string& file) const override;
     void print_statistics() const override;
+    const std::vector<double>& solution() const override { return u; }
+    int slab_iterations() const override { return last_iterations; }
+    const int* cell_dofs(int c, int& n_local) const override;
     const SpaceTimeAFC::RunResult& statistics() const { return res; }
 
   private:
@@ -78,6 +81,7 @@ class TimeConvectionDiffusion_AdaptiveAFC : public AdaptiveVariationalSystem
     bool have_slab = false;
     SpaceTimeAFC::RunResult res;                    ///< statistics over all meshes
     int n_steps = 0;
+    int last_iterations = 0;                        ///< nonlinear iterations of the last slab
     std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
     bool conservative_transfer = true;
     double transfer_mass_change = 0.0;   ///< sum over the remeshings of int u_new - int u_old

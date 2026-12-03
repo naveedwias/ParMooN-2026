@@ -1,0 +1,24 @@
+# Build the programs of the rotating-bodies runs (vtadapt.sub) as a Condor job: tcd2d_vtsupg
+# (space-time adaptive SUPG / AFC with cGP / dG) and tcd2d_vtafc (AFC on a fixed mesh).
+# As build.sub (see README.md, section Build), only the targets differ. From the build folder:
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/build_vtadapt.sub
+#   condor_wait condor_logs/build_vtadapt.log
+#   tail condor_logs/build_vtadapt.out      (the last lines list the programs, "ok" or "MISSING")
+
+executable  = ../ParMooN-2026/scripts/condor/build_parmoon.sh
+arguments   = $(request_cpus) tcd2d_vtsupg tcd2d_vtafc
+environment = "PARMOON_DIR=../ParMooN-2026 CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
+
+request_cpus   = 8
+request_memory = 8GB
+getenv = True
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/build_vtadapt.out
+error  = condor_logs/build_vtadapt.err
+log    = condor_logs/build_vtadapt.log
+
+queue

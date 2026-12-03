@@ -46,6 +46,12 @@ class AdaptiveVariationalSystem
     virtual void write_nodal(const std::string& file) const = 0;
     /// final statistics (Newton iterations, bound violations, ...)
     virtual void print_statistics() const {}
+    /// nonlinear iterations of the last solve_slab (0 for a linear method)
+    virtual int slab_iterations() const { return 0; }
+    /// coefficient vector of u_h at the current time and the global dofs of cell c of
+    /// get_collection() (n_local of them; P1: local dof k is vertex k), for the VTK output
+    virtual const std::vector<double>& solution() const = 0;
+    virtual const int* cell_dofs(int c, int& n_local) const = 0;
 };
 
 #endif // ADAPTIVEVARIATIONALSYSTEM_H

@@ -80,7 +80,9 @@ void TimeConvectionDiffusion_AdaptiveAFC::solve_slab(double time, double tau)
   const VariationalTimeScheme& sch = afc->get_scheme();
   const int q = sch.q();
   double t0 = SpaceTimeAFC::wall_time();
+  const int its0 = res.newton_total;
   U = runner->step(t, tau, u, history, res, n_steps + 1);
+  last_iterations = res.newton_total - its0;
   SpaceTimeAFC::Profile::get().step += SpaceTimeAFC::wall_time() - t0;
   // bound violations at the time nodes of the slab
   double lo = runner->bound_lo(), hi = runner->bound_hi();
@@ -378,6 +380,12 @@ void TimeConvectionDiffusion_AdaptiveAFC::write_nodal(const std::string& file) c
   os << std::setprecision(17);
   for(int i = 0; i < N; ++i)
     os << mesh.X[2 * i] << " " << mesh.X[2 * i + 1] << " " << u[i] << " " << m[i] << "\n";
+}
+
+const int* TimeConvectionDiffusion_AdaptiveAFC::cell_dofs(int c, int& n_local) const
+{
+  n_local = afc->get_space()->get_n_local_dof(c);
+  return afc->get_space()->GetGlobalDOF(c);
 }
 
 void TimeConvectionDiffusion_AdaptiveAFC::print_statistics() const

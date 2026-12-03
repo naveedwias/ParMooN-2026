@@ -81,6 +81,12 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::array<double, 6> errors() const override;
     /// x y u m per vertex (P1; m = lumped mass weight, area of the patch / 3)
     void write_nodal(const std::string& file) const override;
+    const std::vector<double>& solution() const override { return u; }
+    const int* cell_dofs(int c, int& n_local) const override
+    {
+      n_local = space->get_n_local_dof(c);
+      return space->GetGlobalDOF(c);
+    }
     const TFEFunction2D& get_function() const { return *u_fct; }
 
   private:

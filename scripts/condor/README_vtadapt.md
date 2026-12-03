@@ -1,0 +1,130 @@
+# Rotating bodies with space-time adaptive SUPG and AFC on the institute's Condor pool
+
+The runs compare, for the rotating bodies over one revolution (example 3, T = 2π):
+
+- SUPG and the algebraic stabilisation AFC S2-MR (BJK, space-time limiting, relaxation
+  smooth1, gamma_t 4, consistent mass, space relaxation smooth; `scripts/vtafc/README.md`),
+  both with dG(1) in time, adaptive in space (John-Novo estimator, refinement and coarsening)
+  and in time (post-processing indicator);
+- for AFC, the nonlinear solvers **Newton** (generalised Jacobian, Armijo line search) and
+  **Anderson acceleration** (depth 10, preconditioned by the factorised low-order slab matrix);
+- two tolerances and a fixed mesh as reference.
+
+Each job runs one simulation of `parMooN_tcd2d_vtsupg_SEQUENTIAL` in its own folder and writes
+the step table, the final solution, the VTK files (mesh, solution, estimator) and its wall time.
+
+| File | Purpose |
+| --- | --- |
+| `build_vtadapt.sub` | builds `tcd2d_vtsupg` and `tcd2d_vtafc` as a Condor job (as `build.sub`) |
+| `vtadapt.sub` | the 11 runs (below) |
+| `vtadapt.dag` | DAGMan: the build, then the runs |
+| `run_vtadapt.sh` | job script: input file from a base file and `key=value` settings, runs the program, records host, CPU, commit, wall time |
+| `collect_vtadapt.sh` | draws the figures and tables (`scripts/vtafc/vtadapt_plots.py`) |
+| `data/input_files/tcd2d_vtadapt_rotating_{afc,supg}.dat` | base input files (tolerance A, Anderson) |
+
+## Runs
+
+| Name | Method | Set |
+| --- | --- | --- |
+| `supg_A`, `supg_B` | SUPG (DELTA0 = 0.5) | adaptive |
+| `anderson_A`, `anderson_B` | AFC S2-MR, Anderson (`vtafc_solver: hybrid`, the program's default) | adaptive |
+| `newton_A`, `newton_B` | AFC S2-MR, Newton (`vtafc_solver: newton`) | adaptive |
+| `supg_h64`, `anderson_h64`, `newton_h64` | as above | fixed mesh h = 1/64, tau = 2π/100 |
+| `anderson_A_interp`, `newton_A_interp` | AFC with the nodal interpolation instead of the conservative transfer after a mesh change | adaptive A |
+
+- A: TOL1 = TOLT = 1e-3, TOL2 = 1e-4, refinement level <= 8 (h >= 1/256).
+- B: TOL1 = TOLT = 3e-3, TOL2 = 3e-4, level <= 7.
+- All: start mesh h = 1/32 adapted to u_0, first step 0.02, tau <= 0.1.
+
+The Newton and Anderson runs of a set solve the same discrete problems to the same residual
+tolerance; their solutions differ by the solver tolerance and, on adaptive meshes, by the
+meshes that follow from it. The summary prints this difference at T.
+
+## Build and submit
+
+From the build folder (next to `ParMooN-2026`, as in `README.md`), after `git pull` of the
+branch `supg-variational-adaptive`:
+
+```bash
+mkdir -p condor_logs
+chmod +x ../ParMooN-2026/scripts/condor/*.sh
+condor_submit_dag ../ParMooN-2026/scripts/condor/vtadapt.dag
+condor_q -dag
+```
+
+or in two steps:
+
+```bash
+condor_submit ../ParMooN-2026/scripts/condor/build_vtadapt.sub
+condor_wait condor_logs/build_vtadapt.log
+tail condor_logs/build_vtadapt.out
+condor_submit ../ParMooN-2026/scripts/condor/vtadapt.sub
+```
+
+One run only: copy its line of `vtadapt.sub` into a file of its own, or run the job script
+by hand on any machine (it needs no Python):
+
+```bash
+../ParMooN-2026/scripts/condor/run_vtadapt.sh condor_runs/vtadapt/anderson_B afc vtadapt_vtk=true adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+```
+
+The arguments are: the output folder, the base input file (`supg`, `afc` or a path), and any
+number of `key=value` settings of the input file. A shorter run for a test:
+`time_end=0.785398163397448 vtadapt_vtk_snapshots=4`.
+
+## Output
+
+Each run folder `condor_runs/vtadapt/<name>/` has:
+
+| File | Contents |
+| --- | --- |
+| `input.dat` | the input file of the run |
+| `run.log` | ParMooN's output: final errors, `AFC: nonlinear iterations N (Anderson .., Jacobians .., max ..)`, transfers and their mass change, the time profile of the AFC solver |
+| `table.txt` | one line per accepted step: `time tau eta_t cells dofs eta_space L2 H1 SUPG min max integral n_refine n_coarsen iterations wall` (`iterations`: nonlinear iterations of the step including rejected attempts; `wall`: seconds since the start of the time loop) |
+| `final.nodal` | `x y u m` per vertex at T (`m` the lumped mass weight) |
+| `vtk/<name>_NNNN.vtk` | mesh, `u` (vertices), `eta_K` and `level` (cells) at t = j·2π/16, j = 0..16 (the first accepted step at or after each time; the exact time is in the file) |
+| `vtk/<name>.pvd` | the time series for ParaView (File, Open, `<name>.pvd`) |
+| `meta.txt` | host, CPU model, commit, start, wall time, exit status |
+
+Condor's own logs are `condor_logs/vtadapt_<name>.{out,err,log}`. The VTK files are written by
+the program itself (`vtadapt_vtk: true`, `vtadapt_vtk_dir`, `vtadapt_vtk_name`,
+`vtadapt_vtk_snapshots`, `vtadapt_vtk_every`); they do not change the computed solution
+(checked: identical final values with and without them). An A run writes about 5 MB per file.
+
+## Figures
+
+When the jobs have finished (or before, for the ones that have):
+
+```bash
+bash ../ParMooN-2026/scripts/condor/collect_vtadapt.sh
+```
+
+writes `vtadapt_figures/`:
+
+| File | Contents |
+| --- | --- |
+| `summary.txt`, `summary.md` | per run: steps, rejected steps, unknowns, L2, L1 and far-field error at T, min, max, mass change, nonlinear iterations (Anderson, Jacobians, unconverged slabs), wall time, CPU; and Newton minus Anderson at T |
+| `time_steps.png` | time step length and unknowns over t |
+| `newton_vs_anderson.png` | per set: nonlinear iterations per step, cumulative wall time, mass change, L2 error over t |
+| `cuts.png` | u_h(T) along two lines through (0.5, 0.5) rotated with the flow (x = 0.5: cone and slotted cylinder, y = 0.5: hump, at t = 0 and 2π) with the exact solution |
+| `snapshots_<set>.png` | u_h at t = 0, π/2, π, 3π/2, 2π: SUPG, Newton, Anderson |
+| `meshes_<set>.png` | the meshes at the same times |
+
+`collect_vtadapt.sh --no-vtk` skips the two VTK figures (faster).
+
+**Wall times.** Compare Newton and Anderson only on the same kind of machine. `meta.txt` and
+the summary give the CPU of each run, and the wall-time panel says so when the CPUs differ. To
+force one machine, add `&& (Machine == "<host>")` to the `requirements` of `vtadapt.sub`.
+
+## Cost (one core of the cloud workstation, Xeon 2.1 GHz)
+
+| Run | Wall time |
+| --- | --- |
+| `anderson_B`, `anderson_A` | about 100 s, about 600 s (measured, full revolution) |
+| `newton_B`, `newton_A` | about 5x Anderson (measured on t <= π/4 for B: 63 s against 13 s), i.e. roughly 10 min and 1 h (estimate) |
+| `anderson_h64`, `newton_h64` | about 30 s, about 4 min (measured before; on t <= π/4: 4 s against 33 s) |
+| SUPG | 1 to 5 min |
+| `*_interp` | as the run without `_interp` |
+
+Memory: below 2 GB for all runs (4 GB requested). The job script stops a run after 24 h
+(`TIMEOUT` in the `environment` line).

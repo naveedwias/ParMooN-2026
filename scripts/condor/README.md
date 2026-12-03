@@ -19,6 +19,10 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 | `collect_layer_switch.sh` | merges everything and draws the figures |
 | `../layer_switch_paper_figures.py` | Figures 1-11 of the manuscript from the merged stores |
 
+The rotating-bodies runs with space-time adaptive SUPG and AFC (Newton against Anderson) have
+their own files (`build_vtadapt.sub`, `vtadapt.sub`, `vtadapt.dag`, `run_vtadapt.sh`,
+`collect_vtadapt.sh`), see `README_vtadapt.md`.
+
 Example 1 is `layer_switch_a` (example 36 of ParMooN, layers move to x = 0, y = 0), and
 Example 2 is `layer_switch_b` (example 37, layers move to x = 1, y = 0). The input files are
 `data/input_files/tnse2d_adaptive_spg_layer_switch_{a,b}.dat` with the final settings

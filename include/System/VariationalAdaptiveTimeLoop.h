@@ -12,6 +12,10 @@
 //       (TDomain::RefineAndCoarsen), the solution is transferred
 //       (SolutionTransfer), as in AdaptiveTimeLoop (parameters adaptive_*);
 //   (4) the initial mesh is adapted to u_0 with the same criterion.
+// Output (vtadapt_vtk: true): legacy VTK files <dir>/<name>_NNNN.vtk with the mesh,
+// u_h at the vertices (P1) and eta_K, the refinement level per cell, at
+// vtadapt_vtk_snapshots + 1 equally spaced times (the first accepted step at or after
+// each, the time is in the file), and the ParaView collection <dir>/<name>.pvd.
 // The exponent 1/(k+1): eta_t = O(tau^(k+1)) (root-mean-square error of
 // cGP(k) / dG(k) on a slab).
 // =============================================================================
@@ -58,6 +62,16 @@ class VariationalAdaptiveTimeLoop
     double tol1, tol2, tolt, tau, tau_min, tau_max, coarsen_fraction;
     int initial_level, max_level, n_accepted = 0, n_rejected = 0;
     double work = 0.0;
+    int step_iterations = 0;          ///< nonlinear iterations of the step, rejected included
+    double wall0 = 0.0;               ///< wall clock at the start of run()
+    bool vtk = false;
+    std::string vtk_dir, vtk_name;
+    double vtk_dt = 0.0, vtk_next = 0.0;
+    int vtk_count = 0, vtk_every = 0;
+    std::ostringstream pvd;
+    /// write the VTK file of the current state (eta_K if the estimator was evaluated on it)
+    void write_vtk(bool with_eta);
+    void finish_pvd();
     void adapt_initial_mesh(double t0);
     /// mark and adapt the mesh; returns true if the mesh changed
     bool adapt_mesh(bool initial, int& n_marked, int& n_coarsen);
