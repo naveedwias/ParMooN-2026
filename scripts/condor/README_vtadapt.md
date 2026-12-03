@@ -255,3 +255,47 @@ For eps -> 0 and delta_K = delta_0 h_K / |b| the semi-discrete SUPG problem in t
 does not depend on the speed, but the SUPG norm that the estimator bounds grows like |b|.
 With `adaptive_tol_speed_exponent: 0.5` the mesh stays at about 7.4k cells in all phases; for the
 same L2(T) it needs 15 % fewer unknowns than fixed tolerances.
+
+## Recommendations and open points
+
+Collected from the runs above. Status: **checked** = measured in the runs listed here,
+**proved** = follows from the equations, **plausible** = supported but not tested directly,
+**open** = not done. The rating (out of 10) is the expected benefit for the cost.
+
+### Settings to use
+
+| Setting | Recommendation | Status |
+| --- | --- | --- |
+| `adaptive_tol_speed_exponent` | **0.5** when the convection speed varies strongly in time (example 20); **0** (default) for constant speed, where it has no effect. For SUPG with eps -> 0 and delta_K = delta_0 h_K / \|b\|, the SUPG norm bounded by the estimator grows like \|b\| for the same error, and the semi-discrete problem in the rotation angle does not depend on the speed. Set B on example 20: the mesh stays at about 7.4k cells in all phases (instead of doubling at every speed peak); for the same L2(T) it needs 15 % fewer unknowns. Choose TOL1, TOL2 for the speed at t_0 (the scaling is relative to max\|b(t_0)\|). | proved (scaling), checked (runs) |
+| `adaptive_tol_speed_exponent` = 0.34 | the measured growth of the estimate with the speed on the fixed-tolerance run (eta ~ speed^0.34); might balance slightly better than 0.5. Try only if the 15 % matter. | open |
+| `vtsupg_controller` | **pc11** (default). `pid` settles at eta_t = theta^((k+1)/0.525) TOLT (0.43 TOLT for k = 1) instead of theta^(k+1) TOLT (0.64 TOLT), so it takes more steps for the same TOLT; for the same number of steps give PID a larger TOLT. On the rotating bodies with constant speed PC11 and the elementary controller give the same results. | proved (equilibria), checked (runs) |
+| `vtsupg_tolt` against the paper | the TOL of Ahmed & John is not our TOLT: their 5e-3 corresponds roughly to our 1e-4 (cGP(2): 1299 steps here, 1533 there). Choose TOLT by the accuracy needed, not by the paper's values. | checked (step counts) |
+| `vtsupg_tolt` on example 20 | below about 1e-3 the L2 error at T does not improve (spatial error, Q2 h = 1/64: about 0.08; P1 set B: about 0.105); smaller TOLT only costs steps. | checked |
+| `vtsupg_tolt` with AFC S2-MR | do not go below the level where the relaxations stop the time error from decreasing (slab error about 4e-5 on the rotating bodies): the time and the space relaxation depend on the history, eta_t cannot see this part, and the effectivity drops (0.09 at tau = 2e-3). Set B / A (TOLT 3e-3 / 1e-3) are far above it. | checked |
+| scheme on example 20 | dG(1) for robust step control (effectivity 0.78-0.93 at the speed peak, 0.86-1.0 in the adaptive run); cGP(2) / cGP(3) take fewer steps but over- and undershoot more (no damping) and their indicator overestimates the error at the peak by up to 3 for tau >= 1e-3 (safe, but more steps than needed). | checked |
+| Newton or Anderson for AFC | Anderson (program default): same meshes and steps as Newton for set B, 3.9 times faster. Compare wall times only on the same CPU. | checked |
+| time-dependent coefficients | SUPG only (`vtsupg_time_dependent_coefficients`, on for example 20); AFC refuses example 20. | checked |
+
+### Next steps
+
+| Step | What it would show | Rating | Cost |
+| --- | --- | --- | --- |
+| Bulk (Doerfler) marking instead of fixed TOL1 / TOL2 | marks a fixed share of the estimated error, so any scaling of the norm (speed, units) drops out; changes the mesh control of all examples, so a separate option | 8/10 | a day, plus reruns of sets A, B |
+| Effectivity of cGP(2) / cGP(3) at the speed peak down to tau = 1e-4 | where the post-processed solution starts to be more accurate than u_h (the regime of the paper, tau about 1e-4 in the fast phase); the jobs `eff_sweep_cgp*_fast_n*` of `vtsupg_ex1.sub` | 7/10 | Condor, about 1 h per job |
+| Reproduce the paper's numbers: delta_K with h_K = edge length, and an option with the paper's literal alpha_ij C(t_j) | whether either gives their range [-0.10, 1.19] at T and their step counts (Table 1 grows like TOL^-1 for all schemes; ours like TOL^-1/p with p = 1.7-3.75); explains the paper, does not improve the method | 6/10 | 2 runs of about 20 min, plus the option |
+| AFC with time-dependent convection | assemble the AFC slab (matrices, limiter data) at every time node as for SUPG; needed for example 20 with AFC | 6/10 | a few days (the limiter and the Jacobian use one matrix per slab) |
+| Condor jobs for the spatial adaptivity on example 20 | the runs of the table above (fixed h = 1/64, 1/128; set B with p = 0, 0.5; set A) with VTK output, on one machine type | 5/10 | 30 min to set up |
+| Time-dependent coefficients for the time-error check of AFC | the AFC reference uses the matrices of the slab | 3/10 | small, only after AFC supports example 20 |
+
+### Known differences to Ahmed & John (2015)
+
+- Eq. (8) misses -tau/2 beta_i A U^0 on the right-hand side; without it the scheme is
+  inconsistent (cGP(1) is not Crank-Nicolson). The code has the term. (proved, checked)
+- With b = b(t) the SUPG mass part is sum_j [phi_j'(s_i) C(t_i) + beta_i phi_j'(-1) C(t_0)] U^j
+  (dG: beta_i phi_j(-1) C(t_n)), not alpha_ij C(t_j); the latter does not converge in a scalar
+  test (error 3e-2 for all tau). Whether the authors' code used the formula as printed is open.
+- r_n of the paper is not specified in time; here eta_t is the root mean square over the slab.
+- After a rejection the paper does not say how the step is chosen; here the elementary
+  controller. The paper reports no rejections; PC11 here rejects up to 7 steps at TOL 5e-3
+  (none at 1e-3 and below for most schemes).
+- Fig. 4 of the paper gives 1533 steps for cGP(2) with TOL 1e-3; Table 1 gives 1533 for TOL 5e-3.
