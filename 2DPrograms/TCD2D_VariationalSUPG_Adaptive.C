@@ -12,7 +12,8 @@
 // SpaceTimeAFC with the options vtafc_* (e.g. AFC S2-MR: vtafc_limiting
 // spacetime, vtafc_relax smooth1, vtafc_gamma_t 4, vtafc_mass consistent,
 // vtafc_relax_space smooth), see TimeConvectionDiffusion_AdaptiveAFC.h; the time
-// scheme is then vtafc_scheme.
+// scheme is then vtafc_scheme. Defaults of this program for afc: vtafc_solver hybrid,
+// vtafc_newton_stall 0 (Anderson acceleration from the start; tcd2d_vtafc keeps Newton).
 // =============================================================================
 #include "CDErrorEstimator.h"
 #include "Database.h"
@@ -39,6 +40,11 @@ int main(int argc, char* argv[])
   defaults.merge(TimeConvectionDiffusion_VariationalAFC<2>::default_database(), true);
   defaults.merge(VariationalAdaptiveTimeLoop::default_database(), true);
   defaults.merge(ErrorEstimator<2>::default_error_estimator_database(), true);
+  // AFC on adaptive meshes: Anderson acceleration with the low-order slab matrix instead of
+  // Newton (3-5x faster for the rotating bodies at the same residual tolerance, see
+  // scripts/vtafc/README.md); an input file may still set vtafc_solver: newton
+  defaults["vtafc_solver"].set<std::string>("hybrid");
+  defaults["vtafc_newton_stall"] = (size_t)0;
   auto parmoon_db = parmoon::parmoon_initialize(argc, argv);
   defaults.merge(parmoon_db, true);
   parmoon_db = defaults;

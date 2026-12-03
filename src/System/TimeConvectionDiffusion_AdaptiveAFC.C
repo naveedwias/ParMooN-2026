@@ -385,7 +385,8 @@ void TimeConvectionDiffusion_AdaptiveAFC::print_statistics() const
   Output::print(std::setprecision(6), "  AFC: bounds [", runner->bound_lo(), ", ",
                 runner->bound_hi(), "], overshoot ", res.max_overshoot, ", undershoot ",
                 res.max_undershoot, " (all slabs, all time nodes)");
-  Output::print("  AFC: Newton iterations ", res.newton_total, " (Jacobians ", res.jacobians,
+  Output::print("  AFC: nonlinear iterations ", res.newton_total, " (Anderson ",
+                res.anderson_its, ", Jacobians ", res.jacobians,
                 ", max ", res.newton_max,
                 " per slab), fixed-point steps ", res.fixed_point_steps,
                 ", not converged slabs ", res.not_converged.size(), ", residual max ",

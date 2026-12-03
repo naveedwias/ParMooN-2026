@@ -169,7 +169,8 @@ Observations (rotating bodies, checked for these runs only):
 - the John-Novo estimator (a SUPG estimator, a heuristic for AFC) refines the smeared AFC profile more
   broadly and the slot less than for SUPG;
 - cost (`vtafc_solver: hybrid`, `vtafc_newton_stall: 0`: Anderson acceleration with the factorised
-  low-order slab matrix): Newton is linear here (61 % of its steps damped by the line search, the
+  low-order slab matrix; the default of `tcd2d_vtsupg` for `vtadapt_discretisation: afc`, while
+  `tcd2d_vtafc` keeps Newton; `vtafc_solver: newton` in the input file selects Newton): Newton is linear here (61 % of its steps damped by the line search, the
   generalised Jacobian changes too much between iterations for reuse), each step costs a Jacobian and
   a factorisation; Anderson steps cost one residual and one triangular solve (without UMFPACK's
   iterative refinement). Same residual tolerance 1e-10, results equal to the solver tolerance
