@@ -2,6 +2,7 @@
 #include "BaseCell.h"
 #include "BlockFEMatrix.h"
 #include "Joint.h"
+#include "Vertex.h"
 #include "BlockVector.h"
 #include "ConvDiff.h"
 #include "Database.h"
@@ -140,10 +141,17 @@ TimeConvectionDiffusion_VariationalAFC<d>::TimeConvectionDiffusion_VariationalAF
 template <int d>
 void TimeConvectionDiffusion_VariationalAFC<d>::init(const TCollection* coll)
 {
+  double t0 = SpaceTimeAFC::wall_time();
   space = std::make_shared<FESpace>(coll, "space", example.get_bc(0), 1);
+  double t1 = SpaceTimeAFC::wall_time();
   build_mesh();
+  double t2 = SpaceTimeAFC::wall_time();
   assemble_matrices();
+  double t3 = SpaceTimeAFC::wall_time();
   read_options();
+  if(std::getenv("VTAFC_PROFILE"))
+    Output::print("    init: space ", t1 - t0, " s, mesh ", t2 - t1, " s, assembly ", t3 - t2,
+                  " s, stabilisation ", SpaceTimeAFC::wall_time() - t3, " s");
   Output::print("VariationalAFC: ", mesh.N, " vertices (", space->get_n_active(), " free), ",
                 op->graph().nE, " edges, scheme ", scheme->name(), ", stabilisation ",
                 SpaceTimeAFC::to_string(op->method()), ", limiting ", opt.limiting);
@@ -158,14 +166,22 @@ void TimeConvectionDiffusion_VariationalAFC<d>::build_mesh()
   mesh.dim = d;
   mesh.N = N;
   mesh.X.assign(N * d, 0.0);
-  for(int i = 0; i < N; ++i)
-  {
 #ifdef __2D__
-    space->GetDOFPosition(i, mesh.X[2 * i], mesh.X[2 * i + 1]);
+  // P1 on triangles: the local dof k lies at the vertex k (GetDOFPosition searches the cells
+  // for every dof, quadratic in N on the adaptive meshes)
+  for(int c = 0; c < coll->GetN_Cells(); ++c)
+  {
+    const int* dof = space->GetGlobalDOF(c);
+    for(int k = 0; k < 3; ++k)
+    {
+      mesh.X[2 * dof[k]] = coll->GetCell(c)->GetVertex(k)->GetX();
+      mesh.X[2 * dof[k] + 1] = coll->GetCell(c)->GetVertex(k)->GetY();
+    }
+  }
 #else
+  for(int i = 0; i < N; ++i)
     space->GetDOFPosition(i, mesh.X[3 * i], mesh.X[3 * i + 1], mesh.X[3 * i + 2]);
 #endif
-  }
   int nc = coll->GetN_Cells();
   mesh.cells.resize(nc * (d + 1));
   mesh.boundary.assign(N, 0);
