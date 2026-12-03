@@ -1754,9 +1754,16 @@ void ConvectionDiffusion_AFC<d>::do_algebraic_flux_correction(
                    " needs afc_iteration_scheme fixed_point_rhs");
         if(is_not_afc_fixed_point_rhs == 1)
         {
+#ifdef __2D__
           algstab = std::make_shared<AlgebraicStabilization::Operator>(one_block,
                                                                        this->db,
                                                                        bilinear_coeffs);
+#else
+          // the module is implemented for P1 on triangles only (CoeffFct2D)
+          ErrThrow("algstab_method ", this->db["algstab_method"],
+                   ": the module AlgebraicStabilization is implemented in 2D only; "
+                   "use afc_limiter in 3D");
+#endif
           if(!edges_file.empty())                 // with d_ij and the switches
             algstab->write_edges(edges_file);
           algstab_g = rhsEntries;                 // g, before the correction
