@@ -30,6 +30,12 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
   db.add("vtsupg_tolt", 1e-4, "tolerance TOLT of the time indicator per slab", 0., 1e10);
   db.add("vtsupg_tau_min", 1e-8, "smallest time step", 0., 1e10);
   db.add("vtsupg_tau_max", 0.1, "largest time step", 0., 1e10);
+  db.add("vtsupg_controller", "pc11",
+         "time step controller: pc11, pid (Ahmed & John 2015, eqs. (11), (12)) or elementary",
+         {"pc11", "pid", "elementary"});
+  db.add("vtsupg_theta", 0.8, "safety factor theta of the time step controller", 0., 1.);
+  db.add("vtsupg_smin", 0.1, "smallest ratio of two successive time steps", 0., 1.);
+  db.add("vtsupg_smax", 2.0, "largest ratio of two successive time steps", 1., 1e10);
   db.add("vtadapt_vtk", false, "write VTK files (mesh, u_h, eta_K, level) and a .pvd collection");
   db.add("vtadapt_vtk_dir", "vtk", "directory of the VTK files (created if missing)");
   db.add("vtadapt_vtk_name", "tcd2d_vtsupg", "base name of the VTK files");
@@ -57,6 +63,10 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   tau = db["time_step_length"];
   tau_min = db["vtsupg_tau_min"];
   tau_max = db["vtsupg_tau_max"];
+  controller = db["vtsupg_controller"].get<std::string>();
+  theta = db["vtsupg_theta"];
+  s_min = db["vtsupg_smin"];
+  s_max = db["vtsupg_smax"];
   coarsen_fraction = db["adaptive_coarsening_min_fraction"];
   max_level = (size_t)db["adaptive_max_cell_level"];
   initial_level = db.contains("refinement_n_initial_steps")
@@ -271,10 +281,26 @@ void VariationalAdaptiveTimeLoop::line(double t, double k, double eta_t, double 
     table_file << os.str() << std::flush;
 }
 
+double VariationalAdaptiveTimeLoop::propose(double k, double r) const
+{
+  const double p = sch.degree() + 1.0;
+  if(r <= 0.0)
+    return std::min(s_max * k, tau_max);
+  double t_star;
+  if(controller == "pc11" && n_hist >= 1)
+    t_star = theta * std::pow(tolt * r_prev / (r * r), 1.0 / p) * k * k / tau_prev;
+  else if(controller == "pid" && n_hist >= 2)
+    t_star = theta * std::pow(tolt / r, 0.525 / p) * std::pow(r_prev / r, 0.225 / p)
+             * std::pow(r_prev * r_prev / (r * r_prev2), 0.03 / p) * k;
+  else
+    t_star = theta * std::pow(tolt / r, 1.0 / p) * k;
+  double t_new = std::min(s_max * k, std::max(s_min * k, t_star));
+  return std::min(std::max(t_new, tau_min), tau_max);
+}
+
 void VariationalAdaptiveTimeLoop::run()
 {
   const double T = db["time_end"];
-  const double expo = 1.0 / (sch.degree() + 1.0);
   wall0 = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
             .count();
   while(system->get_time() < T - 1e-12)
@@ -286,8 +312,9 @@ void VariationalAdaptiveTimeLoop::run()
     double eta_t = system->time_indicator();
     if(adaptive_time && eta_t > tolt && k > tau_min * (1 + 1e-12))
     {
-      double fac = std::max(0.2, 0.9 * std::pow(tolt / eta_t, expo));
-      tau = std::max(k * fac, tau_min);
+      // elementary proposal from the rejected step (no history used)
+      double t_star = theta * std::pow(tolt / eta_t, 1.0 / (sch.degree() + 1.0)) * k;
+      tau = std::max(std::max(s_min * k, std::min(t_star, k)), tau_min);
       n_rejected++;
       Output::print<2>("  t = ", t, ": step ", k, " rejected (eta_t = ", eta_t, "), new step ",
                        tau);
@@ -298,10 +325,17 @@ void VariationalAdaptiveTimeLoop::run()
     work += system->get_n_dofs();
     if(adaptive_time)
     {
-      double fac = eta_t > 0 ? 0.9 * std::pow(tolt / eta_t, expo) : 2.0;
-      fac = std::min(2.0, std::max(0.2, fac));
-      // after a shortened last step keep the proposed step of the previous one
-      tau = std::min(std::max(k * fac, tau_min), tau_max);
+      tau = propose(k, eta_t);
+      // history of the accepted steps (a zero indicator carries no information)
+      if(eta_t > 0.0)
+      {
+        r_prev2 = r_prev;
+        r_prev = eta_t;
+        tau_prev = k;
+        n_hist++;
+      }
+      else
+        n_hist = 0;
     }
     double eta = 0.0;
     int nm = 0, nc = 0;

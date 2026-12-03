@@ -3,10 +3,18 @@
 // (AdaptiveVariationalSystem: SUPG or algebraic stabilisation):
 //
 //   (1) solve the slab (t, t + tau] on the current mesh;
-//   (2) time: eta_t (post-processing indicator) > TOLT: reject, repeat with
-//       tau <- tau max{0.2, 0.9 (TOLT / eta_t)^{1/(k+1)}} (at least tau_min);
-//       otherwise accept and propose tau <- tau min{2, max{0.2, 0.9 (TOLT /
-//       eta_t)^{1/(k+1)}}} (between tau_min and tau_max);
+//   (2) time: r = eta_t (post-processing indicator) > TOLT: reject, otherwise accept;
+//       the next step from the controller vtsupg_controller, with p = k + 1,
+//       theta = vtsupg_theta, r_n, r_{n-1} and tau_{n-1} of the previous accepted steps:
+//       - pc11 (default; Ahmed & John, CMAME 285 (2015), eq. (11)):
+//           tau* = theta (TOLT r_n / r^2)^{1/p} tau^2 / tau_{n-1},
+//       - pid (eq. (12)): tau* = theta (TOLT / r)^{0.525/p} (r_n / r)^{0.225/p}
+//                                (r_n^2 / (r r_{n-1}))^{0.03/p} tau,
+//       - elementary: tau* = theta (TOLT / r)^{1/p} tau,
+//       then tau <- min{s_max tau, max{s_min tau, tau*}} (vtsupg_smin, vtsupg_smax) and
+//       between tau_min and tau_max. PC11 and PID fall back to the elementary controller
+//       while the history is missing (first steps) and after a rejection (the rejected
+//       step is repeated with the elementary proposal, as in Gustafsson, ACM TOMS 20 (1994));
 //   (3) space: John-Novo estimator with the discrete time derivative; cells
 //       with eta_K > TOL1 are refined, cells with eta_K < TOL2 coarsened
 //       (TDomain::RefineAndCoarsen), the solution is transferred
@@ -60,6 +68,14 @@ class VariationalAdaptiveTimeLoop
     std::ofstream table_file;
     bool adaptive_mesh, adaptive_time, coarsening;
     double tol1, tol2, tolt, tau, tau_min, tau_max, coarsen_fraction;
+    /// step size controller: elementary, pc11, pid
+    std::string controller;
+    double theta, s_min, s_max;
+    /// history of the accepted steps: r_n, r_{n-1}, tau_n (number available: n_hist)
+    double r_prev = 0.0, r_prev2 = 0.0, tau_prev = 0.0;
+    int n_hist = 0;
+    /// proposal of the next step after the accepted step k with indicator r
+    double propose(double k, double r) const;
     int initial_level, max_level, n_accepted = 0, n_rejected = 0;
     double work = 0.0;
     int step_iterations = 0;          ///< nonlinear iterations of the step, rejected included

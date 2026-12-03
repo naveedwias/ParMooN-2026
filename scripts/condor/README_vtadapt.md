@@ -36,6 +36,27 @@ the step table, the final solution, the VTK files (mesh, solution, estimator) an
 - A: TOL1 = TOLT = 1e-3, TOL2 = 1e-4, refinement level <= 8 (h >= 1/256).
 - B: TOL1 = TOLT = 3e-3, TOL2 = 3e-4, level <= 7.
 - All: start mesh h = 1/32 adapted to u_0, first step 0.02, tau <= 0.1.
+- Time step controller (`vtsupg_controller`): PC11 of Ahmed & John, CMAME 285 (2015), eq. (11),
+  theta = 0.8, tau_{n+1} / tau_n in [0.1, 2] (`vtsupg_theta`, `vtsupg_smin`, `vtsupg_smax`);
+  `pid` (eq. (12)) and `elementary` (theta (TOLT / eta_t)^{1/(k+1)} tau) are the alternatives.
+
+Controllers on set B (local runs, dG(1); the speed of rotation is constant, so the step size
+hardly varies, 0.012-0.073):
+
+| Run | Controller | Steps | Rejected | L2(T) | Mass change | mean eta_t / TOLT | Wall |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SUPG | elementary | 116 | 1 | 0.0886 | -0.37 % | 0.62 | 13 s |
+| SUPG | PC11 | 113 | 1 | 0.0887 | -0.39 % | 0.64 | 13 s |
+| SUPG | PID | 149 | 1 | 0.0853 | -0.38 % | 0.41 | 17 s |
+| AFC, Anderson | elementary | 130 | 0 | 0.0811 | -0.23 % | 0.62 | 80 s |
+| AFC, Anderson | PC11 | 129 | 0 | 0.0808 | -0.27 % | 0.64 | 79 s |
+| AFC, Anderson | PID | 177 | 0 | 0.0733 | -0.08 % | 0.42 | 87 s |
+
+With constant ratios the controllers settle at eta_t = theta^{k+1} TOLT (elementary, PC11:
+0.64 TOLT) and theta^{(k+1)/0.525} TOLT (PID: 0.43 TOLT for k = 1), which is why PID takes more
+steps for the same TOLT, as reported in the paper (its TOL had to be 5-10 times larger).
+The numbers of the sections below were computed with the elementary controller with
+theta = 0.9 and ratios in [0.2, 2] (before PC11 became the default).
 
 The Newton and Anderson runs of a set solve the same discrete problems to the same residual
 tolerance; their solutions differ by the solver tolerance and, on adaptive meshes, by the

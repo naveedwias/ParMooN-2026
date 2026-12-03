@@ -10,7 +10,15 @@
 // (t, t + tau] the q nodal vectors U^1..U^q solve
 //   sum_j alpha_ij M_s U^j + tau/2 A_s U^i = tau/2 F_i + tau/2 betaF_i (F_0 - A_s U^0)
 // (one linear block system, UMFPACK; the matrix is factorised once per step
-// length and mesh).
+// length and mesh). This is the (k+1)-point Gauss-Lobatto (cGP) / right Radau (dG)
+// quadrature of the variational form; the term -tau/2 betaF_i A_s U^0 is missing in
+// eq. (8) of Ahmed & John, CMAME 285 (2015), which without it is inconsistent
+// (sum_j alpha_ij = 0, so a steady state solves it only if betaF_i = 0; cGP(1) would not
+// be Crank-Nicolson). M_s, A_s are assembled once at time_start: the convection field
+// and delta_K must not depend on t (the right-hand side may). For b = b(t) the quadrature
+// gives sum_j [phi_j'(s_i) C(t_i) + beta_i phi_j'(-1) C(t_0)] U^j for the SUPG mass part
+// (cGP; dG: beta_i phi_j(-1) C(t_n) in place of beta_i phi_j'(-1) C(t_0)), not alpha_ij C(t_j)
+// as written in that paper.
 //
 // Time error indicator (post-processing, Ahmed & Matthies, Sect. 5, Theorem 5):
 //   Pi u = u_h + a zeta,  zeta(t) = tau/2 zhat(s),
