@@ -248,6 +248,11 @@ with 20 substeps from the same U^0, the matrices assembled at the nodes of the s
 | adaptive B | 0.105 | -0.050, 1.048 | 6262 / 7380 | 4.9e6 |
 | adaptive B, `adaptive_tol_speed_exponent: 0.5` | 0.108 | -0.037, 1.046 | 3785 / 4565 | 3.0e6 |
 | as above, TOL1 1.5e-3, TOL2 1.5e-4 | 0.106 | -0.040, 1.049 | 5314 / 5675 | 4.2e6 |
+| bulk marking, theta 0.5, theta_c 0.01 (`adaptive_marking: bulk`) | 0.1075 | -0.039, 1.050 | 4559 / 5896 | 3.6e6 |
+| bulk, theta_c 0.005 | 0.1068 | -0.039, 1.049 | 4809 / 6248 | 3.8e6 |
+| bulk, theta_c 0.02 | 0.1092 | -0.036, 1.044 | 4327 / 5605 | 3.3e6 |
+| bulk, `adaptive_bulk_tol: 0.62` | 0.1076 | -0.040, 1.050 | 4384 / 5512 | 3.4e6 |
+| bulk, `adaptive_bulk_tol: 0.6`, `adaptive_bulk_coarsen_gated: true` | 0.1063 | -0.041, 1.049 | 6626 / 10458 | 5.2e6 |
 
 With fixed TOL1, TOL2 the mesh doubles at every maximum of the speed (7.8k cells in the slow
 phase, 13.8k at the peaks), also with 5 times smaller time steps (so not a lag of the mesh).
@@ -255,6 +260,20 @@ For eps -> 0 and delta_K = delta_0 h_K / |b| the semi-discrete SUPG problem in t
 does not depend on the speed, but the SUPG norm that the estimator bounds grows like |b|.
 With `adaptive_tol_speed_exponent: 0.5` the mesh stays at about 7.4k cells in all phases; for the
 same L2(T) it needs 15 % fewer unknowns than fixed tolerances.
+
+Bulk (Doerfler) marking: refine the fewest cells that carry the share theta of sum eta_K^2,
+coarsen the cells with the smallest eta_K that carry together at most theta_c. The ratio
+eta / |||u_h||| (SUPG norm of u_h) is 0.6-0.7 in all speed phases (slope -0.1 against the speed),
+so the relative anchor `adaptive_bulk_tol` is nearly speed-invariant, as intended. But Doerfler
+marking fixes where the mesh is refined, not how fine it is: the mesh has no equilibrium.
+Cells averaged per revolution: 6.7k, 8.2k, 9.2k, 10.1k, 11.0k (theta_c 0.01); with the anchor
+0.62 (no refinement while eta <= 0.62 |||u_h|||) the growth slows to 9.6k, 9.9k in the last two
+revolutions but has not stopped. Gating also the coarsening on the anchor makes the mesh swing
+(no coarsening while the mesh is too coarse, so the trail of the bodies stays refined: 13k ->
+21k -> 10.5k cells per revolution) and costs 50 % more unknowns. At equal unknowns the
+speed-scaled tolerances (p = 0.5) are about 1.5 % more accurate than bulk marking (0.106 at
+4502 dofs against 0.1075 at 4559), and their mesh is flat. The tolerance mode is unchanged by
+the option (identical table for the first 60 steps of set B).
 
 ## Recommendations and open points
 
@@ -268,6 +287,7 @@ Collected from the runs above. Status: **checked** = measured in the runs listed
 | --- | --- | --- |
 | `adaptive_tol_speed_exponent` | **0.5** when the convection speed varies strongly in time (example 20); **0** (default) for constant speed, where it has no effect. For SUPG with eps -> 0 and delta_K = delta_0 h_K / \|b\|, the SUPG norm bounded by the estimator grows like \|b\| for the same error, and the semi-discrete problem in the rotation angle does not depend on the speed. Set B on example 20: the mesh stays at about 7.4k cells in all phases (instead of doubling at every speed peak); for the same L2(T) it needs 15 % fewer unknowns. Choose TOL1, TOL2 for the speed at t_0 (the scaling is relative to max\|b(t_0)\|). | proved (scaling), checked (runs) |
 | `adaptive_tol_speed_exponent` = 0.34 | the measured growth of the estimate with the speed on the fixed-tolerance run (eta ~ speed^0.34); might balance slightly better than 0.5. Try only if the 15 % matter. | open |
+| `adaptive_marking` | **tolerance** (default), with `adaptive_tol_speed_exponent: 0.5` for strongly varying speed. `bulk` works (same accuracy class, no tuning of TOL1 / TOL2 to the units of the norm), but on example 20 the number of cells drifts by 10 % per revolution and it is 1.5 % less accurate at equal unknowns; use it for short runs or as a first guess when no TOL1 / TOL2 is known. Keep `adaptive_bulk_coarsen_gated: false` (default). | checked |
 | `vtsupg_controller` | **pc11** (default). `pid` settles at eta_t = theta^((k+1)/0.525) TOLT (0.43 TOLT for k = 1) instead of theta^(k+1) TOLT (0.64 TOLT), so it takes more steps for the same TOLT; for the same number of steps give PID a larger TOLT. On the rotating bodies with constant speed PC11 and the elementary controller give the same results. | proved (equilibria), checked (runs) |
 | `vtsupg_tolt` against the paper | the TOL of Ahmed & John is not our TOLT: their 5e-3 corresponds roughly to our 1e-4 (cGP(2): 1299 steps here, 1533 there). Choose TOLT by the accuracy needed, not by the paper's values. | checked (step counts) |
 | `vtsupg_tolt` on example 20 | below about 1e-3 the L2 error at T does not improve (spatial error, Q2 h = 1/64: about 0.08; P1 set B: about 0.105); smaller TOLT only costs steps. | checked |
@@ -280,7 +300,7 @@ Collected from the runs above. Status: **checked** = measured in the runs listed
 
 | Step | What it would show | Rating | Cost |
 | --- | --- | --- | --- |
-| Bulk (Doerfler) marking instead of fixed TOL1 / TOL2 | marks a fixed share of the estimated error, so any scaling of the norm (speed, units) drops out; changes the mesh control of all examples, so a separate option | 8/10 | a day, plus reruns of sets A, B |
+| Bulk marking with a size control: keep Doerfler for where to refine, and adjust theta_c each step so that eta / \|\|\|u_h\|\|\| stays at the anchor (a controller on the mesh size, like PC11 for tau) | an equilibrium for the bulk mode; whether it then matches the speed-scaled tolerances | 5/10 | a day; the speed-scaled tolerances already do what is needed here |
 | Effectivity of cGP(2) / cGP(3) at the speed peak down to tau = 1e-4 | where the post-processed solution starts to be more accurate than u_h (the regime of the paper, tau about 1e-4 in the fast phase); the jobs `eff_sweep_cgp*_fast_n*` of `vtsupg_ex1.sub` | 7/10 | Condor, about 1 h per job |
 | Reproduce the paper's numbers: delta_K with h_K = edge length, and an option with the paper's literal alpha_ij C(t_j) | whether either gives their range [-0.10, 1.19] at T and their step counts (Table 1 grows like TOL^-1 for all schemes; ours like TOL^-1/p with p = 1.7-3.75); explains the paper, does not improve the method | 6/10 | 2 runs of about 20 min, plus the option |
 | AFC with time-dependent convection | assemble the AFC slab (matrices, limiter data) at every time node as for SUPG; needed for example 20 with AFC | 6/10 | a few days (the limiter and the Jacobian use one matrix per slab) |

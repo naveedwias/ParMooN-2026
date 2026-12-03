@@ -531,6 +531,28 @@ std::array<double, 6> TimeConvectionDiffusion_VariationalSUPG::errors() const
   return out;
 }
 
+namespace
+{
+void zero_function(double, double, double* values)
+{
+  values[0] = values[1] = values[2] = values[3] = 0.0;
+}
+} // namespace
+
+double TimeConvectionDiffusion_VariationalSUPG::estimator_norm() const
+{
+  // the SUPG part of conv_diff_l2_h1_linf_error with the exact solution 0
+  TDatabase::TimeDB->CURRENTTIME = t;
+  TAuxParam2D aux;
+  MultiIndex2D der[3] = {MultiIndex2D::D00, MultiIndex2D::D10, MultiIndex2D::D01};
+  const TFESpace2D* sp = space.get();
+  std::array<double, 5> err;
+  u_fct->GetErrors(zero_function, 3, der, 5, conv_diff_l2_h1_linf_error<2>,
+                   example.get_coeffs(), &aux, 1, &sp, err.data(), false,
+                   [](const TBaseCell*, int) { return false; }, db);
+  return err[2];
+}
+
 double TimeConvectionDiffusion_VariationalSUPG::convection_max(double time) const
 {
   // the coefficient function at all vertices of the mesh at the given time

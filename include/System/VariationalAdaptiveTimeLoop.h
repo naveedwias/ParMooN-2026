@@ -23,6 +23,14 @@
 //       (max|b(t)| / max|b(t_0)|)^p: for eps -> 0 the SUPG norm that the estimator bounds,
 //       sum_K delta_K ||b . grad e||^2 with delta_K ~ h_K / |b|, grows like |b| for the same
 //       error, so p = 1/2 makes the marking independent of the speed of transport;
+//       adaptive_marking bulk instead: Doerfler marking (refine the fewest cells with the
+//       share adaptive_bulk_theta of sum eta_K^2) while eta > adaptive_bulk_tol |||u_h|||
+//       (relative, so independent of any scaling of the norm), coarsening of the cells with
+//       the smallest eta_K up to the share adaptive_bulk_coarsen_theta in every step
+//       (Doerfler marking fixes where the mesh is refined but not how fine it is: on
+//       example 20 the number of cells grows by about 10% per revolution, 3% with
+//       adaptive_bulk_tol 0.62; adaptive_bulk_coarsen_gated, coarsening only while
+//       eta < adaptive_bulk_tol |||u_h|||, makes it swing and is not recommended);
 //   (4) the initial mesh is adapted to u_0 with the same criterion.
 // Output (vtadapt_vtk: true): legacy VTK files <dir>/<name>_NNNN.vtk with the mesh,
 // u_h at the vertices (P1) and eta_K, the refinement level per cell, at
@@ -75,6 +83,10 @@ class VariationalAdaptiveTimeLoop
     /// adaptive_tol_speed_exponent p, max|b(t_0)| (set at the first mesh adaptation), the
     /// current factor (max|b(t)| / max|b(t_0)|)^p of TOL1, TOL2
     double speed_exponent = 0.0, b0_max = -1.0, tol_scale = 1.0;
+    /// adaptive_marking bulk: Doerfler parameters, relative tolerance, last eta / |||u_h|||
+    bool bulk = false;
+    double bulk_theta = 0.5, bulk_coarsen_theta = 0.01, bulk_tol = 0.0, bulk_ratio = 0.0;
+    bool bulk_coarsen_gated = false;
     /// step size controller: elementary, pc11, pid
     std::string controller;
     double theta, s_min, s_max;

@@ -18,6 +18,23 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
   db.add("adaptive_mesh", true, "adapt the mesh (John-Novo estimator)");
   db.add("adaptive_tol1", 1.e-3, "refine cells with eta_K > TOL1", 0., 1e10);
   db.add("adaptive_tol2", 5.e-5, "coarsen cells with eta_K < TOL2", 0., 1e10);
+  db.add("adaptive_marking", "tolerance",
+         "marking of the cells: tolerance (eta_K > TOL1 refine, eta_K < TOL2 coarsen) or bulk "
+         "(Doerfler: refine the fewest cells carrying the share adaptive_bulk_theta of "
+         "sum eta_K^2 while eta > adaptive_bulk_tol |||u_h|||; coarsen the cells with the "
+         "smallest eta_K carrying together at most the share adaptive_bulk_coarsen_theta)",
+         {"tolerance", "bulk"});
+  db.add("adaptive_bulk_theta", 0.5, "bulk marking: share of sum eta_K^2 to refine", 0., 1.);
+  db.add("adaptive_bulk_coarsen_theta", 0.01,
+         "bulk marking: share of sum eta_K^2 of the cells to coarsen", 0., 1.);
+  db.add("adaptive_bulk_tol", 0.0,
+         "bulk marking: refine only while eta > adaptive_bulk_tol |||u_h||| (relative error in "
+         "the norm of the estimator; 0: always; about 0.6 on example 20, where the ratio is "
+         "0.6-0.7 whatever the speed)", 0., 1e10);
+  db.add("adaptive_bulk_coarsen_gated", false,
+         "bulk marking: coarsen only while eta < adaptive_bulk_tol |||u_h||| (false: in every "
+         "step; true makes the mesh swing between refinement and coarsening phases, 10k-20k "
+         "cells on example 20, and is not recommended)");
   db.add("adaptive_tol_speed_exponent", 0.0,
          "TOL1, TOL2 are multiplied by (max|b(t)| / max|b(t_0)|)^p (0: off; 0.5 compensates "
          "the speed dependence of the SUPG norm, sum delta_K ||b . grad e||^2 with "
@@ -64,6 +81,11 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   tol1 = db["adaptive_tol1"];
   tol2 = db["adaptive_tol2"];
   speed_exponent = db["adaptive_tol_speed_exponent"];
+  bulk = db["adaptive_marking"].is("bulk");
+  bulk_theta = db["adaptive_bulk_theta"];
+  bulk_coarsen_theta = db["adaptive_bulk_coarsen_theta"];
+  bulk_tol = db["adaptive_bulk_tol"];
+  bulk_coarsen_gated = db["adaptive_bulk_coarsen_gated"];
   tolt = db["vtsupg_tolt"];
   tau = db["time_step_length"];
   tau_min = db["vtsupg_tau_min"];
@@ -226,7 +248,58 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n
   tol_scale = scale;
   const double tol1 = this->tol1 * scale, tol2 = this->tol2 * scale;
   n_marked = n_coarsen = 0;
-  for(int c = 0; c < n_cells; ++c)
+  if(bulk)
+  {
+    // Doerfler marking: cells sorted by eta_K; refine the largest until their share of
+    // sum eta_K^2 reaches theta (cells at the maximal level count but are not refined), if
+    // eta > bulk_tol |||u_h|||; coarsen the smallest while their share stays <= theta_c (with
+    // adaptive_bulk_coarsen_gated only if eta < bulk_tol |||u_h|||)
+    std::vector<double> e2(n_cells);
+    double total = 0.0;
+    for(int c = 0; c < n_cells; ++c)
+      total += (e2[c] = std::pow(estimator.get_eta_K(c), 2));
+    std::vector<int> order(n_cells);
+    for(int c = 0; c < n_cells; ++c)
+      order[c] = c;
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return e2[a] > e2[b]; });
+    const double norm = system->estimator_norm();
+    if(norm <= 0.0)
+      ErrThrow("adaptive_marking bulk: this system cannot compute the norm of u_h");
+    bulk_ratio = std::sqrt(total) / norm;
+    if(bulk_ratio > bulk_tol)
+    {
+      double cum = 0.0;
+      for(int c : order)
+      {
+        if(cum >= bulk_theta * total)
+          break;
+        cum += e2[c];
+        if(coll->GetCell(c)->GetGeoLevel() < max_level)
+        {
+          refine[c] = true;
+          n_marked++;
+        }
+      }
+    }
+    if(coarsening && !initial && (!bulk_coarsen_gated || bulk_ratio < bulk_tol))
+    {
+      double cum = 0.0;
+      for(auto it = order.rbegin(); it != order.rend(); ++it)
+      {
+        if(cum + e2[*it] > bulk_coarsen_theta * total)
+          break;
+        cum += e2[*it];
+        if(!refine[*it])
+        {
+          coarsen[*it] = true;
+          n_coarsen++;
+        }
+      }
+    }
+    Output::print("  bulk marking t ", system->get_time(), " eta ", std::sqrt(total), " |||u_h||| ",
+                  norm, " ratio ", bulk_ratio, " refine ", n_marked, " coarsen ", n_coarsen);
+  }
+  for(int c = 0; c < n_cells && !bulk; ++c)
   {
     const double eta_K = estimator.get_eta_K(c);
     if(eta_K > tol1 && coll->GetCell(c)->GetGeoLevel() < max_level)
