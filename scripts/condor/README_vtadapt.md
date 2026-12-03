@@ -224,3 +224,17 @@ Local runs (one core each, four in parallel):
   four schemes. The paper does not say over which time r_n is measured (here: the root mean
   square of ||u_h - Pi u_h|| over the slab); its r_n behaves like a first-order quantity.
 - The paper reports no rejections; PC11 here rejects a few steps when the speed starts to rise.
+
+### Effectivity of the time indicator on Example 1
+
+`vtsupg_ex1.sub` also has 56 effectivity jobs (`vtsupg_check_time_error`, reference cGP(3)
+with 20 substeps from the same U^0, the matrices assembled at the nodes of the substeps):
+
+| Jobs | What |
+| --- | --- |
+| `eff_sweep_<scheme>_fast_n<m>` | fixed tau = 4e-3 / 2^m, m = 0..5; the slab (1.16, 1.16 + tau] near the peak of the speed (50 at 3π/8) is checked after fixed steps from 1.14 |
+| `eff_sweep_<scheme>_slow_n<m>` | tau = 0.1 / 2^m; the slab (0.5, 0.5 + tau] (speed about 0.5) after fixed steps from 0.3 |
+| `eff_adaptive_<scheme>_<TOL>` | the PC11 runs, every 10th (TOL 5e-3) / 20th (1e-3) slab checked; 1-4 h each |
+
+`ex1_plots.py` draws `effectivity_sweep.png` (error and eta_t against tau, effectivity) and
+`effectivity_adaptive.png` (eta_t / error over t) and lists the checks in `effectivity.md`.

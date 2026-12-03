@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Ahmed & John (2015), Example 1 (example 20): time step length over t against the speed of
-rotation, step counts against Table 1 of the paper, errors and range of u_h at T.
+rotation, step counts against Table 1 of the paper, errors and range of u_h at T; effectivity
+of the time indicator (runs eff_sweep_* and eff_adaptive_* of vtsupg_ex1.sub):
+effectivity_sweep.png (error and eta_t against tau at the peak and in the slow phase),
+effectivity_adaptive.png (eta_t / error over t), effectivity.md.
 
 usage: ex1_plots.py <root> [<out>]   root: folder with run folders ex1_<scheme>_<TOL>[_pid]
 """
@@ -36,11 +39,88 @@ def runs(root):
     return out
 
 
+CHECK = re.compile(r"check slab \((\S+), (\S+)\] tau (\S+) eta_t (\S+) error (\S+) Pi_error (\S+) "
+                   r"effectivity (\S+)")
+
+
+def checks(folder):
+    f = os.path.join(folder, "run.log")
+    if not os.path.exists(f):
+        return []
+    return [tuple(float(x) for x in m.groups()) for m in CHECK.finditer(open(f).read())]
+
+
+def effectivity(root, out):
+    sweep, adap = {}, {}
+    for d in sorted(glob.glob(os.path.join(root, "eff_*"))):
+        name = os.path.basename(d)
+        c = checks(d)
+        if not c:
+            continue
+        m = re.match(r"eff_sweep_(dg\d|cgp\d)_(fast|slow)_n\d+$", name)
+        if m:
+            sweep.setdefault((m.group(1), m.group(2)), []).append(c[-1])
+        m = re.match(r"eff_adaptive_(dg\d|cgp\d)_([0-9.e-]+)$", name)
+        if m:
+            adap[(m.group(1), m.group(2))] = c
+    md = ["| Run | slabs | tau | eta_t | error | Pi_error | effectivity |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for (sc, ph), v in sorted(sweep.items()):
+        for r in sorted(v, key=lambda r: -r[2]):
+            md.append(f"| {NAME[sc]} {ph} | 1 | {r[2]:.3g} | {r[3]:.3g} | {r[4]:.3g} | {r[5]:.3g} | {r[6]:.3f} |")
+    for (sc, tol), c in sorted(adap.items()):
+        e = np.array([r[6] for r in c])
+        md.append(f"| {NAME[sc]} adaptive TOL {tol} | {len(c)} | {min(r[2] for r in c):.2g}-{max(r[2] for r in c):.2g} |"
+                  f" | | | median {np.median(e):.3f}, range {e.min():.3f}-{e.max():.3f} |")
+    if len(md) > 2:
+        open(os.path.join(out, "effectivity.md"), "w").write("\n".join(md) + "\n")
+        print("\n".join(md))
+    if sweep:
+        phases = [p for p in ("fast", "slow") if any(k[1] == p for k in sweep)]
+        fig, ax = plt.subplots(2, len(phases), figsize=(5 * len(phases), 7), squeeze=False,
+                               constrained_layout=True)
+        for col, ph in enumerate(phases):
+            for (sc, p), v in sorted(sweep.items()):
+                if p != ph:
+                    continue
+                v = np.array(sorted(v, key=lambda r: r[2]))
+                ax[0, col].loglog(v[:, 2], v[:, 4], color=COL[sc], marker="o", ms=3, lw=1.4,
+                                  label=f"{NAME[sc]} error")
+                ax[0, col].loglog(v[:, 2], v[:, 3], color=COL[sc], marker="s", ms=3, lw=1, ls=":",
+                                  label=f"{NAME[sc]} eta_t")
+                ax[1, col].semilogx(v[:, 2], v[:, 6], color=COL[sc], marker="o", ms=3, lw=1.4,
+                                    label=NAME[sc])
+            ax[0, col].set_title(("speed peak, t0 = 1.16" if ph == "fast" else "slow phase, t0 = 0.5"))
+            ax[0, col].set_ylabel("RMS over the slab of the L2 error")
+            ax[1, col].set_ylabel("effectivity eta_t / error")
+            ax[1, col].axhline(1.0, color="#888888", lw=0.7)
+            ax[1, col].set_ylim(0, max(1.5, ax[1, col].get_ylim()[1]))
+            for a in ax[:, col]:
+                a.set_xlabel("tau")
+                a.grid(True, color="#dddddd", lw=0.5)
+            ax[0, col].legend(fontsize=7, loc="lower right")
+        fig.savefig(os.path.join(out, "effectivity_sweep.png"), dpi=150)
+    if adap:
+        fig, ax = plt.subplots(figsize=(8, 3.6), constrained_layout=True)
+        for (sc, tol), c in sorted(adap.items()):
+            c = np.array(c)
+            ax.plot(c[:, 0], c[:, 6], color=COL[sc], marker="o" if tol == "5e-3" else "^", ms=3,
+                    lw=0.8, ls="-" if tol == "5e-3" else "--", label=f"{NAME[sc]}, TOL {tol}")
+        ax.axhline(1.0, color="#888888", lw=0.7)
+        ax.set_xlabel("t")
+        ax.set_ylabel("effectivity eta_t / error")
+        ax.legend(fontsize=7, ncol=2)
+        ax.grid(True, color="#dddddd", lw=0.5)
+        fig.savefig(os.path.join(out, "effectivity_adaptive.png"), dpi=150)
+
+
 def main():
     root = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "ex1_figures")
     os.makedirs(out, exist_ok=True)
     R = runs(root)
+    if not R:
+        effectivity(root, out)
+        return
     lines = ["| Scheme | TOL | Controller | Steps (paper) | Rejected | L2(T) | min, max u_h(T) | wall |",
              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in R:
@@ -73,6 +153,7 @@ def main():
         ax.legend(loc="lower right", fontsize=8)
         ax.grid(True, which="major", color="#dddddd", lw=0.5)
     fig.savefig(os.path.join(out, "time_steps.png"), dpi=150)
+    effectivity(root, out)
 
 
 if __name__ == "__main__":
