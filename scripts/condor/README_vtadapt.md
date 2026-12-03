@@ -193,3 +193,34 @@ Results of the local runs (checked; one slab per tau, rotating bodies, h = 1/64)
 
 Memory: below 2 GB for all runs (4 GB requested). The job script stops a run after 24 h
 (`TIMEOUT` in the `environment` line).
+
+## Example 1 of Ahmed & John, CMAME 285 (2015) (`vtsupg_ex1.sub`)
+
+Rotating bodies with the speed 1 / (1 + 0.98 sin 4t) (between 0.5 and 50; example 20, exact
+solution known), five revolutions, T = 6.164546203; as in the paper Q2 on squares with h = 1/64
+(16641 dofs), SUPG with delta_K = 0.25 h_K, fixed mesh, PC11, first step 1e-8. The SUPG matrices
+are assembled at every time node (`vtsupg_time_dependent_coefficients`). Base file
+`data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat`; figures and table:
+`python3 ../ParMooN-2026/scripts/vtafc/ex1_plots.py condor_runs/vtsupg_ex1`.
+
+Local runs (one core each, four in parallel):
+
+| Scheme | TOL | Steps (paper) | Rejected | L2(T) | min, max u_h(T) | Wall |
+| --- | --- | --- | --- | --- | --- | --- |
+| dG(1) | 5e-3 | 308 (1673) | 5 | 0.139 | -0.075, 0.907 | 252 s |
+| dG(2) | 5e-3 | 191 (1495) | 7 | 0.107 | -0.123, 1.111 | 352 s |
+| cGP(2) | 5e-3 | 257 (1533) | 3 | 0.127 | -0.456, 1.177 | 236 s |
+| cGP(3) | 5e-3 | 168 (1332) | 7 | 0.101 | -0.309, 1.231 | 323 s |
+| dG(1) | 1e-3 | 1228 (9095) | 0 | 0.083 | -0.143, 1.208 | 901 s |
+| dG(2) | 1e-3 | 503 (7396) | 2 | 0.079 | -0.159, 1.254 | 820 s |
+| cGP(2) | 1e-3 | 580 (7575) | 0 | 0.080 | -0.230, 1.351 | 480 s |
+| cGP(3) | 1e-3 | 341 (6616) | 5 | 0.076 | -0.160, 1.320 | 580 s |
+
+- The step follows the speed, smallest at the four maxima of the speed (paper, Fig. 3), and the
+  higher the order the fewer steps, as in the paper.
+- The same TOL gives 5-20 times fewer steps than in the paper: TOL is not comparable. Step
+  counts from 5e-3 to 1e-3 grow by 5^{1/p} with p = 1.16, 1.66, 1.98, 2.27 here (dG(1), dG(2),
+  cGP(2), cGP(3); p = k + 1 = 2, 3, 3, 4 asymptotically), in Table 1 of the paper with p = 1.0 for all
+  four schemes. The paper does not say over which time r_n is measured (here: the root mean
+  square of ||u_h - Pi u_h|| over the slab); its r_n behaves like a first-order quantity.
+- The paper reports no rejections; PC11 here rejects a few steps when the speed starts to rise.
