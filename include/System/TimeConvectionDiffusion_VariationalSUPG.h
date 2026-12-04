@@ -101,7 +101,10 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     void copy_from(const AdaptiveVariationalSystem& old) override
     {
       if(auto* o = dynamic_cast<const TimeConvectionDiffusion_VariationalSUPG*>(&old))
+      {
         n_solves = o->n_solves;
+        tau_last = o->tau_last;   // damping of vtsupg_transfer ritz
+      }
     }
     const std::vector<double>& solution() const override { return u; }
     const int* cell_dofs(int c, int& n_local) const override
@@ -134,6 +137,7 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::map<long long, std::shared_ptr<SpaceTimeAFC::SparseLU>> slab_lu;
     std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
     bool time_dep = false;   ///< coefficients depend on t: matrices at every time node
+    bool ritz_transfer = false; ///< vtsupg_transfer: ritz
     bool paper_mass = false; ///< vtsupg_paper_mass_form: alpha_ij M(t_j) (Ahmed & John 2015)
 
     /// M_s, A_s (if Mo, Ao) and F (if F) at the given time

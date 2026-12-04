@@ -9,7 +9,8 @@ Study A (example 20, P1-SUPG h = 1/32, T = 1.6, eps = 1e-20): time error
 number of steps, uniform and adaptive (PC11); error and accumulated indicator sum_n r_n
 (r_n = eta_t of step n, column 3 of table.txt) against TOL.
 Study B (hump, eps = 1e-20, cGP(2), TOLT 1e-5, T = 0.5; adaptive meshes changed after every
-step, adaptive_*, and after every 20th step, adaptive20_*): SUPG-norm and L2 error at T against
+step, adaptive_*, after every 20th step, adaptive20_*, and after every step with the damped Ritz
+start value on the new mesh, ritz_*): SUPG-norm and L2 error at T against
 the number of nodes at T (labels: time steps), SUPG error against the wall time.
 """
 import os
@@ -111,6 +112,7 @@ def study_b(root, md):
     un = runs(B, "uniform_l")
     ad = runs(B, "adaptive_")
     ad20 = runs(B, "adaptive20_")
+    rz = runs(B, "ritz_")
     if not un and not ad:
         return
     fig, ax = plt.subplots(1, 3, figsize=(17, 4.8))
@@ -119,7 +121,8 @@ def study_b(root, md):
     md.append("| --- | --- | --- | --- | --- | --- | --- |")
     for rs, name, c, mk in [(un, "uniform", C[0], "s"),
                             (ad, "adaptive (John-Novo), remesh every step", C[1], "o"),
-                            (ad20, "adaptive (John-Novo), remesh every 20 steps", C[2], "^")]:
+                            (ad20, "adaptive (John-Novo), remesh every 20 steps", C[2], "^"),
+                            (rz, "adaptive, remesh every step, Ritz start value", C[3], "D")]:
         if not rs:
             continue
         if name != "uniform":

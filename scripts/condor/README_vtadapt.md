@@ -372,6 +372,9 @@ with 4 jobs in parallel.
 | adaptive, TOL1 5e-3, remesh every 20th step | 5833 | 131 (13) | 0.0285 | 5.6e-4 | 104 s |
 | adaptive, TOL1 2.5e-3, remesh every 20th step | 10285 | 148 (17) | 0.0198 | 3.3e-4 | 211 s |
 | adaptive, TOL1 1.25e-3, remesh every 20th step | 19196 | 155 (16) | 0.0122 | 2.3e-4 | 362 s |
+| adaptive, TOL1 5e-3, every step, Ritz start value | 4631 | 30 (0) | 0.0309 | 7.2e-4 | 24 s |
+| adaptive, TOL1 2.5e-3, every step, Ritz start value | 8376 | 29 (0) | 0.0207 | 3.9e-4 | 32 s |
+| adaptive, TOL1 1.25e-3, every step, Ritz start value | 14285 | 29 (0) | 0.0131 | 2.3e-4 | 48 s |
 
 (TOL2 = TOL1 / 10, all five tolerances in `studies.md`.)
 
@@ -393,6 +396,41 @@ with 4 jobs in parallel.
   remeshing interval in steps is a crude rule that suits it. For moving layers (example 20) the
   interval must be short enough for the layer to stay inside the refined zone.
 
+#### Remeshing transient: diagnosis and fix (`vtsupg_transfer: ritz`)
+
+Diagnosis (TOL1 1e-2, mesh changed after every step; base 257 steps, 67 rejected, 114-167 s):
+
+| Variant | steps (rejected) | SUPG error | wall | Conclusion |
+| --- | --- | --- | --- | --- |
+| interpolation of u_h (default) | 257 (67) | 0.0440 | 114-167 s | |
+| no coarsening | 260 (57) | 0.0440 | | coarsening is not the cause |
+| start value = interpolant of the exact u(t_n) on the new mesh | 400 (128) | | | worse: the transfer error is not the cause, any start value that is not a discrete solution is |
+| Ritz: A U = F - M d (d = transferred discrete time derivative) | 35 (0) | 0.0439 | 14 s | transient removed |
+| Ritz, damped (sigma = 1 / tau) | 86 (1) | 0.0442 | 41 s | too much damping |
+| Ritz, damped (sigma = 0.1 / tau, default) | 31 (1) | 0.0439 | 19-20 s | transient removed |
+
+The fix: after a change of the mesh, solve (A + sigma M) U = F - M d + sigma M u_tr on the new
+mesh, with u_tr and d the transferred u_h and discrete time derivative, sigma =
+`vtsupg_ritz_damping` / tau and tau the last step. The discrete derivative of the new start
+value, M^{-1}(F - A U) = d + sigma (U - u_tr), equals the transferred one for the modes with
+|lambda| tau >> damping, so the fast modes start without a transient (proved, from the equation;
+the cut-off of the damping is plausible). Modes with |lambda| tau << damping keep u_tr: without
+damping (sigma = 0) the solve is singular in the near-kernel of A, which on example 20 (closed
+streamlines, c = 0, eps = 1e-20) made it diverge (L2 21, max 55, checked).
+
+With the fix the adaptive runs with remeshing after every step need 29-32 steps (uniform: 25-27)
+and are 9-16 times faster than the interpolation runs at the same error (table above; checked).
+Against uniform h = 1/256, TOL1 2.5e-3 reaches the same SUPG error (0.0207 vs 0.0219) with 8 times
+fewer nodes and is 14 times faster (32 s vs 460 s, checked). `adaptive_mesh_every` is not needed.
+
+On example 20 (set B, dG(1), TOLT 1e-3, speed exponent 0.5, full T) the fix does not help: there
+is no transient to remove (interpolation: 783 steps, 2 rejected, the step is set by the speed),
+and the Ritz start value makes the result slightly worse (768 steps, L2 0.116 vs 0.108, SUPG
+0.143 vs 0.141, max u 1.118 vs 1.046, min u -0.051 vs -0.037, same wall time; checked). Plausible
+reason: on closed streamlines with c = 0 most modes are slow, so the projection only perturbs
+them and breaks the mass of the interpolant. So: `ritz` for problems with a reaction term or
+inflow (A coercive in practice) and a tight TOLT; `interpolation` (default) for rotating flows.
+
 ## Recommendations and open points
 
 Collected from the runs above. Status: **checked** = measured in the runs listed here,
@@ -406,7 +444,8 @@ Collected from the runs above. Status: **checked** = measured in the runs listed
 | `adaptive_tol_speed_exponent` | **0.5** when the convection speed varies strongly in time (example 20); **0** (default) for constant speed, where it has no effect. For SUPG with eps -> 0 and delta_K = delta_0 h_K / \|b\|, the SUPG norm bounded by the estimator grows like \|b\| for the same error, and the semi-discrete problem in the rotation angle does not depend on the speed. Set B on example 20: the mesh stays at about 7.4k cells in all phases (instead of doubling at every speed peak); for the same L2(T) it needs 15 % fewer unknowns. Choose TOL1, TOL2 for the speed at t_0 (the scaling is relative to max\|b(t_0)\|). | proved (scaling), checked (runs) |
 | `adaptive_tol_speed_exponent` = 0.34 | the measured growth of the estimate with the speed on the fixed-tolerance run (eta ~ speed^0.34); might balance slightly better than 0.5. Try only if the 15 % matter. | open |
 | `adaptive_marking` | **tolerance** (default), with `adaptive_tol_speed_exponent: 0.5` for strongly varying speed. `bulk` works (same accuracy class, no tuning of TOL1 / TOL2 to the units of the norm), but on example 20 the number of cells drifts by 10 % per revolution and it is 1.5 % less accurate at equal unknowns; use it for short runs or as a first guess when no TOL1 / TOL2 is known. Keep `adaptive_bulk_coarsen_gated: false` (default). | checked |
-| `adaptive_mesh_every` | **10-20** for space-time adaptive runs with a tight TOLT (study B: 2.2 times faster than uniform at the same SUPG error, every step: not faster); 1 (default) adapts after every accepted step. Keep it short enough for moving layers to stay in the refined zone (example 20: not yet tested). `vtsupg_restart_after_remesh` does not help. | checked (study B) |
+| `vtsupg_transfer` | **ritz** (with `vtsupg_ritz_damping: 0.1`, default) for space-time adaptive runs with a tight TOLT where the remeshing transient limits the step (study B: 29-32 steps instead of 210-260, 14 times faster than uniform at the same SUPG error); **interpolation** (default) on rotating flows with c = 0 (example 20: no transient, ritz slightly worse). Do not use damping 0 there (diverges). | checked (study B, set B) |
+| `adaptive_mesh_every` | 1 (default) with `vtsupg_transfer: ritz`. With interpolation: **10-20** for a tight TOLT (study B: 2.2 times faster than uniform, every step: not faster). Keep it short enough for moving layers to stay in the refined zone (example 20: not tested). `vtsupg_restart_after_remesh` does not help. | checked (study B) |
 | `vtsupg_check_time_error` | measures with k + 2 Gauss points in time since Dec 2026; checks of cGP(2), cGP(3), dG(2), dG(3) before that are biased by 1.195, 0.713, 1.309, 1.502 in the asymptotic regime (dG(1), cGP(1) exact) | proved, checked |
 | `vtsupg_controller` | **pc11** (default). `pid` settles at eta_t = theta^((k+1)/0.525) TOLT (0.43 TOLT for k = 1) instead of theta^(k+1) TOLT (0.64 TOLT), so it takes more steps for the same TOLT; for the same number of steps give PID a larger TOLT. On the rotating bodies with constant speed PC11 and the elementary controller give the same results. | proved (equilibria), checked (runs) |
 | `vtsupg_tolt` against the paper | the TOL of Ahmed & John is not our TOLT: their 5e-3 corresponds roughly to our 1e-4 (cGP(2): 1299 steps here, 1533 there). Choose TOLT by the accuracy needed, not by the paper's values. | checked (step counts) |
@@ -420,11 +459,12 @@ Collected from the runs above. Status: **checked** = measured in the runs listed
 
 Done (Dec 2026): the effectivity of cGP(2) / cGP(3) down to tau = 1.25e-4 (above; this found the
 bias of the check), the reproduction of the paper (below), the Condor jobs for the spatial
-adaptivity on example 20 (`vtsupg_ex20_space.sub`). Not done:
+adaptivity on example 20 (`vtsupg_ex20_space.sub`), remeshing without the transient
+(`vtsupg_transfer: ritz`, study B above). Not done:
 
 | Step | What it would show | Rating | Cost |
 | --- | --- | --- | --- |
-| Remeshing without the transient: a remeshing interval in time instead of steps (for moving layers), or accept the first slab after a change with the elementary controller but without rejection while eta_t <= C TOLT | removes the 5-10 times more time steps of the space-time adaptive runs (study B); the interval in steps already halves the cost | 7/10 | a day, plus study B and set B again |
+| Damping of the Ritz start value by the spectrum instead of a fixed factor (e.g. sigma from the step of the first slab), and a mass-preserving variant for c = 0 | ritz also on rotating flows; the fixed damping 0.1 is tuned on one example | 4/10 | a day; example 20 has no transient, so the gain there is small |
 | AFC with time-dependent convection | assemble the AFC slab (matrices, limiter data) at every time node as for SUPG; needed for example 20 with AFC | 6/10 | a few days (the limiter and the Jacobian use one matrix per slab); not needed for the SUPG studies |
 | Bulk marking with a size control (theta_c from a controller on eta / \|\|\|u_h\|\|\|) | an equilibrium for the bulk mode | 5/10 | a day; the speed-scaled tolerances already do what is needed here |
 | Estimate of the error at T (dual-weighted, or the sum of r_n with the nodal superconvergence) | sum r_n overestimates the error at T by 1e3-6e4 (study A); a sharper bound would let TOLT be chosen from the accuracy needed at T | 5/10 | research, a week or more |

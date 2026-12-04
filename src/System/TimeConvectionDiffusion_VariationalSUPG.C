@@ -1,4 +1,5 @@
 #include "TimeConvectionDiffusion_VariationalSUPG.h"
+#include <cstdlib>
 #include "Assemble2D.h"
 #include "AuxParam2D.h"
 #include "BaseCell.h"
@@ -33,6 +34,17 @@ ParameterDatabase TimeConvectionDiffusion_VariationalSUPG::default_database()
          "time-dependent coefficients: the SUPG mass part as printed in Ahmed & John (2015), "
          "sum_j alpha_ij M(t_j) U^j, instead of the consistent sum_j [phi_j'(s_i) M(t_i) + "
          "(alpha_ij - phi_j'(s_i)) M(t_0)] U^j (only to reproduce the paper; not consistent)");
+  db.add("vtsupg_transfer", "interpolation",
+         "start value after a change of the mesh: interpolation of u_h, or ritz: A U = F - M d "
+         "with the transferred discrete time derivative d, damped (vtsupg_ritz_damping) (removes "
+         "the transient that the time indicator would resolve; the undamped form needs A "
+         "invertible, i.e. not for closed streamlines "
+         "with c = 0 and eps -> 0, unless damped)", {"interpolation", "ritz"});
+  db.add("vtsupg_ritz_damping", 0.1,
+         "vtsupg_transfer ritz: (A + sigma M) U = F - M d + sigma M u_tr, sigma = damping / tau "
+         "(tau the last step): fast modes get the Ritz value, slow modes and the kernel of A "
+         "keep the transferred u_tr; 0: pure Ritz projection (singular for closed streamlines)",
+         0., 1e10);
   db.add("vtsupg_check_time_error", false,
          "verification: compute the root-mean-square error over every slab against the exact "
          "solution (3-point Gauss rule in time) and print it with eta_t");
@@ -90,6 +102,7 @@ TimeConvectionDiffusion_VariationalSUPG::TimeConvectionDiffusion_VariationalSUPG
   d_fct.reset(new TFEFunction2D(space, "dt_u", d.data()));
   static_rhs = db["vtsupg_f_zero"];
   paper_mass = db["vtsupg_paper_mass_form"];
+  ritz_transfer = db["vtsupg_transfer"].is("ritz");
   time_dep = db["vtsupg_time_dependent_coefficients"]
              || (db.contains("example") && (int)db["example"] == 20);
   if(time_dep && static_rhs)
@@ -506,7 +519,8 @@ const TCollection* TimeConvectionDiffusion_VariationalSUPG::get_collection() con
 std::vector<SolutionTransfer::Snapshot>
 TimeConvectionDiffusion_VariationalSUPG::record_state() const
 {
-  return {SolutionTransfer::record(*u_fct)};
+  // u and its discrete time derivative d (from the last estimate; used by vtsupg_transfer ritz)
+  return {SolutionTransfer::record(*u_fct), SolutionTransfer::record(*d_fct)};
 }
 
 void TimeConvectionDiffusion_VariationalSUPG::apply_state(
@@ -515,6 +529,36 @@ void TimeConvectionDiffusion_VariationalSUPG::apply_state(
   t = time;
   SolutionTransfer::apply(*u_fct, maps.at(0));
   dirichlet_values(t, u);
+  if(ritz_transfer && maps.size() > 1)
+  {
+    // Ritz-type start value on the new mesh: (A + sigma M) U = F - M d + sigma M u_tr with d
+    // the transferred discrete time derivative, u_tr the transferred u_h, sigma =
+    // vtsupg_ritz_damping / tau (tau: the last step). Modes with |lambda| tau >> 1 get the Ritz
+    // value (discrete derivative M^{-1} (F - A U) = d: no fast transient, which the time
+    // indicator would otherwise resolve with small steps), slow modes and the kernel of A
+    // (closed streamlines with c = 0, eps -> 0) keep u_tr. sigma = 0: pure Ritz projection.
+    SolutionTransfer::apply(*d_fct, maps.at(1));
+    Csr Mt, At;
+    std::vector<double> F, Md(N), Mu(N), r(N);
+    if(time_dep)
+      assemble(t, &Mt, &At, &F);
+    else
+      F = load(t);
+    const Csr& Mx = time_dep ? Mt : M;
+    const Csr& Ax = time_dep ? At : A;
+    const double sigma = tau_last > 0.0 ? (double)db["vtsupg_ritz_damping"] / tau_last : 0.0;
+    Mx.mult(d.data(), Md.data());
+    Mx.mult(u.data(), Mu.data());
+    for(int k = 0; k < N; ++k)
+      r[k] = F[k] - Md[k] + sigma * Mu[k];
+    if(sigma > 0.0)
+    {
+      Csr S = SpaceTimeAFC::add(Ax, 1.0, Mx, sigma);
+      mass_solve(S, r, u);   // the Dirichlet values of u stay
+    }
+    else
+      mass_solve(Ax, r, u);
+  }
 }
 
 std::array<double, 6> TimeConvectionDiffusion_VariationalSUPG::errors() const

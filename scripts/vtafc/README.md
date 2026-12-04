@@ -131,7 +131,9 @@ cGP(k) / dG(k) in time (one linear block system per slab), `TimeConvectionDiffus
   mesh adaptation, SolutionTransfer (interpolation, not conservative).
   Marking by tolerances (default; `adaptive_tol_speed_exponent` scales them with the speed) or
   bulk (Doerfler) marking (`adaptive_marking: bulk`); `adaptive_mesh_every` adapts the mesh only
-  after every n-th step (the transfer to a new mesh starts a transient that costs time steps).
+  after every n-th step (the transfer to a new mesh starts a transient that costs time steps);
+  `vtsupg_transfer: ritz` (damped Ritz start value, `vtsupg_ritz_damping` 0.1) removes that
+  transient for problems with reaction or inflow (study B in `../condor/README_vtadapt.md`).
 - Studies, Condor jobs and results (Example 1 of Ahmed & John 2015, spatial adaptivity, time and
   space studies with eps = 1e-20, recommendations): `scripts/condor/README_vtadapt.md`; local
   runner `scripts/vtafc/run_studies.sh` with `studies_plots.py`, figures of Example 1 `ex1_plots.py`.

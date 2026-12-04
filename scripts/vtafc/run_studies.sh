@@ -9,7 +9,8 @@
 #   PC11 for TOLT = 1e-2..1e-6; every run prints ||u_h(T) - u_ref(T)|| (L2, SUPG).
 # Study B: hump (example 11), eps = 1e-20, cGP(2) TOLT 1e-5, T = 0.5; uniform h = 1/16..1/256
 #   and adaptive (John-Novo estimator) with TOL1 = 2e-2..1.25e-3, TOL2 = TOL1 / 10, the mesh
-#   adapted after every step (adaptive_*) and after every 20th step (adaptive20_*).
+#   adapted after every step (adaptive_*) and after every 20th step (adaptive20_*), and after
+#   every step with the damped Ritz start value on the new mesh (ritz_*, vtsupg_transfer ritz).
 # Settings (environment): PARMOON_DIR (default ../ParMooN-2026), NPROC (default 4).
 R=${PARMOON_DIR:-../ParMooN-2026}
 export PARMOON_DIR=$R
@@ -43,6 +44,8 @@ if [ "$which" != A ]; then
     echo "$out/B/adaptive_$tol $B adaptive_tol1=$tol adaptive_tol2=$(python3 -c "print($tol/10)")"
     echo "$out/B/adaptive20_$tol $B adaptive_tol1=$tol adaptive_tol2=$(python3 -c "print($tol/10)")"\
          "adaptive_mesh_every=20"
+    echo "$out/B/ritz_$tol $B adaptive_tol1=$tol adaptive_tol2=$(python3 -c "print($tol/10)")"\
+         "vtsupg_transfer=ritz"
   done
 fi >> "$out/jobs.txt"
 # largest jobs first
