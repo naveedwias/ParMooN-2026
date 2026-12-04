@@ -114,13 +114,27 @@ cGP(k) / dG(k) in time (one linear block system per slab), `TimeConvectionDiffus
 `VariationalAdaptiveTimeLoop`.
 
 - Time: indicator from the post-processing of Ahmed & Matthies (Sect. 5), eta_t = tau/2 ||a|| rms(zhat)
-  (cGP: residual at the end of the slab, dG: jump); accept if eta_t <= `vtsupg_tolt`, new step
-  tau (0.9 TOLT / eta_t)^(1/(k+1)) within [0.2, 2] tau and [`vtsupg_tau_min`, `vtsupg_tau_max`].
-  Checked against the local time error (reference cGP(3) with 20 substeps, `vtsupg_check_time_error`):
-  effectivity 0.99-1.00 for dG(0), cGP(1), dG(1) and 0.7-1.3 for cGP(2), dG(2), cGP(3) at small tau.
+  (cGP: residual at the end of the slab, dG: jump); accept if eta_t <= `vtsupg_tolt`; the new step
+  from `vtsupg_controller` (default `pc11`, Ahmed & John 2015, eq. (11); `pid`, `elementary`) with
+  theta = 0.8 and ratios in [0.1, 2] (`vtsupg_theta`, `vtsupg_smin`, `vtsupg_smax`), within
+  [`vtsupg_tau_min`, `vtsupg_tau_max`]. Checked against the local time error (reference cGP(3) with
+  20 substeps, `vtsupg_check_time_error`, RMS in time with k + 2 Gauss points): asymptotically exact
+  for dG(0), cGP(1), dG(1), dG(2), cGP(2), cGP(3) (0.96-1.00 at small tau; before Dec 2026 the
+  check used 3 Gauss points, which biased cGP(2), cGP(3), dG(2) by 1.195, 0.713, 1.309).
+- Time-dependent coefficients (`vtsupg_time_dependent_coefficients`, on for example 20): the SUPG
+  matrices at every time node; `vtsupg_paper_mass_form` reproduces the (inconsistent) mass part
+  printed in Ahmed & John (2015).
+- `vtsupg_reference_nodal`: L2 and SUPG norm of u_h(T) - u_ref(T) for a reference on the same mesh
+  (time error with the spatial error removed).
 - Space: John-Novo estimator (CDErrorEstimator type 5) with d = M_s^-1 (F - A u) (= (Pi u)' at the end of a
   cGP slab), refinement and coarsening with the criterion of `AdaptiveTimeLoop` (`adaptive_*`), initial
   mesh adaptation, SolutionTransfer (interpolation, not conservative).
+  Marking by tolerances (default; `adaptive_tol_speed_exponent` scales them with the speed) or
+  bulk (Doerfler) marking (`adaptive_marking: bulk`); `adaptive_mesh_every` adapts the mesh only
+  after every n-th step (the transfer to a new mesh starts a transient that costs time steps).
+- Studies, Condor jobs and results (Example 1 of Ahmed & John 2015, spatial adaptivity, time and
+  space studies with eps = 1e-20, recommendations): `scripts/condor/README_vtadapt.md`; local
+  runner `scripts/vtafc/run_studies.sh` with `studies_plots.py`, figures of Example 1 `ex1_plots.py`.
 - Exactness: u linear in space and time is reproduced to round-off by dG(0..2), cGP(1..3).
 
 Rotating bodies, one revolution (measures of the nodal values, lumped quadrature; mass change against

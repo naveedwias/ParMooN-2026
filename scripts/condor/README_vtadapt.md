@@ -18,10 +18,21 @@ the step table, the final solution, the VTK files (mesh, solution, estimator) an
 | `build_vtadapt.sub` | builds `tcd2d_vtsupg` and `tcd2d_vtafc` as a Condor job (as `build.sub`) |
 | `vtadapt.sub` | the 11 runs (below) |
 | `vtadapt_eff.sub` | effectivity of the time indicator (22 runs, section below) |
-| `vtadapt.dag` | DAGMan: the build, then the runs of `vtadapt.sub` and `vtadapt_eff.sub` |
+| `vtsupg_ex1.sub` | Example 1 of Ahmed & John (2015): Table 1 runs, PID, 56 effectivity jobs, 12 reproduction jobs (section below) |
+| `vtsupg_ex20_space.sub` | spatial adaptivity on example 20: fixed meshes, tolerances, speed-scaled tolerances, bulk marking (9 runs) |
+| `vtadapt.dag` | DAGMan: the build, then all four submit files above |
 | `run_vtadapt.sh` | job script: input file from a base file and `key=value` settings, runs the program, records host, CPU, commit, wall time |
 | `collect_vtadapt.sh` | draws the figures and tables (`scripts/vtafc/vtadapt_plots.py`) |
+| `scripts/vtafc/ex1_plots.py` | table and figures of Example 1 (time steps, effectivity) |
+| `scripts/vtafc/run_studies.sh`, `scripts/vtafc/studies_plots.py` | time study (A) and space study (B) with eps = 1e-20, run locally (section below) |
 | `data/input_files/tcd2d_vtadapt_rotating_{afc,supg}.dat` | base input files (tolerance A, Anderson) |
+| `data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat` | base input file of Example 1 (Q2, h = 1/64) |
+| `data/input_files/tcd2d_vtsupg_{time,space}_study.dat` | base input files of the studies |
+
+Contents: runs on the rotating bodies (example 3) and their effectivity; Example 1 of Ahmed &
+John (2015) (example 20) with the effectivity of the indicators and the spatial adaptivity;
+the time and space studies with eps = 1e-20; recommendations, next steps and the differences
+to the paper (end of the file).
 
 ## Runs
 
@@ -158,7 +169,9 @@ u_h with a reference from the same start value U^0 (SUPG: cGP(3) with `vtsupg_ch
 `collect_vtadapt.sh` draws `effectivity_tau.png` (error and eta_t against tau, effectivity) and
 `effectivity_adaptive.png`, and lists all checked slabs in `effectivity.txt`.
 
-Results of the local runs (checked; one slab per tau, rotating bodies, h = 1/64):
+Results of the local runs (checked; one slab per tau, rotating bodies, h = 1/64; all with
+dG(1), so the 3-point time quadrature of the check used then is exact, see the effectivity
+on Example 1):
 
 | tau | SUPG | AFC S2-MR | AFC without relaxations |
 | --- | --- | --- | --- |
@@ -190,6 +203,9 @@ Results of the local runs (checked; one slab per tau, rotating bodies, h = 1/64)
 | `eff_adaptive_*_B` | SUPG 35 s, AFC 6 min |
 | `eff_adaptive_*_A` | SUPG minutes, AFC 1 to 3 h (estimate) |
 | `*_interp` | as the run without `_interp` |
+| Example 1 (`vtsupg_ex1.sub`, Q2 h = 1/64, Xeon 2.3 GHz) | 4-15 min (TOL 5e-3, 1e-3), `eff_sweep_*` 2-9 min, `eff_adaptive_*` 1-4 h |
+| `vtsupg_ex20_space.sub` | 3-25 min |
+| `run_studies.sh` (82 runs, 4 in parallel) | about 30 min; the largest single run 12 min (study B, TOL1 1.25e-3) |
 
 Memory: below 2 GB for all runs (4 GB requested). The job script stops a run after 24 h
 (`TIMEOUT` in the `environment` line).
@@ -222,13 +238,16 @@ Local runs (one core each, four in parallel):
   counts from 5e-3 to 1e-3 grow by 5^{1/p} with p = 1.16, 1.66, 1.98, 2.27 here (dG(1), dG(2),
   cGP(2), cGP(3); p = k + 1 = 2, 3, 3, 4 asymptotically), in Table 1 of the paper with p = 1.0 for all
   four schemes. The paper does not say over which time r_n is measured (here: the root mean
-  square of ||u_h - Pi u_h|| over the slab); its r_n behaves like a first-order quantity.
+  square of ||u_h - Pi u_h|| over the slab); its r_n behaves like a first-order quantity. Neither
+  the mass part as printed in the paper nor h_K = edge length reproduces this (jobs `paper_*`,
+  see "Known differences" at the end).
 - The paper reports no rejections; PC11 here rejects a few steps when the speed starts to rise.
 
 ### Effectivity of the time indicator on Example 1
 
 `vtsupg_ex1.sub` also has 56 effectivity jobs (`vtsupg_check_time_error`, reference cGP(3)
-with 20 substeps from the same U^0, the matrices assembled at the nodes of the substeps):
+with 20 substeps from the same U^0, the matrices assembled at the nodes of the substeps) and 12
+reproduction jobs `paper_mass_<scheme>_<TOL>`, `paper_hedge_<scheme>_5e-3` (end of the file):
 
 | Jobs | What |
 | --- | --- |
