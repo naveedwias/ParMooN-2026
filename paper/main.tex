@@ -30,281 +30,444 @@
 \newcommand{\TOLT}{\mathrm{TOL}_t}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\dd}{\,\mathrm d}
+\newcommand{\PP}{\mathbb P}
 
 \title{Space-time adaptive variational time discretizations of
 convection-dominated transport: SUPG versus algebraic flux correction}
 \author{Authors to be added}
 \date{Draft, \today}
 
+\setlength{\emergencystretch}{1.5em}
 \begin{document}
 \maketitle
 
 \begin{abstract}
 We study space-time adaptive discretizations of time-dependent convection-dominated
-convection-diffusion-reaction equations that combine continuous Galerkin--Petrov (cGP($k$))
-and discontinuous Galerkin (dG($k$)) methods in time with two spatial stabilizations: the
-streamline-upwind Petrov--Galerkin (SUPG) method and an algebraic flux correction (AFC) scheme
-with space-time limiting. The time step is controlled by a post-processing indicator and a
-PC11 controller, the mesh by a residual a posteriori estimator in the SUPG norm. Four
-ingredients make the combination work for strongly varying transport: (i) consistent slab
-equations, including a start-value term that is missing in a published form; (ii) spatial
-tolerances scaled with the convection speed, which keep the adaptive mesh flat when the speed
-changes by a factor of 100; (iii) a damped Ritz start value after a mesh change, which removes
-the remeshing transient that otherwise multiplies the number of time steps by up to ten; and
-(iv) an exact treatment of separable time-dependent convection in AFC, based on the degree-one
-homogeneity of the limiters. On the rotating-bodies benchmark with variable speed of Ahmed and
-John (2015) the time step follows the speed as in that work; the time indicators are
-asymptotically exact; and AFC keeps the solution in $[0,1]$ up to $2\cdot 10^{-8}$ while SUPG
-overshoots by up to 24\,\%. In a comparison at equal cost with dG(1) and dG(2), SUPG with dG(2)
-is the cheapest method down to its accuracy floor on the finest admissible level, and AFC is
-the only one of the two that reaches errors below that floor, at two to three times the wall
-time.
+convection--diffusion--reaction equations. In time, we use continuous Galerkin--Petrov
+(cGP($k$)) and discontinuous Galerkin (dG($k$)) methods. In space, we use either the
+streamline-upwind Petrov--Galerkin (SUPG) method or an algebraic flux correction (AFC) scheme in
+which the time coupling of each slab is limited together with the spatial couplings. The time
+step is controlled by a post-processed solution of one order higher and the PC11 controller.
+The mesh is controlled by a residual a posteriori estimator in the SUPG norm. Four ingredients
+make the combination work for strongly varying transport. These are consistent slab equations
+with a start-value term that is missing in a published form, spatial tolerances scaled with the
+convection speed, a damped Ritz start value after a mesh change, and an exact treatment of
+separable time-dependent convection in AFC based on the homogeneity of the limiters. On the
+rotating bodies with variable speed of Ahmed and John (2015), the time step follows the speed as
+in that work, and the time indicators are asymptotically exact. AFC keeps the solution in
+$[0,1]$ up to $2\cdot10^{-8}$, while SUPG overshoots by up to 24\,\%. In a comparison at equal
+cost, SUPG with dG(2) is the cheapest method down to its accuracy floor on the finest admissible
+level. AFC with dG(1) is the only method that reaches errors below this floor, at two to three
+times the wall time.
 \end{abstract}
 
-\draftnote{Status labels in the text: \textsf{[proved]} follows from the equations,
+\draftnote{Status labels in the text. \textsf{[proved]} follows from the equations,
 \textsf{[checked]} measured in the runs reported here, \textsf{[plausible]} supported but not
-tested directly, \textsf{[open]} not done. No novelty is claimed yet: the literature check for
-contributions (ii)--(iv) is incomplete (arXiv and publisher pages were not reachable when this
-draft was written). Bibliographic details marked ``to verify'' in the reference list come from
-memory or from code comments.}
+tested directly, \textsf{[open]} not done. No novelty is claimed yet, since the literature check
+for the contributions on speed-scaled tolerances, the Ritz start value and AFC with variational
+time stepping is incomplete. References marked ``checked'' were compared with the reference list
+of~\cite{AJ15}. The others are from memory and must be verified.}
 
 % ===========================================================================
 \section{Introduction}\label{sec:intro}
 
-Convection-dominated transport problems combine thin layers, which need local mesh
-refinement, with time scales that may change by orders of magnitude, which need adaptive time
-steps. Higher-order variational time discretizations, the continuous Galerkin--Petrov methods
-cGP($k$) and the discontinuous Galerkin methods dG($k$), are attractive for such problems: they
-are A-stable (dG($k$) strongly A-stable), of order $k+1$ in the time interior and superconvergent
-at the time nodes, and they come with cheap a posteriori indicators of the time error obtained
-by post-processing \cite{AM15,AM16,AJ15}. Ahmed and John~\cite{AJ15} combined these schemes with
-SUPG on a fixed mesh and adaptive time steps, and showed on rotating bodies with a speed that
-changes between $0.5$ and $50$ that the step follows the speed.
+Transport problems dominated by convection combine thin layers with time scales that may change
+by orders of magnitude. The layers need local mesh refinement. The changing time scales need
+adaptive time steps. With equidistant steps, the subintervals with the fastest dynamics dictate
+the step everywhere, and many more steps than necessary are taken elsewhere~\cite{AJ15}. Adaptive
+time step control in computational fluid dynamics is mostly based on comparing two solutions of
+the same order, for example the Crank--Nicolson scheme with an explicit Adams--Bashforth
+predictor~\cite{GGS08} or with the fractional-step $\theta$-scheme~\cite{Tur99}, or on embedded
+schemes~\cite{JR10}.
 
-This paper extends that setting in two directions: adaptivity in space and time together, and
-a bound-preserving spatial discretization. SUPG~\cite{BH82} is accurate but produces spurious
-oscillations at layers; on the benchmark of~\cite{AJ15} the SUPG solution leaves the physical range
-$[0,1]$ by up to 24\,\% (\cref{sec:afc}). AFC schemes~\cite{Zal79,Kuz12,BJK17} satisfy the discrete
-maximum principle but are nonlinear, and their combination with higher-order variational time
-discretizations, with time-dependent coefficients and with adaptive meshes is not standard.
+Higher order variational time discretizations offer a cheaper and more reliable route. These are
+the continuous Galerkin--Petrov methods cGP($k$)~\cite{Sch10} and the discontinuous Galerkin
+methods dG($k$)~\cite{EJT85}. Both are A-stable, and dG($k$) is even strongly A-stable. They are
+of order $k+1$ in the interior of the time interval and superconvergent at the time
+nodes~\cite{EJT85}. Matthies and Schieweck~\cite{MS11} showed that a cheap post-processing gives
+a solution of order $k+2$, so that the error of the original solution can be estimated with
+standard techniques from the numerical solution of ordinary differential
+equations~\cite{HW10,Soe02}. Ahmed and John~\cite{AJ15} combined this post-processing with the
+PC11 controller and the SUPG method~\cite{BH82} on a fixed mesh. On rotating bodies whose speed
+changes between $0.5$ and $50$, they showed that the length of the time step reflects the
+dynamics of the solution.
 
-\paragraph{Contributions.}
-\begin{enumerate}
-\item[C1] A space-time adaptive algorithm for cGP($k$)/dG($k$) with SUPG and with AFC (space-time
-  limited, configuration S2-MR, \cref{sec:afc-method}), on conforming adaptive simplicial meshes,
-  with a time indicator that is asymptotically exact for all four schemes tested
-  (\cref{sec:effectivity}).
-\item[C2] Speed-scaled spatial tolerances, $\TOL(t)=\TOL\,(\max|\bb(t)|/\max|\bb(t_0)|)^{1/2}$,
-  derived from the scaling of the SUPG norm with $|\bb|$ (\cref{sec:speed}).
-\item[C3] A diagnosis of the remeshing transient and a damped Ritz start value on the new mesh
-  that removes it (\cref{sec:ritz}).
-\item[C4] An exact treatment of separable convection $\bb(\mathbf x,t)=s(t)\bb_0(\mathbf x)$ in AFC,
-  based on the homogeneity of degree one of the limited operator (\cref{sec:afc-time}).
-\item[C5] Two corrections to the formulation in~\cite{AJ15}: the start-value term
-  $-\tfrac\tau2\beta_iAU^0$ in the slab equations and the mass part for time-dependent
-  convection (\cref{sec:slab}, \cref{sec:ex1}).
-\end{enumerate}
+Two questions remained open in~\cite{AJ15}. The first one is the combination with adaptivity in
+space. The second one concerns the spatial discretization itself. SUPG is accurate in
+appropriate norms, but it produces spurious oscillations at layers~\cite{JS08}. On the benchmark
+of~\cite{AJ15}, the SUPG solution leaves the physical range $[0,1]$ by up to 24\,\%
+(\cref{sec:afc}). Stabilizations that act on matrices and vectors, such as finite element
+flux-corrected transport~\cite{Kuz09} or algebraic flux correction (AFC)~\cite{Zal79,BJK17},
+satisfy a discrete maximum principle. For these methods, Ahmed and John stated that ``the
+application of higher order variational time discretizations seems to be an open
+problem''~\cite[Section~2]{AJ15}. The reason is that the time coupling of a cGP($k$) or dG($k$)
+slab for $k\ge1$ has coefficients of both signs, so a spatial limiter alone cannot preserve
+bounds at the time nodes.
 
-\draftnote{Novelty of C2--C4 is unknown until the literature check is done (adaptive Rothe
-methods with remeshing start values; speed-dependent tolerances; AFC with variational time
-stepping on adaptive meshes). C5 is erratum-type.}
+In this paper, we present a space-time adaptive algorithm for cGP($k$) and dG($k$) with two
+spatial discretizations, SUPG and an AFC scheme with space-time limiting (\cref{sec:afc-method}).
+In the AFC scheme, the time fluxes of each slab are limited by a Zalesak-type limiter together
+with the spatial fluxes, which gives a maximum principle at the time nodes (\cref{prop:dmp}). We
+derive the consistent slab equations and show that a start-value term is missing in the
+published form~\cite[eq.~(8)]{AJ15} (\cref{prop:u0}). We scale the spatial tolerances with the
+convection speed, which keeps the mesh flat when the speed changes by a factor of 100
+(\cref{sec:speed}). We diagnose a remeshing transient that multiplies the number of time steps by
+up to ten, and we remove it by a damped Ritz start value on the new mesh (\cref{sec:ritz}).
+Finally, we treat separable convection $\bb(\mathbf x,t)=s(t)\bb_0(\mathbf x)$ in AFC exactly, using
+the homogeneity of degree one of the limited operator (\cref{prop:homog}).
+
+The paper is organized as follows. Section~\ref{sec:discretization} introduces the problem, the
+variational time discretizations and the two spatial discretizations.
+Section~\ref{sec:adaptivity} describes the adaptive algorithm in time and space.
+Section~\ref{sec:numerics} reproduces Example~1 of~\cite{AJ15}, studies the effectivity of the
+time indicator, the error at the final time and the spatial adaptivity, and compares SUPG with
+AFC at equal cost. Section~\ref{sec:conclusions} summarizes the findings.
 
 % ===========================================================================
 \section{Problem and discretization}\label{sec:discretization}
 
 \subsection{Model problem}
-Let $\Omega\subset\mathbb R^2$ be a polygon and $T>0$. We seek $u$ with
+Let $\Omega\subset\mathbb R^d$, $d\in\{2,3\}$, be a polygonal or polyhedral domain with Lipschitz
+boundary, and let $T>0$. We seek $u$ with
 \begin{equation}\label{eq:cdr}
-  \partial_t u-\eps\Delta u+\bb\cdot\nabla u+c\,u=f\quad\text{in }\Omega\times(0,T],\qquad
-  u=g\ \text{on }\partial\Omega,\qquad u(\cdot,0)=u_0,
+  \partial_t u-\eps\Delta u+\bb\cdot\nabla u+c\,u=f\quad\text{in }(0,T]\times\Omega,\qquad
+  u=g\ \text{on }(0,T]\times\partial\Omega,\qquad u(0,\cdot)=u_0\ \text{in }\Omega .
 \end{equation}
-with $\eps>0$, $\bb(\mathbf x,t)$, $c\ge 0$. All computations use $\eps=10^{-20}$
-(convection limit).
+Here $0<\eps\ll1$ is the diffusion coefficient, $\bb(t,\mathbf x)$ the convection field,
+$c(t,\mathbf x)$ the reaction coefficient and $f$ a source. As in~\cite{AJ15}, we assume that either
+$\nabla\cdot\bb=0$ and $c\ge0$, or that $c-\frac12\nabla\cdot\bb\ge c_0>0$ in $[0,T]\times\Omega$.
+All computations below use $\eps=10^{-20}$, that is, the convection limit.
 
-\subsection{Variational time discretization and slab equations}\label{sec:slab}
-Let $0=t_0<t_1<\dots<t_N=T$, $I_n=(t_{n-1},t_n]$, $\tau=\tau_n=t_n-t_{n-1}$. cGP($k$) seeks a
-continuous discrete solution, piecewise polynomial of degree $k$ in time, tested with
-discontinuous polynomials of degree $k-1$; dG($k$) seeks a discontinuous piecewise polynomial of
-degree $k$, tested with the same space and an upwind jump at $t_{n-1}$. With a Lagrange basis in
-time at $q$ nodes in $I_n$ ($q=k$ Gauss--Lobatto nodes besides $t_{n-1}$ for cGP($k$), $q=k+1$
-right Radau nodes for dG($k$)) and the spatial matrices $M$ (mass), $A$ (convection, diffusion,
-reaction and stabilization), the coefficient vectors $U^1,\dots,U^q$ on the slab solve
+We denote by $(\cdot,\cdot)$ the inner product of $L^2(\Omega)$ and by $(\cdot,\cdot)_K$ that of
+$L^2(K)$. Let $\mathcal T_h$ be a shape-regular triangulation of $\Omega$, $h_K=\operatorname{diam}(K)$
+and $h=\max_K h_K$. Let $V_h$ be a conforming finite element space. We use $P_1$ on simplices,
+except for the reproduction of~\cite{AJ15}, which uses $Q_2$ on squares. With the bilinear form
+$a(u,v)=\eps(\nabla u,\nabla v)+(\bb\cdot\nabla u,v)+(c\,u,v)$, the Galerkin method seeks
+$u_h(t)\in V_h$ with $(\partial_tu_h,v_h)+a(u_h,v_h)=(f,v_h)$ for all $v_h$ that vanish on
+$\partial\Omega$. In the convection-dominated case this solution is globally polluted by spurious
+oscillations, unless $h$ is very small.
+
+\subsection{SUPG}\label{sec:supg}
+The SUPG method~\cite{BH82} tests the residual also with $\delta_K\,\bb\cdot\nabla v_h$ on every
+cell. The semi-discrete problem reads
+\begin{equation}\label{eq:supg}
+  (\partial_tu_h,v_h)+\sum_K\delta_K(\partial_tu_h,\bb\cdot\nabla v_h)_K+a_h(u_h,v_h)
+  =(f,v_h)+\sum_K\delta_K(f,\bb\cdot\nabla v_h)_K,
+\end{equation}
+with $a_h(u_h,v_h)=a(u_h,v_h)+\sum_K\delta_K(-\eps\Delta u_h+\bb\cdot\nabla u_h+c\,u_h,\bb\cdot\nabla
+v_h)_K$. For the reproduction of~\cite{AJ15} we take $\delta_K=0.25\,h_K$ as there. For $P_1$ we take
+$\delta_K=\delta_0h_K/|\bb|_K$ with $\delta_0=0.5$. The time derivative enters \eqref{eq:supg}
+through the matrix $M+C(t)$ with $C(t)_{ij}=\sum_K\delta_K(\varphi_j,\bb(t)\cdot\nabla\varphi_i)_K$,
+which depends on time when $\bb$ does.
+
+\subsection{Variational time discretization}\label{sec:slab}
+Let $0=t_0<t_1<\dots<t_N=T$, $I_n=(t_{n-1},t_n]$ and $\tau_n=t_n-t_{n-1}$. We write $\tau$ for
+$\tau_n$ when the slab is clear. The discrete solution is continuous and piecewise of degree $k$ in
+time for cGP($k$), and discontinuous and piecewise of degree $k$ for dG($k$). The test functions
+are discontinuous polynomials of degree $k-1$ (cGP) or $k$ (dG). For dG($k$) the jump
+$[u]_{n-1}=u_{n-1}^+-u_{n-1}^-$ is tested at $t_{n-1}$. Since the test space is discontinuous at
+the nodes, the problem decouples into one problem per slab~\cite{AJ15}.
+
+On each slab we map the reference interval $[-1,1]$ affinely onto $\overline I_n$ and use a
+Lagrange basis $\hat\varphi_j$ in time. For cGP($k$) the nodes are the $k+1$ Gauss--Lobatto points
+$\hat t_0=-1<\dots<\hat t_k=1$, and the integrals are evaluated with the Gauss--Lobatto rule, which
+is exact for degree $2k-1$. For dG($k$) the nodes are the $k+1$ right Gauss--Radau points
+$\hat t_1<\dots<\hat t_{k+1}=1$, and the integrals are evaluated with the Gauss--Radau rule, which
+is exact for degree $2k$. Let $\hat\omega_j$ be the weights and $\hat\psi_i$ the Lagrange basis of
+$\hat t_1,\dots,\hat t_k$. The coefficients are~\cite{AJ15,MS11}
+\begin{alignat}{2}
+  \alpha_{ij}&=\hat\varphi_j'(\hat t_i)+\beta_i\hat\varphi_j'(\hat t_0),\qquad
+  &\beta_i&=\frac{\hat\omega_0}{\hat\omega_i}\hat\psi_i(\hat t_0)\qquad\text{(cGP($k$))},
+  \label{eq:coef-cgp}\\
+  \alpha_{ij}&=\hat\varphi_j'(\hat t_i)+\beta_i\hat\varphi_j(-1),\qquad
+  &\beta_i&=\frac{1}{\hat\omega_i}\hat\varphi_i(-1)\qquad\text{(dG($k$))}.
+  \label{eq:coef-dg}
+\end{alignat}
+We write $q=k$ for cGP($k$) and $q=k+1$ for dG($k$). For dG we set $\alpha_{i0}=-\beta_i$, so that
+the value $U^0=u_{n-1}^-$ carried into the slab enters the time derivative in the same way for both
+schemes.
+
+With the mass matrix $M$, the stiffness matrix $A$ (convection, diffusion, reaction and
+stabilization) and the load vectors $F_i=F(t_{n,i})$, the nodal vectors $U^1,\dots,U^q$ of a slab
+solve
 \begin{equation}\label{eq:slab}
   \sum_{j=0}^{q}\alpha_{ij}\,M U^j+\frac\tau2 A U^i
-  =\frac\tau2 F_i+\frac\tau2\beta_i\bigl(F_0-AU^0\bigr),\qquad i=1,\dots,q,
+  =\frac\tau2 F_i+\frac\tau2\beta_i^F\bigl(F_0-AU^0\bigr),\qquad i=1,\dots,q,
 \end{equation}
-where $U^0$ is the value at $t_{n-1}$, $F_i$ the load at the nodes, and $\beta_i=0$ for dG($k$).
+with $\beta_i^F=\beta_i$ for cGP($k$) and $\beta_i^F=0$ for dG($k$).
 
 \begin{proposition}[Consistency of the start-value term]\label{prop:u0}
-Without the term $-\frac\tau2\beta_iAU^0$, \eqref{eq:slab} is inconsistent: a steady solution
-($AU=F$, $U^j=U$ for all $j$) does not satisfy it, and for $k=1$ the scheme is not the
+For cGP($k$), the term $-\frac\tau2\beta_iAU^0$ in \eqref{eq:slab} is part of the Gauss--Lobatto
+quadrature of the variational form. Without it, \eqref{eq:slab} is inconsistent. A steady
+solution ($AU=F$, $U^j=U$ for all $j$) does not satisfy it, and cGP(1) is not the
 Crank--Nicolson scheme.\status{proved, checked}
 \end{proposition}
 \begin{proof}
-Since $\sum_j\alpha_{ij}=0$ (the derivative of a constant vanishes), a constant $U^j=U$ with $AU=F$
-gives left side $\frac\tau2 F_i$ and right side $\frac\tau2F_i+\frac\tau2\beta_i(F_0-AU)
-=\frac\tau2 F_i$ only with the term. For cGP(1), $q=1$, $\alpha_{10}=-1$, $\alpha_{11}=1$, $\beta_1=1$,
-and \eqref{eq:slab} reads $M(U^1-U^0)+\frac\tau2 A(U^1+U^0)=\frac\tau2(F_1+F_0)$, the
-Crank--Nicolson scheme; without the term the factor $\frac\tau2AU^0$ is missing and the
-scheme is not. In a scalar test the slab solver returns the Crank--Nicolson value $0.6666627$
-with the term and $1.329$ without it.\status{checked}
+The quadrature node $\hat t_0$ of the test function $\hat\psi_i$ contributes
+$\hat\omega_0\hat\psi_i(\hat t_0)\bigl[u_h'(t_{n-1})+AU^0-F_0\bigr]$ to row $i$. After division by
+$\hat\omega_i$, the first part gives $\beta_i\hat\varphi_j'(\hat t_0)$ in \eqref{eq:coef-cgp} and the
+other two parts give $\frac\tau2\beta_i(AU^0-F_0)$. Hence the term belongs to the scheme. Since
+$\sum_j\alpha_{ij}=0$, a constant $U^j=U$ with $AU=F$ makes the left-hand side equal to
+$\frac\tau2F_i$. The right-hand side equals $\frac\tau2F_i$ only with the term. For cGP(1) we have
+$q=1$, $\alpha_{10}=-1$, $\alpha_{11}=1$ and $\beta_1=1$, and \eqref{eq:slab} reads
+$M(U^1-U^0)+\frac\tau2A(U^1+U^0)=\frac\tau2(F_1+F_0)$, which is the Crank--Nicolson scheme. In a
+scalar test, our slab solver returns the Crank--Nicolson value $0.6666627$ with the term and
+$1.329$ without it.\status{checked}
 \end{proof}
 
 \begin{remark}
-Eq.~(8) of~\cite{AJ15} is printed without this term. The computations of~\cite{AJ15}
-reproduce the expected behavior of the schemes, so the omission is most likely typographical;
-the code used here contains the term in SUPG and in all AFC slab solvers.\status{plausible}
+Equation~(8) of~\cite{AJ15} is printed without the term $-\frac\tau2\beta_iA_n^0u_n^0$. The
+qualitative results of~\cite{AJ15} are those of a consistent scheme, so we believe the omission is
+typographical.\status{plausible} Our code contains the term in SUPG and in all AFC slab
+solvers.
 \end{remark}
 
-For time-dependent coefficients the matrices are assembled at the time nodes, $A_i=A(t_i)$, and
-the mass part becomes $\sum_j[D^1_{ij}M(t_i)+D^0_{ij}M(t_0)]U^j$ with $D^1_{ij}=\varphi_j'(s_i)$ and
-$D^0=\alpha-D^1$, which is the quadrature of the variational form; this matters for SUPG, whose
-mass matrix depends on $\bb$ (\cref{sec:ex1}).
+When $\bb$ depends on time, the matrices are assembled at the time nodes, $A_i=A(t_i)$. For SUPG
+the mass part also depends on time. The Gauss--Lobatto or Gauss--Radau quadrature of
+\eqref{eq:supg} gives
+\[
+  \sum_{j=0}^{q}\Bigl[D^1_{ij}\bigl(M+C(t_i)\bigr)+D^0_{ij}\bigl(M+C(t_0)\bigr)\Bigr]U^j,\qquad
+  D^1_{ij}=\hat\varphi_j'(\hat t_i),\quad D^0=\alpha-D^1 .
+\]
+In~\cite[eq.~(8)]{AJ15} the mass part is printed as $\sum_j\alpha_{ij}(M+C_n^j)U^j$, with the matrix
+taken at the node of the column. We compare the two forms in \cref{sec:ex1}.
 
-\subsection{SUPG}
-The SUPG method~\cite{BH82} adds $\sum_K\delta_K(\text{residual},\bb\cdot\nabla v_h)_K$ to the
-Galerkin form. We use $\delta_K=\delta_0h_K/|\bb|_{K}$ with $\delta_0=0.5$ for $P_1$ and
-$\delta_K=0.25\,h_K$ for the $Q_2$ reproduction of~\cite{AJ15}.
+\subsection{Algebraic flux correction in space}\label{sec:afc-space}
+For $P_1$ elements, AFC is formulated on the vertices and edges of the mesh. Let $A=(a_{ij})$ be the
+Galerkin matrix of convection, diffusion and reaction, $m_i=\sum_j M_{ij}$ the lumped mass and $S_i$
+the set of edge neighbours of vertex $i$. The artificial diffusion of an edge is
+$d_{ij}=-\max\{a_{ij},0,a_{ji}\}\le0$. The stabilized operator is
+\begin{equation}\label{eq:afc}
+  K(u)u=Au+B(u)u,\qquad (B(u)u)_i=\sum_{j\in S_i}(1-\alpha_{ij}(u))\,d_{ij}(u_j-u_i),
+\end{equation}
+with limiters $\alpha_{ij}=\alpha_{ji}\in[0,1]$. For $\alpha\equiv0$ we obtain the low-order
+M-matrix $A+D$, and for $\alpha\equiv1$ the Galerkin method. We use the limiter of Barrenechea,
+John and Knobloch~\cite{BJK17} (BJK). With the fluxes $f_{ij}=d_{ij}(u_j-u_i)$ it computes, at every
+vertex,
+\[
+  P_i^\pm=\sum_{j}f_{ij}^\pm,\qquad Q_i^\pm=q_i\bigl(u_i-u_i^{\max/\min}\bigr),\qquad
+  R_i^\pm=\min\Bigl\{1,\frac{Q_i^\pm}{P_i^\pm}\Bigr\},
+\]
+where $u_i^{\max}$ and $u_i^{\min}$ are the extrema of $u$ over the patch of $i$ and
+$q_i=\gamma_i\sum_jd_{ij}$. The factor $\gamma_i$ is the ratio of the largest edge length at $i$ to
+the distance of $x_i$ from the boundary of the convex hull of its patch, which makes the scheme
+linearity preserving~\cite{BJK17}. Then $\tilde\alpha_{ij}=R_i^+$ if $f_{ij}>0$, $R_i^-$ if
+$f_{ij}<0$ and $1$ otherwise, and $\alpha_{ij}=\min\{\tilde\alpha_{ij},\tilde\alpha_{ji}\}$. We
+set $R=1$ at Dirichlet vertices. Five further limiters are
+implemented~\cite{Kuz07,Kuz20,JK22,Kno23,BBK17}. All six satisfy the condition
+$a_{ij}+b_{ij}(u)\le0$ at a strict local extremum, which is the property that we need for the
+maximum principle at the time nodes.
 
-\subsection{Algebraic flux correction with space-time limiting}\label{sec:afc-method}
-For $P_1$ elements the spatial operator is $K(u)=A+D(\boldsymbol\beta(u))$, where $D$ is the
-graph Laplacian of the artificial diffusion that makes $A$ an M-matrix and $\beta_e(u)\in[0,1]$
-are limited edge weights. We use the limiter of~\cite{BJK17} (BJK); five further limiters are
-implemented. The configuration called S2-MR adds:
-\begin{enumerate}
-\item space-time limiting: the time fluxes of the slab (lumped mass, low-order time coupling)
-  are limited by a Zalesak-type limiter~\cite{Zal79} at every space-time node, with
-  $\gamma_t=4$;
-\item relaxation of the local bounds by a smoothness indicator computed from the history
-  $u_n,u_{n-1},u_{n-2}$, in time and in space;
-\item a limited consistent-mass correction.
-\end{enumerate}
-Each slab is a nonlinear system. It is solved by Anderson acceleration~\cite{WN11} (depth 10),
-preconditioned with the factorized low-order slab matrix, followed by Newton's method with the
-exact generalized Jacobian (checked against finite differences to $3\cdot10^{-9}$
-relative).\status{checked} After a mesh change the solution and its history are transferred by an
-FCT-constrained $L^2$ projection that conserves $\int u_h$ and keeps the values inside the local
-range of the old solution.
+\subsection{Space-time limiting}\label{sec:afc-method}
+Inserting $K(u)$ into \eqref{eq:slab} limits each time node in space. This is not enough. For
+$k\ge1$ the matrix $\alpha$ has coefficients of both signs, and a scheme with such a time coupling
+cannot preserve positivity for all $\tau$~\cite{BC78}. We therefore limit the time coupling of the
+slab in the same way as the spatial couplings. With lumped mass, the equation of the space-time
+node $(a,i)$ reads
+\begin{equation}\label{eq:st}
+  \sum_{j=0}^{q}\alpha_{ij}m_aU^j_a+\frac\tau2\bigl[K(U^i)U^i\bigr]_a+\frac\tau2\beta_i^F\bigl[K(U^0)U^0\bigr]_a
+  =\frac\tau2\bigl(F_i+\beta_i^FF_0\bigr)_a .
+\end{equation}
+
+The low-order time coupling is built like the artificial diffusion in space. Between two unknown
+levels $1\le i<j\le q$ we set $d_{ij}^t=-\max\{\alpha_{ij},0,\alpha_{ji}\}$. To the start value we set
+$c_{i0,a}=\alpha_{i0}m_a+\frac\tau2\beta_i^Fs_a$, with $s_a$ the row sum of $A$, and
+$d_{i0,a}=-\max\{c_{i0,a},0\}$. The low-order matrix $\alpha^L$ is obtained from $\alpha$ by adding
+$d^t_{ij}$ to the positions $(i,j)$ and $(j,i)$ and subtracting it from $(i,i)$ and $(j,j)$. It has
+non-positive off-diagonal entries and the row sums of $\alpha$. For example, dG(1) gives
+$\alpha^L=\bigl(\begin{smallmatrix}1&0\\-2.5&1.5\end{smallmatrix}\bigr)$ with $d^t_{12}=-0.25$, and
+cGP(2) gives $\alpha^L=\bigl(\begin{smallmatrix}1.25&0\\-4.25&2.25\end{smallmatrix}\bigr)$ with
+$d^t_{12}=-0.25$.
+
+The difference between the high-order and the low-order slab consists of fluxes. These are the time
+fluxes $g_{a,ij}=d^t_{ij}m_a(U^j_a-U^i_a)$ between the levels, the one-sided flux
+$g_{a,i0}=d_{i0,a}(U^0_a-U^i_a)$ to the start value and, for cGP only, the data fluxes
+$e_{ab,i}=-\frac\tau2\beta_ik_{ab}(U^0_b-U^0_a)$ of the explicit term, with $k=A+B(U^0)$. Each flux
+is multiplied by a limiter $\theta\in[0,1]$. The limiter of the node $(a,i)$ follows
+Zalesak~\cite{Zal79}. The sums $P^\pm_{ai}$ collect the positive and negative fluxes of the row. The
+local bounds $u^{\max/\min}_{ai}$ are the extrema of $U^i$ over the spatial patch of $a$, of all levels
+$U^j_a$, and of $U^0$ at $a$ (for cGP also at the neighbours of $a$). With
+$q_{ai}=\gamma_t\bigl(d_{i0,a}+\sum_jd^t_{ij}m_a-\frac\tau2|\beta_i^F|\sum_b|k_{ab}|\bigr)\le0$ we set
+$Q^\pm_{ai}=q_{ai}(U^i_a-u^{\max/\min}_{ai})$ and $R^\pm_{ai}=\min\{1,Q^\pm_{ai}/P^\pm_{ai}\}$. A time
+flux between $(a,i)$ and $(a,j)$ receives $\theta=\min\{R^+_{ai},R^-_{aj}\}$ if it is positive and
+$\min\{R^-_{ai},R^+_{aj}\}$ otherwise. We use $\gamma_t=4$, which removes a residual clipping near
+the global bounds.
+
+\begin{proposition}[Maximum principle at the time nodes]\label{prop:dmp}
+Let $f=0$, $c\ge0$, lumped mass and $\beta_i^F\ge-1$. Then the solution of the space-time limited
+slab satisfies a local discrete maximum principle at every space-time node, for every $\tau>0$ and
+every $\gamma_t>0$.\status{proof sketched, to be written out}
+\end{proposition}
+\begin{proof}[Sketch]
+At a strict extremum of the space-time patch, $Q^\pm_{ai}=0$, so every limited flux of the row
+vanishes. The remaining row consists of the low-order time coupling, which has non-positive
+off-diagonal entries, and of the spatial operator, which satisfies $a_{ij}+b_{ij}\le0$ at the
+extremum. The row sum is non-negative. This contradicts the strict extremum.
+\end{proof}
+
+Three further ingredients form the configuration that we call S2-MR. First, without relaxation the
+limiter clips smooth extrema, and the error at a peak is only of first order in $\tau$. We therefore
+widen the bounds to $\min\{u^{\max}_{ai}+\rho_a,G_{\max}\}$ and $\max\{u^{\min}_{ai}-\rho_a,G_{\min}\}$,
+where $[G_{\min},G_{\max}]$ is the range of the data. The width $\rho_a$ is computed from the known
+solutions $u_n$, $u_{n-1}$ and $u_{n-2}$. It is the largest of a minmod of the discrete second
+differences of $u_n$ in space, the same minmod of $u_n-2u_{n-1}+u_{n-2}$, and $|u_n-u_{n-1}|_a$ at
+smooth extrema. The second differences use reflected values across the edges, which vanish for
+linear functions on any mesh, and a local quadratic fit at the domain corners. Since $\rho$ is
+constant within a slab, the Jacobian stays exact. Second, the difference between the consistent
+and the lumped mass is written as antisymmetric edge fluxes $m_{ab}(V^i_a-V^i_b)$ with
+$V^i=\sum_j\alpha_{ij}U^j$, which are limited with the same $R^\pm_{ai}$. Third, the spatial bounds
+of BJK are relaxed with the same $\rho$. All three ingredients keep the global bounds, since the
+relaxation vanishes at $G_{\min}$ and $G_{\max}$.
+
+Each slab is a nonlinear system with $q$ times the spatial unknowns. We solve it by Anderson
+acceleration of depth 10~\cite{WN11}, applied to the fixed-point map $x\mapsto x-P^{-1}R(x)$, where
+$P$ is the factorized low-order slab matrix. If Anderson acceleration does not converge within 500
+iterations, we continue with Newton's method and the exact generalized Jacobian. This Jacobian
+agrees with finite differences to a relative error of $3\cdot10^{-9}$.\status{checked} After a mesh
+change, the solution and its history are transferred by an FCT-constrained $L^2$ projection that
+conserves $\int u_h$ and keeps the values inside the local range of the old solution.
 
 \subsection{Separable time-dependent convection in AFC}\label{sec:afc-time}
 \begin{proposition}\label{prop:homog}
-Let the limiter be one of the six implemented. Then the limited operator is
-positively homogeneous of degree one in the matrix:
-$K(\lambda A;u)\,u=\lambda\,K(A;u)\,u$ for $\lambda>0$.
+For each of the six limiters, the limited operator is positively homogeneous of degree one in the
+matrix, that is, $K(\lambda A;u)\,u=\lambda\,K(A;u)\,u$ for $\lambda>0$.
 \end{proposition}
-The reason is that the artificial diffusion $d_{ij}=\max\{a_{ij},0,a_{ji}\}$ and the raw
-fluxes scale with $\lambda$, while the limiter weights depend on ratios of sums of fluxes and are
-invariant.\status{plausible} The identity was
-verified to $10^{-12}$ for all six limiters, with and without relaxed bounds, for
-$\lambda=0.3$ and $7$.\status{checked; a written proof for each limiter is open}
+The artificial diffusion and the raw fluxes scale with $\lambda$, while the limiters depend on ratios
+of sums of fluxes and do not change.\status{plausible} We verified the identity to $10^{-12}$ for all
+six limiters, with and without relaxed bounds, for $\lambda=0.3$ and $7$.\status{checked; a
+written proof for each limiter is open}
 
-Consequently, for $c=0$ and $\bb(\mathbf x,t)=s(t)\bb_0(\mathbf x)$ the AFC operator is assembled once at a
-reference time $t_A$ and scaled by $s_i=s(t_i)/s(t_A)$ at every time node: in the slab
-equations, in their Jacobians, in the low-order preconditioner, in the $U^0$ term (factor
-$s_0$), in the time indicator and in the spatial estimate.\status{proved given
-\cref{prop:homog}} The diffusion is scaled with $\bb$, which for $\eps=10^{-20}$ is a relative
-change of order $10^{-20}$.\status{proved} The approach does not apply to $c\neq0$ or to
-non-separable $\bb$.
+Consequently, for $c=0$ and $\bb(\mathbf x,t)=s(t)\bb_0(\mathbf x)$, we assemble the AFC operator once at
+a reference time $t_A$ and scale it by $s_i=s(t_i)/s(t_A)$ at every time node. The scaling enters the
+slab equations, their Jacobians, the low-order preconditioner, the $U^0$ term (with $s_0$), the time
+indicator and the spatial estimate.\status{proved given \cref{prop:homog}} The diffusion is scaled
+along with $\bb$. For $\eps=10^{-20}$ this changes the operator by a relative amount of order
+$10^{-20}$.\status{proved} The approach does not apply to $c\neq0$ or to non-separable $\bb$.
 
 % ===========================================================================
 \section{Adaptivity}\label{sec:adaptivity}
 
-\subsection{Time indicator and step control}
-Following~\cite{AM16}, the post-processed solution $\Pi u_h=u_h+a\,\zeta$ with
-$\zeta=\frac\tau2\hat z(s)$ is one order more accurate than $u_h$, and
+\subsection{Post-processing and time step control}\label{sec:time-control}
+Following~\cite{MS11,AJ15}, the post-processed solution on $I_n$ is
+$\Pi u_h=u_h+a_n\zeta_n$ with $\zeta_n(t)=\frac{\tau}{2}\hat\zeta(\hat t)$. For cGP($k$), the polynomial
+$\hat\zeta\in\PP_{k+1}$ vanishes in all Gauss--Lobatto points and satisfies $\hat\zeta'(1)=1$. The nodal
+vector of $a_n$ solves
+\begin{equation}\label{eq:pp-cgp}
+  \bigl(M+C(t_n)\bigr)\,a_n=F(t_n)-A(t_n)U^q-\bigl(M+C(t_n)\bigr)u_h'(t_n),
+\end{equation}
+a system dominated by the mass matrix~\cite[eq.~(10)]{AJ15}. For dG($k$), $\hat\zeta$ vanishes in all
+Gauss--Radau points, $\hat\zeta'(1)=1$, and $a_n=(U^0-u_h(t_{n-1}^+))/\zeta_n(t_{n-1})$, a scaled jump
+that costs nothing~\cite{AJ15}. In both cases $\Pi u_h$ is of order $k+2$~\cite{MS11}.
+
+Since $\Pi u_h-u_h=a_n\zeta_n(t)$ separates in space and time, the root mean square over the slab of
+the $L^2$ distance between the two solutions is
 \begin{equation}\label{eq:etat}
-  \eta_t=\frac\tau2\,\|a\|_{L^2(\Omega)}\,\mathrm{rms}(\hat z),\qquad
-  a_{\mathrm{cGP}}=M^{-1}\bigl(F(t_n)-AU^q-M u_h'(t_n)\bigr),\qquad
-  a_{\mathrm{dG}}=\frac{U^0-u_h(t_{n-1}^+)}{\frac\tau2\hat z(-1)},
+  r_n=\Bigl(\frac1{\tau}\int_{I_n}\|\Pi u_h-u_h\|_{L^2(\Omega)}^2\dd t\Bigr)^{1/2}
+  =\frac\tau2\,\|a_n\|_{L^2(\Omega)}\,\mathrm{rms}(\hat\zeta),
 \end{equation}
-estimates the root mean square over $I_n$ of $\|u-u_h\|_{L^2}$. A slab is accepted if
-$\eta_t\le\TOLT$; the next step is proposed by the PC11 controller of~\cite{AJ15},
+which we use as the indicator of the time error of $u_h$.\status{proved}
+
+\begin{remark}
+In~\cite{AJ15} the indicator is defined as $r_n=\|u^n_{h,\tau}-\Pi u^n_{h,\tau}\|_{L^2(\Omega)}$. The
+time at which this norm is taken is not stated. At $t_n$ the norm vanishes, since $\hat\zeta(1)=0$
+for both schemes. We therefore use the root mean square \eqref{eq:etat}, which is the quantity that
+the post-processing estimates in $L^2(L^2)$. This difference in the definition is our main
+candidate for the different step counts in \cref{sec:ex1}.\status{plausible}
+\end{remark}
+
+A slab is accepted if $r_n\le\TOLT$. The next step is proposed by the PC11 controller of~\cite{AJ15},
 \begin{equation}\label{eq:pc11}
-  \tau^\ast=\theta\Bigl(\frac{\TOLT\,r_{n-1}}{r_n^2}\Bigr)^{1/(k+1)}\frac{\tau_n^2}{\tau_{n-1}},
-  \qquad \tau_{n+1}=\min\{2\tau_n,\max\{0.1\,\tau_n,\tau^\ast\}\},
+  \tau^\ast_{n+1}=\theta\Bigl(\frac{\TOLT\,r_{n-1}}{r_n^2}\Bigr)^{1/(k+1)}\frac{\tau_n^2}{\tau_{n-1}},
+  \qquad \tau_{n+1}=\min\{s_{\max}\tau_n,\max\{s_{\min}\tau_n,\tau^\ast_{n+1}\}\},
 \end{equation}
-with $r_n=\eta_t$ on $I_n$ and $\theta=0.8$. A rejected slab is repeated with the elementary
-proposal $\theta(\TOLT/r_n)^{1/(k+1)}\tau_n$, as also used while the history is missing.
+with $\theta=0.8$, $s_{\min}=0.1$ and $s_{\max}=2$ as in~\cite{AJ15}. A rejected slab is repeated with
+the elementary proposal $\theta(\TOLT/r_n)^{1/(k+1)}\tau_n$, which is also used while the history is
+missing. The first step is $10^{-8}$ in the reproduction of~\cite{AJ15}.
 
 \subsection{Spatial estimator and marking}
-The residual estimator of John and Novo~\cite{JN13}, robust in the SUPG norm for stationary
-problems, is evaluated at $t_n$ with the discrete time derivative $d=M^{-1}(F-Au_h)$ as the
-time term, as in~\cite{FGJN14}. Cells with $\eta_K>\TOL_1$ are refined, cells with
-$\eta_K<\TOL_2$ coarsened (conforming closure, maximal level 7 unless stated), and the
-solution is transferred to the new mesh. For AFC the same estimator drives the mesh; this is a
-heuristic.\status{plausible}
+We use the residual estimator of John and Novo~\cite{JN13}, which is robust in the SUPG norm for
+stationary problems. It is evaluated at $t_n$ with the discrete time derivative $d=M^{-1}(F-Au_h)$
+as the time term, as in~\cite{FGJN14}. Cells with $\eta_K>\TOL_1$ are refined and cells with
+$\eta_K<\TOL_2$ are coarsened, with a conforming closure and a maximal refinement level of 7 unless
+stated otherwise. For AFC the same estimator drives the mesh. This is a heuristic.\status{plausible}
 
 \subsection{Speed-scaled tolerances}\label{sec:speed}
 For $\eps\to0$, $c=0$ and $\delta_K=\delta_0h_K/|\bb|$, the streamline part of the SUPG norm of a
 fixed error $e$ is
 \[
   \delta_K\|\bb\cdot\nabla e\|_K^2=\delta_0h_K|\bb|\,\|\hat{\bb}\cdot\nabla e\|_K^2,\qquad
-  \hat\bb=\bb/|\bb|,
+  \hat\bb=\bb/|\bb| .
 \]
-so it grows like $|\bb|^{1/2}$, while the semi-discrete problem written in the rotation angle
-$\Theta(t)=\int_0^ts$ does not depend on the speed.\status{proved} Fixed tolerances therefore
-refine the mesh whenever the speed rises. We use
+It therefore grows like $|\bb|^{1/2}$, while the semi-discrete problem written in the rotation angle
+$\Theta(t)=\int_0^ts$ does not depend on the speed.\status{proved} Fixed tolerances thus refine the
+mesh whenever the speed rises. We use
 \begin{equation}\label{eq:speedtol}
   \TOL_{1,2}(t)=\TOL_{1,2}\Bigl(\frac{\max|\bb(t)|}{\max|\bb(t_0)|}\Bigr)^{p},\qquad p=\tfrac12 .
 \end{equation}
 
 \subsection{Start value after a mesh change}\label{sec:ritz}
-The interpolant $u_{\mathrm{tr}}$ of $u_h$ on a new mesh is not a discrete solution there. Its
-discrete time derivative $M^{-1}(F-Au_{\mathrm{tr}})$ contains fast modes that start a transient,
-which the time indicator resolves: the first slab after a change is rejected and the step needs
-about five steps to recover (\cref{sec:hump}). We replace $u_{\mathrm{tr}}$ by the solution $U$ of
+The interpolant $u_{\mathrm{tr}}$ of $u_h$ on a new mesh is not a discrete solution there. Its discrete
+time derivative $M^{-1}(F-Au_{\mathrm{tr}})$ contains fast modes that start a transient, and the time
+indicator resolves this transient. The first slab after a change is rejected, and the step needs about
+five steps to recover (\cref{sec:hump}). We replace $u_{\mathrm{tr}}$ by the solution $U$ of
 \begin{equation}\label{eq:ritz}
   (A+\sigma M)\,U=F-M\,d_{\mathrm{tr}}+\sigma M\,u_{\mathrm{tr}},\qquad
   \sigma=\omega/\tau_{\mathrm{last}},\quad \omega=0.1,
 \end{equation}
 where $d_{\mathrm{tr}}$ is the transferred discrete time derivative. Then
-$M^{-1}(F-AU)=d_{\mathrm{tr}}+\sigma(U-u_{\mathrm{tr}})$: modes with $|\lambda|\tau\gg\omega$
-start with the transferred derivative (no transient), and slow modes and the near-kernel of $A$
-keep $u_{\mathrm{tr}}$.\status{proved from \eqref{eq:ritz}; the cut-off is plausible} Without
-damping ($\omega=0$) the solve is singular in the near-kernel of $A$; on closed streamlines with
-$c=0$ it diverged.\status{checked}
+$M^{-1}(F-AU)=d_{\mathrm{tr}}+\sigma(U-u_{\mathrm{tr}})$. Modes with $|\lambda|\tau\gg\omega$ start
+with the transferred derivative and produce no transient. Slow modes and the near-kernel of $A$ keep
+$u_{\mathrm{tr}}$.\status{proved from \eqref{eq:ritz}, the cut-off is plausible} Without damping
+($\omega=0$) the solve is singular in the near-kernel of $A$. On closed streamlines with $c=0$ it
+diverged.\status{checked}
 
 % ===========================================================================
 \section{Numerical results}\label{sec:numerics}
 
-All computations use ParMooN~\cite{ParMooN} on one core, with $\eps=10^{-20}$. Wall times
+This section validates the adaptive algorithm and compares the two spatial discretizations. All
+computations were performed with ParMooN~\cite{ParMooN} on one core, with $\eps=10^{-20}$. Wall times
 were measured on a shared workstation and are comparable only within a table.
 
 \subsection{Test problems}\label{sec:examples}
 \paragraph{Rotating bodies with variable speed (Example~1 of~\cite{AJ15}).}
-$\Omega=(0,1)^2$, $c=0$, $f=0$, $g=0$,
+Let $\Omega=(0,1)^2$, $c=0$, $f=0$ and $g=0$. The convection field is
 \[
- \bb(\mathbf x,t)=s(t)\,(0.5-y,\;x-0.5),\qquad s(t)=\frac1{1+0.98\sin 4t}\in[0.505,50],
+ \bb(t,\mathbf x)=s(t)\,(0.5-y,\;x-0.5),\qquad s(t)=\frac1{1+0.98\sin 4t}\in[0.505,50],
 \]
-with the slotted cylinder, the cone and the hump of radius $0.15$ as initial data. The exact
-solution is the initial datum rotated by $\Theta(t)=\int_0^ts$, which is known in closed form.
-$T=6.164546203$ gives five revolutions, $\Theta(T)=10\pi+3\cdot10^{-6}$.\status{checked} The
-speed has four maxima, at $t=3\pi/8+m\pi/2$.
+a rotation around $(0.5,0.5)$ whose speed changes by a factor of 100. With
+$r(\mathbf x)=|\mathbf x-\mathbf x_0|/0.15$, the initial condition consists of three bodies. The slotted
+cylinder with $\mathbf x_0=(0.5,0.75)$ equals $1$ for $r\le1$ and ($|x-0.5|\ge0.0225$ or $y\ge0.85$).
+The hump with $\mathbf x_0=(0.25,0.5)$ equals $\frac14(1+\cos(\pi\min\{r,1\}))$. The cone with
+$\mathbf x_0=(0.5,0.25)$ equals $1-r$ for $r\le1$. The initial condition vanishes elsewhere. The exact
+solution is the initial condition rotated by $\Theta(t)=\int_0^ts$, which is known in closed form.
+With $T=6.164546203$ the bodies perform five revolutions, $\Theta(T)=10\pi+3\cdot10^{-6}$.\status{checked}
+The speed has four maxima, at $t=3\pi/8+m\pi/2$.
 
-\paragraph{Hump (layer of fixed width).}
-$\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$, $T=0.5$,
-$u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(\tfrac12+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)$
-with $\mathbf x_0=(\tfrac12,\tfrac12)$, $r_0=0.25$, $d=200$, and $f$ computed from $u$ with
-$\eps=10^{-20}$. The layer width is decoupled from $\eps$; with $d=2\eps^{-1/2}$ the solution
-would be a jump.
+\paragraph{Hump with a layer of fixed width.}
+Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
+$u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(\tfrac12+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)$ with
+$\mathbf x_0=(\tfrac12,\tfrac12)$, $r_0=0.25$ and $d=200$, and $f$ is computed from $u$ with $\eps=10^{-20}$.
+We decouple the width of the layer from $\eps$ on purpose, since $d=2\eps^{-1/2}$ would turn the
+layer into a jump.
 
-\subsection{Reproduction of Example 1 of Ahmed and John}\label{sec:ex1}
-As in~\cite{AJ15}: $Q_2$ on squares, $h=1/64$ (16641 unknowns), $\delta_K=0.25h_K$, fixed mesh,
-PC11, first step $10^{-8}$; SUPG matrices assembled at every time node.
+\subsection{Reproduction of Example~1 of Ahmed and John}\label{sec:ex1}
+We first repeat the setting of~\cite{AJ15}. We use $Q_2$ on squares with $h=1/64$ (16641 degrees of
+freedom including the Dirichlet nodes), SUPG with $\delta_K=0.25h_K$, a fixed mesh, the PC11
+controller and a first step of $10^{-8}$. The SUPG matrices are assembled at every time node.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.78\linewidth]{figures/ex1_time_steps.png}
-  \caption{Example~1 of~\cite{AJ15}: time step over $t$ for the four schemes and three tolerances
-  (dotted: speed $s(t)$, right axis). Compare Fig.~3 of~\cite{AJ15}: the step is smallest at the
-  four maxima of the speed, and higher order takes fewer steps.}
+  \caption{Example~1 of~\cite{AJ15}. Time step over $t$ for the four schemes and three tolerances.
+  The dotted line is the speed $s(t)$ (right axis). Compare Fig.~3 of~\cite{AJ15}.}
   \label{fig:ex1steps}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Example~1 of~\cite{AJ15} with PC11. Steps: this work, in parentheses Table~1
-of~\cite{AJ15}. $L^2$ error and range of $u_h$ at $T$ (exact range $[0,1]$).}
+\caption{Example~1 of~\cite{AJ15} with PC11. Number of steps in this work and, in parentheses,
+in Table~1 of~\cite{AJ15}, rejected steps, $L^2$ error at $T$ and range of $u_h(T)$. The exact range
+is $[0,1]$.}
 \label{tab:ex1}
 \begin{tabular}{llrrrr}
 \toprule
@@ -324,35 +487,41 @@ cGP(3) & $10^{-3}$ & 341 (6616)  & 5 & 0.076 & $-0.160,\ 1.320$\\
 \end{table}
 
 \Cref{fig:ex1steps} and \cref{tab:ex1} show that the qualitative findings of~\cite{AJ15} are
-reproduced: the step follows the speed and is smallest at its maxima, and the higher-order
-schemes take fewer steps.\status{checked} Quantitatively they are not: at the same TOL we need
-5--20 times fewer steps, and our step counts grow from $\TOL=5\cdot10^{-3}$ to $10^{-3}$ like
-$\TOL^{-1/p}$ with $p=1.16,1.66,1.98,2.27$ (dG(1), dG(2), cGP(2), cGP(3); asymptotically
-$p=k+1$), those of Table~1 in~\cite{AJ15} with $p\approx1.0$ for all four schemes.\status{checked}
-The mass part as printed in~\cite{AJ15} and another definition of $h_K$ do not explain the
-difference; the most likely cause is a different, unstated definition of $r_n$ or of the
-tolerance.\status{plausible, open} With the SUPG mass part as printed for $\bb=\bb(t)$, the time
-error stalls at $1.2\cdot10^{-3}$ for $\delta_K=0.25h_K$; with the quadrature form of
-\cref{sec:slab} it converges.\status{checked}
+reproduced. The step follows the speed and is smallest at its four maxima, and the higher the order
+of the scheme, the fewer steps are taken.\status{checked} The range of the solution is also similar.
+For dG(1) and $\TOL=10^{-3}$, \cite{AJ15} reports $u_h(T)\in[-0.107,1.19]$, and we obtain
+$[-0.143,1.208]$. The step counts, however, are not reproduced. At the same TOL we need 5 to 20
+times fewer steps. Moreover, our counts grow from $\TOL=5\cdot10^{-3}$ to $10^{-3}$ like $\TOL^{-1/p}$
+with $p=1.16$, $1.66$, $1.98$ and $2.27$ for dG(1), dG(2), cGP(2) and cGP(3), while the counts of
+Table~1 in~\cite{AJ15} grow with $p\approx1$ for all four schemes.\status{checked} Asymptotically one
+expects $p=k+1$. Neither the mass part as printed in~\cite{AJ15} nor another definition of $h_K$
+explains the difference. The most likely cause is the definition of $r_n$ discussed in
+\cref{sec:time-control}.\status{plausible, open} We also note that \cite{AJ15} reports no rejected
+steps, whereas PC11 rejects a few steps here when the speed starts to rise.
+
+The form of the mass part matters for SUPG. With the matrix taken at the node of the column, as
+printed in~\cite[eq.~(8)]{AJ15}, the time error stalls at $1.2\cdot10^{-3}$ for $\delta_K=0.25h_K$.
+With the quadrature form of \cref{sec:slab} it converges.\status{checked}
 
 \subsection{Effectivity of the time indicator}\label{sec:effectivity}
-The effectivity is $\eta_t$ divided by the root mean square over the slab of the $L^2$ error,
-measured against a cGP(3) reference with 20 substeps from the same $U^0$, with $k+2$ Gauss points
-in time. The slab $(1.16,1.16+\tau]$ lies at the first speed peak (speed $\approx45$).
+We define the effectivity as $r_n$ divided by the root mean square over the slab of the $L^2$ error.
+The error is measured against a cGP(3) reference with 20 substeps from the same $U^0$, with $k+2$
+Gauss points in time. The slab $(1.16,1.16+\tau]$ lies at the first maximum of the speed, where
+$s\approx45$.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.42\linewidth]{figures/effectivity_sweep.png}\hfill
   \includegraphics[width=0.55\linewidth]{figures/effectivity_adaptive.png}
-  \caption{Example~1 of~\cite{AJ15}, $Q_2$, $h=1/64$. Left: error and $\eta_t$ (top) and
-  effectivity (bottom) on one slab at the first speed peak against $\tau$. Right: effectivity
-  in the adaptive dG(1) run with $\TOLT=5\cdot10^{-3}$, checked slabs.}
+  \caption{Example~1 of~\cite{AJ15}, $Q_2$, $h=1/64$. Left, error and $r_n$ (top) and effectivity
+  (bottom) on one slab at the first maximum of the speed against $\tau$. Right, effectivity on the
+  checked slabs of the adaptive dG(1) run with $\TOLT=5\cdot10^{-3}$.}
   \label{fig:eff}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Effectivity $\eta_t/\text{error}$ on one slab at the speed peak.}
+\caption{Effectivity $r_n/\text{error}$ on one slab at the first maximum of the speed.}
 \label{tab:eff}
 \begin{tabular}{lrrrr}
 \toprule
@@ -368,44 +537,45 @@ $1.25\cdot10^{-4}$  & 0.98 & 0.99 & 0.96 & 0.98\\
 \end{tabular}
 \end{table}
 
-All four indicators are asymptotically exact (\cref{tab:eff}, \cref{fig:eff}).\status{checked}
-For large $\tau$ at the peak the post-processed solution is less accurate than $u_h$, and the
-cGP indicators overestimate the error by up to a factor of three (safe, smaller steps than
-needed); dG underestimates by at most $1/0.63$. In the adaptive dG(1) run the effectivity on the
-checked slabs lies in $[0.86,1.00]$, median $0.92$.\status{checked} The orders at
-$\tau=1.25\cdot10^{-4}$ are $k+1$ for the error and $k+2$ for the error of $\Pi u_h$, except dG(1),
-which is still pre-asymptotic.\status{checked}
+All four indicators are asymptotically exact (\cref{tab:eff}, \cref{fig:eff}).\status{checked} For
+large $\tau$ at the maximum of the speed, the post-processed solution is less accurate than $u_h$.
+The cGP indicators then overestimate the error by up to a factor of three, which is safe but gives
+smaller steps than needed. The dG indicators underestimate the error by at most a factor $1/0.63$. In
+the adaptive dG(1) run, the effectivity on the checked slabs lies in $[0.86,1.00]$, with median
+$0.92$.\status{checked} At $\tau=1.25\cdot10^{-4}$ the error converges with order $k+1$ and the error
+of $\Pi u_h$ with order $k+2$. Only dG(1) is still pre-asymptotic.\status{checked}
 
 \begin{remark}[Quadrature in effectivity checks]
 With three Gauss points in time instead of $k+2$, the measured effectivity of cGP(2), cGP(3) and
-dG(2) is biased by the factors $1.195$, $0.713$, $1.309$ as $\tau\to0$, because the square of the
-leading error term is a polynomial of degree $2k+2$ in time.\status{proved, checked}
+dG(2) is biased by the factors $1.195$, $0.713$ and $1.309$ as $\tau\to0$. The reason is that the
+square of the leading error term is a polynomial of degree $2k+2$ in time.\status{proved, checked}
 \end{remark}
 
-For AFC S2-MR on rotating bodies with constant speed ($h=1/64$), the effectivity drops to $0.09$
-at $\tau=2\cdot10^{-3}$: the relaxed bounds depend on the step history, a part of the error that
-$\eta_t$ does not see (error floor $\approx4\cdot10^{-5}$); without relaxation it is
-$0.98$--$1.0$. In adaptive runs at $\TOLT=3\cdot10^{-3}$ the effectivity is $0.87$--$0.92$.\status{checked}
+For AFC S2-MR on rotating bodies with constant speed ($h=1/64$), the effectivity drops to $0.09$ at
+$\tau=2\cdot10^{-3}$. The relaxed bounds depend on the step history, and $r_n$ does not see this part
+of the error, which has a floor of about $4\cdot10^{-5}$. Without relaxation the effectivity is
+$0.98$ to $1.0$. In adaptive runs with $\TOLT=3\cdot10^{-3}$ it is $0.87$ to $0.92$.\status{checked}
 
 \subsection{Time error at the final time}\label{sec:timestudy}
-Variable-speed rotating bodies, $P_1$-SUPG, $h=1/32$, fixed mesh, $T=1.6$ (first speed peak
-included). The reference is cGP(3) with 6400 uniform steps on the same mesh, so the spatial
-error is removed (it differs from 3200 steps by $5\cdot10^{-11}$). Uniform steps $\tau=T/n$,
-$n=25,\dots,1600$; adaptive $\TOLT=10^{-2},\dots,10^{-6}$; no step was rejected.
+We consider the rotating bodies with variable speed, $P_1$-SUPG, $h=1/32$, a fixed mesh and $T=1.6$,
+so that the first maximum of the speed is included. The reference solution is cGP(3) with 6400
+uniform steps on the same mesh, so the spatial error is removed. It differs from the solution with
+3200 steps by $5\cdot10^{-11}$. We compare uniform steps $\tau=T/n$, $n=25,\dots,1600$, with adaptive
+steps for $\TOLT=10^{-2},\dots,10^{-6}$. No step was rejected.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/time_study.png}
-  \caption{Time error at $T=1.6$ (variable-speed rotating bodies, $P_1$-SUPG, $h=1/32$). Left:
-  error against the number of steps, adaptive (solid) and uniform (dotted). Right: error and
+  \caption{Time error at $T=1.6$ for the rotating bodies with variable speed, $P_1$-SUPG, $h=1/32$.
+  Left, error against the number of steps, adaptive (solid) and uniform (dotted). Right, error and
   accumulated indicator $\sum_n r_n$ against $\TOLT$.}
   \label{fig:timestudy}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Time error at $T$. Uniform order at $T$; steps for a time error of $10^{-6}$
-(interpolated); exponent $a$ in error $\sim\TOL^a$; ratio of $\sum r_n$ to the error at
+\caption{Time error at $T$. Order of uniform steps at $T$, steps for a time error of $10^{-6}$
+(interpolated), exponent $a$ in $\text{error}\sim\TOL^a$, and ratio of $\sum_nr_n$ to the error for
 $\TOLT=10^{-6}$.}
 \label{tab:timestudy}
 \begin{tabular}{lcccc}
@@ -420,33 +590,35 @@ cGP(3) & 5.97 & 99 / 604    & 1.40 & $10^{3}$\\
 \end{tabular}
 \end{table}
 
-The uniform orders at $T$ are the nodal superconvergence orders $2k+1$ (dG($k$)) and $2k$
-(cGP($k$)), cf.~\cite{EJT85}.\status{checked} Adaptive steps save a factor 5--6 for the
-higher-order schemes; for dG(1) only 20\,\%, because its error at $T$ is dominated by the slow
-phase, where the uniform step is already about right.\status{checked} The error at $T$ decreases
-faster than $\TOLT$ ($\TOLT^{1.3}$--$\TOLT^{1.6}$): the controller bounds the local error of order
-$k+1$, while the nodal error is of higher order. The accumulated indicator is an upper bound in
-all adaptive runs but overestimates the error at $T$ by $10^{3}$--$6\cdot10^{4}$.\status{checked}
-Sharper estimates of the error at $T$ require duality (DWR~\cite{BBBK}) or global error
-estimation~\cite{LV07}; this is outside the scope of this paper.
+The orders of the uniform runs at $T$ are the nodal superconvergence orders $2k+1$ for dG($k$) and
+$2k$ for cGP($k$), see~\cite{EJT85}.\status{checked} The adaptive steps save a factor of 5 to 6 for the
+higher order schemes. For dG(1) they save only 20\,\%, because its error at $T$ is dominated by the
+slow phase, where the uniform step is already about right.\status{checked} The error at $T$ decreases
+faster than $\TOLT$, namely like $\TOLT^{1.3}$ to $\TOLT^{1.6}$. The controller bounds the local error
+of order $k+1$, while the nodal error is of higher order. Hence the accumulated indicator bounds the
+error at $T$ in all adaptive runs, but it overestimates it by a factor of $10^{3}$ to
+$6\cdot10^{4}$.\status{checked} Sharper estimates of the error at $T$ require duality~\cite{BBBK} or
+global error estimation~\cite{LV07}. This is beyond the scope of this paper.
 
 \subsection{Spatial adaptivity and the remeshing transient}\label{sec:hump}
-Hump example, cGP(2), $\TOLT=10^{-5}$, $T=0.5$, $\TOL_2=\TOL_1/10$. Errors at $T$ in the SUPG norm
+We use the hump example with cGP(2), $\TOLT=10^{-5}$, $T=0.5$ and $\TOL_2=\TOL_1/10$. The errors at
+$T$ are measured in the SUPG norm
 $(\sum_K\delta_K\|\bb\cdot\nabla e\|_K^2+c\|e\|^2+\eps|e|_1^2)^{1/2}$ and in $L^2$.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/space_study.png}
-  \caption{Hump example, cGP(2), $\TOLT=10^{-5}$. SUPG-norm error (left) and $L^2$ error (middle)
-  at $T$ against the number of nodes (labels: time steps), and SUPG error against wall time
-  (right): uniform meshes, adaptive meshes with interpolation after every step or every 20th
-  step, and adaptive meshes with the damped Ritz start value~\eqref{eq:ritz}.}
+  \caption{Hump example, cGP(2), $\TOLT=10^{-5}$. SUPG-norm error (left) and $L^2$ error (middle) at
+  $T$ against the number of nodes, with the number of time steps as labels, and SUPG-norm error
+  against wall time (right). Uniform meshes are compared with adaptive meshes that are changed with
+  interpolation after every step or every 20th step, and with adaptive meshes that use the damped
+  Ritz start value~\eqref{eq:ritz}.}
   \label{fig:spacestudy}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Hump example, selected runs (all tolerances in \cref{fig:spacestudy}).}
+\caption{Hump example, selected runs. All tolerances are shown in \cref{fig:spacestudy}.}
 \label{tab:hump}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}
 \toprule
@@ -462,18 +634,18 @@ adaptive, $\TOL_1=1.25\cdot10^{-3}$, damped Ritz, every step & 14285 & 29 (0) & 
 \end{tabular}}
 \end{table}
 
-On uniform meshes the SUPG error decreases like $h^{1.5}$ and the $L^2$ error like $h^2$
-(rates 1.46, 1.51 and 2.19, 2.35 on the last two refinements).\status{checked} Adaptive meshes
-reach the same SUPG error with 6--8 times fewer nodes. With interpolation after a mesh change,
-however, they need 210--260 time steps instead of 25: every change starts a transient that the
-time indicator resolves.\status{checked} The diagnosis in \cref{tab:diag} excludes coarsening and
-the transfer error as causes; any start value that is not a discrete solution on the new mesh
-triggers it, including the interpolant of the exact solution.\status{checked}
+On uniform meshes the SUPG-norm error decreases like $h^{1.5}$ and the $L^2$ error like $h^2$. The
+rates on the last two refinements are $1.46$ and $1.51$, and $2.19$ and $2.35$.\status{checked}
+Adaptive meshes reach the same SUPG-norm error with 6 to 8 times fewer nodes. With interpolation after
+a mesh change, however, they need 210 to 260 time steps instead of 25. Every change starts a transient
+that the time indicator resolves.\status{checked} The diagnosis in \cref{tab:diag} excludes coarsening
+and the transfer error as causes. Any start value that is not a discrete solution on the new mesh
+triggers the transient, including the interpolant of the exact solution.\status{checked}
 
 \begin{table}[t]
 \centering
-\caption{Diagnosis of the remeshing transient (hump, $\TOL_1=10^{-2}$, mesh changed after every
-step).}
+\caption{Diagnosis of the remeshing transient. Hump example, $\TOL_1=10^{-2}$, mesh changed after
+every step.}
 \label{tab:diag}
 \begin{tabular}{lrrr}
 \toprule
@@ -489,32 +661,32 @@ damped Ritz, $\omega=0.1$ & 31 (1) & 0.0439 & 19--20 s\\
 \end{tabular}
 \end{table}
 
-With the damped Ritz start value the adaptive runs need 29--32 steps, are 9--16 times faster than
-with interpolation at equal error, and 14 times faster than the uniform mesh $h=1/256$ at equal
-SUPG error (32~s against 460~s, with 8 times fewer nodes).\status{checked} On the variable-speed
-rotating bodies there is no transient to remove (the step is set by the speed), and the Ritz
-start value is slightly worse than interpolation ($L^2(T)$ 0.116 against 0.108, $\max u_h$ 1.118
-against 1.046).\status{checked} A plausible reason is that on closed streamlines with $c=0$ most
-modes are slow, so the projection only perturbs them and does not conserve
-mass.\status{plausible} We therefore recommend~\eqref{eq:ritz} for problems with reaction or
-inflow and interpolation for purely rotating flows.
+With the damped Ritz start value the adaptive runs need 29 to 32 steps. They are 9 to 16 times faster
+than with interpolation at equal error, and 14 times faster than the uniform mesh $h=1/256$ at equal
+SUPG-norm error (32~s against 460~s, with 8 times fewer nodes).\status{checked} On the rotating bodies
+with variable speed there is no transient to remove, since the step is set by the speed. There the Ritz
+start value is slightly worse than interpolation, with $L^2(T)$ $0.116$ against $0.108$ and $\max u_h$
+$1.118$ against $1.046$.\status{checked} A plausible reason is that on closed streamlines with $c=0$
+most modes are slow. The projection then only perturbs them and does not conserve
+mass.\status{plausible} We therefore recommend \eqref{eq:ritz} for problems with reaction or inflow,
+and interpolation for purely rotating flows.
 
 \subsection{Speed-scaled tolerances}\label{sec:speedresults}
-Variable-speed rotating bodies, $P_1$-SUPG, dG(1), $\TOLT=10^{-3}$, $\TOL_1=3\cdot10^{-3}$,
-$\TOL_2=3\cdot10^{-4}$, level $\le7$.
+We consider the rotating bodies with variable speed, $P_1$-SUPG, dG(1), $\TOLT=10^{-3}$,
+$\TOL_1=3\cdot10^{-3}$, $\TOL_2=3\cdot10^{-4}$ and level at most 7.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.75\linewidth]{figures/speed_scaled.png}
-  \caption{Variable-speed rotating bodies, $P_1$-SUPG, dG(1). Unknowns (top; dotted: speed) and
-  $L^2$ error (bottom) over $t$ for fixed tolerances, speed-scaled tolerances~\eqref{eq:speedtol}
-  with $p=1/2$ at two tolerances, and the uniform mesh $h=1/128$.}
+  \caption{Rotating bodies with variable speed, $P_1$-SUPG, dG(1). Number of unknowns (top, with the
+  speed dotted) and $L^2$ error (bottom) over $t$ for fixed tolerances, for speed-scaled
+  tolerances~\eqref{eq:speedtol} with $p=1/2$ at two tolerances, and for the uniform mesh $h=1/128$.}
   \label{fig:speed}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Speed-scaled tolerances: $L^2$ error at $T$ and unknowns.}
+\caption{Speed-scaled tolerances. $L^2$ error at $T$ and number of unknowns.}
 \label{tab:speed}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrr}
 \toprule
@@ -531,34 +703,33 @@ bulk marking, $\theta=0.5$, $\theta_c=0.01$ & 0.1075 & 4559 / 5896 & $3.6\cdot10
 \end{tabular}}
 \end{table}
 
-With fixed tolerances the mesh doubles at every maximum of the speed, also with five times
-smaller time steps, so it is not a lag of the mesh. With $p=1/2$ the mesh stays flat over all
-phases (\cref{fig:speed}), and at equal $L^2(T)$ it needs 15\,\% fewer unknowns than fixed
-tolerances.\status{checked} $p=0.34$ is not better (within 1\,\%). Bulk (D\"orfler) marking~\cite{Doe96}
-works but has no mesh-size equilibrium: the number of cells grows by about 10\,\% per
-revolution.\status{checked} The adaptive meshes reach the error of the uniform mesh $h=1/128$ with
-3--4 times fewer summed unknowns; neither drives the error much below $0.105$, the floor of
-$P_1$-SUPG with dG(1) and $\TOLT=10^{-3}$ at level 7. Part of this floor is time error: with dG(2)
-the floor is $0.102$ (\cref{sec:equalcost}).\status{checked}
+With fixed tolerances the mesh doubles at every maximum of the speed. This also happens with five
+times smaller time steps, so it is not a lag of the mesh. With $p=1/2$ the mesh stays flat in all
+phases (\cref{fig:speed}), and at equal $L^2(T)$ it needs 15\,\% fewer unknowns than with fixed
+tolerances.\status{checked} The exponent $p=0.34$ is not better (within 1\,\%). Bulk
+marking~\cite{Doe96} works, but the mesh has no equilibrium size, and the number of cells grows by
+about 10\,\% per revolution.\status{checked} The adaptive meshes reach the error of the uniform mesh
+$h=1/128$ with 3 to 4 times fewer summed unknowns. None of these runs drives the error much below
+$0.105$, which is the floor of $P_1$-SUPG with dG(1) and $\TOLT=10^{-3}$ at level 7. Part of this
+floor is time error. With dG(2) the floor is $0.102$ (\cref{sec:equalcost}).\status{checked}
 
-\subsection{SUPG versus AFC on the variable-speed rotating bodies}\label{sec:afc}
-Same settings as \cref{sec:speedresults}, $p=1/2$, $\TOL_2=\TOL_1/10$; AFC S2-MR with the
-separable-convection treatment of \cref{sec:afc-time}.
+\subsection{SUPG versus AFC on the rotating bodies with variable speed}\label{sec:afc}
+We use the settings of \cref{sec:speedresults} with $p=1/2$ and $\TOL_2=\TOL_1/10$, and AFC S2-MR with
+the treatment of separable convection from \cref{sec:afc-time}.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/supg_afc.png}
-  \caption{Variable-speed rotating bodies, $P_1$, dG(1), $\TOLT=10^{-3}$, $\TOL_1=3\cdot10^{-3}$,
-  $p=1/2$: SUPG against AFC S2-MR. Time step, $L^2$ error, overshoot $\max u_h-1$ and undershoot
-  $\min u_h$, and unknowns over $t$. Vertical lines: speed maxima (speed 50).}
+  \caption{Rotating bodies with variable speed, $P_1$, dG(1), $\TOLT=10^{-3}$, $\TOL_1=3\cdot10^{-3}$,
+  $p=1/2$. SUPG against AFC S2-MR. Time step, $L^2$ error, overshoot $\max u_h-1$ and undershoot
+  $\min u_h$, and number of unknowns over $t$. The vertical lines mark the maxima of the speed.}
   \label{fig:supgafc}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{SUPG and AFC S2-MR on the variable-speed rotating bodies.}
+\caption{SUPG and AFC S2-MR with dG(1) on the rotating bodies with variable speed.}
 \label{tab:supgafc}
-\small
 \resizebox{\linewidth}{!}{\begin{tabular}{llrrrrrr}
 \toprule
 Method & $\TOL_1$ & steps (rej.) & $L^2(T)$ & $\min/\max u_h$ over run & mass at $T$ & unknowns summed & wall\\
@@ -572,33 +743,33 @@ AFC & $3\cdot10^{-3}$ & 1037 (2) & 0.0872 & $-1.5\cdot10^{-8}/1.0000$ & $-0.15\,
 \end{tabular}}
 \end{table}
 
-AFC keeps $u_h$ in $[0,1]$ up to $2\cdot10^{-8}$ at every time node through all speed peaks; SUPG
-overshoots by up to 24\,\% and gains 1.6\,\% mass.\status{checked} Among the dG(1) runs, AFC
-is 5\,\% more accurate in $L^2(T)$ at equal summed unknowns ($3.0\cdot10^6$: 0.103 against
-0.108) at 1.35 times the wall time; \cref{sec:equalcost} shows that this advantage does not
-survive the comparison with SUPG and dG(2). AFC takes 23--32\,\% more time steps: its step is
-about 30\,\% smaller at all speeds, with the minima at the same places (\cref{fig:supgafc}). The
-cause, the size of the indicator for the nonlinear scheme or the nonlinearity of the limiter
-itself, is not known.\status{open} With constant speed, the corresponding runs
-give $L^2(T)$ 0.0887 (SUPG) and 0.0808 (AFC), 113 and 129 steps, 13~s and 79~s.\status{checked}
+AFC keeps $u_h$ in $[0,1]$ up to $2\cdot10^{-8}$ at every time node through all maxima of the speed.
+SUPG overshoots by up to 24\,\% and gains 1.6\,\% mass.\status{checked} Among the dG(1) runs, AFC is
+5\,\% more accurate in $L^2(T)$ at equal summed unknowns ($3.0\cdot10^6$, with $0.103$ against
+$0.108$) at 1.35 times the wall time. \Cref{sec:equalcost} shows that this advantage does not survive
+the comparison with SUPG and dG(2). AFC takes 23 to 32\,\% more time steps. Its step is about
+30\,\% smaller at all speeds, with the minima at the same places (\cref{fig:supgafc}). We do not know
+whether the size of the indicator for the nonlinear scheme or the nonlinearity of the limiter itself
+causes this.\status{open} With constant speed, the corresponding runs give $L^2(T)=0.0887$ for SUPG
+and $0.0808$ for AFC, with 113 and 129 steps and 13~s and 79~s.\status{checked}
 
 \subsection{Equal cost with dG(1) and dG(2)}\label{sec:equalcost}
-The same settings ($\TOLT=10^{-3}$, $p=1/2$, $\TOL_2=\TOL_1/10$, level $\le7$), with $\TOL_1$
-varied for both stabilizations and both time schemes, one run per point.
+We keep the settings ($\TOLT=10^{-3}$, $p=1/2$, $\TOL_2=\TOL_1/10$, level at most 7) and vary $\TOL_1$
+for both stabilizations and both time schemes, with one run per point.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/equal_cost.png}
-  \caption{Variable-speed rotating bodies, $P_1$, $\TOLT=10^{-3}$, level $\le7$: $L^2$ error at $T$
-  against the unknowns summed over the time steps (left) and against the wall time (right) for
-  SUPG and AFC S2-MR with dG(1) (solid) and dG(2) (dashed); $\TOL_1$ is varied along each curve.}
+  \caption{Rotating bodies with variable speed, $P_1$, $\TOLT=10^{-3}$, level at most 7. $L^2$ error
+  at $T$ against the unknowns summed over the time steps (left) and against the wall time (right) for
+  SUPG and AFC S2-MR with dG(1) (solid) and dG(2) (dashed). $\TOL_1$ varies along each curve.}
   \label{fig:equalcost}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Equal-cost comparison; selected points of \cref{fig:equalcost}. $\min u_h$ is the
-minimum over all time nodes.}
+\caption{Equal-cost comparison, selected points of \cref{fig:equalcost}. The minimum of $u_h$ is
+taken over all time nodes.}
 \label{tab:equalcost}
 \resizebox{\linewidth}{!}{\begin{tabular}{llrrrrr}
 \toprule
@@ -618,62 +789,66 @@ AFC dG(2) & $3\cdot10^{-3}$ & 454 (0) & 0.0933 & $-7.4\cdot10^{-7}$ / $1.0000$ &
 \end{tabular}}
 \end{table}
 
-\Cref{fig:equalcost} and \cref{tab:equalcost} give four findings, all from one run per
-point.\status{checked}
-\begin{enumerate}
-\item \emph{dG(2) pays off for SUPG.} It takes 296 steps instead of about 785 and reaches the same
-  error (0.1056 against 0.1055) with 3.7 times fewer summed unknowns, in 113~s instead of
-  302~s.
-\item \emph{SUPG has an accuracy floor on level 7.} With dG(2) the error stalls at 0.102 below
-  $\TOL_1=1.5\cdot10^{-3}$; with dG(1) it stalls at 0.105. The difference is the dG(1) time error
-  at $\TOLT=10^{-3}$, so the floor of 0.102 is spatial.
-\item \emph{Above that floor SUPG with dG(2) is the cheapest method,} per summed unknown and per wall time: at
-  $L^2(T)=0.1026$ it needs 176~s, AFC with dG(1) 263~s, and AFC with dG(2) about 1150~s
-  (interpolated). The 5\,\% advantage of AFC in \cref{sec:afc} holds only
-  against SUPG with dG(1).
-\item \emph{Below the floor only AFC works.} AFC with dG(1) reaches 0.091 and 0.087 at
-  383~s and 483~s, 11--15\,\% below the SUPG floor, at 2--2.7 times the wall time of the best
-  SUPG run. Under a fixed maximal level the lower spatial error of AFC, not its cost, decides.
-\end{enumerate}
+\Cref{fig:equalcost} and \cref{tab:equalcost} lead to four observations, each based on one run per
+point.\status{checked} First, dG(2) pays off for SUPG. It takes 296 steps instead of about 785 and
+reaches the same error ($0.1056$ against $0.1055$) with 3.7 times fewer summed unknowns, in 113~s
+instead of 302~s. Second, SUPG has an accuracy floor on level 7. With dG(2) the error stalls at
+$0.102$ below $\TOL_1=1.5\cdot10^{-3}$, and with dG(1) at $0.105$. The difference is the time error of
+dG(1) for $\TOLT=10^{-3}$, so the floor of $0.102$ is spatial. Third, above this floor SUPG with dG(2)
+is the cheapest method, both per summed unknown and per wall time. To reach $L^2(T)=0.1026$ it needs
+176~s, AFC with dG(1) needs 263~s, and AFC with dG(2) about 1150~s (interpolated). The advantage of AFC
+in \cref{sec:afc} thus holds only against SUPG with dG(1). Fourth, below the floor only AFC works. AFC
+with dG(1) reaches $0.091$ and $0.087$ in 383~s and 483~s, that is, 11 to 15\,\% below the floor of
+SUPG, at 2 to 2.7 times the wall time of the best SUPG run. Under a fixed maximal level, the lower
+spatial error of AFC decides, not its cost.
 
-AFC with dG(2) halves the steps and the summed unknowns of AFC with dG(1), but it is 3.4--4.3
-times slower: each slab needs about 480 linear solves against about 85 for dG(1), and Newton
-steps with the exact Jacobian are triggered (950--2000 Jacobians per run against none).\status{checked}
-At the same $\TOL_1$ its $L^2(T)$ is also larger (0.093 against 0.087 at $3\cdot10^{-3}$), and its
-undershoot of up to $1.1\cdot10^{-5}$ is larger than the $2\cdot10^{-8}$ of dG(1).\status{checked}
-Plausible causes are the stopping tolerance of the nonlinear solver relative to the larger slab
-system, and stronger limiting of the three-stage time coupling; neither has been
-tested.\status{plausible, open} For AFC, dG(1) is the method of choice in this
-configuration.
+AFC with dG(2) halves the steps and the summed unknowns of AFC with dG(1), but it is 3.4 to 4.3 times
+slower. Each slab needs about 480 linear solves, against about 85 for dG(1), and 950 to 2000 Newton
+Jacobians are computed per run, against none for dG(1).\status{checked} Since the Anderson iteration
+is capped at 500 iterations, these numbers indicate that it rarely converges for dG(2) and that Newton's
+method finishes most slabs.\status{plausible} At the same $\TOL_1$ the error is also larger ($0.093$
+against $0.087$ for $3\cdot10^{-3}$), and the undershoot of up to $1.1\cdot10^{-5}$ exceeds the
+$2\cdot10^{-8}$ of dG(1).\status{checked} Plausible causes are the stopping tolerance of the nonlinear
+solver for the larger slab system and a stronger limiting of the three-level time coupling. We have
+tested neither.\status{plausible, open} For AFC, dG(1) is the method of choice in this configuration.
 
 \begin{remark}
-The floor is a consequence of the fixed maximal level 7. With level 8 the SUPG floor is lower and
-the comparison below 0.102 may change; this has not been run.\status{open}
+The floor of SUPG is a consequence of the maximal level 7. With level 8 it is lower, and the
+comparison below $0.102$ may change.\status{open, runs in progress}
 \end{remark}
 
 % ===========================================================================
-\section{Conclusions and outlook}\label{sec:conclusions}
+\section{Summary and outlook}\label{sec:conclusions}
 
-Higher-order variational time discretizations combine well with space-time adaptivity for transport
-dominated by convection, provided four points are handled: consistent slab equations,
-spatial tolerances scaled with the speed, a start value after a mesh change that is a discrete
-solution on the new mesh, and, for AFC with time-dependent convection, an operator that is
-consistent at the time nodes. The time indicators are asymptotically exact; the step follows
-the speed as in~\cite{AJ15}. At equal cost, SUPG with dG(2) is the cheapest method down to the
-spatial floor of the finest admissible level, and AFC with dG(1) is the only method that goes
-below it, while keeping the solution in the physical range; AFC with dG(2) is not competitive
-with the present nonlinear solver.
+We presented a space-time adaptive algorithm for cGP($k$) and dG($k$) time discretizations with SUPG
+and with algebraic flux correction, applied to convection-dominated transport. The time step is
+controlled by the post-processed solution of Matthies and Schieweck and the PC11 controller, and the
+mesh by the estimator of John and Novo. The space-time limiter gives a maximum principle at the time
+nodes, which answers the question raised in~\cite{AJ15} for stabilizations that act on matrices. The
+main findings from the numerical studies are the following.
+\begin{itemize}
+\item The slab equations need the start-value term $-\frac\tau2\beta_iAU^0$, and for SUPG with
+  time-dependent convection the mass part must follow the quadrature.
+\item The time indicators of all four schemes are asymptotically exact, and the time step follows the
+  speed of the rotation as in~\cite{AJ15}.
+\item Spatial tolerances scaled with $|\bb|^{1/2}$ keep the mesh flat and save 15\,\% of the unknowns.
+\item The damped Ritz start value removes the remeshing transient and makes adaptive runs 9 to 16
+  times faster on the hump.
+\item At equal cost, SUPG with dG(2) is the cheapest method down to the spatial floor of the finest
+  admissible level. AFC with dG(1) is the only method that goes below it, and it keeps the solution
+  in the physical range. AFC with dG(2) is not competitive with the present nonlinear solver.
+\end{itemize}
 
-Open points: the comparison at level 8 and with repeated runs; the slow nonlinear convergence of
-AFC with dG(2); the reason for
-the smaller AFC steps; a refinement indicator designed for AFC; the error at the final time,
-where the accumulated indicator is far from sharp and a dual-weighted or global error estimate
-is the natural next step~\cite{BBBK,LV07,AMN11}; a non-separable or reactive time-dependent
-example; and three space dimensions.
+In future work, we plan to repeat the equal-cost comparison with a finer maximal level and with
+several runs per point, and to improve the nonlinear solver for AFC with dG(2). We also plan to design
+a refinement indicator for AFC, to estimate the error at the final time by
+duality~\cite{BBBK,LV07,AMN11}, and to treat non-separable and reactive time-dependent problems and
+three space dimensions.
 
-\draftnote{Missing before submission: (1) literature check of C2--C4; (2) the equal-cost comparison
-at level 8, with cGP(2), and with repeated runs and different $\TOLT$; (3) AFC in the time and space studies and AFC with the Ritz start value; (4) written
-proofs of \cref{prop:homog} for each limiter; (5) exact marking rule written out.}
+\draftnote{Missing before submission. (1) Literature check of the contributions. (2) The equal-cost
+comparison at level 8 (running), with cGP(2), and with repeated runs and different $\TOLT$. (3) AFC in
+the time and space studies, and AFC with the Ritz start value. (4) Written proofs of \cref{prop:dmp}
+and of \cref{prop:homog} for each limiter. (5) The exact marking rule.}
 
 % ===========================================================================
 \begin{thebibliography}{99}
@@ -683,28 +858,82 @@ N.~Ahmed, V.~John,
 Adaptive time step control for higher order variational time discretizations applied to
 convection--diffusion--reaction equations,
 Comput. Methods Appl. Mech. Engrg. 285 (2015) 83--101.
-\ifdraft\textsf{[pages to verify]}\fi
+\ifdraft\textsf{[checked]}\fi
 
-\bibitem{AM15}
-N.~Ahmed, G.~Matthies,
-Higher order continuous Galerkin--Petrov time stepping schemes for transient
-convection--diffusion--reaction equations,
-ESAIM Math. Model. Numer. Anal. 49 (2015) 1429--1450.
-\ifdraft\textsf{[to verify]}\fi
+\bibitem{MS11}
+G.~Matthies, F.~Schieweck,
+Higher order variational time discretizations for nonlinear systems of ordinary differential
+equations, Preprint 23/2011, Fakult\"at f\"ur Mathematik, Otto-von-Guericke-Universit\"at Magdeburg,
+2011.
+\ifdraft\textsf{[checked]}\fi
 
-\bibitem{AM16}
-N.~Ahmed, G.~Matthies,
-Numerical study of SUPG and LPS methods combined with higher order variational time
-discretization schemes applied to time-dependent linear convection--diffusion--reaction
-equations,
-J. Sci. Comput. 67 (2016) 988--1018.
-\ifdraft\textsf{[to verify; cited for the post-processing]}\fi
+\bibitem{Sch10}
+F.~Schieweck,
+A-stable discontinuous Galerkin--Petrov time discretization of higher order,
+J. Numer. Math. 18 (2010) 25--57.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{EJT85}
+K.~Eriksson, C.~Johnson, V.~Thom\'ee,
+Time discretization of parabolic problems by the discontinuous Galerkin method,
+RAIRO Mod\'el. Math. Anal. Num\'er. 19 (1985) 611--643.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{HW10}
+E.~Hairer, G.~Wanner,
+Solving Ordinary Differential Equations II. Stiff and Differential-Algebraic Problems,
+2nd revised ed., Springer, Berlin, 2010.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{Soe02}
+G.~S\"oderlind,
+Automatic control and adaptive time-stepping,
+Numer. Algorithms 31 (2002) 281--310.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{GGS08}
+P.M.~Gresho, D.F.~Griffiths, D.J.~Silvester,
+Adaptive time-stepping for incompressible flow. I. Scalar advection-diffusion,
+SIAM J. Sci. Comput. 30 (2008) 2018--2054.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{Tur99}
+S.~Turek,
+Efficient Solvers for Incompressible Flow Problems,
+Lect. Notes Comput. Sci. Eng. 6, Springer, Berlin, 1999.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{JR10}
+V.~John, J.~Rang,
+Adaptive time step control for the incompressible Navier--Stokes equations,
+Comput. Methods Appl. Mech. Engrg. 199 (2010) 514--524.
+\ifdraft\textsf{[checked]}\fi
 
 \bibitem{BH82}
 A.N.~Brooks, T.J.R.~Hughes,
 Streamline upwind/Petrov--Galerkin formulations for convection dominated flows with
 particular emphasis on the incompressible Navier--Stokes equations,
 Comput. Methods Appl. Mech. Engrg. 32 (1982) 199--259.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{JS08}
+V.~John, E.~Schmeyer,
+Finite element methods for time-dependent convection--diffusion--reaction equations with small
+diffusion,
+Comput. Methods Appl. Mech. Engrg. 198 (2008) 475--494.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{Kuz09}
+D.~Kuzmin,
+Explicit and implicit FEM-FCT algorithms with flux linearization,
+J. Comput. Phys. 228 (2009) 2517--2534.
+\ifdraft\textsf{[checked]}\fi
+
+\bibitem{Zal79}
+S.T.~Zalesak,
+Fully multidimensional flux-corrected transport algorithms for fluids,
+J. Comput. Phys. 31 (1979) 335--362.
+\ifdraft\textsf{[to verify]}\fi
 
 \bibitem{BJK17}
 G.R.~Barrenechea, V.~John, P.~Knobloch,
@@ -713,14 +942,49 @@ preservation on general meshes,
 Math. Models Methods Appl. Sci. 27 (2017) 525--548.
 \ifdraft\textsf{[to verify]}\fi
 
-\bibitem{Zal79}
-S.T.~Zalesak,
-Fully multidimensional flux-corrected transport algorithms for fluids,
-J. Comput. Phys. 31 (1979) 335--362.
+\bibitem{Kuz07}
+D.~Kuzmin,
+Algebraic flux correction for finite element discretizations of coupled systems,
+in: Computational Methods for Coupled Problems in Science and Engineering II, CIMNE, Barcelona, 2007.
+\ifdraft\textsf{[to verify; the limiter is cited as ``Kuzmin 2007'' in the implementation notes]}\fi
 
-\bibitem{Kuz12}
-D.~Kuzmin, M.~M\"oller, Algebraic flux correction I. Scalar conservation laws, in:
-D.~Kuzmin, R.~L\"ohner, S.~Turek (Eds.), Flux-Corrected Transport, 2nd ed., Springer, 2012.
+\bibitem{Kuz20}
+D.~Kuzmin,
+Monolithic convex limiting for continuous finite element discretizations of hyperbolic
+conservation laws,
+Comput. Methods Appl. Mech. Engrg. 361 (2020) 112804.
+\ifdraft\textsf{[to verify]}\fi
+
+\bibitem{JK22}
+V.~John, P.~Knobloch,
+On algebraically stabilized schemes for convection--diffusion--reaction problems,
+Numer. Math. 152 (2022) 553--585.
+\ifdraft\textsf{[to verify; MUAS limiter]}\fi
+
+\bibitem{Kno23}
+P.~Knobloch,
+A new algebraically stabilized method for convection--diffusion--reaction equations,
+2023.
+\ifdraft\textsf{[to verify; SMUAS limiter, journal unknown]}\fi
+
+\bibitem{BBK17}
+G.R.~Barrenechea, E.~Burman, F.~Karakatsani,
+Edge-based nonlinear diffusion for finite element approximations of convection--diffusion
+equations and its relation to algebraic flux-correction schemes,
+Numer. Math. 135 (2017) 521--545.
+\ifdraft\textsf{[to verify]}\fi
+
+\bibitem{BC78}
+C.~Bolley, M.~Crouzeix,
+Conservation de la positivit\'e lors de la discr\'etisation des probl\`emes d'\'evolution
+paraboliques,
+RAIRO Anal. Num\'er. 12 (1978) 237--245.
+\ifdraft\textsf{[to verify]}\fi
+
+\bibitem{WN11}
+H.F.~Walker, P.~Ni,
+Anderson acceleration for fixed-point iterations,
+SIAM J. Numer. Anal. 49 (2011) 1715--1735.
 \ifdraft\textsf{[to verify]}\fi
 
 \bibitem{JN13}
@@ -734,22 +998,13 @@ Comput. Methods Appl. Mech. Engrg. 255 (2013) 289--305.
 J.~de~Frutos, B.~Garc\'ia-Archilla, V.~John, J.~Novo,
 An adaptive SUPG method for evolutionary convection--diffusion equations,
 Comput. Methods Appl. Mech. Engrg. 273 (2014) 219--237.
-\ifdraft\textsf{[to verify]}\fi
-
-\bibitem{WN11}
-H.F.~Walker, P.~Ni,
-Anderson acceleration for fixed-point iterations,
-SIAM J. Numer. Anal. 49 (2011) 1715--1735.
+\ifdraft\textsf{[checked]}\fi
 
 \bibitem{Doe96}
 W.~D\"orfler,
 A convergent adaptive algorithm for Poisson's equation,
 SIAM J. Numer. Anal. 33 (1996) 1106--1124.
-
-\bibitem{EJT85}
-K.~Eriksson, C.~Johnson, V.~Thom\'ee,
-Time discretization of parabolic problems by the discontinuous Galerkin method,
-RAIRO Mod\'el. Math. Anal. Num\'er. 19 (1985) 611--643.
+\ifdraft\textsf{[to verify]}\fi
 
 \bibitem{AMN11}
 G.~Akrivis, C.~Makridakis, R.H.~Nochetto,
@@ -768,7 +1023,7 @@ SIAM J. Sci. Comput. 29 (2007) 1460--1475.
 M.P.~Bruchh\"auser, M.~Bause, et al.,
 dual weighted residual space-time adaptivity for convection-dominated transport with SUPG,
 arXiv:1812.06810, arXiv:2002.06855, arXiv:2407.13418.
-\ifdraft\textsf{[only abstracts seen; authors and titles to verify]}\fi
+\ifdraft\textsf{[only abstracts seen, authors and titles to verify]}\fi
 
 \bibitem{ParMooN}
 U.~Wilbrandt, C.~Bartsch, N.~Ahmed, N.~Alia, F.~Anker, L.~Blank, A.~Caiazzo, S.~Ganesan,
