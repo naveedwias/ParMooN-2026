@@ -603,9 +603,19 @@ void TimeConvectionDiffusion_VariationalSUPG::compute_time_derivative()
 void TimeConvectionDiffusion_VariationalSUPG::estimate(ErrorEstimator<VT_DIM>& estimator)
 {
 #ifdef __3D__
-  (void)estimator;
-  ErrThrow("TimeConvectionDiffusion_VariationalSUPG::estimate: no SUPG estimator in 3D "
-           "(adaptive_mesh must be false)");
+  auto* te = dynamic_cast<TetSUPGEstimator*>(&estimator);
+  if(te == nullptr)
+    ErrThrow("TimeConvectionDiffusion_VariationalSUPG::estimate (3D) needs a TetSUPGEstimator");
+  compute_time_derivative();
+  TDatabase::TimeDB->CURRENTTIME = t;
+  BoundCondFunct3D* bc = example.get_bc(0);
+  te->estimate(tet_mesh(), u, d, example.get_coeffs(),
+               [bc](const double* x)
+               {
+                 BoundCond cond;
+                 bc(0, x[0], x[1], x[2], cond);
+                 return cond == NEUMANN;
+               });
 #else
   auto* cd = dynamic_cast<CDErrorEstimator<2>*>(&estimator);
   if(cd == nullptr)
@@ -863,3 +873,78 @@ double TimeConvectionDiffusion_VariationalSUPG::point_value(const std::array<dou
 }
 
 
+
+#ifdef __3D__
+const TetP2::Mesh& TimeConvectionDiffusion_VariationalSUPG::tet_mesh() const
+{
+  if(!tmesh)
+  {
+    tmesh.reset(new TetP2::Mesh());
+    tmesh->build(*space);
+  }
+  return *tmesh;
+}
+
+const TetP2::Locator& TimeConvectionDiffusion_VariationalSUPG::tet_locator() const
+{
+  if(!tlocator)
+    tlocator.reset(new TetP2::Locator(tet_mesh()));
+  return *tlocator;
+}
+#endif
+
+void TimeConvectionDiffusion_VariationalSUPG::transfer_from(const AdaptiveVariationalSystem& o,
+                                                            double time)
+{
+#ifdef __3D__
+  auto* old = dynamic_cast<const TimeConvectionDiffusion_VariationalSUPG*>(&o);
+  if(old == nullptr)
+    ErrThrow("transfer_from: the old system is not a TimeConvectionDiffusion_VariationalSUPG");
+  t = time;
+  const TetP2::Mesh& om = old->tet_mesh();
+  const TetP2::Locator& loc = old->tet_locator();
+  int lost = 0;
+  for(int i = 0; i < N; ++i)
+  {
+    double x[3], l[4];
+    space->GetDOFPosition(i, x[0], x[1], x[2]);
+    int c = loc.find(x, l);
+    if(c < 0)
+    {
+      lost++;
+      u[i] = 0.0;
+      continue;
+    }
+    u[i] = om.eval(c, l, old->u.data());
+  }
+  if(lost > 0)
+    Output::warn("transfer_from", lost, " dofs not found in the old mesh (set to 0)");
+  dirichlet_values(t, u);
+#else
+  (void)o;
+  (void)time;
+  ErrThrow("transfer_from: 3D only (2D uses record_state / apply_state)");
+#endif
+}
+
+void TimeConvectionDiffusion_VariationalSUPG::write_samples(const std::string& file, int n) const
+{
+#ifdef __3D__
+  const TetP2::Mesh& m = tet_mesh();
+  const TetP2::Locator& loc = tet_locator();
+  std::ofstream os(file);
+  os << std::setprecision(8);
+  for(int i = 0; i < n; ++i)
+    for(int j = 0; j < n; ++j)
+      for(int k = 0; k < n; ++k)
+      {
+        double x[3] = {(double)i / (n - 1), (double)j / (n - 1), (double)k / (n - 1)}, l[4];
+        int c = loc.find(x, l);
+        double v = c < 0 ? 0.0 : m.eval(c, l, u.data());
+        os << x[0] << " " << x[1] << " " << x[2] << " " << v << " 0\n";
+      }
+#else
+  (void)file;
+  (void)n;
+#endif
+}

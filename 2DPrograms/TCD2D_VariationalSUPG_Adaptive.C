@@ -68,13 +68,13 @@ int main(int argc, char* argv[])
   auto t0 = std::chrono::steady_clock::now();
   VariationalAdaptiveTimeLoop loop(
     domain, parmoon_db, estimator,
-    [&]() -> std::unique_ptr<AdaptiveVariationalSystem>
+    [&](TDomain& dom) -> std::unique_ptr<AdaptiveVariationalSystem>
     {
       if(use_afc)
         return std::unique_ptr<AdaptiveVariationalSystem>(
-          new TimeConvectionDiffusion_AdaptiveAFC(domain, parmoon_db, example));
+          new TimeConvectionDiffusion_AdaptiveAFC(dom, parmoon_db, example));
       return std::unique_ptr<AdaptiveVariationalSystem>(
-        new TimeConvectionDiffusion_VariationalSUPG(domain, parmoon_db, example, scheme));
+        new TimeConvectionDiffusion_VariationalSUPG(dom, parmoon_db, example, scheme));
     },
     scheme);
   loop.run();

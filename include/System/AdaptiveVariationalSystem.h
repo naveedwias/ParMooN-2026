@@ -15,6 +15,7 @@
 
 #include <array>
 #include <limits>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -65,6 +66,13 @@ class AdaptiveVariationalSystem
     /// get_collection() (n_local of them; P1: local dof k is vertex k), for the VTK output
     virtual const std::vector<double>& solution() const = 0;
     virtual const int* cell_dofs(int c, int& n_local) const = 0;
+    /// 3D adaptivity: u_h from a system on another (unrelated) mesh, by point location,
+    /// Dirichlet values at time t re-imposed
+    virtual void transfer_from(const AdaptiveVariationalSystem&, double)
+    { throw std::runtime_error("transfer_from: not implemented for this system"); }
+    /// 3D: u_h on the regular grid of n^3 points of the unit cube, lines x y z u 0 (the format
+    /// of write_nodal, read by scripts/vtafc/ex3d_slices.py)
+    virtual void write_samples(const std::string&, int) const {}
     /// value of u_h at a point of the domain (NaN if not available or outside)
     virtual double point_value(const std::array<double, 3>&) const
     { return std::numeric_limits<double>::quiet_NaN(); }

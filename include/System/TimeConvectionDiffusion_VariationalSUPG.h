@@ -50,6 +50,7 @@
 #include "Domain.h"
 #include "ErrorEstimator.h"
 #ifdef __3D__
+#include "TetP2Tools.h"
 #include "Example_TimeCD3D.h"
 #include "FEFunction3D.h"
 #include "FESpace3D.h"
@@ -101,6 +102,8 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     void estimate(ErrorEstimator<VT_DIM>& estimator) override;
     /// u_h at the point x (FindGradient; NaN outside the domain)
     double point_value(const std::array<double, 3>& x) const override;
+    void transfer_from(const AdaptiveVariationalSystem& old, double time) override;
+    void write_samples(const std::string& file, int n) const override;
     /// number of slab solves / GMRES iterations of the iterative solver (vtsupg_solver gmres)
     long gmres_iterations() const { return n_gmres; }
 
@@ -123,6 +126,7 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
       if(auto* o = dynamic_cast<const TimeConvectionDiffusion_VariationalSUPG*>(&old))
       {
         n_solves = o->n_solves;
+        n_gmres = o->n_gmres;
         tau_last = o->tau_last;   // damping of vtsupg_transfer ritz
       }
     }
@@ -159,6 +163,13 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::map<long long, std::shared_ptr<VariationalSlab::Solver>> slab_lu;
     std::shared_ptr<VariationalSlab::Solver> mass_lu;
     bool iterative = false;   ///< vtsupg_solver gmres
+#ifdef __3D__
+    /// 3D adaptivity (P1 / P2 on tetrahedra): geometry, dofs and a point locator, built lazily
+    mutable std::unique_ptr<TetP2::Mesh> tmesh;
+    mutable std::unique_ptr<TetP2::Locator> tlocator;
+    const TetP2::Mesh& tet_mesh() const;
+    const TetP2::Locator& tet_locator() const;
+#endif
     long n_gmres = 0;         ///< GMRES iterations of all solves
     /// M, A restricted to the free dofs (vtsupg_solver gmres, constant coefficients)
     std::shared_ptr<SpaceTimeAFC::Csr> Mf_shared, Af_shared;

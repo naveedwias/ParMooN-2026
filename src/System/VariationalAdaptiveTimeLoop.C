@@ -9,6 +9,12 @@
 #include <iomanip>
 #include <chrono>
 #include <sys/stat.h>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#ifdef __3D__
+#include "Domain.h"
+#endif
 
 
 ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
@@ -62,6 +68,16 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
   db.add("vtsupg_theta", 0.8, "safety factor theta of the time step controller", 0., 1.);
   db.add("vtsupg_smin", 0.1, "smallest ratio of two successive time steps", 0., 1.);
   db.add("vtsupg_smax", 2.0, "largest ratio of two successive time steps", 1., 1e10);
+  db.add("adaptive3d_hmin", 1.0 / 64,
+         "3D adaptivity: smallest target edge length of the regenerated mesh", 0., 1e10);
+  db.add("adaptive3d_hmax", 1.0 / 8,
+         "3D adaptivity: largest target edge length of the regenerated mesh", 0., 1e10);
+  db.add("adaptive3d_remesh_command", "python3 gmsh_remesh.py",
+         "3D adaptivity: command that writes a mesh; called with <out.mesh> <hmax> <size file>");
+  db.add("adaptive3d_mesh_dir", "meshes", "3D adaptivity: directory of the generated meshes");
+  db.add("vtadapt_sample_n", 0u,
+         "3D: with the snapshots, u_h on a regular grid of n^3 points (<name>_NNNN.samples; 0: none)",
+         0u, 10000u);
   db.add("vtadapt_vtk", false, "write VTK files (mesh, u_h, eta_K, level) and a .pvd collection");
   db.add("vtadapt_vtk_dir", "vtk", "directory of the VTK files (created if missing)");
   db.add("vtadapt_vtk_name", "tcd2d_vtsupg", "base name of the VTK files");
@@ -105,17 +121,16 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   max_level = (size_t)db["adaptive_max_cell_level"];
   initial_level = db.contains("refinement_n_initial_steps")
                   ? (int)(size_t)db["refinement_n_initial_steps"] : 0;
-#ifdef __3D__
-  if(adaptive_mesh)
-    ErrThrow("VariationalAdaptiveTimeLoop: no mesh adaptivity in 3D (set adaptive_mesh: false)");
-#endif
+  hmin3d = db["adaptive3d_hmin"];
+  hmax3d = db["adaptive3d_hmax"];
+  sample_n = (size_t)db["vtadapt_sample_n"];
   if(db.contains("vtsupg_probe") && (bool)db["vtsupg_probe"])
   {
     probe = true;
     probe_x = {db["vtsupg_probe_x"], db["vtsupg_probe_y"], db["vtsupg_probe_z"]};
   }
   double t0 = db["time_start"];
-  system = factory();
+  system = factory(current_domain());
   system->initialize(t0);
   if(adaptive_mesh && (bool)db["adaptive_initial_mesh"])
     adapt_initial_mesh(t0);
@@ -156,10 +171,16 @@ void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
   fn << vtk_name << "_" << std::setw(4) << std::setfill('0') << vtk_count << ".nodal";
   std::string path = vtk_dir.empty() ? fn.str() : vtk_dir + "/" + fn.str();
   system->write_nodal(path);
+  if(sample_n > 1)
+  {
+    std::string sp = path.substr(0, path.size() - 6) + ".samples";
+    system->write_samples(sp, sample_n);
+  }
   std::string tpath = (vtk_dir.empty() ? "" : vtk_dir + "/") + vtk_name + ".times";
   std::ofstream ts(tpath, vtk_count == 0 ? std::ios::trunc : std::ios::app);
   ts << vtk_count << " " << std::setprecision(17) << system->get_time() << " " << fn.str()
-     << "\n";
+     << " " << mesh_name()
+     << " " << system->get_collection()->GetN_Cells() << " " << system->get_n_dofs() << "\n";
   vtk_count++;
 #else
   const TCollection* coll = system->get_collection();
@@ -265,9 +286,7 @@ void VariationalAdaptiveTimeLoop::finish_pvd()
 bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n_coarsen)
 {
 #ifdef __3D__
-  (void)initial;
-  n_marked = n_coarsen = 0;
-  return false;
+  return adapt_mesh_3d(initial, n_marked, n_coarsen);
 #else
   const TCollection* coll = system->get_collection();
   const int n_cells = coll->GetN_Cells();
@@ -364,7 +383,7 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n
   double t = system->get_time();
   auto state = system->record_state();
   int n_deref = domain.RefineAndCoarsen(refine, coarsen, initial_level);
-  auto new_system = factory();
+  auto new_system = factory(domain);
   if(initial)
     new_system->initialize(t);   // project u_0 again on the new mesh
   else
@@ -508,3 +527,187 @@ void VariationalAdaptiveTimeLoop::run()
 }
 
 
+
+std::string VariationalAdaptiveTimeLoop::mesh_name() const
+{
+  if(n_remesh == 0)
+    return db.contains("geo_file") ? db["geo_file"].get<std::string>() : std::string("initial");
+  std::ostringstream os;
+  std::string dir = db["adaptive3d_mesh_dir"].get<std::string>();
+  os << (dir.empty() ? "" : dir + "/") << "mesh_" << std::setw(4) << std::setfill('0')
+     << n_remesh << ".mesh";
+  return os.str();
+}
+
+#ifdef __3D__
+bool VariationalAdaptiveTimeLoop::adapt_mesh_3d(bool initial, int& n_marked, int& n_coarsen)
+{
+  const TCollection* coll = system->get_collection();
+  const int n_cells = coll->GetN_Cells();
+  n_marked = n_coarsen = 0;
+  // cell sizes (mean edge length) and vertex numbers
+  std::vector<double> size(n_cells);
+  std::map<const TVertex*, int> vid;
+  std::vector<std::array<int, 4>> cv(n_cells);
+  std::vector<std::array<double, 12>> X(n_cells);
+  for(int c = 0; c < n_cells; ++c)
+  {
+    TBaseCell* cell = coll->GetCell(c);
+    if(cell->GetN_Vertices() != 4)
+      ErrThrow("3D adaptivity: tetrahedral meshes only");
+    for(int v = 0; v < 4; ++v)
+    {
+      const TVertex* vx = cell->GetVertex(v);
+      vx->GetCoords(X[c][3 * v], X[c][3 * v + 1], X[c][3 * v + 2]);
+      auto it = vid.find(vx);
+      if(it == vid.end())
+        it = vid.emplace(vx, (int)vid.size()).first;
+      cv[c][v] = it->second;
+    }
+    double s = 0.0;
+    for(int a = 0; a < 4; ++a)
+      for(int b = a + 1; b < 4; ++b)
+        s += std::sqrt(std::pow(X[c][3 * a] - X[c][3 * b], 2)
+                       + std::pow(X[c][3 * a + 1] - X[c][3 * b + 1], 2)
+                       + std::pow(X[c][3 * a + 2] - X[c][3 * b + 2], 2));
+    size[c] = s / 6.0;
+  }
+  // marking (as in 2D: tolerance TOL1 / TOL2 or bulk; the bulk stop criterion needs the norm of
+  // u_h and is used only if adaptive_bulk_tol > 0 and the system provides it)
+  std::vector<char> refine(n_cells, 0), coarsen(n_cells, 0);
+  const double ref_limit = 1.25 * hmin3d;   // cells that cannot be halved any more
+  if(bulk)
+  {
+    std::vector<double> e2(n_cells);
+    double total = 0.0;
+    for(int c = 0; c < n_cells; ++c)
+      total += (e2[c] = std::pow(estimator.get_eta_K(c), 2));
+    std::vector<int> order(n_cells);
+    for(int c = 0; c < n_cells; ++c)
+      order[c] = c;
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return e2[a] > e2[b]; });
+    bool do_refine = true;
+    if(bulk_tol > 0.0)
+    {
+      double norm = system->estimator_norm();
+      if(norm > 0.0)
+      {
+        bulk_ratio = std::sqrt(total) / norm;
+        do_refine = bulk_ratio > bulk_tol;
+      }
+    }
+    if(do_refine)
+    {
+      double cum = 0.0;
+      for(int c : order)
+      {
+        if(cum >= bulk_theta * total)
+          break;
+        cum += e2[c];
+        if(size[c] > ref_limit)
+        {
+          refine[c] = 1;
+          n_marked++;
+        }
+      }
+    }
+    if(coarsening && !initial)
+    {
+      double cum = 0.0;
+      for(auto it = order.rbegin(); it != order.rend(); ++it)
+      {
+        if(cum + e2[*it] > bulk_coarsen_theta * total)
+          break;
+        cum += e2[*it];
+        if(!refine[*it] && size[*it] < hmax3d / 1.25)
+        {
+          coarsen[*it] = 1;
+          n_coarsen++;
+        }
+      }
+    }
+  }
+  else
+  {
+    const double tol1 = this->tol1 * tol_scale, tol2 = this->tol2 * tol_scale;
+    for(int c = 0; c < n_cells; ++c)
+    {
+      const double eta_K = estimator.get_eta_K(c);
+      if(eta_K > tol1 && size[c] > ref_limit)
+      {
+        refine[c] = 1;
+        n_marked++;
+      }
+      else if(coarsening && !initial && eta_K < tol2 && size[c] < hmax3d / 1.25)
+      {
+        coarsen[c] = 1;
+        n_coarsen++;
+      }
+    }
+  }
+  if(n_marked == 0 && n_coarsen < coarsen_fraction * n_cells)
+    return false;
+  // size field: target per cell, minimum over the cells at each vertex
+  std::vector<double> hv(vid.size(), 1e300);
+  for(int c = 0; c < n_cells; ++c)
+  {
+    double target = size[c] * (refine[c] ? 0.5 : (coarsen[c] ? 2.0 : 1.0));
+    target = std::min(std::max(target, hmin3d), hmax3d);
+    for(int v = 0; v < 4; ++v)
+      hv[cv[c][v]] = std::min(hv[cv[c][v]], target);
+  }
+  std::string dir = db["adaptive3d_mesh_dir"].get<std::string>();
+  if(!dir.empty())
+    mkdir(dir.c_str(), 0755);
+  std::ostringstream base;
+  base << (dir.empty() ? "" : dir + "/") << "mesh_" << std::setw(4) << std::setfill('0')
+       << ++n_remesh;
+  const std::string size_file = base.str() + ".size", mesh_file = base.str() + ".mesh";
+  {
+    std::ofstream os(size_file);
+    os << std::setprecision(10);
+    for(int c = 0; c < n_cells; ++c)
+    {
+      for(int k = 0; k < 12; ++k)
+        os << X[c][k] << " ";
+      for(int v = 0; v < 4; ++v)
+        os << hv[cv[c][v]] << (v < 3 ? " " : "\n");
+    }
+  }
+  std::ostringstream cmd;
+  cmd << db["adaptive3d_remesh_command"].get<std::string>() << " " << mesh_file << " "
+      << std::setprecision(10) << hmax3d << " " << size_file;
+  double w0 = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+                .count();
+  int rc = std::system(cmd.str().c_str());
+  if(rc != 0)
+    ErrThrow("3D adaptivity: the remesh command failed (", rc, "): ", cmd.str());
+  std::remove(size_file.c_str());
+  ParameterDatabase ddb = TDomain::default_domain_parameters();
+  ddb.merge(db, false);
+  ddb["geo_file"].set<std::string>(mesh_file, false);
+  ddb["boundary_file"].set<std::string>("none", false);
+  ddb["refinement_n_initial_steps"] = (size_t)0;
+  domains3d.emplace_back(new TDomain(ddb));
+  domains3d.back()->refine_and_get_hierarchy_of_collections(ddb);
+  double t = system->get_time();
+  auto new_system = factory(*domains3d.back());
+  if(initial)
+    new_system->initialize(t);
+  else
+  {
+    new_system->copy_from(*system);
+    new_system->transfer_from(*system, t);
+  }
+  system = std::move(new_system);
+  // the old domains are not referenced any more
+  while(domains3d.size() > 1)
+    domains3d.erase(domains3d.begin());
+  double w1 = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+                .count();
+  Output::print<2>("adaptive (3D): ", n_marked, " refine, ", n_coarsen, " coarsen; new mesh ",
+                   mesh_file, ": ", system->get_collection()->GetN_Cells(), " cells, ",
+                   system->get_n_dofs(), " dofs (", w1 - w0, " s)");
+  return true;
+}
+#endif
