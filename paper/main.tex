@@ -1248,7 +1248,8 @@ SUPG dG(1), $\delta_0=\frac12$ & 0.0459 & 0.1049 & $+0.059$ & 0.1045 & 0.0077 & 
 SUPG dG(2), $\delta_0=\frac12$ & 0.0466 & 0.1020 & $+0.055$ & 0.1015 & 0.0071 & 0.0136 & 0.843 & 0.480 & 0.54 & $-0.150/1.136$ & 296 & 589 s\\
 SUPG dG(2), $\delta_0=0.1$ & 0.0466 & 0.0857 & $+0.039$ & 0.0854 & 0.0044 & 0.0086 & 0.888 & 0.496 & 0.41 & $-0.192/1.185$ & 373 & 717 s\\
 AFC dG(1) & 0.0471 & 0.0843 & $+0.037$ & 0.0844 & 0.0037 & 0.0086 & 0.909 & 0.497 & 0.44 & $0/1.000$ & 1061 & 2305 s\\
-%RELAXROWS
+\quad AFC S2, no relaxation & 0.0471 & 0.0890 & $+0.042$ & 0.0889 & 0.0066 & 0.0092 & 0.785 & 0.437 & 0.50 & $0/1.000$ & 993 & 2487 s\\
+\quad AFC S2-MR-F & 0.0471 & 0.0842 & $+0.037$ & 0.0843 & 0.0035 & 0.0085 & 0.909 & 0.497 & 0.44 & $0/1.000$ & 1062 & 1683 s\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -1320,6 +1321,17 @@ AFC dG(1), $\TOLT=3\cdot10^{-4}$ & 0.0659 & 0.0651 & 0.0081 & 0.0087 & 0.813 & 0
 \bottomrule
 \end{tabular}}
 \end{table}
+
+The last two rows of \cref{tab:samemesh} show the role of the relaxation of the bounds at smooth
+extrema. Without the relaxation in time and space (configuration S2), AFC clips the cone to $0.785$ and
+the hump to $0.437$, and its error at $T$ grows by 6\,\%. The smoothness-based relaxation of S2-MR thus
+removes most of the clipping on this mesh. The additional floor of S2-MR-F changes the results only in
+the third digit.\status{checked, one run per point} A parameter-free smoothness indicator, as proposed
+in~\cite{KS13}, is an alternative to the relaxation used here, which we have not tested. Without
+relaxation, the nonlinear solver also failed to converge on four slabs during the start-up, with
+residuals up to $5\cdot10^{-7}$. On these slabs the bounds were violated by up to $3\cdot10^{-3}$, which
+again shows that \cref{prop:dmp} holds only up to the accuracy of the nonlinear
+solution.\status{checked}
 
 AFC with dG(2) on the same mesh was stopped after 1630~s at $t=1.15$, after 65 slabs. For $t\in(1,1.16)$,
 before the first maximum of the speed, a slab took 33~s on average, against 1.3~s for AFC with dG(1)
