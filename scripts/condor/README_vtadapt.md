@@ -316,6 +316,35 @@ speed-scaled tolerances (p = 0.5) are about 1.5 % more accurate than bulk markin
 4502 dofs against 0.1075 at 4559), and their mesh is flat. The tolerance mode is unchanged by
 the option (identical table for the first 60 steps of set B).
 
+### SUPG against AFC S2-MR on example 20 (P1, dG(1), TOLT 1e-3, TOL2 = TOL1 / 10, level <= 7, `adaptive_tol_speed_exponent: 0.5`)
+
+AFC supports the separable convection b = s(t) b_0 of example 20 (c = 0) since Dec 2026: the
+AFC operator is assembled once and scaled by s(t_i) / s(t_A) at the time nodes of every slab
+(`SlabData::s`, `Example_TimeCD2D::convection_time_factor`), in the slab equations, the
+Jacobians, the low-order preconditioner, the U^0 term, the time indicator and the spatial
+estimate. This is exact because all six stabilisations are homogeneous of degree 1 in A,
+K(c A; u) u = c K(A; u) u (checked to 1e-12 with and without relaxed bounds,
+`test/spacetime_afc_jacobian_test.c++`, which also checks that slabs with s_i = c equal the slabs
+of c A, and the Jacobians with varying s_i). The diffusion is scaled with b; with eps = 1e-20 this
+is a relative error of 1e-20 (proved). Not for c != 0 or a non-separable b.
+
+| Run | Steps (rejected) | L2(T) | min / max u over the run | Mass change at T | Mean unknowns | Unknowns summed | Wall |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SUPG, TOL1 3e-3, p = 0.5 | 783 (2) | 0.1084 | -0.176 / 1.238 | +1.6 % | 3785 | 2.96e6 | 194 s |
+| SUPG, TOL1 3e-3, p = 0 | 789 (2) | 0.1054 | | | 6262 | 4.94e6 | 281 s |
+| AFC S2-MR, TOL1 1.2e-2 | 961 (2) | 0.1026 | -2.2e-8 / 1.0000 | -0.27 % | 3120 | 3.00e6 | 263 s |
+| AFC S2-MR, TOL1 6e-3 | 1015 (2) | 0.0913 | -2.2e-8 / 1.0000 | -0.15 % | 4217 | 4.28e6 | 383 s |
+| AFC S2-MR, TOL1 3e-3 | 1037 (2) | 0.0872 | -1.5e-8 / 1.0000 | -0.15 % | 5076 | 5.26e6 | 483 s |
+
+- AFC keeps u_h in [0, 1] to 2e-8 at every time node through all speed peaks; SUPG overshoots by
+  up to 24 % (checked).
+- At equal summed unknowns (3.0e6) AFC is 5 % more accurate (0.103 against 0.108) at 1.35 times
+  the wall time. SUPG saturates at about 0.105 at level 7 (fixed h = 1/128: 0.105), AFC on the
+  same finest level reaches 0.087 (checked; one run per tolerance).
+- AFC takes 23-32 % more steps (its step is about 30 % smaller at all speeds, the minima at the
+  speed maxima as for SUPG); the cause is not known (open).
+- Figure and table: `python3 ../ParMooN-2026/scripts/vtafc/ex20_afc_plots.py <supg run> <afc run> <outdir>`.
+
 ## Time and space studies, eps = 1e-20 (`scripts/vtafc/run_studies.sh`)
 
 Run locally from the build folder (4 jobs in parallel, about 30 min on the cloud workstation):
@@ -453,7 +482,7 @@ Collected from the runs above. Status: **checked** = measured in the runs listed
 | `vtsupg_tolt` with AFC S2-MR | do not go below the level where the relaxations stop the time error from decreasing (slab error about 4e-5 on the rotating bodies): the time and the space relaxation depend on the history, eta_t cannot see this part, and the effectivity drops (0.09 at tau = 2e-3). Set B / A (TOLT 3e-3 / 1e-3) are far above it. | checked |
 | scheme on example 20 | dG(1) for robust step control (effectivity 0.78-0.93 at the speed peak, 0.86-1.0 in the adaptive run); cGP(2) / cGP(3) take fewer steps but over- and undershoot more (no damping) and their indicator overestimates the error at the peak by up to 3 for tau >= 1e-3 (safe, but more steps than needed); all four indicators are asymptotically exact (0.96-0.99 at tau = 1.25e-4). For a given time error at T, cGP(3) and dG(2) need 5-6 times fewer steps than dG(1) with adaptive steps (study A). | checked |
 | Newton or Anderson for AFC | Anderson (program default): same meshes and steps as Newton for set B, 3.9 times faster. Compare wall times only on the same CPU. | checked |
-| time-dependent coefficients | SUPG only (`vtsupg_time_dependent_coefficients`, on for example 20); AFC refuses example 20. | checked |
+| time-dependent coefficients | SUPG: any (`vtsupg_time_dependent_coefficients`, on for example 20). AFC: separable convection b = s(t) b_0 with c = 0 only (`convection_time_factor` of the example; example 20); other time-dependent coefficients are frozen at time_start. | proved, checked |
 
 ### Next steps
 
@@ -465,11 +494,11 @@ adaptivity on example 20 (`vtsupg_ex20_space.sub`), remeshing without the transi
 | Step | What it would show | Rating | Cost |
 | --- | --- | --- | --- |
 | Damping of the Ritz start value by the spectrum instead of a fixed factor (e.g. sigma from the step of the first slab), and a mass-preserving variant for c = 0 | ritz also on rotating flows; the fixed damping 0.1 is tuned on one example | 4/10 | a day; example 20 has no transient, so the gain there is small |
-| AFC with time-dependent convection | assemble the AFC slab (matrices, limiter data) at every time node as for SUPG; needed for example 20 with AFC. Lowered from 6/10: on example 20 (b = s(t) b0, c = 0, f = 0, eps -> 0) the problem in the rotation angle theta = int s dt is the constant-speed rotating bodies (proved), and the AFC operator is homogeneous of degree 1 in b, K(s b0; u) = s K(b0; u) (the artificial diffusion and the limiter ratios scale with s; plausible for all six limiters, not checked one by one), so AFC on example 20 would mostly repeat the constant-speed AFC runs; the new part is only the step control | 4/10 | a few days (the limiter and the Jacobian use one matrix per slab); for separable b a per-node factor s(t_i) would do, about a day |
+| AFC with general time-dependent coefficients (c != 0, non-separable b) | per-node assembly of the AFC slab; the separable case is done (example 20, section above) | 3/10 | a few days |
 | Bulk marking with a size control (theta_c from a controller on eta / \|\|\|u_h\|\|\|) | an equilibrium for the bulk mode | 3/10 | a day; the speed-scaled tolerances already do what is needed here, so not recommended |
 | Estimate of the error at T by DWR with the final-time goal (u(T), psi), cGP(k) + SUPG | a sharp estimate of the error at T (sum r_n overestimates it by 1e3-6e4, study A); see the literature scan below. The "sum of r_n with the nodal superconvergence" is not a sound track and is dropped | 6/10 as research, 3/10 for the current studies | 2-4 weeks; first read the cited DWR papers in full (novelty unknown) |
 | Two-solution estimate of the error at T online (cGP(k) against cGP(k+1) on the same space-time grid) | the time error at T during the run; not needed now: the error at T is dominated by the spatial error in examples 20 and 11, and the offline version exists (`vtsupg_reference_nodal`, study A) | 3/10 (7/10 if a final state is the quantity of interest and time and space errors are comparable) | about 2 days, mostly storing and replaying the mesh sequence |
-| Time-dependent coefficients for the time-error check of AFC | the AFC reference uses the matrices of the slab | 3/10 | small, only after AFC supports example 20 |
+| Why AFC takes about 30 % smaller steps than SUPG on example 20 | the AFC cost; the time indicator against the nonlinearity of the limiter | 4/10 | a day |
 
 ### Error at T: literature scan (Dec 2026)
 
