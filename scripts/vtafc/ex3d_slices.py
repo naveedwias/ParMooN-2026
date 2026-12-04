@@ -49,7 +49,13 @@ def main():
     sdir, out = sys.argv[1], sys.argv[2]
     name = sys.argv[3] if len(sys.argv) > 3 else "u"
     rows = [l.split() for l in open(os.path.join(sdir, name + ".times"))]
-    snaps = [(float(r[1]), os.path.join(sdir, r[2])) for r in rows]
+    # the regular-grid samples (vtadapt_sample_n) if written, otherwise the nodal values (which
+    # must lie on a lattice: uniform hexahedral meshes)
+    snaps = []
+    for r in rows:
+        f = os.path.join(sdir, r[2])
+        smp = f[:-6] + ".samples" if f.endswith(".nodal") else ""
+        snaps.append((float(r[1]), smp if smp and os.path.exists(smp) else f))
     if len(sys.argv) > 4:
         want = [float(v) for v in sys.argv[4].split(",")]
         snaps = [min(snaps, key=lambda s: abs(s[0] - w)) for w in want]
