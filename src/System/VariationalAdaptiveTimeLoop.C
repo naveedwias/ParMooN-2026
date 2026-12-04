@@ -512,7 +512,8 @@ void VariationalAdaptiveTimeLoop::run()
           vtk_next += vtk_dt;
       }
     }
-    if(adaptive_mesh && n_accepted % mesh_every == 0)
+    // no adaptation after the last step (the final state stays the one in the table)
+    if(adaptive_mesh && n_accepted % mesh_every == 0 && system->get_time() < T - 1e-12)
     {
       bool changed = adapt_mesh(false, nm, nc);
       // restart of the controller: the indicator of the steps before the change belongs to
