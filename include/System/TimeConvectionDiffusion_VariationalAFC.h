@@ -74,6 +74,10 @@ class TimeConvectionDiffusion_VariationalAFC
     const SpaceTimeAFC::RunOptions& get_options() const { return opt; }
     void load(double t, std::vector<double>& F) const;
     void dirichlet(double t, std::vector<double>& g) const;
+    /// K(t) = conv_factor(t) K for a separable convection (example's convection_time_factor,
+    /// relative to the time of the assembly of A); 1 otherwise
+    double conv_factor(double t) const;
+    bool time_dependent_convection() const { return (bool)example.convection_time_factor; }
     const std::vector<double>& solution() const { return u; }
     int n_dof() const { return mesh.N; }
 
@@ -90,6 +94,7 @@ class TimeConvectionDiffusion_VariationalAFC
     SpaceTimeAFC::RunResult res;
     std::vector<double> u;
     double t_end = 0.0;
+    double t_assembly = 0.0;   ///< time at which A is assembled
 
     void build_mesh();
     void assemble_matrices();

@@ -249,6 +249,9 @@ void TimeConvectionDiffusion_VariationalAFC<d>::assemble_matrices()
   ParameterDatabase ladb(db);
   ladb["space_discretization_type"] = "galerkin";
   TDatabase::TimeDB->CURRENTTIME = db["time_start"];
+  t_assembly = db["time_start"];
+  if(example.convection_time_factor && example.convection_time_factor(t_assembly) == 0.0)
+    ErrThrow("VariationalAFC: the convection factor vanishes at the assembly time ", t_assembly);
   LocalAssembling<d> la(ladb, LocalAssembling_type::TCDStiffMassRhs, fefcts,
                         example.get_coeffs());
   auto sblock = stiff.get_blocks_uniquely()[0].get();
@@ -306,6 +309,15 @@ void TimeConvectionDiffusion_VariationalAFC<d>::load(double t, std::vector<doubl
   TDatabase::TimeDB->CURRENTTIME = t_old;
   for(int i = 0; i < mesh.N; ++i)
     F[i] = rhs_entries[i];
+}
+
+/* ************************************************************************* */
+template <int d>
+double TimeConvectionDiffusion_VariationalAFC<d>::conv_factor(double t) const
+{
+  if(!example.convection_time_factor)
+    return 1.0;
+  return example.convection_time_factor(t) / example.convection_time_factor(t_assembly);
 }
 
 /* ************************************************************************* */
@@ -372,6 +384,8 @@ std::unique_ptr<SpaceTimeAFC::Runner> TimeConvectionDiffusion_VariationalAFC<d>:
   run->load = [this](double t, std::vector<double>& F) { load(t, F); };
   run->dirichlet = [this](double t, std::vector<double>& g) { dirichlet(t, g); };
   run->f_zero = db["vtafc_f_zero"];
+  if(example.convection_time_factor)
+    run->speed = [this](double t) { return conv_factor(t); };
   return run;
 }
 
@@ -410,6 +424,8 @@ void TimeConvectionDiffusion_VariationalAFC<d>::solve()
   run.load = [this, t0](double t, std::vector<double>& F) { load(t0 + t, F); };
   run.dirichlet = [this, t0](double t, std::vector<double>& g) { dirichlet(t0 + t, g); };
   run.f_zero = db["vtafc_f_zero"];
+  if(example.convection_time_factor)
+    run.speed = [this, t0](double t) { return conv_factor(t0 + t); };
   size_t every = db["vtafc_verbose_steps"];
   run.callback = [every](int n, double t, const std::vector<double>& un)
   {

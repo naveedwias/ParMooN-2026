@@ -466,7 +466,7 @@ Stage1Slab::Stage1Slab(const AlgebraicStabilisation& op_, const VariationalTimeS
     {
       double r = 0.5 * data.tau * data.F[i][a] - sch.alpha(i, 0) * MU0[a];
       if(sch.betaF(i) != 0.0)
-        r += 0.5 * data.tau * sch.betaF(i) * (data.F[0][a] - KU0[a]);
+        r += 0.5 * data.tau * sch.betaF(i) * (data.F[0][a] - data.sf(0) * KU0[a]);
       base[i - 1][a] = r;
     }
 }
@@ -515,7 +515,7 @@ void Stage1Slab::residual(const std::vector<double>& x, std::vector<double>& R)
     for(int p = 0; p < nf; ++p)
     {
       int a = fi.idx[p];
-      double r = 0.5 * data.tau * Ku[a] - base[i - 1][a];
+      double r = 0.5 * data.tau * data.sf(i) * Ku[a] - base[i - 1][a];
       for(int j = 1; j <= q; ++j)
         r += sch.alpha(i, j) * MU[j][a];
       R[(i - 1) * nf + p] = r;
@@ -548,7 +548,7 @@ Csr Stage1Slab::frozen_matrix(const std::vector<double>& x)
       {
         if(i == j)
         {
-          Mdiag[i] = add(*Mc, al, K[i], 0.5 * data.tau);
+          Mdiag[i] = add(*Mc, al, K[i], 0.5 * data.tau * data.sf(i + 1));
           blocks[i][j] = &Mdiag[i];
           coef[i][j] = 1.0;
         }
@@ -567,7 +567,7 @@ Csr Stage1Slab::frozen_matrix(const std::vector<double>& x)
         if(i == j)
         {
           blocks[i][j] = &K[i];
-          coef[i][j] = 0.5 * data.tau;
+          coef[i][j] = 0.5 * data.tau * data.sf(i + 1);
         }
       }
     }
@@ -593,8 +593,8 @@ SpaceTimeSlab::SpaceTimeSlab(const AlgebraicStabilisation& op_,
   kJI.resize(g.nE);
   for(int e = 0; e < g.nE; ++e)
   {
-    kIJ[e] = A.get(g.I[e], g.J[e]) + b0[e];
-    kJI[e] = A.get(g.J[e], g.I[e]) + b0[e];
+    kIJ[e] = data.sf(0) * (A.get(g.I[e], g.J[e]) + b0[e]);
+    kJI[e] = data.sf(0) * (A.get(g.J[e], g.I[e]) + b0[e]);
   }
   c0.assign(q, std::vector<double>(N));
   d0.assign(q, std::vector<double>(N));
@@ -609,7 +609,7 @@ SpaceTimeSlab::SpaceTimeSlab(const AlgebraicStabilisation& op_,
     any_beta = any_beta || beta != 0.0;
     for(int a = 0; a < N; ++a)
     {
-      c0[i - 1][a] = sch.alpha(i, 0) * m[a] + 0.5 * tau * beta * s[a];
+      c0[i - 1][a] = sch.alpha(i, 0) * m[a] + 0.5 * tau * beta * data.sf(0) * s[a];
       d0[i - 1][a] = -std::max(c0[i - 1][a], 0.0);
       double r = 0.5 * tau * data.F[i][a];
       if(beta != 0.0)
@@ -942,7 +942,7 @@ void SpaceTimeSlab::residual(const std::vector<double>& x, std::vector<double>& 
     for(int p = 0; p < nf; ++p)
     {
       int a = fi.idx[p];
-      double r = 0.5 * data.tau * Ku[a] - d0[i - 1][a] * U[i][a];
+      double r = 0.5 * data.tau * data.sf(i) * Ku[a] - d0[i - 1][a] * U[i][a];
       for(int j = 1; j <= q; ++j)
         r += sch.alphaL(i, j) * m[a] * U[j][a];
       R[(i - 1) * nf + p] = r - S[i - 1][a] - rhs[i - 1][a];
@@ -975,7 +975,7 @@ Csr SpaceTimeSlab::frozen_matrix(const std::vector<double>& x)
       if(i == j)
       {
         blocks[i][j] = &K[i];
-        coef[i][j] = 0.5 * data.tau;
+        coef[i][j] = 0.5 * data.tau * data.sf(i + 1);
       }
     }
   return restrict_blocks(blocks, coef, diag, fi);
@@ -999,7 +999,7 @@ Csr SpaceTimeSlab::low_order_matrix() const
       if(i == j)
       {
         blocks[i][j] = &KL;
-        coef[i][j] = 0.5 * data.tau;
+        coef[i][j] = 0.5 * data.tau * data.sf(i + 1);
       }
     }
   return restrict_blocks(blocks, coef, diag, fi);
@@ -1010,9 +1010,10 @@ Csr SpaceTimeSlab::low_order_matrix() const
 // ============================================================================================
 SlabPair::SlabPair(const AlgebraicStabilisation& op_, const VariationalTimeScheme& sch_,
                    const FreeIndex& fi_, const std::vector<double>& m_, const Csr* Mc_,
-                   double tau_)
- : op(op_), sch(sch_), fi(fi_), m(m_), Mc(Mc_), tau(tau_)
+                   double tau_, const std::vector<double>& s_)
+ : op(op_), sch(sch_), fi(fi_), m(m_), Mc(Mc_), tau(tau_), s(s_)
 {
+  auto sf = [this](int i) { return s.empty() ? 1.0 : s[i]; };
   int q = sch.q(), N = op.N();
   const Csr& A = op.matrix();
   Csr KL = add(A, 1.0, graph_laplacian(op.graph(), op.d().data()), 1.0);
@@ -1057,9 +1058,9 @@ SlabPair::SlabPair(const AlgebraicStabilisation& op_, const VariationalTimeSchem
           {
             rH.push_back(i * N + a);
             cH.push_back(j * N + A.col[k]);
-            vH.push_back(0.5 * tau * A.val[k]);
+            vH.push_back(0.5 * tau * sf(i + 1) * A.val[k]);
           }
-        double f = 0.5 * tau * (1.0 + sch.betaF(i + 1));
+        double f = 0.5 * tau * (sf(i + 1) + sch.betaF(i + 1) * sf(0));
         for(int a = 0; a < N; ++a)
           for(int k = KL.ptr[a]; k < KL.ptr[a + 1]; ++k)
           {
@@ -1128,7 +1129,8 @@ void SlabPair::solve(const SlabData& data, std::vector<std::vector<double>>& UH,
       double f = 0.5 * data.tau * data.F[i][a];
       if(beta != 0.0)
         f += 0.5 * data.tau * beta * data.F[0][a];
-      rH[(i - 1) * N + a] = f - sch.alpha(i, 0) * MU0[a] - 0.5 * data.tau * beta * AU0[a];
+      rH[(i - 1) * N + a] = f - sch.alpha(i, 0) * MU0[a]
+                            - 0.5 * data.tau * beta * data.sf(0) * AU0[a];
       rL[(i - 1) * N + a] = f - (sch.alpha(i, 0) * m[a] + d0[i - 1][a]) * data.U0[a];
     }
   }

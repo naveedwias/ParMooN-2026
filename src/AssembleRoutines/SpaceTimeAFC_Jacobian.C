@@ -507,7 +507,7 @@ bool Stage1Slab::jacobian(const std::vector<double>& x, Csr& Jm)
       {
         if(i == j)
         {
-          Mdiag[i] = add(*Mc, al, JK[i], 0.5 * data.tau);
+          Mdiag[i] = add(*Mc, al, JK[i], 0.5 * data.tau * data.sf(i + 1));
           blocks[i][j] = &Mdiag[i];
           coef[i][j] = 1.0;
         }
@@ -526,7 +526,7 @@ bool Stage1Slab::jacobian(const std::vector<double>& x, Csr& Jm)
         if(i == j)
         {
           blocks[i][j] = &JK[i];
-          coef[i][j] = 0.5 * data.tau;
+          coef[i][j] = 0.5 * data.tau * data.sf(i + 1);
         }
       }
     }
@@ -561,7 +561,7 @@ bool SpaceTimeSlab::jacobian(const std::vector<double>& x, Csr& Jm)
     Csr JK = op.jacobian_Ku(U[i].data());
     for(int a = 0; a < N; ++a)
       for(int k = JK.ptr[a]; k < JK.ptr[a + 1]; ++k)
-        T.add(idx(i, a), idx(i, JK.col[k]), 0.5 * data.tau * JK.val[k]);
+        T.add(idx(i, a), idx(i, JK.col[k]), 0.5 * data.tau * data.sf(i) * JK.val[k]);
   }
   if(!opt.low)
   {

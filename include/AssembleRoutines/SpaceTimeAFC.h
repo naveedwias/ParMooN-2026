@@ -353,6 +353,10 @@ struct SlabData
   std::vector<double> U0;                 ///< u_h(t_n^-), all vertices
   std::vector<std::vector<double>> F;     ///< loads at the q + 1 nodes, all vertices
   std::vector<std::vector<double>> Ub;    ///< q levels, Dirichlet values (other entries unused)
+  /// factors of the spatial operator at the q + 1 nodes, K(t_i; u) = s_i K(u) (convection
+  /// b = s(t) b_0, c = 0; the stabilisations are homogeneous of degree 1 in A); empty: all 1
+  std::vector<double> s;
+  double sf(int i) const { return s.empty() ? 1.0 : s[i]; }
 };
 
 /// the free vertex numbering
@@ -452,8 +456,10 @@ class SpaceTimeSlab : public SlabProblem
 class SlabPair
 {
   public:
+    /// s: the factors of the spatial operator at the q + 1 nodes (empty: 1), as SlabData::s
     SlabPair(const AlgebraicStabilisation& op, const VariationalTimeScheme& sch,
-             const FreeIndex& fi, const std::vector<double>& m, const Csr* Mc, double tau);
+             const FreeIndex& fi, const std::vector<double>& m, const Csr* Mc, double tau,
+             const std::vector<double>& s = {});
     /// high- and low-order solutions, (q + 1) x N each (row 0 = U^0)
     void solve(const SlabData& data, std::vector<std::vector<double>>& UH,
                std::vector<std::vector<double>>& UL) const;
@@ -464,6 +470,7 @@ class SlabPair
     const std::vector<double>& m;
     const Csr* Mc;
     double tau;
+    std::vector<double> s;
     Csr Hf, Lf;                      ///< full block matrices (q N x q N)
     std::vector<std::vector<double>> d0;
     std::vector<SparseLU*> lus;      ///< H, L on the free rows / columns
@@ -527,6 +534,10 @@ class Runner
     std::function<void(double, std::vector<double>&)> dirichlet;
     /// f = 0 and no Neumann data: the global bounds G are the data range
     bool f_zero = true;
+    /// factor s(t) of the spatial operator for a separable convection b(x, t) = s(t) b(x, t_A)
+    /// (c = 0; t_A the time of the assembly of A): K(t; u) = s(t) K(u). Empty: s = 1. With it
+    /// the slab matrices are not cached (they change with t)
+    std::function<double(double)> speed;
     /// callback(step, t, u) at t = 0 and after every step
     std::function<void(int, double, const std::vector<double>&)> callback;
     RunResult run(std::vector<double> u, double dt, double T);

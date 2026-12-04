@@ -205,6 +205,13 @@ int main(int, char**)
         std::vector<double> x(q * fi.nf());
         for(double& y : x)
           y = dist(gen);
+        for(int sv = 0; sv < 2; ++sv)
+        {
+        // sv = 1: factors of the spatial operator at the time nodes (time-dependent convection)
+        data.s.clear();
+        if(sv)
+          for(int j = 0; j <= q; ++j)
+            data.s.push_back(0.5 + 2.5 * dist(gen));
         for(int mass = 0; mass < 2; ++mass)
         {
           Stage1Slab s1(op, sch, fi, mass ? &Mc : nullptr, m, data);
@@ -229,12 +236,128 @@ int main(int, char**)
             s2.set_relaxation(rho, 0.05, 0.95);
           }
           double e2 = check_slab(s2, x);
-          Output::print(scheme, " ", to_string(meth), " stage 2 variant ", variant, ": ", e2);
+          Output::print(scheme, " ", to_string(meth), " stage 2 variant ", variant,
+                        sv ? " s_i" : "", ": ", e2);
           worst_slab = std::max(worst_slab, e2);
+        }
         }
       }
     if(worst_slab > 1e-5)
       ErrThrow("slab Jacobian differs from finite differences: ", worst_slab);
+  }
+
+  // homogeneity of degree 1 in A: K(c A; u) u = c K(A; u) u for all six stabilisations (with and
+  // without relaxed bounds), the basis of SlabData::s (convection b = s(t) b_0)
+  {
+    double worst_h = 0.0;
+    for(double c : {0.3, 7.0})
+    {
+      Csr cA = add(A, c, A, 0.0);
+      for(Method meth : {Method::BJK, Method::KUZMIN, Method::MC, Method::MUAS, Method::SMUAS,
+                         Method::BBK})
+        for(int relax = 0; relax < 2; ++relax)
+        {
+          AlgebraicStabilisation op1(A, isfree, mesh, meth), opc(cA, isfree, mesh, meth);
+          int N = op1.N();
+          std::vector<double> u(N), rho(N);
+          for(double& x : u)
+            x = dist(gen);
+          for(double& x : rho)
+            x = 0.3 * dist(gen);
+          if(relax)
+          {
+            op1.set_relaxation(rho, 0.05, 0.95);
+            opc.set_relaxation(rho, 0.05, 0.95);
+          }
+          std::vector<double> b1(op1.graph().nE), bc(op1.graph().nE), K1(N), Kc(N);
+          op1.b_edges(u.data(), b1.data());
+          op1.apply_K(u.data(), b1.data(), K1.data());
+          opc.b_edges(u.data(), bc.data());
+          opc.apply_K(u.data(), bc.data(), Kc.data());
+          double dmax = 0.0, kmax = 0.0;
+          for(int i = 0; i < N; ++i)
+          {
+            dmax = std::max(dmax, std::abs(Kc[i] - c * K1[i]));
+            kmax = std::max(kmax, std::abs(c * K1[i]));
+          }
+          Output::print("homogeneity ", to_string(meth), relax ? " relaxed" : "", " c = ", c,
+                        ": ", dmax / kmax);
+          worst_h = std::max(worst_h, dmax / kmax);
+        }
+    }
+    if(worst_h > 1e-12)
+      ErrThrow("the stabilisation is not homogeneous of degree 1 in A: ", worst_h);
+  }
+
+  // slabs with constant factors s_i = c equal the slabs of the operator c A (stage 1, stage 2,
+  // limit to low): residuals at a random state and the low-order slab solutions
+  {
+    P1Mesh mesh2;
+    Csr A2, Mc;
+    std::vector<char> free2;
+    build(6, mesh2, A2, free2, &Mc);
+    FreeIndex fi(free2);
+    int N = mesh2.N;
+    std::vector<double> m(N, 0.0);
+    for(int a = 0; a < N; ++a)
+      for(int k = Mc.ptr[a]; k < Mc.ptr[a + 1]; ++k)
+        m[a] += Mc.val[k];
+    const double c = 3.7;
+    Csr cA = add(A2, c, A2, 0.0);
+    double worst_s = 0.0;
+    for(std::string scheme : {"dg1", "cgp2"})
+    {
+      VariationalTimeScheme sch(scheme);
+      AlgebraicStabilisation op1(A2, free2, mesh2, Method::BJK),
+        opc(cA, free2, mesh2, Method::BJK);
+      int q = sch.q();
+      SlabData d1;
+      d1.tau = 0.05;
+      d1.U0.resize(N);
+      for(double& x : d1.U0)
+        x = dist(gen);
+      d1.F.assign(q + 1, std::vector<double>(N, 0.0));
+      d1.Ub.assign(q, std::vector<double>(N, 0.0));
+      SlabData dc = d1;
+      d1.s.assign(q + 1, c);
+      std::vector<double> x(q * fi.nf()), R1, Rc;
+      for(double& y : x)
+        y = dist(gen);
+      auto diff = [](const std::vector<double>& a, const std::vector<double>& b)
+      {
+        double d = 0.0, n = 0.0;
+        for(size_t i = 0; i < a.size(); ++i)
+        {
+          d = std::max(d, std::abs(a[i] - b[i]));
+          n = std::max(n, std::abs(b[i]));
+        }
+        return d / n;
+      };
+      {
+        Stage1Slab s1(op1, sch, fi, &Mc, m, d1), sc(opc, sch, fi, &Mc, m, dc);
+        s1.residual(x, R1);
+        sc.residual(x, Rc);
+        worst_s = std::max(worst_s, diff(R1, Rc));
+      }
+      {
+        SpaceTimeOptions so;
+        so.consistent_mass = true;
+        SpaceTimeSlab s1(op1, sch, fi, m, &Mc, d1, so), sc(opc, sch, fi, m, &Mc, dc, so);
+        s1.residual(x, R1);
+        sc.residual(x, Rc);
+        worst_s = std::max(worst_s, diff(R1, Rc));
+      }
+      {
+        std::vector<std::vector<double>> H1, L1, Hc, Lc;
+        SlabPair(op1, sch, fi, m, &Mc, d1.tau, d1.s).solve(d1, H1, L1);
+        SlabPair(opc, sch, fi, m, &Mc, dc.tau).solve(dc, Hc, Lc);
+        for(int j = 1; j <= q; ++j)
+          worst_s = std::max(worst_s, std::max(diff(H1[j], Hc[j]), diff(L1[j], Lc[j])));
+      }
+      Output::print(scheme, " slabs with s_i = c against c A: ", worst_s);
+    }
+    if(worst_s > 1e-12)
+      ErrThrow("slab with factors s_i differs from the slab of the scaled operator: ", worst_s);
   }
   Output::print("spacetime_afc_jacobian_test: ok");
   return 0;

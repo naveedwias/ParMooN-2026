@@ -60,9 +60,8 @@ int main(int argc, char* argv[])
   domain.refine_and_get_hierarchy_of_collections(parmoon_db);
   Example_TimeCD2D example(parmoon_db);
   const bool use_afc = parmoon_db["vtadapt_discretisation"].is("afc");
-  if(use_afc && (int)parmoon_db["example"] == 20)
-    ErrThrow("example 20 (time-dependent convection) needs vtadapt_discretisation: supg; the "
-             "AFC slab assembles the convection once");
+  // example 20 with afc: the convection is separable, b = s(t) b_0, and the AFC operator is
+  // scaled by s(t_i) at the time nodes (Example_TimeCD2D::convection_time_factor)
   VariationalTimeScheme scheme(
     parmoon_db[use_afc ? "vtafc_scheme" : "vtsupg_scheme"].get<std::string>());
   CDErrorEstimator<2> estimator(parmoon_db);

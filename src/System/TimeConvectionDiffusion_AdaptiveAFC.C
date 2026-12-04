@@ -112,6 +112,9 @@ void TimeConvectionDiffusion_AdaptiveAFC::solve_slab(double time, double tau)
       F.assign(N, 0.0);
     op.b_edges(U[q].data(), b.data());
     op.apply_K(U[q].data(), b.data(), KU.data());
+    const double sq = afc->conv_factor(t + tau);
+    for(double& v : KU)
+      v *= sq;
     for(int j = 0; j <= q; ++j)
     {
       double c = 2.0 / tau * sch.basis_derivative(j, 1.0);
@@ -258,6 +261,9 @@ void TimeConvectionDiffusion_AdaptiveAFC::estimate(ErrorEstimator<2>& estimator)
       F.assign(N, 0.0);
     op.b_edges(u.data(), b.data());
     op.apply_K(u.data(), b.data(), Ku.data());
+    const double st = afc->conv_factor(t);
+    for(double& v : Ku)
+      v *= st;
     const std::vector<char>& isfree = op.isfree();
     for(int k = 0; k < N; ++k)
       d[k] = isfree[k] ? (F[k] - Ku[k]) / m[k] : 0.0;

@@ -66,6 +66,9 @@ class TimeConvectionDiffusion_AdaptiveAFC : public AdaptiveVariationalSystem
     const std::vector<double>& solution() const override { return u; }
     int slab_iterations() const override { return last_iterations; }
     const int* cell_dofs(int c, int& n_local) const override;
+    /// for adaptive_tol_speed_exponent (only the ratio to the first call is used): the factor
+    /// s(t) of a separable convection, 1 for a time-independent one
+    double convection_max(double time) const override { return afc->conv_factor(time); }
     const SpaceTimeAFC::RunResult& statistics() const { return res; }
 
   private:

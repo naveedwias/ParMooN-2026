@@ -124,6 +124,8 @@ std::vector<std::vector<double>> Runner::step(double t, double h, const std::vec
       load(tj, data.F[j]);
       if(j >= 1)
         dirichlet(tj, data.Ub[j - 1]);
+      if(speed)
+        data.s.push_back(speed(tj));
     }
     if(srel_)
       op.set_relaxation(srel_->rho(history), G_lo_, G_hi_);
@@ -169,9 +171,17 @@ std::vector<std::vector<double>> Runner::step(double t, double h, const std::vec
           }
           else
           {
-            if(!lowlu_.count(key))
-              lowlu_[key] = std::make_shared<SparseLU>(slab.low_order_matrix());
-            anderson(slab, *lowlu_[key], x, opt.newton, ns);
+            if(speed)   // the matrix changes with t: no cache
+            {
+              SparseLU P(slab.low_order_matrix());
+              anderson(slab, P, x, opt.newton, ns);
+            }
+            else
+            {
+              if(!lowlu_.count(key))
+                lowlu_[key] = std::make_shared<SparseLU>(slab.low_order_matrix());
+              anderson(slab, *lowlu_[key], x, opt.newton, ns);
+            }
           }
           newton(slab, *jac_, x, opt.newton, ns);
         }
@@ -181,10 +191,15 @@ std::vector<std::vector<double>> Runner::step(double t, double h, const std::vec
     }
     if(low)
     {
-      if(!pairs_.count(key))
-        pairs_[key] = std::make_shared<SlabPair>(op, sch, *fi_, m, Mc_ptr, h);
       std::vector<std::vector<double>> UH, UL;
-      pairs_[key]->solve(data, UH, UL);
+      if(speed)   // the matrices change with t: no cache
+        SlabPair(op, sch, *fi_, m, Mc_ptr, h, data.s).solve(data, UH, UL);
+      else
+      {
+        if(!pairs_.count(key))
+          pairs_[key] = std::make_shared<SlabPair>(op, sch, *fi_, m, Mc_ptr, h);
+        pairs_[key]->solve(data, UH, UL);
+      }
       if(high_afc)
         UH = U;
       double lmax = -inf, lmin = inf;

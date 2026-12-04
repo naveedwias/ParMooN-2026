@@ -511,6 +511,9 @@ Example_TimeCD2D::Example_TimeCD2D(
       boundary_data.push_back(rotating_bodies_variable_speed::BoundValue);
       problem_coefficients = rotating_bodies_variable_speed::BilinearCoeffs;
       initialCondition.push_back(rotating_bodies_variable_speed::InitialCondition);
+      // b = speed(t) (1/2 - y, x - 1/2), eps = 1e-20 (scaled with b in the AFC operator: an
+      // error of relative size 1e-20), c = 0, f = 0
+      convection_time_factor = rotating_bodies_variable_speed::speed;
       rotating_bodies_variable_speed::ExampleFile();
       break;
 
