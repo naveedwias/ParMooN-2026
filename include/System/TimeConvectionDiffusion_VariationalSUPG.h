@@ -49,12 +49,19 @@
 #include "AdaptiveVariationalSystem.h"
 #include "Domain.h"
 #include "ErrorEstimator.h"
+#ifdef __3D__
+#include "Example_TimeCD3D.h"
+#include "FEFunction3D.h"
+#include "FESpace3D.h"
+#else
 #include "Example_CD2D.h"
 #include "Example_TimeCD2D.h"
 #include "FEFunction2D.h"
+#endif
 #include "ParameterDatabase.h"
 #include "SolutionTransfer.h"
 #include "SpaceTimeAFC.h"
+#include "VariationalSlabSolver.h"
 #include "VariationalTimeScheme.h"
 
 #include <array>
@@ -66,10 +73,19 @@
 class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
 {
   public:
+#ifdef __3D__
+    using FESpaceD = TFESpace3D;
+    using FEFunctionD = TFEFunction3D;
+    using ExampleTimeD = Example_TimeCD3D;
+#else
+    using FESpaceD = TFESpace2D;
+    using FEFunctionD = TFEFunction2D;
+    using ExampleTimeD = Example_TimeCD2D;
+#endif
     static ParameterDatabase default_database();
     TimeConvectionDiffusion_VariationalSUPG(const TDomain& domain,
                                             const ParameterDatabase& db,
-                                            const Example_TimeCD2D& example,
+                                            const ExampleTimeD& example,
                                             const VariationalTimeScheme& scheme);
     /// interpolated initial condition, Dirichlet values g(t)
     void initialize(double t) override;
@@ -82,7 +98,11 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     /// d = M_s^{-1} (F_s - A_s u) at the current time (Dirichlet rows: g'(t))
     void compute_time_derivative();
     /// John-Novo estimator with u_h and d (calls compute_time_derivative)
-    void estimate(ErrorEstimator<2>& estimator) override;
+    void estimate(ErrorEstimator<VT_DIM>& estimator) override;
+    /// u_h at the point x (FindGradient; NaN outside the domain)
+    double point_value(const std::array<double, 3>& x) const override;
+    /// number of slab solves / GMRES iterations of the iterative solver (vtsupg_solver gmres)
+    long gmres_iterations() const { return n_gmres; }
 
     const TCollection* get_collection() const override;
     int get_n_dofs() const override { return N; }
@@ -112,15 +132,17 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
       n_local = space->get_n_local_dof(c);
       return space->GetGlobalDOF(c);
     }
-    const TFEFunction2D& get_function() const { return *u_fct; }
+    const FEFunctionD& get_function() const { return *u_fct; }
     double convection_max(double time) const override;
     /// |||u_h||| = (eps |u_h|_1^2 + c ||u_h||^2 + sum_K delta_K ||b . grad u_h||_K^2)^(1/2)
     double estimator_norm() const override;
 
   private:
-    std::shared_ptr<const TFESpace2D> space;
-    const Example_TimeCD2D& example;
+    std::shared_ptr<const FESpaceD> space;
+    const ExampleTimeD& example;
+#ifdef __2D__
     Example_CD2D steady_example;
+#endif
     ParameterDatabase db;
     const VariationalTimeScheme& sch;
     int N;                                      ///< dofs
@@ -133,9 +155,14 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::vector<std::vector<double>> U;         ///< levels of the last slab (0..q)
     double t = 0.0, tau_last = 0.0, eta_t = 0.0;
     int n_solves = 0;   ///< slabs solved (for vtsupg_check_every), carried over by copy_from
-    std::unique_ptr<TFEFunction2D> u_fct, d_fct;
-    std::map<long long, std::shared_ptr<SpaceTimeAFC::SparseLU>> slab_lu;
-    std::shared_ptr<SpaceTimeAFC::SparseLU> mass_lu;
+    std::unique_ptr<FEFunctionD> u_fct, d_fct;
+    std::map<long long, std::shared_ptr<VariationalSlab::Solver>> slab_lu;
+    std::shared_ptr<VariationalSlab::Solver> mass_lu;
+    bool iterative = false;   ///< vtsupg_solver gmres
+    long n_gmres = 0;         ///< GMRES iterations of all solves
+    /// M, A restricted to the free dofs (vtsupg_solver gmres, constant coefficients)
+    std::shared_ptr<SpaceTimeAFC::Csr> Mf_shared, Af_shared;
+    SpaceTimeAFC::Csr restricted(const SpaceTimeAFC::Csr& C) const;
     bool time_dep = false;   ///< coefficients depend on t: matrices at every time node
     bool ritz_transfer = false; ///< vtsupg_transfer: ritz
     bool paper_mass = false; ///< vtsupg_paper_mass_form: alpha_ij M(t_j) (Ahmed & John 2015)
@@ -153,11 +180,11 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     const SpaceTimeAFC::Csr& Mn(const NodeData& nd, int j) const { return time_dep ? nd.M[j] : M; }
     const SpaceTimeAFC::Csr& An(const NodeData& nd, int j) const { return time_dep ? nd.A[j] : A; }
     /// the slab matrix of sc (restricted to the free dofs)
-    std::shared_ptr<SpaceTimeAFC::SparseLU> slab_matrix(const VariationalTimeScheme& sc,
+    std::shared_ptr<VariationalSlab::Solver> slab_matrix(const VariationalTimeScheme& sc,
                                                         double tau, const NodeData& nd);
     /// V[1..q] of a slab of sc from V[0] (Dirichlet values set here)
     void solve_levels(const VariationalTimeScheme& sc, double t0, double tau, const NodeData& nd,
-                      SpaceTimeAFC::SparseLU& lu, std::vector<std::vector<double>>& V);
+                      VariationalSlab::Solver& lu, std::vector<std::vector<double>>& V);
     std::vector<double> load(double time);
     void dirichlet_values(double time, std::vector<double>& v) const;
     void dirichlet_time_derivative(double time, std::vector<double>& v) const;

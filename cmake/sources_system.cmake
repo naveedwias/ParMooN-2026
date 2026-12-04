@@ -33,9 +33,12 @@ list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/NavierStokes.C")
 list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/Darcy.C")
 list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/TimeConvectionDiffusion.C")
 list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/TimeConvectionDiffusion_VariationalAFC.C")
+list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/TimeConvectionDiffusion_VariationalSUPG.C")
+list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/VariationalAdaptiveTimeLoop.C")
 list(APPEND SYST_SOURCES_3D "${PROJECT_SOURCE_DIR}/src/System/TimeNavierStokes.C")
 
 # Source files to be added to both 2D and 3D library
+list(APPEND SYST_SOURCES "${PROJECT_SOURCE_DIR}/src/System/VariationalSlabSolver.C")
 list(APPEND SYST_SOURCES "${PROJECT_SOURCE_DIR}/src/System/Residuals.C")
 list(APPEND SYST_SOURCES "${PROJECT_SOURCE_DIR}/src/System/WindkesselBoundary.C")
 list(APPEND SYST_SOURCES "${PROJECT_SOURCE_DIR}/src/System/Simplified/SimplifiedInfo.C")

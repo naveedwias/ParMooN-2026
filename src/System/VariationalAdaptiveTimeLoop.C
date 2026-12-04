@@ -10,7 +10,6 @@
 #include <chrono>
 #include <sys/stat.h>
 
-#ifdef __2D__
 
 ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
 {
@@ -76,7 +75,7 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
 
 VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
                                                          const ParameterDatabase& param_db,
-                                                         ErrorEstimator<2>& est, Factory fac,
+                                                         ErrorEstimator<VT_DIM>& est, Factory fac,
                                                          const VariationalTimeScheme& scheme)
  : domain(dom), db(default_database()), estimator(est), factory(fac), sch(scheme)
 {
@@ -106,13 +105,27 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   max_level = (size_t)db["adaptive_max_cell_level"];
   initial_level = db.contains("refinement_n_initial_steps")
                   ? (int)(size_t)db["refinement_n_initial_steps"] : 0;
+#ifdef __3D__
+  if(adaptive_mesh)
+    ErrThrow("VariationalAdaptiveTimeLoop: no mesh adaptivity in 3D (set adaptive_mesh: false)");
+  if((bool)db["vtadapt_vtk"])
+    ErrThrow("VariationalAdaptiveTimeLoop: vtadapt_vtk is 2D only");
+#endif
+  if(db.contains("vtsupg_probe") && (bool)db["vtsupg_probe"])
+  {
+    probe = true;
+    probe_x = {db["vtsupg_probe_x"], db["vtsupg_probe_y"], db["vtsupg_probe_z"]};
+  }
   double t0 = db["time_start"];
   system = factory();
   system->initialize(t0);
   if(adaptive_mesh && (bool)db["adaptive_initial_mesh"])
     adapt_initial_mesh(t0);
   table << "# time  tau  eta_t  cells  dofs  eta_space  L2  H1  SUPG  min  max  integral"
-           "  n_refine  n_coarsen  iterations  wall\n";
+           "  n_refine  n_coarsen  iterations  wall";
+  if(probe)
+    table << "  u_probe";
+  table << "\n";
   std::string file = db["adaptive_table_file"];
   if(!file.empty())
   {
@@ -137,6 +150,9 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
 
 void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
 {
+#ifdef __3D__
+  (void)with_eta;
+#else
   const TCollection* coll = system->get_collection();
   const int n_cells = coll->GetN_Cells();
   const std::vector<double>& u = system->solution();
@@ -226,6 +242,7 @@ void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
       << "\"/>\n";
   vtk_count++;
   finish_pvd();   // rewritten after every file, so that it is complete if the run stops
+#endif
 }
 
 void VariationalAdaptiveTimeLoop::finish_pvd()
@@ -238,6 +255,11 @@ void VariationalAdaptiveTimeLoop::finish_pvd()
 
 bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n_coarsen)
 {
+#ifdef __3D__
+  (void)initial;
+  n_marked = n_coarsen = 0;
+  return false;
+#else
   const TCollection* coll = system->get_collection();
   const int n_cells = coll->GetN_Cells();
   std::vector<bool> refine(n_cells, false), coarsen(n_cells, false);
@@ -345,6 +367,7 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n
   Output::print<2>("adaptive: ", n_marked, " marked, ", n_deref, " parents derefined, ",
                    system->get_collection()->GetN_Cells(), " cells");
   return true;
+#endif
 }
 
 void VariationalAdaptiveTimeLoop::adapt_initial_mesh(double)
@@ -375,7 +398,10 @@ void VariationalAdaptiveTimeLoop::line(double t, double k, double eta_t, double 
   os << " " << nm << " " << nc << " " << step_iterations << " " << std::setprecision(4)
      << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
             .count() - wall0
-     << "\n";
+     ;
+  if(probe)
+    os << " " << std::setprecision(10) << system->point_value(probe_x);
+  os << "\n";
   table << os.str();
   if(table_file.is_open())
     table_file << os.str() << std::flush;
@@ -472,4 +498,4 @@ void VariationalAdaptiveTimeLoop::run()
                 " rejected steps, ", system->get_collection()->GetN_Cells(), " cells at the end");
 }
 
-#endif // __2D__
+

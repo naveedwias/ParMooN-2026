@@ -14,10 +14,18 @@
 #include "SolutionTransfer.h"
 
 #include <array>
+#include <limits>
 #include <string>
 #include <vector>
 
 class TCollection;
+
+/// dimension of the library this is compiled into (the 3D library has no mesh adaptivity)
+#ifdef __3D__
+constexpr int VT_DIM = 3;
+#else
+constexpr int VT_DIM = 2;
+#endif
 
 class AdaptiveVariationalSystem
 {
@@ -32,7 +40,7 @@ class AdaptiveVariationalSystem
     /// accept the last slab
     virtual void accept() = 0;
     /// spatial estimator / indicator at the current time
-    virtual void estimate(ErrorEstimator<2>& estimator) = 0;
+    virtual void estimate(ErrorEstimator<VT_DIM>& estimator) = 0;
     virtual const TCollection* get_collection() const = 0;
     virtual int get_n_dofs() const = 0;
     virtual double get_time() const = 0;
@@ -57,6 +65,9 @@ class AdaptiveVariationalSystem
     /// get_collection() (n_local of them; P1: local dof k is vertex k), for the VTK output
     virtual const std::vector<double>& solution() const = 0;
     virtual const int* cell_dofs(int c, int& n_local) const = 0;
+    /// value of u_h at a point of the domain (NaN if not available or outside)
+    virtual double point_value(const std::array<double, 3>&) const
+    { return std::numeric_limits<double>::quiet_NaN(); }
 };
 
 #endif // ADAPTIVEVARIATIONALSYSTEM_H

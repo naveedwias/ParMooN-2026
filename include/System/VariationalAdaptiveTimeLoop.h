@@ -48,6 +48,7 @@
 #include "AdaptiveVariationalSystem.h"
 #include "VariationalTimeScheme.h"
 
+#include <array>
 #include <fstream>
 #include <functional>
 #include <memory>
@@ -60,7 +61,7 @@ class VariationalAdaptiveTimeLoop
     static ParameterDatabase default_database();
     typedef std::function<std::unique_ptr<AdaptiveVariationalSystem>()> Factory;
     VariationalAdaptiveTimeLoop(TDomain& domain, const ParameterDatabase& db,
-                                ErrorEstimator<2>& estimator, Factory factory,
+                                ErrorEstimator<VT_DIM>& estimator, Factory factory,
                                 const VariationalTimeScheme& scheme);
     void run();
     AdaptiveVariationalSystem& get_system() { return *system; }
@@ -72,7 +73,10 @@ class VariationalAdaptiveTimeLoop
   private:
     TDomain& domain;
     ParameterDatabase db;
-    ErrorEstimator<2>& estimator;
+    ErrorEstimator<VT_DIM>& estimator;
+    /// vtsupg_probe: u_h at this point in the last column of the table
+    bool probe = false;
+    std::array<double, 3> probe_x = {0.0, 0.0, 0.0};
     Factory factory;
     const VariationalTimeScheme& sch;
     std::unique_ptr<AdaptiveVariationalSystem> system;
