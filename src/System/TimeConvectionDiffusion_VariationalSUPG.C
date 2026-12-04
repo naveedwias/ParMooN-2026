@@ -833,7 +833,7 @@ void TimeConvectionDiffusion_VariationalSUPG::write_nodal(const std::string& fil
       m[dof[k]] += area / nl;
   }
   std::ofstream os(file);
-  os << std::setprecision(17);
+  os << std::setprecision(VT_DIM == 3 ? 9 : 17);   // 3D: 10^5 - 10^6 dofs per file
   for(int i = 0; i < N; ++i)
   {
 #ifdef __3D__

@@ -108,8 +108,6 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
 #ifdef __3D__
   if(adaptive_mesh)
     ErrThrow("VariationalAdaptiveTimeLoop: no mesh adaptivity in 3D (set adaptive_mesh: false)");
-  if((bool)db["vtadapt_vtk"])
-    ErrThrow("VariationalAdaptiveTimeLoop: vtadapt_vtk is 2D only");
 #endif
   if(db.contains("vtsupg_probe") && (bool)db["vtsupg_probe"])
   {
@@ -151,7 +149,18 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
 void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
 {
 #ifdef __3D__
+  // 3D: no VTK writer; the nodal values x y z u m of every dof (write_nodal) in
+  // <dir>/<name>_NNNN.nodal and the times in <dir>/<name>.times
   (void)with_eta;
+  std::ostringstream fn;
+  fn << vtk_name << "_" << std::setw(4) << std::setfill('0') << vtk_count << ".nodal";
+  std::string path = vtk_dir.empty() ? fn.str() : vtk_dir + "/" + fn.str();
+  system->write_nodal(path);
+  std::string tpath = (vtk_dir.empty() ? "" : vtk_dir + "/") + vtk_name + ".times";
+  std::ofstream ts(tpath, vtk_count == 0 ? std::ios::trunc : std::ios::app);
+  ts << vtk_count << " " << std::setprecision(17) << system->get_time() << " " << fn.str()
+     << "\n";
+  vtk_count++;
 #else
   const TCollection* coll = system->get_collection();
   const int n_cells = coll->GetN_Cells();

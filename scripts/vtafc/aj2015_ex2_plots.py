@@ -5,10 +5,10 @@ last column, run.log with the step counts).
 
 Usage: python3 aj2015_ex2_plots.py <runs dir> <out prefix> [pc11|pid]
 Run folders: <ctrl>_<scheme>_<tol> (e.g. pc11_cgp2_1e-3) and ref_<scheme>_tau<tau>.
-Writes <out>_<ctrl>_tau.png (time step against t, Fig. 6 / 8 of the paper),
-<out>_<ctrl>_outlet.png (u_h at the centre of the outlet, Fig. 7 / 9, with the reference),
-and <out>_<ctrl>.md (accepted / rejected steps next to Table 4 / 5 of the paper, the largest
-deviation of the outlet value from the reference and the wall time).
+Writes <out>_<ctrl>_tau.png (time step against t),
+<out>_<ctrl>_outlet.png (u_h at the centre of the outlet, with the reference),
+and <out>_<ctrl>.md (accepted / rejected steps, the largest deviation of the outlet value from
+the reference, GMRES iterations and the wall time).
 """
 import glob
 import os
@@ -23,12 +23,6 @@ import matplotlib.pyplot as plt
 SCHEMES = {"dg1": "dG(1)", "dg2": "dG(2)", "cgp2": "cGP(2)", "cgp3": "cGP(3)"}
 TOLS = ["5e-3", "1e-3", "5e-4"]
 COL = {"5e-3": "#257de0", "1e-3": "#f47230", "5e-4": "#00b894"}
-# Ahmed & John (2015), Table 4 (PC11) and Table 5 (PID): effective / rejected steps
-PAPER = {
-    "pc11": {"5e-3": {"dg1": (40, 1), "dg2": (40, 1), "cgp2": (39, 1), "cgp3": (40, 0)},
-             "1e-3": {"dg1": (65, 1), "dg2": (65, 1), "cgp2": (64, 1), "cgp3": (63, 0)},
-             "5e-4": {"dg1": (105, 2), "dg2": (90, 1), "cgp2": (92, 1), "cgp3": (89, 1)}},
-}
 plt.rcParams.update({"font.size": 9})
 
 
@@ -56,9 +50,9 @@ def main():
     fig_t, ax_t = plt.subplots(2, 2, figsize=(10, 6), sharex=True, layout="constrained")
     fig_o, ax_o = plt.subplots(2, 2, figsize=(10, 6), sharex=True, sharey=True,
                                layout="constrained")
-    md = [f"| scheme | TOL | accepted | rejected | paper (accepted / rejected) | "
-          f"max dev. outlet from ref. | GMRES it. | wall (s) |",
-          "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    md = [f"| scheme | TOL | accepted | rejected | max dev. outlet from ref. | GMRES it. | "
+          f"wall (s) |",
+          "| --- | --- | --- | --- | --- | --- | --- |"]
     for a_t, a_o, s in zip(ax_t.flat, ax_o.flat, SCHEMES):
         if ref is not None:
             a_o.plot(ref[:, 0], ref[:, 16], "-", color="#191919", lw=1.6,
@@ -82,10 +76,9 @@ def main():
                     dev = f"{np.max(np.abs(np.interp(t[m, 0], ref[:, 0], ref[:, 16]) - t[m, 16])):.2e}"
                     if not ref_done:
                         dev += f" (t <= {ref[-1, 0]:.2f})"
-            p = PAPER.get(ctrl, {}).get(tol, {}).get(s)
             md.append(f"| {SCHEMES[s]} | {tol} | {steps[0] if steps else len(t)}"
                       f"{'' if done else ' (running)'} | {steps[1] if steps else '--'} | "
-                      f"{f'{p[0]} / {p[1]}' if p else '--'} | {dev} | {git} | {wall:.0f} |")
+                      f"{dev} | {git} | {wall:.0f} |")
         for a in (a_t, a_o):
             a.set_title(SCHEMES[s], fontsize=10)
             a.grid(True, color="#e6e6e6", lw=0.6)
