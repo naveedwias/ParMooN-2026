@@ -65,45 +65,49 @@ def runs(base, prefix):
     return sorted(out, key=lambda r: r["key"])
 
 
+BLOCKS = {"dg1": 2, "dg2": 3, "cgp2": 2, "cgp3": 3}       # stage blocks per slab
+NODAL = {"dg1": (3, 2), "dg2": (5, 3), "cgp2": (4, 3), "cgp3": (6, 4)}   # nodal order, k + 1
+
+
 def study_a(root, md):
     A = os.path.join(root, "A")
-    fig, ax = plt.subplots(1, 2, figsize=(13, 4.8))
+    fig, ax = plt.subplots(1, 2, figsize=(12, 4.6))
     md.append("## Study A: time error on example 20 (P1-SUPG h = 1/32, T = 1.6, eps = 1e-20)\n")
-    md.append("| scheme | mode | TOL / n | steps | rejected | time error L2 | sum r_n |")
-    md.append("| --- | --- | --- | --- | --- | --- | --- |")
+    md.append("| scheme | mode | TOL / n | steps | rejected | stage blocks | time error L2 | sum r_n |")
+    md.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for (s, name), c, mk in zip(SCHEMES, C, MARK):
         ad = runs(A, s + "_a")
         un = runs(A, s + "_u")
+        b = BLOCKS[s]
         if ad:
-            ax[0].loglog([r["steps"] for r in ad], [r["dL2"] for r in ad], "-", marker=mk,
-                         color=c, label=name + " adaptive")
-            tol = [r["key"] for r in ad]
-            ax[1].loglog(tol, [r["dL2"] for r in ad], "-", marker=mk, color=c,
-                         label=name + " error")
-            ax[1].loglog(tol, [r["sum_r"] for r in ad], "--", marker="x", color=c, alpha=0.7,
-                         label=name + r" $\sum r_n$")
+            ax[0].loglog([b * (r["steps"] + r["rejected"]) for r in ad], [r["dL2"] for r in ad],
+                         "-", marker=mk, color=c, label=name + " adaptive")
+            tol = np.array([r["key"] for r in ad])
+            err = np.array([r["dL2"] for r in ad])
+            ax[1].loglog(tol, err, "-", marker=mk, color=c, label=name)
+            q, k1 = NODAL[s]
+            ref = err[0] * (tol / tol[0]) ** (q / k1)   # through the smallest TOL
+            ax[1].loglog(tol, ref, ":", color=c, lw=1.0,
+                         label=rf"TOL$^{{{q}/{k1}}}$")
         if un:
-            ax[0].loglog([r["steps"] for r in un], [r["dL2"] for r in un], ":", marker=mk,
+            ax[0].loglog([b * r["steps"] for r in un], [r["dL2"] for r in un], ":", marker=mk,
                          mfc="none", color=c, label=name + " uniform")
         for r in ad:
             md.append(f"| {name} | adaptive | {r['key']:g} | {r['steps']} | {r['rejected']} | "
-                      f"{r['dL2']:.3e} | {r['sum_r']:.3e} |")
+                      f"{b * (r['steps'] + r['rejected'])} | {r['dL2']:.3e} | {r['sum_r']:.3e} |")
         for r in un:
-            md.append(f"| {name} | uniform | {int(r['key'])} | {r['steps']} | 0 | "
+            md.append(f"| {name} | uniform | {int(r['key'])} | {r['steps']} | 0 | {b * r['steps']} | "
                       f"{r['dL2']:.3e} | {r.get('sum_r', float('nan')):.3e} |")
-    ax[0].set_xlabel("time steps")
+    ax[0].set_xlabel("stage blocks solved (steps incl. rejected x blocks per step)")
     ax[0].set_ylabel(r"$\|u_{h,\tau}(T)-u_{h,\mathrm{ref}}(T)\|_{L^2}$")
-    ax[0].set_title("time error vs work (same mesh, spatial error removed)")
-    ax[0].legend(ncol=2, fontsize=8)
-    ax[1].set_xlabel("TOL")
-    ax[1].set_title(r"error and accumulated indicator $\sum_n r_n$ vs TOL")
-    ax[1].legend(ncol=2, fontsize=7)
+    ax[0].legend(ncol=2, fontsize=7.5, frameon=False)
+    ax[1].set_xlabel(r"TOL$_t$")
+    ax[1].set_ylabel("error at T")
+    ax[1].legend(ncol=2, fontsize=7.5, frameon=False)
     for a in ax:
-        a.grid(True, which="both", color="#dddddd", lw=0.5)
-    fig.suptitle("Study A: example 20 (variable-speed rotating bodies), P1-SUPG h = 1/32, "
-                 r"T = 1.6, $\varepsilon = 10^{-20}$")
+        a.grid(True, which="both", color="#e6e6e6", lw=0.5)
     fig.tight_layout()
-    fig.savefig(os.path.join(root, "time_study.png"), dpi=150)
+    fig.savefig(os.path.join(root, "time_study.png"), dpi=200)
     md.append("")
 
 
@@ -130,9 +134,6 @@ def study_b(root, md):
         N = [r["dofs"] for r in rs]
         for k, (q, a) in enumerate([("SUPG", ax[0]), ("L2", ax[1])]):
             a.loglog(N, [r[q] for r in rs], "-", marker=mk, color=c, label=name)
-            for r in rs:
-                a.annotate(str(r["steps"]), (r["dofs"], r[q]), textcoords="offset points",
-                           xytext=(4, 5), fontsize=7, color="#555555")
         ax[2].loglog([r["wall"] for r in rs], [r["SUPG"] for r in rs], "-", marker=mk, color=c,
                      label=name)
         for r in rs:
@@ -145,8 +146,8 @@ def study_b(root, md):
         for a, q, p in [(ax[0], "SUPG", 0.75), (ax[1], "L2", 1.0)]:
             ref = un[-1][q] * (N / N[-1]) ** (-p)   # through the finest mesh
             a.loglog(N, ref, "k--", lw=0.8, label=rf"$N^{{-{p:g}}}$")
-    ax[0].set_title("SUPG-norm error at T (labels: time steps)")
-    ax[1].set_title(r"$L^2$ error at T (labels: time steps)")
+    ax[0].set_title("SUPG-norm error at T")
+    ax[1].set_title(r"$L^2$ error at T")
     ax[2].set_title("SUPG error vs wall time")
     for a in ax[:2]:
         a.set_xlabel("nodes at T")
@@ -154,8 +155,6 @@ def study_b(root, md):
     for a in ax:
         a.grid(True, which="both", color="#dddddd", lw=0.5)
         a.legend(fontsize=7)
-    fig.suptitle(r"Study B: hump, $\varepsilon = 10^{-20}$ (layer width of $10^{-4}$), "
-                 r"cGP(2), $tol_t = 10^{-5}$, T = 0.5")
     fig.tight_layout()
     fig.savefig(os.path.join(root, "space_study.png"), dpi=150)
     md.append("")

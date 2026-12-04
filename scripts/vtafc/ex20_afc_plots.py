@@ -68,7 +68,7 @@ def main():
     ax[0, 1].set_ylabel(r"$\|u(t) - u_h(t)\|_{L^2}$")
     ax[1, 0].set_ylabel("overshoot / undershoot")
     ax[1, 1].set_ylabel("unknowns")
-    ax[0, 0].set_title("time step (vertical lines: speed maxima, 50)")
+    ax[0, 0].set_title(r"time step $\tau$ (vertical lines: maxima of the speed, $s=50$)")
     ax[0, 1].set_title(r"$L^2$ error")
     ax[1, 0].set_title(r"$\max u_h - 1$ and $\min u_h$ (exact range [0, 1])")
     ax[1, 1].set_title("unknowns of the adaptive mesh")
