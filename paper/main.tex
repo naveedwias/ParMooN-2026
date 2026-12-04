@@ -1227,7 +1227,12 @@ almost all of the error in all runs. The squares of the errors at the cone and t
 2.5\,\% of $L^2(T)^2$. Hence $L^2(T)$ measures essentially how well the discontinuous body is
 transported.\status{checked} On this mesh the limiter of AFC does not clip the smooth extrema more than
 SUPG does. The lower peaks of AFC in \cref{fig:cuts} are a consequence of the coarser adaptive mesh
-(\cref{sec:solutions}).
+(\cref{sec:solutions}). On the identical mesh the mass changes from the first time node to $T$
+by $-0.04\,\%$ for AFC and by $-0.07\,\%$ for SUPG with dG(1), presumably through the boundary of the square,
+where $\bb\cdot\mathbf n\ne0$. The gain of $+1.6\,\%$ of SUPG in \cref{tab:supgafc} is thus caused by
+the interpolation after mesh changes.\status{checked} For AFC on adaptive meshes the loss is
+$-0.15\,\%$, although the conservative transfer changes the mass by only $6\cdot10^{-5}$ relative to
+it. We have not identified the cause of the remaining difference.\status{open}
 
 Plotted against the travelled angle, the error grows smoothly and without jumps (\cref{fig:revs}).
 The staircase in $t$ of \cref{fig:supgafc} is thus a consequence of the variable speed. Most of the
