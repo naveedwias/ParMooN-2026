@@ -1,0 +1,37 @@
+INFO (read_parameters): Parameter database (old) read with 9 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for UnitSquare and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Shishkin mesh: tau = 0.5, N = 4, h_fine = 0.25, h_coarse = 0.25
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :          16
+ > h(min, max)        :    0.353553          0.353553
+ > dof velocity       :         162
+ > dof velocity active:          98
+ > dof pressure       :          25
+ > dof total          :         187
+--- TIME: time for setting up spaces, matrices, linear assemble: 0.008399, 0.00893497 s (CPU time, wall time)
+--- TIME: time for solving procedure: 0.001336, 0.00136709 s (CPU time, wall time)
+u0 min -0.257537420066  max 0.257537420066
+u1 min -0.123488232805  max 0
+p min -1.17492977539  max 1.17492977539
+Maximal pointwise error appeared in: 0.778175 0.778175 value: 0.00114018
+Maximal pointwise error appeared in: 0.778175 0.375 value: 0.000577234
+Maximal pointwise error appeared in: 0.947169 0.947169 value: 0.0485046
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 0.00043419387448052
+ > L2(div(u)): 0.0083908385189375
+ > H1-semi(u): 0.012095852471524
+ > L2(p)     : 0.012618826804224
+ > H1-semi(p): 0.52804017253
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+--- TIME: time for complete NSE2D_ParMooN program: 0.010745, 0.0113134 s (CPU time, wall time)
+--- TIME: time for entire ParMooN program: 0.041678, 0.0476818 s (CPU time, wall time)

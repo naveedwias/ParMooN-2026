@@ -1,0 +1,158 @@
+We now make the structure of the limited slab precise. Let $f=0$ and let $a$ be a vertex in the
+interior of $\Omega$. Values at Dirichlet vertices and the start values $U^0$ are data. Let
+$s^i_a=\sum_ba_{ab}(t_i)$ be the row sum of the Galerkin matrix at the time node $t_i$. Since
+$\sum_b\varphi_b\equiv1$, the diffusive and convective parts of every row sum vanish, and
+$s^i_a=(c(t_i),\varphi_a)$. The matrix $B(u)$ in \eqref{eq:afc} has zero row sums. With
+$k^i_{ab}=a_{ab}(t_i)+(1-\alpha_{ab}(U^i))d_{ab}$ for $b\in S_a$ we can therefore write
+\[
+  \bigl[K(U^i)U^i\bigr]_a=\sum_{b\in S_a}k^i_{ab}\bigl(U^i_b-U^i_a\bigr)+s^i_aU^i_a .
+\]
+In the same way, the explicit term splits into $\frac\tau2\beta_i^Fs^0_aU^0_a$ and the data fluxes
+$-\sum_be_{ab,i}$. We set $c_{i0,a}=\alpha_{i0}m_a+\frac\tau2\beta_i^Fs^0_a$ and use that
+$\sum_{j=0}^q\alpha_{ij}=0$, which holds since the basis functions in time sum to one. A short
+computation with the definitions of $\alpha^L$, $g$ and $e$ shows that the high-order row of $(a,i)$
+equals $L_{ai}(U)-\sum_{\phi\in\mathcal F_{ai}}\phi$, where
+\begin{equation}\label{eq:lowrow}
+  L_{ai}(U)=m_a\sum_{j=1}^q\alpha^L_{ij}U^j_a-d_{i0,a}U^i_a+\bigl(c_{i0,a}+d_{i0,a}\bigr)U^0_a
+  +\frac\tau2\sum_{b\in S_a}k^i_{ab}\bigl(U^i_b-U^i_a\bigr)+\frac\tau2s^i_aU^i_a
+\end{equation}
+is the low-order row and $\mathcal F_{ai}$ collects the fluxes $g_{a,ij}$ ($j\ne i$), $g_{a,i0}$ and,
+for cGP, $e_{ab,i}$. In S2-MR it also contains the consistent-mass fluxes $m_{ab}(V^i_a-V^i_b)$. A
+positive flux raises $U^i_a$. The limited slab reads
+\begin{equation}\label{eq:limrow}
+  L_{ai}(U)=\sum_{\phi\in\mathcal F_{ai}}\theta_\phi\,\phi,\qquad
+  0\le\theta_\phi\le R^+_{ai}\ \text{if }\phi>0,\qquad 0\le\theta_\phi\le R^-_{ai}\ \text{if }\phi<0 .
+\end{equation}
+The limiter values are clipped to $[0,1]$, and $R^+_{ai}=0$ whenever $Q^+_{ai}\le0<P^+_{ai}$. The same
+holds for $R^-_{ai}$. Both rules hold in our implementation.
+
+The proof uses two properties of the time scheme. Let
+$T=\alpha^L+\operatorname{diag}(\max\{\alpha_{i0},0\})\in\mathbb R^{q\times q}$. We require
+\begin{itemize}
+\item[(T1)] $\alpha^L_{ii}>0$ for $i=1,\dots,q$,
+\item[(T2)] every nonempty set $Z\subseteq\{1,\dots,q\}$ contains an index $i$ with
+  $\sum_{j\in Z}T_{ij}>0$.
+\end{itemize}
+The matrix $T$ has non-positive off-diagonal entries and the row sums $\max\{-\alpha_{i0},0\}\ge0$.
+Condition (T2) says that no subset of the levels is decoupled from the start value. We computed
+$\alpha^L$ and $T$ for dG($k$) and cGP($k$), $k\le3$. All of them satisfy (T1) and (T2), and all cGP
+schemes satisfy $\beta_i\ge-1$. For cGP(2) we have $\beta=(\tfrac12,-1)$, so the bound $-1$ is
+attained.\status{checked}
+
+\begin{lemma}[Sign property of the BJK limiter]\label{lem:bjk}
+Let $\rho\equiv0$, let $u\in\mathbb R^N$ and let $a$ be an interior vertex with $u_a\ge u_b$ for all
+$b\in S_a$. Then $k_{ab}(u)\,(u_b-u_a)\ge0$ for all $b\in S_a$, where
+$k_{ab}(u)=a_{ab}+(1-\alpha_{ab}(u))d_{ab}$. The same holds at a local minimum.\status{proved}
+\end{lemma}
+\begin{proof}
+\color{blue}
+Let $b\in S_a$. If $u_b=u_a$, there is nothing to prove. Let $u_b<u_a$. If $d_{ab}=0$, then
+$a_{ab}\le0$ by the definition of $d_{ab}$, and $k_{ab}=a_{ab}\le0$. If $d_{ab}<0$, then
+$f_{ab}=d_{ab}(u_b-u_a)>0$, hence $P^+_a>0$. Since $u_a=u_a^{\max}$, we have $Q^+_a=0$ and
+$R^+_a=0$. Thus $\tilde\alpha_{ab}=0$ and $\alpha_{ab}=\min\{\tilde\alpha_{ab},\tilde\alpha_{ba}\}=0$.
+It follows that $k_{ab}=a_{ab}+d_{ab}\le a_{ab}-\max\{a_{ab},0\}\le0$. In both cases
+$k_{ab}(u_b-u_a)\ge0$. The minimum is treated with $Q^-_a$ and $R^-_a$ in the same way.
+\end{proof}
+
+For the vertex $a$ and the level $i$, let $\mathcal N_{ai}$ denote the space-time stencil, that is,
+the nodes $(b,i)$ with $b\in S_a$, the nodes $(a,j)$ with $1\le j\le q$ and $j\ne i$, the node $(a,0)$
+and, for cGP, the nodes $(b,0)$ with $b\in S_a$. The local bounds $u^{\max/\min}_{ai}$ are the extrema
+over $\mathcal N_{ai}\cup\{(a,i)\}$.
+
+\begin{proposition}[Maximum principle at the time nodes]\label{prop:dmp}
+Let $f=0$, lumped mass, and let the time scheme satisfy (T1) and (T2). Let $U$ be any solution of the
+limited slab problem \eqref{eq:limrow}, for any $\tau>0$ and $\gamma_t>0$.
+\begin{itemize}
+\item[(a)] Let $\rho\equiv0$, let $c\ge0$ be independent of $t$ and let $\beta_i^F\ge-1$. Then, for
+  every interior vertex $a$ and $i=1,\dots,q$,
+  \[
+    \min\Bigl\{0,\min_{\mathcal N_{ai}}U\Bigr\}\le U^i_a\le\max\Bigl\{0,\max_{\mathcal N_{ai}}U\Bigr\}.
+  \]
+  For $c=0$ the bounds hold without the $0$.
+\item[(b)] Let $c=0$, and let the start values $U^0$ and the Dirichlet values lie in
+  $[G_{\min},G_{\max}]$. Then $G_{\min}\le U^i_a\le G_{\max}$ for all $a$ and $i$. This also holds for
+  S2-MR, that is, with $\rho\ge0$ and the relaxed bounds of the space-time and the spatial limiter
+  capped at $G_{\min}$ and $G_{\max}$.
+\end{itemize}
+\status{proved under (T1), (T2), which are checked for $k\le3$}
+\end{proposition}
+\begin{proof}
+\color{blue}
+We prove the upper bounds. The lower bounds follow in the same way with $Q^-$, $R^-$ and the
+negative fluxes.
+
+We first collect the coefficients of the low-order row \eqref{eq:lowrow}. Its time part has the
+coefficients $m_a\alpha^L_{ij}\le0$ for $j\ne i$, the coefficient $c_{i0,a}+d_{i0,a}=\min\{c_{i0,a},0\}\le0$
+of $U^0_a$ and the diagonal $m_a\alpha^L_{ii}-d_{i0,a}\ge m_a\alpha^L_{ii}$. The modification of
+$\alpha$ into $\alpha^L$ keeps the row sums. Together with $\sum_{j=0}^q\alpha_{ij}=0$, the time part
+therefore has the row sum
+\[
+  m_a\sum_{j=1}^q\alpha_{ij}+c_{i0,a}=m_a\sum_{j=0}^q\alpha_{ij}+\frac\tau2\beta_i^Fs^0_a
+  =\frac\tau2\beta_i^Fs^0_a .
+\]
+The spatial part has the row sum $\frac\tau2s^i_a$. Hence $L_{ai}$ has the row sum
+\begin{equation}\label{eq:rowsum}
+  \sigma_{ai}=\frac\tau2\bigl(s^i_a+\beta_i^Fs^0_a\bigr).
+\end{equation}
+
+\emph{Step 1, the flux side.} Let $U^i_a\ge u^{\max}_{ai}$. Then $Q^+_{ai}=q_{ai}(U^i_a-u^{\max}_{ai})\le0$,
+since $q_{ai}\le0$ by its definition. If $P^+_{ai}>0$, then $R^+_{ai}=0$ by the rule above. By
+\eqref{eq:limrow}, every positive flux of the row has $\theta_\phi=0$. If $P^+_{ai}=0$, there is no
+positive flux. In both cases
+\begin{equation}\label{eq:fluxside}
+  L_{ai}(U)=\sum_{\phi\in\mathcal F_{ai}}\theta_\phi\phi\le0 .
+\end{equation}
+
+\emph{Step 2, part (a).} Let $M=\max_{\mathcal N_{ai}}U$ and assume, contrary to the claim, that
+$U^i_a>M$ and that $U^i_a>0$ or $c=0$. Since $\rho\equiv0$, we have $u^{\max}_{ai}=U^i_a$, and
+\eqref{eq:fluxside} gives $L_{ai}(U)\le0$. Since $(b,i)\in\mathcal N_{ai}$ for all $b\in S_a$, the value
+$U^i_a$ is a strict local maximum of $U^i$, and \cref{lem:bjk} gives $k^i_{ab}\le0$. Thus all
+off-diagonal coefficients $\ell$ of $L_{ai}$ are non-positive. We write $L_{ai}$ with its row sum,
+\[
+  L_{ai}(U)=\sigma_{ai}U^i_a+\sum_{\text{off-diagonal}}\ell\,\bigl(U^j_b-U^i_a\bigr).
+\]
+Every term of the sum is non-negative, since $\ell\le0$ and $U^j_b<U^i_a$. As $c$ does not depend on
+$t$, we have $s^i_a=s^0_a=(c,\varphi_a)\ge0$, and $\beta_i^F\ge-1$ gives $\sigma_{ai}\ge0$. For $c=0$ we
+even have $\sigma_{ai}=0$. Hence $\sigma_{ai}U^i_a\ge0$ in both cases of the assumption. If one
+off-diagonal coefficient is negative, its term is positive and $L_{ai}(U)>0$. This contradicts
+\eqref{eq:fluxside}. If all off-diagonal coefficients vanish, then the diagonal equals the row sum.
+The diagonal is at least $m_a\alpha^L_{ii}+\frac\tau2s^i_a$, since $-d_{i0,a}\ge0$ and $k^i_{ab}\le0$.
+By (T1), it is positive. Hence $\sigma_{ai}>0$, which excludes $c=0$, so $U^i_a>0$ and
+$L_{ai}(U)=\sigma_{ai}U^i_a>0$. This again contradicts \eqref{eq:fluxside}, which proves (a).
+
+\emph{Step 3, part (b).} Let $c=0$, so that $s^i_a=0$ and $c_{i0,a}=\alpha_{i0}m_a$. Then
+$-d_{i0,a}=m_a\max\{\alpha_{i0},0\}$ and $c_{i0,a}+d_{i0,a}=m_a\min\{\alpha_{i0},0\}$, and the time part of
+\eqref{eq:lowrow} equals $m_a\bigl[\sum_{j=1}^qT_{ij}U^j_a+\min\{\alpha_{i0},0\}U^0_a\bigr]$. Since
+$\sum_jT_{ij}+\min\{\alpha_{i0},0\}=\sum_{j=0}^q\alpha_{ij}=0$, we obtain
+\begin{equation}\label{eq:rowdiff}
+  L_{ai}(U)=m_a\sum_{j\ne i}T_{ij}\bigl(U^j_a-U^i_a\bigr)+m_a\min\{\alpha_{i0},0\}\bigl(U^0_a-U^i_a\bigr)
+  +\frac\tau2\sum_{b\in S_a}k^i_{ab}\bigl(U^i_b-U^i_a\bigr).
+\end{equation}
+Let $M^\ast$ be the maximum of $U^i_a$ over all interior vertices and all $i\ge1$, and assume
+$M^\ast>G_{\max}$. Let $Z=\{(a,i):U^i_a=M^\ast\}$, and let $(a,i)\in Z$. All values in $\mathcal N_{ai}$
+are at most $M^\ast$, since the data are at most $G_{\max}<M^\ast$. Without relaxation this gives
+$u^{\max}_{ai}=M^\ast=U^i_a$. With relaxation, the bound is
+$\min\{u^{\max}_{ai}+\rho_a,G_{\max}\}\le G_{\max}<U^i_a$. In both cases Step 1 applies, and
+$L_{ai}(U)\le0$. For the spatial limiter, $U^i_a$ is a maximum of $U^i$ over the patch of $a$. Without
+relaxation \cref{lem:bjk} applies. With relaxation, the spatial bound is capped at $G_{\max}<U^i_a$,
+so $Q^+_a<0$, and the proof of \cref{lem:bjk} applies verbatim. Hence every term of
+\eqref{eq:rowdiff} is non-negative, and $L_{ai}(U)\le0$ forces every term to vanish.
+
+Fix a vertex $a$ with $Z_a=\{i:(a,i)\in Z\}\ne\emptyset$, and let $i\in Z_a$. For $j\notin Z_a$ we have
+$U^j_a<M^\ast$, so the vanishing terms give $T_{ij}=0$. Since $U^0_a\le G_{\max}<M^\ast$, they also give
+$\min\{\alpha_{i0},0\}=0$. Consequently,
+\[
+  \sum_{j\in Z_a}T_{ij}=\sum_{j=1}^qT_{ij}=-\min\{\alpha_{i0},0\}=0\qquad\text{for all }i\in Z_a .
+\]
+This contradicts (T2) with $Z=Z_a$. Hence $M^\ast\le G_{\max}$, which completes the proof.
+\end{proof}
+
+\begin{remark}
+The bounds hold for every $\tau$ and every $\gamma_t>0$, and they do not depend on the nonlinear
+solver. This does not contradict~\cite{BC78}, since the limited scheme is nonlinear. Part (a) is a
+local maximum principle and is lost with the relaxation $\rho>0$ by design. Part (b) is the property
+that we observe in \cref{sec:afc}, up to the tolerance of the nonlinear solver. For the separable
+convection of \cref{sec:afc-time}, the operator is multiplied by $s_i>0$, which changes no sign in the
+proof. Hence (b) also holds there.\status{proved} The condition $\beta_i^F\ge-1$ is only needed for
+$c\ne0$, and it is sharp for cGP(2) in the sense that $\sigma_{ai}=0$ for $i=2$.
+\end{remark}

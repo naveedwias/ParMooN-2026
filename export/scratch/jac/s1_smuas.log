@@ -1,0 +1,39 @@
+INFO (read_parameters): Parameter database (old) read with 0 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: translating_gaussian.h, eps = 0.0001, sigma = 0.1
+VariationalAFC: 81 vertices (49 free), 208 edges, scheme dG(1), stabilisation smuas, limiting space
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110933
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0585716
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.10995
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110104
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.109704
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110625
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110626
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110626
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110858
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110858
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110858
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110955
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110955
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110955
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111012
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111013
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111013
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111055
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111055
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.044422
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0444279
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0444279
+Maximal pointwise error appeared in: 0.691232 0.507464 value: 0.782894
+VariationalAFC result at t = 0.4
+  L2      : 0.09404127341
+  H1-semi : 1.624364916
+  max(vtx): 0.5906496693
+  d_h     : 0.209958247
+  min u   : 2.298378691e-32   max u: 0.2044244396
+  bounds [2.74879e-43, 0.606531]  overshoot 0  undershoot 8.00656e-05  (at t_n: 0, 0)
+  steps 7  Newton iterations 22 (max 4)  fixed-point steps 0  Anderson 0/0  not converged 0  residual max 1.14763e-12  FD colours 24
+  solve time 0.029207 s
+--- TIME: time for entire ParMooN program: 0.053893, 0.0614328 s (CPU time, wall time)

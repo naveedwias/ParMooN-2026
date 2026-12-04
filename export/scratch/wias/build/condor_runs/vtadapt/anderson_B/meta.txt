@@ -1,0 +1,8 @@
+name anderson_B
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 77d6acc tcd2d_vtsupg: Anderson acceleration is the default for adaptive AFC
+start 2026-12-03T07:10:04+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_afc.dat vtadapt_vtk=true vtafc_solver=hybrid adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3 time_end=0.785398163397448 vtadapt_vtk_snapshots=4
+wall 13.159935176
+status 0

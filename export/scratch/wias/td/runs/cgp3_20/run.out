@@ -1,0 +1,190 @@
+# current date and time: Thu Dec  3 09:17:55 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 39 parameters and 0 nested databases
+
+# The name of the database.
+[ ParMooN database: SUPG + dG(1), adaptive in space and time ]
+
+outfile: run.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+conforming_closure: true
+example: 20
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 1.0
+time_end: 1.4
+time_step_length: 0.02
+adaptive_mesh: false
+adaptive_coarsening: true
+adaptive_tol1: 0.001
+adaptive_tol2: 0.0001
+adaptive_max_cell_level: 8
+tcd_estimator_mu0: 0.0
+vtsupg_scheme: cgp3
+vtsupg_adaptive_time: false
+vtsupg_tolt: 0.001
+vtsupg_tau_max: 0.1
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: cgp3_20
+vtadapt_vtk_snapshots: 16
+adaptive_initial_mesh: false
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Thu Dec  3 09:17:55 2026
+
+EXECUTED FILE: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/td/parMooN_tcd2d_vtsupg_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.5
+SDFEM_TYPE: 0
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Maximal pointwise error appeared in: 0.565665 0.69383 value: 1.16344
+Maximal pointwise error appeared in: 0.534415 0.69383 value: 1.19474
+Maximal pointwise error appeared in: 0.503165 0.69383 value: 1.16278
+Maximal pointwise error appeared in: 0.466884 0.702192 value: 1.12616
+Maximal pointwise error appeared in: 0.184335 0.503165 value: 1.08014
+Maximal pointwise error appeared in: 0.204058 0.376866 value: 1.08105
+Maximal pointwise error appeared in: 0.30617 0.246835 value: 1.05432
+Maximal pointwise error appeared in: 0.565665 0.153085 value: 1.04057
+Maximal pointwise error appeared in: 0.815665 0.340585 value: 1.03771
+Maximal pointwise error appeared in: 0.840585 0.659415 value: 1.02537
+Maximal pointwise error appeared in: 0.659415 0.85008 value: 1.01995
+Maximal pointwise error appeared in: 0.483442 0.891558 value: 1.0196
+Maximal pointwise error appeared in: 0.345616 0.860308 value: 1.01803
+Maximal pointwise error appeared in: 0.270833 0.822917 value: 1.01815
+Maximal pointwise error appeared in: 0.215585 0.77492 value: 1.01922
+Maximal pointwise error appeared in: 0.185634 0.733442 value: 1.01925
+Maximal pointwise error appeared in: 0.153085 0.690665 value: 1.01831
+Maximal pointwise error appeared in: 0.153085 0.68117 value: 1.01868
+Maximal pointwise error appeared in: 0.139692 0.654384 value: 1.01778
+Maximal pointwise error appeared in: 0.128165 0.621835 value: 1.01863
+VariationalAdaptiveTimeLoop: 20 accepted and 0 rejected steps, 2048 cells at the end
+Maximal pointwise error appeared in: 0.128165 0.621835 value: 1.01863
+VariationalSUPG result at t = 1.4 (cGP(3))
+  L2      : 0.3040170158
+  H1-semi : 2.47834189
+  SUPG    : 0.1987601418
+  min u   : -0.1144311591   max u: 1.003206097   integral: 0.09492620803
+  steps 20 accepted, 0 rejected; cells 2048, dofs 1089; sum of dofs over the steps 21780
+  solve time 0.849094 s
+--- TIME: time for entire ParMooN program: 0.874744, 0.883481 s (CPU time, wall time)

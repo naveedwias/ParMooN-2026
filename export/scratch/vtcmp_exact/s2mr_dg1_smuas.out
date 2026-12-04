@@ -1,0 +1,556 @@
+# current date and time: Wed Dec  2 12:06:41 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 27 parameters and 0 nested databases
+
+# The name of the database.
+[ ParMooN database ]
+
+outfile: s2mr_dg1_smuas.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 4
+output_compute_errors: true
+output_write_vtk: false
+time_start: 0.0
+time_end: 0.4
+time_step_length: 0.03125
+vtafc_scheme: dg1
+vtafc_stabilisation: smuas
+vtafc_nodal_output: s2mr_dg1_smuas.nodal
+example: 14
+diffusion_coefficient: 0.0001
+translating_sigma: 0.1
+vtafc_limiting: spacetime
+vtafc_relax: smooth1
+vtafc_gamma_t: 4.0
+vtafc_mass: consistent
+vtafc_relax_space: smooth
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Wed Dec  2 12:06:41 2026
+
+EXECUTED FILE: /home/user/build_afc/parMooN_tcd2d_vtafc_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 2
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 1
+SDFEM_TYPE: 2
+DELTA1: 1
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: translating_gaussian.h, eps = 0.0001, sigma = 0.1
+VariationalAFC: 289 vertices (225 free), 800 edges, scheme dG(1), stabilisation smuas, limiting spacetime
+    Newton it 1: |R| = 0.00035466
+    Newton it 2: |R| = 0.000107824
+    Newton it 3: |R| = 4.88114e-05
+    Newton it 4: |R| = 2.7876e-05
+    Newton it 5: |R| = 2.55392e-05
+    Newton it 6: |R| = 1.28666e-05
+    Newton it 7: |R| = 6.76353e-06
+    Newton it 8: |R| = 3.25011e-06
+    Newton it 9: |R| = 1.64584e-06
+    Newton it 10: |R| = 1.26643e-06
+    Newton it 11: |R| = 3.14074e-07
+    Newton it 12: |R| = 2.09522e-07
+    Newton it 13: |R| = 1.25339e-07
+    Newton it 14: |R| = 1.06486e-07
+    Newton it 15: |R| = 3.65881e-08
+    Newton it 16: |R| = 2.15173e-08
+    Newton it 17: |R| = 2.06634e-08
+    Newton it 18: |R| = 1.99205e-08
+    Newton it 19: |R| = 1.26558e-08
+    Newton it 20: |R| = 7.16297e-09
+    Newton it 21: |R| = 6.0382e-09
+    Newton it 22: |R| = 1.1788e-09
+    Newton it 23: |R| = 6.67181e-10
+    Newton it 24: |R| = 3.65317e-10
+    Newton it 25: |R| = 1.41733e-10
+    Newton it 26: |R| = 1.05069e-10
+    Newton it 27: |R| = 2.07597e-11
+    Newton it 1: |R| = 0.000518191
+    Newton it 2: |R| = 0.000173207
+    Newton it 3: |R| = 9.04424e-05
+    Newton it 4: |R| = 8.14979e-05
+    Newton it 5: |R| = 4.46511e-05
+    Newton it 6: |R| = 1.38496e-05
+    Newton it 7: |R| = 1.33242e-05
+    Newton it 8: |R| = 5.59081e-06
+    Newton it 9: |R| = 4.66698e-06
+    Newton it 10: |R| = 3.8829e-06
+    Newton it 11: |R| = 2.90145e-06
+    Newton it 12: |R| = 1.52399e-06
+    Newton it 13: |R| = 1.30021e-06
+    Newton it 14: |R| = 1.19226e-06
+    Newton it 15: |R| = 9.57564e-07
+    Newton it 16: |R| = 6.99341e-07
+    Newton it 17: |R| = 4.83036e-07
+    Newton it 18: |R| = 4.32264e-07
+    Newton it 19: |R| = 3.18723e-07
+    Newton it 20: |R| = 4.64347e-08
+    Newton it 21: |R| = 1.55888e-08
+    Newton it 22: |R| = 7.85833e-09
+    Newton it 23: |R| = 4.18805e-09
+    Newton it 24: |R| = 2.92005e-09
+    Newton it 25: |R| = 2.17756e-09
+    Newton it 26: |R| = 7.6643e-10
+    Newton it 27: |R| = 7.11674e-11
+    Newton it 1: |R| = 0.000239526
+    Newton it 2: |R| = 8.57688e-05
+    Newton it 3: |R| = 7.23083e-05
+    Newton it 4: |R| = 5.32718e-05
+    Newton it 5: |R| = 3.88867e-05
+    Newton it 6: |R| = 3.28005e-05
+    Newton it 7: |R| = 1.71087e-05
+    Newton it 8: |R| = 1.42729e-05
+    Newton it 9: |R| = 1.21809e-05
+    Newton it 10: |R| = 9.21555e-06
+    Newton it 11: |R| = 7.77969e-06
+    Newton it 12: |R| = 7.69483e-06
+    Newton it 13: |R| = 7.61604e-06
+    Newton it 14: |R| = 6.67706e-06
+    Newton it 15: |R| = 4.8343e-06
+    Newton it 16: |R| = 3.68368e-06
+    Newton it 17: |R| = 3.23563e-06
+    Newton it 18: |R| = 3.02434e-06
+    Newton it 19: |R| = 2.43113e-06
+    Newton it 20: |R| = 1.97294e-06
+    Newton it 21: |R| = 1.34194e-06
+    Newton it 22: |R| = 6.96546e-07
+    Newton it 23: |R| = 8.54038e-08
+    Newton it 24: |R| = 8.19179e-08
+    Newton it 25: |R| = 3.3508e-08
+    Newton it 26: |R| = 2.12451e-08
+    Newton it 27: |R| = 1.40002e-08
+    Newton it 28: |R| = 6.45701e-09
+    Newton it 29: |R| = 3.34968e-09
+    Newton it 30: |R| = 1.67026e-09
+    Newton it 31: |R| = 1.04407e-09
+    Newton it 32: |R| = 8.57442e-10
+    Newton it 33: |R| = 7.11312e-10
+    Newton it 34: |R| = 5.10079e-10
+    Newton it 35: |R| = 3.45703e-10
+    Newton it 36: |R| = 3.20688e-10
+    Newton it 37: |R| = 2.73692e-10
+    Newton it 38: |R| = 2.23499e-10
+    Newton it 39: |R| = 1.29921e-10
+    Newton it 40: |R| = 4.30711e-11
+    Newton it 1: |R| = 0.000168261
+    Newton it 2: |R| = 6.22431e-05
+    Newton it 3: |R| = 5.08314e-05
+    Newton it 4: |R| = 3.67406e-05
+    Newton it 5: |R| = 2.45757e-05
+    Newton it 6: |R| = 1.68792e-05
+    Newton it 7: |R| = 9.14445e-06
+    Newton it 8: |R| = 8.39702e-06
+    Newton it 9: |R| = 2.01639e-06
+    Newton it 10: |R| = 1.37192e-06
+    Newton it 11: |R| = 1.24436e-06
+    Newton it 12: |R| = 1.02225e-06
+    Newton it 13: |R| = 4.03324e-07
+    Newton it 14: |R| = 3.30971e-07
+    Newton it 15: |R| = 2.60116e-07
+    Newton it 16: |R| = 2.55578e-07
+    Newton it 17: |R| = 1.8553e-07
+    Newton it 18: |R| = 1.66355e-07
+    Newton it 19: |R| = 7.63882e-08
+    Newton it 20: |R| = 1.97213e-08
+    Newton it 21: |R| = 1.6284e-08
+    Newton it 22: |R| = 1.30102e-08
+    Newton it 23: |R| = 6.46077e-09
+    Newton it 24: |R| = 5.20481e-09
+    Newton it 25: |R| = 2.67009e-09
+    Newton it 26: |R| = 4.26042e-10
+    Newton it 27: |R| = 3.21966e-10
+    Newton it 28: |R| = 2.50332e-10
+    Newton it 29: |R| = 2.30057e-10
+    Newton it 30: |R| = 2.13148e-10
+    Newton it 31: |R| = 1.91202e-10
+    Newton it 32: |R| = 1.37244e-10
+    Newton it 33: |R| = 1.28817e-10
+    Newton it 34: |R| = 2.16997e-11
+    Newton it 1: |R| = 0.000160155
+    Newton it 2: |R| = 4.91903e-05
+    Newton it 3: |R| = 2.48371e-05
+    Newton it 4: |R| = 1.21155e-05
+    Newton it 5: |R| = 1.09306e-05
+    Newton it 6: |R| = 1.01166e-05
+    Newton it 7: |R| = 7.71325e-06
+    Newton it 8: |R| = 6.31108e-06
+    Newton it 9: |R| = 4.70919e-06
+    Newton it 10: |R| = 4.5607e-06
+    Newton it 11: |R| = 2.15526e-06
+    Newton it 12: |R| = 1.37458e-06
+    Newton it 13: |R| = 6.86934e-07
+    Newton it 14: |R| = 2.97537e-07
+    Newton it 15: |R| = 2.68973e-07
+    Newton it 16: |R| = 4.44091e-08
+    Newton it 17: |R| = 2.9591e-08
+    Newton it 18: |R| = 2.51517e-08
+    Newton it 19: |R| = 1.51581e-08
+    Newton it 20: |R| = 1.01138e-08
+    Newton it 21: |R| = 8.85405e-09
+    Newton it 22: |R| = 7.95718e-09
+    Newton it 23: |R| = 6.11198e-09
+    Newton it 24: |R| = 4.35224e-09
+    Newton it 25: |R| = 1.48757e-09
+    Newton it 26: |R| = 1.02624e-09
+    Newton it 27: |R| = 5.02663e-10
+    Newton it 28: |R| = 2.28518e-10
+    Newton it 29: |R| = 1.6479e-10
+    Newton it 30: |R| = 9.07369e-11
+    Newton it 1: |R| = 0.000158051
+    Newton it 2: |R| = 4.69616e-05
+    Newton it 3: |R| = 2.16163e-05
+    Newton it 4: |R| = 1.18394e-05
+    Newton it 5: |R| = 1.11107e-05
+    Newton it 6: |R| = 3.24045e-06
+    Newton it 7: |R| = 3.1004e-06
+    Newton it 8: |R| = 3.04458e-06
+    Newton it 9: |R| = 2.8665e-06
+    Newton it 10: |R| = 2.74042e-06
+    Newton it 11: |R| = 1.87221e-06
+    Newton it 12: |R| = 1.87135e-06
+    Newton it 13: |R| = 7.6222e-07
+    Newton it 14: |R| = 3.82754e-07
+    Newton it 15: |R| = 3.31155e-07
+    Newton it 16: |R| = 1.98581e-07
+    Newton it 17: |R| = 1.60632e-07
+    Newton it 18: |R| = 1.2844e-07
+    Newton it 19: |R| = 7.44793e-08
+    Newton it 20: |R| = 6.46943e-08
+    Newton it 21: |R| = 5.31858e-08
+    Newton it 22: |R| = 2.87971e-08
+    Newton it 23: |R| = 8.4243e-09
+    Newton it 24: |R| = 5.30562e-09
+    Newton it 25: |R| = 4.36418e-09
+    Newton it 26: |R| = 3.36489e-09
+    Newton it 27: |R| = 2.1086e-09
+    Newton it 28: |R| = 1.66598e-09
+    Newton it 29: |R| = 5.60854e-11
+    Newton it 1: |R| = 0.000111833
+    Newton it 2: |R| = 3.31476e-05
+    Newton it 3: |R| = 2.49412e-05
+    Newton it 4: |R| = 2.0187e-05
+    Newton it 5: |R| = 1.61472e-05
+    Newton it 6: |R| = 1.38125e-05
+    Newton it 7: |R| = 1.34538e-05
+    Newton it 8: |R| = 7.58714e-06
+    Newton it 9: |R| = 4.48732e-06
+    Newton it 10: |R| = 3.38854e-07
+    Newton it 11: |R| = 2.76783e-07
+    Newton it 12: |R| = 2.70829e-07
+    Newton it 13: |R| = 1.53284e-07
+    Newton it 14: |R| = 1.2399e-07
+    Newton it 15: |R| = 1.1018e-07
+    Newton it 16: |R| = 9.21879e-08
+    Newton it 17: |R| = 8.61645e-08
+    Newton it 18: |R| = 8.03785e-08
+    Newton it 19: |R| = 7.96055e-08
+    Newton it 20: |R| = 5.67207e-08
+    Newton it 21: |R| = 3.65616e-08
+    Newton it 22: |R| = 3.40874e-08
+    Newton it 23: |R| = 1.38888e-08
+    Newton it 24: |R| = 6.35745e-09
+    Newton it 25: |R| = 3.87111e-09
+    Newton it 26: |R| = 3.71685e-09
+    Newton it 27: |R| = 1.92803e-09
+    Newton it 28: |R| = 1.19572e-11
+    Newton it 1: |R| = 0.000144511
+    Newton it 2: |R| = 3.34108e-05
+    Newton it 3: |R| = 2.81898e-05
+    Newton it 4: |R| = 2.01155e-05
+    Newton it 5: |R| = 1.5897e-05
+    Newton it 6: |R| = 1.12414e-05
+    Newton it 7: |R| = 7.99237e-06
+    Newton it 8: |R| = 1.86668e-06
+    Newton it 9: |R| = 1.17499e-06
+    Newton it 10: |R| = 6.09003e-07
+    Newton it 11: |R| = 3.98326e-07
+    Newton it 12: |R| = 3.4396e-07
+    Newton it 13: |R| = 2.14695e-07
+    Newton it 14: |R| = 1.87086e-07
+    Newton it 15: |R| = 3.5369e-08
+    Newton it 16: |R| = 1.47478e-08
+    Newton it 17: |R| = 5.79754e-09
+    Newton it 18: |R| = 2.10929e-09
+    Newton it 19: |R| = 1.72332e-09
+    Newton it 20: |R| = 1.60114e-09
+    Newton it 21: |R| = 7.40917e-10
+    Newton it 22: |R| = 2.58166e-10
+    Newton it 23: |R| = 1.45974e-10
+    Newton it 24: |R| = 2.85646e-11
+    Newton it 1: |R| = 0.00011975
+    Newton it 2: |R| = 2.99651e-05
+    Newton it 3: |R| = 2.82483e-05
+    Newton it 4: |R| = 2.02117e-05
+    Newton it 5: |R| = 1.88975e-05
+    Newton it 6: |R| = 1.55123e-05
+    Newton it 7: |R| = 8.58459e-06
+    Newton it 8: |R| = 6.57312e-06
+    Newton it 9: |R| = 1.01583e-06
+    Newton it 10: |R| = 9.37217e-07
+    Newton it 11: |R| = 9.37121e-07
+    Newton it 12: |R| = 8.52976e-07
+    Newton it 13: |R| = 6.56839e-07
+    Newton it 14: |R| = 6.54281e-07
+    Newton it 15: |R| = 6.53827e-07
+    Newton it 16: |R| = 4.42516e-07
+    Newton it 17: |R| = 3.37989e-07
+    Newton it 18: |R| = 2.99342e-07
+    Newton it 19: |R| = 1.68009e-07
+    Newton it 20: |R| = 3.18031e-08
+    Newton it 21: |R| = 2.57586e-08
+    Newton it 22: |R| = 2.42662e-08
+    Newton it 23: |R| = 1.81628e-08
+    Newton it 24: |R| = 1.76947e-08
+    Newton it 25: |R| = 1.27203e-08
+    Newton it 26: |R| = 7.54658e-09
+    Newton it 27: |R| = 4.35441e-09
+    Newton it 28: |R| = 3.87088e-09
+    Newton it 29: |R| = 2.82926e-09
+    Newton it 30: |R| = 1.95288e-09
+    Newton it 31: |R| = 1.22667e-09
+    Newton it 32: |R| = 1.15689e-09
+    Newton it 33: |R| = 9.38244e-10
+    Newton it 34: |R| = 1.60981e-11
+    Newton it 1: |R| = 0.000108635
+    Newton it 2: |R| = 2.72203e-05
+    Newton it 3: |R| = 1.73708e-05
+    Newton it 4: |R| = 1.19294e-05
+    Newton it 5: |R| = 7.05827e-06
+    Newton it 6: |R| = 4.5871e-06
+    Newton it 7: |R| = 3.29195e-06
+    Newton it 8: |R| = 1.81589e-06
+    Newton it 9: |R| = 1.07375e-06
+    Newton it 10: |R| = 6.41841e-07
+    Newton it 11: |R| = 6.38676e-07
+    Newton it 12: |R| = 4.11547e-07
+    Newton it 13: |R| = 3.65109e-07
+    Newton it 14: |R| = 1.90766e-07
+    Newton it 15: |R| = 1.46923e-07
+    Newton it 16: |R| = 5.17433e-08
+    Newton it 17: |R| = 2.74682e-08
+    Newton it 18: |R| = 2.17418e-08
+    Newton it 19: |R| = 1.08887e-08
+    Newton it 20: |R| = 6.63139e-09
+    Newton it 21: |R| = 4.18384e-09
+    Newton it 22: |R| = 3.5865e-09
+    Newton it 23: |R| = 1.36266e-09
+    Newton it 24: |R| = 5.94193e-10
+    Newton it 25: |R| = 5.15474e-10
+    Newton it 26: |R| = 4.96321e-10
+    Newton it 27: |R| = 3.44056e-10
+    Newton it 28: |R| = 3.24018e-10
+    Newton it 29: |R| = 3.1644e-10
+    Newton it 30: |R| = 2.49215e-10
+    Newton it 31: |R| = 2.15409e-10
+    Newton it 32: |R| = 1.60837e-10
+    Newton it 33: |R| = 1.03316e-11
+    Newton it 1: |R| = 8.15787e-05
+    Newton it 2: |R| = 2.78715e-05
+    Newton it 3: |R| = 1.24414e-05
+    Newton it 4: |R| = 8.79781e-06
+    Newton it 5: |R| = 5.0154e-06
+    Newton it 6: |R| = 2.76946e-06
+    Newton it 7: |R| = 1.77575e-06
+    Newton it 8: |R| = 9.48625e-07
+    Newton it 9: |R| = 7.61491e-07
+    Newton it 10: |R| = 5.71302e-07
+    Newton it 11: |R| = 5.39926e-07
+    Newton it 12: |R| = 1.94629e-07
+    Newton it 13: |R| = 1.7015e-07
+    Newton it 14: |R| = 1.98416e-08
+    Newton it 15: |R| = 9.201e-09
+    Newton it 16: |R| = 2.12583e-09
+    Newton it 17: |R| = 2.00714e-09
+    Newton it 18: |R| = 1.55168e-09
+    Newton it 19: |R| = 1.19579e-12
+    Newton it 1: |R| = 8.26691e-05
+    Newton it 2: |R| = 1.82256e-05
+    Newton it 3: |R| = 1.02815e-05
+    Newton it 4: |R| = 7.76904e-06
+    Newton it 5: |R| = 5.83042e-06
+    Newton it 6: |R| = 5.79232e-06
+    Newton it 7: |R| = 4.09785e-06
+    Newton it 8: |R| = 3.32285e-06
+    Newton it 9: |R| = 2.73171e-06
+    Newton it 10: |R| = 2.35551e-06
+    Newton it 11: |R| = 1.59779e-06
+    Newton it 12: |R| = 1.58209e-06
+    Newton it 13: |R| = 2.086e-07
+    Newton it 14: |R| = 6.05455e-08
+    Newton it 15: |R| = 3.72149e-08
+    Newton it 16: |R| = 1.73199e-08
+    Newton it 17: |R| = 1.09515e-08
+    Newton it 18: |R| = 7.08707e-09
+    Newton it 19: |R| = 5.01618e-09
+    Newton it 20: |R| = 4.40061e-09
+    Newton it 21: |R| = 4.25027e-09
+    Newton it 22: |R| = 4.15455e-09
+    Newton it 23: |R| = 3.44387e-09
+    Newton it 24: |R| = 2.86431e-09
+    Newton it 25: |R| = 2.72569e-09
+    Newton it 26: |R| = 2.06325e-09
+    Newton it 27: |R| = 1.98289e-09
+    Newton it 28: |R| = 9.8903e-10
+    Newton it 29: |R| = 9.85162e-10
+    Newton it 30: |R| = 9.84921e-10
+    Newton it 31: |R| = 4.30937e-09 (fixed point)
+    Newton it 32: |R| = 4.10583e-09
+    Newton it 33: |R| = 3.3229e-09
+    Newton it 34: |R| = 2.42961e-09
+    Newton it 35: |R| = 2.42148e-09
+    Newton it 36: |R| = 2.41202e-09
+    Newton it 37: |R| = 2.40966e-09
+    Newton it 38: |R| = 2.40937e-09
+    Newton it 39: |R| = 5.31647e-09 (fixed point)
+    Newton it 40: |R| = 4.23093e-09
+    Newton it 41: |R| = 3.79152e-09
+    Newton it 42: |R| = 2.36711e-09
+    Newton it 43: |R| = 1.84594e-09
+    Newton it 44: |R| = 1.24497e-09
+    Newton it 45: |R| = 1.20879e-09
+    Newton it 46: |R| = 1.20313e-09
+    Newton it 47: |R| = 1.20249e-09
+    Newton it 48: |R| = 4.50586e-09 (fixed point)
+    Newton it 49: |R| = 3.94682e-09
+    Newton it 50: |R| = 3.89521e-09
+    Newton it 1: |R| = 5.87079e-05
+    Newton it 2: |R| = 9.20845e-06
+    Newton it 3: |R| = 6.72168e-06
+    Newton it 4: |R| = 6.48698e-06
+    Newton it 5: |R| = 5.31146e-06
+    Newton it 6: |R| = 4.30661e-06
+    Newton it 7: |R| = 3.73553e-06
+    Newton it 8: |R| = 2.84983e-06
+    Newton it 9: |R| = 2.83169e-06
+    Newton it 10: |R| = 2.65191e-06
+    Newton it 11: |R| = 2.04562e-06
+    Newton it 12: |R| = 4.72986e-07
+    Newton it 13: |R| = 1.77861e-07
+    Newton it 14: |R| = 1.39474e-07
+    Newton it 15: |R| = 1.07154e-07
+    Newton it 16: |R| = 1.0206e-07
+    Newton it 17: |R| = 9.16066e-08
+    Newton it 18: |R| = 6.40539e-08
+    Newton it 19: |R| = 6.14372e-08
+    Newton it 20: |R| = 5.78787e-09
+    Newton it 21: |R| = 3.62918e-11
+Maximal pointwise error appeared in: 0.708333 0.479167 value: 0.44177
+GetErrors: 0.0533603 1.08665 0.19444 0.010868 0.44177
+VariationalAFC result at t = 0.4
+  L2      : 0.05336033145
+  H1-semi : 1.086653109
+  max(vtx): 0.3611507372
+  d_h     : 0.0760277766
+  min u   : 2.298378691e-32   max u: 0.6080802815
+  bounds [2.74879e-43, 0.969233]  overshoot 0  undershoot 4.69333e-09  (at t_n: 0, 4.69333e-09)
+  steps 13  Newton iterations 396 (max 50)  fixed-point steps 3  Anderson 0/0  not converged 1  residual max 3.89521e-09  FD colours 36
+  solve time 1.55232 s
+--- TIME: time for entire ParMooN program: 1.55202, 1.58321 s (CPU time, wall time)

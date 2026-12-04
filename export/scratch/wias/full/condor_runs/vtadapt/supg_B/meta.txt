@@ -1,0 +1,8 @@
+name supg_B
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 02c3fc9 Condor runs for adaptive SUPG / AFC (Newton vs Anderson) with VTK output and figures
+start 2026-12-03T08:18:07+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_supg.dat vtadapt_vtk=true adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+wall 14.037017677
+status 0

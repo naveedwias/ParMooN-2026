@@ -1,0 +1,15 @@
+name=nu1_gal_uniform_N8
+nu=1
+method=gal
+mesh=uniform
+N=8
+refinement_n_initial_steps=3
+shishkin_tau=-1
+host=vm
+cpu=Intel(R) Xeon(R) Processor @ 2.10GHz
+nproc=1
+date=2026-11-29T17:19:48+00:00
+exit_code=0
+wall_total_s=0.053913116455078125
+commit=2ac5731 Oseen SUPG: optional Peclet-switched delta_K (supg_delta_type peclet)
+condor_job=

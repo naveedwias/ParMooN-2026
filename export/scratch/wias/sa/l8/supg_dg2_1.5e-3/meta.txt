@@ -1,0 +1,8 @@
+name supg_dg2_1.5e-3
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 
+start 2026-12-04T08:13:21+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_max_cell_level=8 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=false adaptive_tol1=1.5e-3 adaptive_tol2=0.00015000000000000001 vtsupg_scheme=dg2
+wall 516.452947241
+status 0

@@ -1,0 +1,14 @@
+Starting job on vm
+Date: Thu Dec  3 07:11:25 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/build
+Arguments: condor_runs/vtadapt/newton_h64 afc vtadapt_vtk=true vtafc_solver=newton adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 time_end=0.785398163397448 vtadapt_vtk_snapshots=4
+VariationalAFC: 4225 vertices (3969 free), 12416 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+  AFC: bounds [0, 1], overshoot 0, undershoot 9.14383e-08 (all slabs, all time nodes)
+  AFC: nonlinear iterations 355 (Anderson 0, Jacobians 355, max 37 per slab), fixed-point steps 0, not converged slabs 0, residual max 8.96179e-11
+  AFC: transfers 0 (conservative), mass change 0 in total, largest relative 0
+VariationalAFC (adaptive) result at t = 0.7853981634 (dG(1))
+  L2      : 0.07942079497
+  min u   : -3.218539511e-09   max u: 0.9963331551   integral: 0.09396718994
+  steps 13 accepted, 0 rejected; cells 8192, dofs 4225; sum of dofs over the steps 54925
+  solve time 33.4406 s
+Finished: Thu Dec  3 07:11:58 UTC 2026, exit status 0, wall time 33.499684947 s

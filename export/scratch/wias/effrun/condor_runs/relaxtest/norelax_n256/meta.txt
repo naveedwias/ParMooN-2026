@@ -1,0 +1,8 @@
+name norelax_n256
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 02c3fc9 Condor runs for adaptive SUPG / AFC (Newton vs Anderson) with VTK output and figures
+start 2026-12-03T08:30:15+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_afc.dat adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 vtsupg_check_time_error=true vtsupg_check_substeps=20 time_step_length=0.001953125 time_end=0.501953125 vtsupg_check_every=257 vtafc_relax=none vtafc_relax_space=none
+wall 172.789567464
+status 0

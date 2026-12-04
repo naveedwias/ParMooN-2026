@@ -1,0 +1,8 @@
+name ad_B_p0
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 883b6e3 Effectivity jobs of the time indicator for Example 1 (tau sweeps at the speed peak and in the slow phase, adaptive runs) and their figures
+start 2026-12-03T19:31:42+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 vtadapt_vtk_snapshots=20 adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 adaptive_tol_speed_exponent=0
+wall 350.658205707
+status 0

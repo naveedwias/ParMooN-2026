@@ -1,0 +1,8 @@
+name eff_cgp2_1e-2_2
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 
+start 2026-12-04T14:12:14+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp2 vtsupg_tolt=1e-2 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=2
+wall 1169.748139301
+status 0

@@ -1,0 +1,57 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for UnitSquare and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Maximal pointwise error appeared in: 0.54796 0.880156 value: 1.28254
+Maximal pointwise error appeared in: 0.541719 0.880156 value: 1.24657
+Maximal pointwise error appeared in: 0.45204 0.833281 value: 1.27846
+Maximal pointwise error appeared in: 0.45204 0.76671 value: 1.26207
+Maximal pointwise error appeared in: 0.438585 0.833281 value: 1.30267
+Maximal pointwise error appeared in: 0.436415 0.802031 value: 1.29579
+Maximal pointwise error appeared in: 0.438585 0.73546 value: 1.30164
+Maximal pointwise error appeared in: 0.45204 0.89171 value: 1.30295
+Maximal pointwise error appeared in: 0.442656 0.89171 value: 1.31608
+Maximal pointwise error appeared in: 0.407335 0.82704 value: 1.30208
+Maximal pointwise error appeared in: 0.436415 0.657335 value: 1.29128
+Maximal pointwise error appeared in: 0.442656 0.61046 value: 1.30222
+Maximal pointwise error appeared in: 0.438585 0.61046 value: 1.28253
+Maximal pointwise error appeared in: 0.438585 0.60829 value: 1.31264
+Maximal pointwise error appeared in: 0.436415 0.60829 value: 1.29329
+Maximal pointwise error appeared in: 0.39171 0.739531 value: 1.2745
+Maximal pointwise error appeared in: 0.45421 0.873915 value: 1.30221
+Maximal pointwise error appeared in: 0.447969 0.873915 value: 1.31486
+Maximal pointwise error appeared in: 0.438585 0.873915 value: 1.27784
+Maximal pointwise error appeared in: 0.42296 0.604219 value: 1.27508
+Maximal pointwise error appeared in: 0.45421 0.864531 value: 1.27847
+Maximal pointwise error appeared in: 0.45204 0.86046 value: 1.2955
+Maximal pointwise error appeared in: 0.442656 0.86046 value: 1.36516
+Maximal pointwise error appeared in: 0.432344 0.86046 value: 1.36486
+Maximal pointwise error appeared in: 0.427031 0.85829 value: 1.35031
+Maximal pointwise error appeared in: 0.42079 0.85829 value: 1.30999
+Maximal pointwise error appeared in: 0.411406 0.854219 value: 1.30269
+Maximal pointwise error appeared in: 0.405165 0.854219 value: 1.30309
+Maximal pointwise error appeared in: 0.395781 0.848906 value: 1.31163
+Maximal pointwise error appeared in: 0.38954 0.848906 value: 1.30088
+Maximal pointwise error appeared in: 0.380156 0.844835 value: 1.33678
+Maximal pointwise error appeared in: 0.373915 0.842665 value: 1.31005
+Maximal pointwise error appeared in: 0.364531 0.838594 value: 1.25223
+Maximal pointwise error appeared in: 0.39171 0.583281 value: 1.24799
+Maximal pointwise error appeared in: 0.376085 0.598906 value: 1.25361
+Maximal pointwise error appeared in: 0.344835 0.82921 value: 1.26099
+Maximal pointwise error appeared in: 0.39171 0.572969 value: 1.25002
+Maximal pointwise error appeared in: 0.376085 0.583281 value: 1.2492
+Maximal pointwise error appeared in: 0.376085 0.57921 value: 1.24712
+Maximal pointwise error appeared in: 0.36046 0.588594 value: 1.23741
+  check slab (1.16, 1.1605] tau 0.0005 eta_t 0.000280276 error 0.000317532 Pi_error 9.69263e-05 effectivity 0.88267 effectivity_coarse_ref nan ref_change nan (172.625 s)
+Maximal pointwise error appeared in: 0.36046 0.583281 value: 1.24552
+VariationalAdaptiveTimeLoop: 41 accepted and 0 rejected steps, 4096 cells at the end
+Maximal pointwise error appeared in: 0.36046 0.583281 value: 1.24552
+VariationalSUPG result at t = 1.1605 (dG(2))
+  L2      : 0.3236941706
+  H1-semi : 10.09231273
+  SUPG    : 6.802580939
+  min u   : -0.2635836818   max u: 1.288031281   integral: 0.09500692872
+  steps 41 accepted, 0 rejected; cells 4096, dofs 16641; sum of dofs over the steps 682281
+  solve time 265.403 s
+--- TIME: time for entire ParMooN program: 255.956, 265.742 s (CPU time, wall time)

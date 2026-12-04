@@ -1,0 +1,180 @@
+# current date and time: Thu Nov 19 16:54:45 2026
+# ParMooN git revision: d6de28dc6d3783ff7d03e7eb0c4181978237b70a
+# ParMooN git branch  : adaptive-refactor
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 39 parameters and 0 nested databases
+
+# The name of the database.
+[ anisotropic AFC study: Example 0, eps = 0.0001, hemker_polar, n = 64, galerkin plain ]
+
+outfile: hemker.out
+problem_type: 1
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: /home/user/parmoon-2026/data/mesh/Hemker.PRM
+geo_file: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/hem_dbg/hemker_mesh.GEO
+refinement_n_initial_steps: 0
+example: 2
+diffusion_coefficient: 0.0001
+output_write_vtk: false
+output_compute_errors: false
+output_directory: .
+output_basename: hemker_
+solver_type: direct
+direct_solver_type: umfpack
+ANSATZ_ORDER: 1
+space_discretization_type: galerkin
+algebraic_flux_correction: none
+afc_limiter: kuzmin
+afc_iteration_scheme: fixed_point_rhs
+afc_initial_iterate: afc_zero
+afc_nonlinloop_maxit: 3000
+afc_nonlinloop_epsilon: 6.601846662748079e-13
+afc_nonlinloop_anderson_acc: no
+afc_nonlinloop_damping_factor_min: 0.0001
+algstab_method: none
+algstab_layer_off: false
+algstab_resolved_off: false
+algstab_aspect_threshold: 10.0
+algstab_q_relax: 1.0
+algstab_solver: fixed_point
+algstab_reg: 1.000000000000000e-06
+algstab_newton_maxit: 40
+algstab_write_nodal: hemker_nodal.txt
+algstab_write_edges: hemker_edges.txt
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Thu Nov 19 16:54:45 2026
+
+EXECUTED FILE: /home/user/build/parMooN_cd2d_afc_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 1
+SDFEM_TYPE: 2
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 1
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Initializing Domain using GEO file /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/hem_dbg/hemker_mesh.GEO and .PRM file /home/user/parmoon-2026/data/mesh/Hemker.PRM
+Example: Hemker1996.h with diffusion 0.0001
+N_Cells    :         45056
+h(min, max):    0.00402988      0.200831
+dofs all   :         22944
+dof active :         22591
+hanging nodes:             0
+The mesh is not Delaunay
+--- TIME: time for initial assembly: 0.031543, 0.0425439 s (CPU time, wall time)
+ solving of a Convection Diffusion problem done in 0.087864 seconds
+--- TIME: time for initial solution: 0.096776, 0.108856 s (CPU time, wall time)
+--- TIME: time for whole solution: 0.128329, 0.151408 s (CPU time, wall time)
+c min -0.318553354615 max 1.36111756263
+layer width at x=1.1: 0.12861
+layer width at x=4: 0.16461
+layer width at x=9: 0.17211
+solution min -0.318553354615  max 1.36111756263
+Pk solution vector min -0.318553354615  max 1.36111756263
+mean oscillation 0.0124598198685
+mean oscillation using Pk nodal functionals 0.0124598198685
+mean vector oscillation 0.00594230376656
+AlgebraicStabilization: nodal values written to hemker_nodal.txt
+--- TIME: time for entire ParMooN program: 0.511967, 0.55379 s (CPU time, wall time)

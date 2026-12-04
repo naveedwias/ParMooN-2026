@@ -1,0 +1,166 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: TNSE_layer_switch.h, variant a (layers move from x = 1, y = 1 to x = 0, y = 0)
+  lambda = 0.5/sqrt(nu) = 50, mu = 0.75/sqrt(nu) = 75, A_2 = 0.666667
+  NSE1 switched off on [0.3, 0.5], NSE2 switched on on [0.5, 0.7]
+TR-AB2: fixed step 0.001, averaging after 10 steps (periodic)
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        2048
+ > h(min, max)        :   0.0441942          0.0441942
+ > dof velocity       :        8450
+ > dof velocity active:        7938
+ > dof pressure       :        1089
+ > dof total          :        9539
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+Quadrature formula for triangles is Degree9Tria
+u0 min -10.3012633626  max 4.27558904445
+u1 min -4.25354179758  max 11.1085173304
+p min -19.8637578603  max 4.57829953771
+Maximal pointwise error appeared in: 0.660182 0.986341 value: 6.0069
+Maximal pointwise error appeared in: 0.991912 0.936349 value: 5.6289
+Maximal pointwise error appeared in: 0.934335 0.909415 value: 21.1276
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 2.7428792010656
+ > L2(div(u)): 0.82101923477496
+ > H1-semi(u): 86.554723045648
+ > L2(p)     : 3.4562943165951
+ > H1-semi(p): 39.47732870224
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+INFO (Example_NSE2D): No post processing done for the current example.
+Maximal pointwise error appeared in: 0.660182 0.986341 value: 6.0069
+Maximal pointwise error appeared in: 0.991912 0.936349 value: 5.6289
+Maximal pointwise error appeared in: 0.934335 0.909415 value: 21.1276
+TR-AB2: t = 0.401 (step 1, |e| = 0.00704334, next dt = 0.001)
+Maximal pointwise error appeared in: 0.712869 0.988237 value: 6.11985
+Maximal pointwise error appeared in: 0.991912 0.936349 value: 5.82786
+Maximal pointwise error appeared in: 0.965585 0.971915 value: 30.7628
+estimator: eta = 48.9806, error = 2.43763, effectivity = 20.0936, cells = 2048
+TR-AB2: t = 0.402 (step 2, |e| = 0.0124195, next dt = 0.001)
+Maximal pointwise error appeared in: 0.712869 0.988237 value: 6.24837
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 5.95636
+Maximal pointwise error appeared in: 0.903085 0.93117 value: 22.8503
+estimator: eta = 38.2376, error = 2.00733, effectivity = 19.049, cells = 2048
+TR-AB2: t = 0.403 (step 3, |e| = 0.0104485, next dt = 0.001)
+Maximal pointwise error appeared in: 0.712869 0.988237 value: 6.37215
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.09344
+Maximal pointwise error appeared in: 0.965585 0.971915 value: 26.1991
+estimator: eta = 43.1675, error = 2.24207, effectivity = 19.2534, cells = 2048
+TR-AB2: t = 0.404 (step 4, |e| = 0.0093933, next dt = 0.001)
+Maximal pointwise error appeared in: 0.744119 0.988237 value: 6.52097
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.18431
+Maximal pointwise error appeared in: 0.903085 0.93117 value: 24.4258
+estimator: eta = 40.7294, error = 2.06376, effectivity = 19.7356, cells = 2048
+TR-AB2: t = 0.405 (step 5, |e| = 0.00865227, next dt = 0.001)
+Maximal pointwise error appeared in: 0.744119 0.988237 value: 6.66676
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.25659
+Maximal pointwise error appeared in: 0.965585 0.971915 value: 22.838
+estimator: eta = 42.304, error = 2.21575, effectivity = 19.0924, cells = 2048
+TR-AB2: t = 0.406 (step 6, |e| = 0.0080642, next dt = 0.001)
+Maximal pointwise error appeared in: 0.744119 0.988237 value: 6.81053
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.29894
+Maximal pointwise error appeared in: 0.903085 0.93117 value: 24.0039
+estimator: eta = 41.4937, error = 2.1053, effectivity = 19.7091, cells = 2048
+TR-AB2: t = 0.407 (step 7, |e| = 0.00757656, next dt = 0.001)
+Maximal pointwise error appeared in: 0.744119 0.988237 value: 6.95111
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.3212
+Maximal pointwise error appeared in: 0.965585 0.971915 value: 20.2154
+estimator: eta = 42.1639, error = 2.2208, effectivity = 18.9859, cells = 2048
+TR-AB2: t = 0.408 (step 8, |e| = 0.00716009, next dt = 0.001)
+Maximal pointwise error appeared in: 0.732409 0.986341 value: 7.10117
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.3201
+Maximal pointwise error appeared in: 0.878165 0.934335 value: 22.4108
+estimator: eta = 41.4791, error = 2.12967, effectivity = 19.4768, cells = 2048
+TR-AB2: t = 0.409 (step 9, |e| = 0.00679587, next dt = 0.001)
+Maximal pointwise error appeared in: 0.753932 0.986341 value: 7.25874
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.30532
+Maximal pointwise error appeared in: 0.939366 0.985308 value: 19.1165
+estimator: eta = 41.3128, error = 2.20879, effectivity = 18.7039, cells = 2048
+TR-AB2: t = 0.41 (step 10, |e| = 0.00647557, next dt = 0.001)
+Maximal pointwise error appeared in: 0.753932 0.986341 value: 7.42122
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.2729
+Maximal pointwise error appeared in: 0.878165 0.934335 value: 22.6654
+estimator: eta = 40.1681, error = 2.1239, effectivity = 18.9124, cells = 2048
+TR-AB2: t = 0.411 (step 11, |e| = 0.00618831, next dt = 0.001)
+Maximal pointwise error appeared in: 0.753932 0.986341 value: 7.57939
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.23224
+Maximal pointwise error appeared in: 0.939366 0.985308 value: 18.7658
+estimator: eta = 39.4889, error = 2.17949, effectivity = 18.1184, cells = 2048
+TR-AB2: t = 0.412 (step 12, |e| = 0.0059299, next dt = 0.001)
+Maximal pointwise error appeared in: 0.753932 0.986341 value: 7.73245
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.17804
+Maximal pointwise error appeared in: 0.871835 0.93117 value: 21.9764
+estimator: eta = 38.2512, error = 2.10744, effectivity = 18.1505, cells = 2048
+TR-AB2: t = 0.413 (step 13, |e| = 0.00569424, next dt = 0.001)
+Maximal pointwise error appeared in: 0.753932 0.986341 value: 7.88029
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.1191
+Maximal pointwise error appeared in: 0.934335 0.971915 value: 18.3065
+estimator: eta = 37.47, error = 2.15044, effectivity = 17.4243, cells = 2048
+TR-AB2: t = 0.414 (step 14, |e| = 0.00547871, next dt = 0.001)
+Maximal pointwise error appeared in: 0.750645 0.984697 value: 8.02381
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 6.04984
+Maximal pointwise error appeared in: 0.871835 0.93117 value: 19.9698
+estimator: eta = 36.3294, error = 2.09384, effectivity = 17.3506, cells = 2048
+TR-AB2: t = 0.415 (step 15, |e| = 0.0052798, next dt = 0.001)
+Maximal pointwise error appeared in: 0.750645 0.984697 value: 8.18794
+Maximal pointwise error appeared in: 0.989583 0.947917 value: 5.97815
+Maximal pointwise error appeared in: 0.934335 0.971915 value: 17.8673
+estimator: eta = 35.5864, error = 2.12867, effectivity = 16.7177, cells = 2048
+TR-AB2: t = 0.416 (step 16, |e| = 0.00509587, next dt = 0.001)
+Maximal pointwise error appeared in: 0.750645 0.984697 value: 8.34562
+Maximal pointwise error appeared in: 0.988237 0.931619 value: 5.92254
+Maximal pointwise error appeared in: 0.85008 0.909415 value: 19.5034
+estimator: eta = 34.638, error = 2.0882, effectivity = 16.5875, cells = 2048
+TR-AB2: t = 0.417 (step 17, |e| = 0.00492448, next dt = 0.001)
+Maximal pointwise error appeared in: 0.749355 0.984053 value: 8.49844
+Maximal pointwise error appeared in: 0.988237 0.931619 value: 5.87317
+Maximal pointwise error appeared in: 0.934335 0.971915 value: 17.2786
+estimator: eta = 34.1021, error = 2.12017, effectivity = 16.0846, cells = 2048
+TR-AB2: t = 0.418 (step 18, |e| = 0.00476453, next dt = 0.001)
+Maximal pointwise error appeared in: 0.749355 0.984053 value: 8.65182
+Maximal pointwise error appeared in: 0.988237 0.931619 value: 5.81945
+Maximal pointwise error appeared in: 0.846915 0.903085 value: 19.1233
+estimator: eta = 33.5243, error = 2.09722, effectivity = 15.9851, cells = 2048
+TR-AB2: t = 0.419 (step 19, |e| = 0.00461456, next dt = 0.001)
+Maximal pointwise error appeared in: 0.749355 0.984053 value: 8.79441
+Maximal pointwise error appeared in: 0.988237 0.931619 value: 5.76276
+Maximal pointwise error appeared in: 0.934335 0.971915 value: 16.6274
+estimator: eta = 33.3564, error = 2.12948, effectivity = 15.6641, cells = 2048
+TR-AB2: t = 0.42 (step 20, |e| = 0.00447371, next dt = 0.001)
+Maximal pointwise error appeared in: 0.746068 0.982409 value: 8.9273
+Maximal pointwise error appeared in: 0.988237 0.931619 value: 5.70319
+Maximal pointwise error appeared in: 0.83742 0.903085 value: 18.3971
+estimator: eta = 33.1795, error = 2.12067, effectivity = 15.6458, cells = 2048
+TR-AB2: 20 accepted and 0 rejected steps (0 backward Euler)
+
+# time  dt  cells  dofs  eta  error  effectivity  n_marked_refine  n_marked_coarsen  L2(u)  H1(u)  L2(div_u)  L2(p)  E_kin  E_kin_exact  enstrophy  enstrophy_exact  L2(omega)  omega_min  omega_max  omega_min_exact  omega_max_exact  centroid_x  centroid_y  centroid_err  eta_res  eta_div  eta_F  eta_delta  eta_mu  err_grad  err_div  err_supg
+4.010000e-01 1.000000e-03 2048 9539 4.898059e+01 2.437626e+00 20.0936 0 0 2.743141e+00 8.623235e+01 1.290296e+00 6.522105e+00 4.004490e+00 5.753473e-01 1.367303e+03 3.230928e+03 8.622357e+01 -4.836631e+02 4.431748e+02 -1.966384e+03 3.660834e+02 6.047958e-01 6.089822e-01 3.374416e-01 3.265917e+01 2.308151e+01 1.762911e-01 2.309352e+01 1.632109e+01 8.623323e-01 9.123768e-01 2.089491e+00
+4.020000e-01 1.000000e-03 2048 9539 3.823763e+01 2.007331e+00 19.0490 0 0 2.743595e+00 8.588866e+01 1.155364e+00 3.349380e+00 3.987338e+00 5.535797e-01 1.344658e+03 3.108689e+03 8.588174e+01 -4.941734e+02 4.195620e+02 -1.928827e+03 3.590914e+02 6.029542e-01 6.089393e-01 3.387877e-01 2.340018e+01 2.066777e+01 1.689220e-01 1.654642e+01 1.461432e+01 8.588951e-01 8.169654e-01 1.619952e+00
+4.030000e-01 1.000000e-03 2048 9539 4.316748e+01 2.242072e+00 19.2534 0 0 2.744424e+00 8.557482e+01 1.252533e+00 6.252373e+00 3.970760e+00 5.322487e-01 1.326355e+03 2.988903e+03 8.556647e+01 -4.986148e+02 3.831506e+02 -1.891300e+03 3.521051e+02 6.013294e-01 6.089703e-01 3.399311e-01 2.720737e+01 2.240598e+01 1.642033e-01 1.923852e+01 1.584342e+01 8.557564e-01 8.856743e-01 1.873539e+00
+4.040000e-01 1.000000e-03 2048 9539 4.072941e+01 2.063756e+00 19.7356 0 0 2.745501e+00 8.525081e+01 1.265923e+00 3.263060e+00 3.954561e+00 5.113617e-01 1.310563e+03 2.871609e+03 8.524220e+01 -5.047488e+02 3.837798e+02 -1.853819e+03 3.451271e+02 5.997950e-01 6.090672e-01 3.409677e-01 2.435337e+01 2.264551e+01 1.620140e-01 1.722043e+01 1.601280e+01 8.525160e-01 8.951425e-01 1.652582e+00
+4.050000e-01 1.000000e-03 2048 9539 4.230396e+01 2.215748e+00 19.0924 0 0 2.746830e+00 8.493724e+01 1.304402e+00 6.046131e+00 3.938951e+00 4.909252e-01 1.297078e+03 2.756846e+03 8.492799e+01 -5.026599e+02 4.002199e+02 -1.816397e+03 3.381603e+02 5.983683e-01 6.092672e-01 3.418589e-01 2.546760e+01 2.333385e+01 1.579118e-01 1.800831e+01 1.649952e+01 8.493800e-01 9.223512e-01 1.826845e+00
+4.060000e-01 1.000000e-03 2048 9539 4.149367e+01 2.105301e+00 19.7091 0 0 2.748340e+00 8.462341e+01 1.334498e+00 3.193233e+00 3.923924e+00 4.709451e-01 1.286085e+03 2.644645e+03 8.461362e+01 -4.974111e+02 4.006097e+02 -1.779051e+03 3.312074e+02 5.970908e-01 6.096060e-01 3.425502e-01 2.403991e+01 2.387222e+01 1.552464e-01 1.699878e+01 1.688021e+01 8.462414e-01 9.436325e-01 1.680989e+00
+4.070000e-01 1.000000e-03 2048 9539 4.216390e+01 2.220795e+00 18.9859 0 0 2.749994e+00 8.431112e+01 1.353880e+00 5.873123e+00 3.909570e+00 4.514267e-01 1.277117e+03 2.535037e+03 8.430095e+01 -4.884458e+02 3.780382e+02 -1.741794e+03 3.242713e+02 5.959294e-01 6.100390e-01 3.430960e-01 2.446678e+01 2.421894e+01 1.546143e-01 1.730063e+01 1.712537e+01 8.431182e-01 9.573376e-01 1.817853e+00
+4.080000e-01 1.000000e-03 2048 9539 4.147913e+01 2.129673e+00 19.4768 0 0 2.751753e+00 8.399360e+01 1.367708e+00 3.135377e+00 3.895908e+00 4.323744e-01 1.270393e+03 2.428047e+03 8.398315e+01 -4.903612e+02 4.172003e+02 -1.704642e+03 3.173547e+02 5.948740e-01 6.105528e-01 3.435128e-01 2.341784e+01 2.446631e+01 1.565865e-01 1.655891e+01 1.730030e+01 8.399428e-01 9.671159e-01 1.701379e+00
+4.090000e-01 1.000000e-03 2048 9539 4.131284e+01 2.208787e+00 18.7039 0 0 2.753601e+00 8.367474e+01 1.356282e+00 5.720190e+00 3.882999e+00 4.137922e-01 1.265835e+03 2.323697e+03 8.366440e+01 -4.958977e+02 4.534434e+02 -1.667609e+03 3.104603e+02 5.939093e-01 6.111038e-01 3.438414e-01 2.343453e+01 2.426191e+01 1.554883e-01 1.657072e+01 1.715576e+01 8.367540e-01 9.590362e-01 1.805224e+00
+4.100000e-01 1.000000e-03 2048 9539 4.016811e+01 2.123898e+00 18.9124 0 0 2.755523e+00 8.335205e+01 1.337491e+00 3.085733e+00 3.870860e+00 3.956832e-01 1.263622e+03 2.222004e+03 8.334195e+01 -5.053892e+02 4.752015e+02 -1.630711e+03 3.035909e+02 5.930271e-01 6.116887e-01 3.440897e-01 2.243197e+01 2.392576e+01 1.539120e-01 1.586180e+01 1.691807e+01 8.335268e-01 9.457489e-01 1.709309e+00
+4.110000e-01 1.000000e-03 2048 9539 3.948888e+01 2.179489e+00 18.1184 0 0 2.757504e+00 8.302724e+01 1.305199e+00 5.581472e+00 3.859512e+00 3.780500e-01 1.263477e+03 2.122982e+03 8.301758e+01 -5.134602e+02 4.767878e+02 -1.593961e+03 2.967492e+02 5.922147e-01 6.123034e-01 3.442696e-01 2.223581e+01 2.334810e+01 1.545781e-01 1.572309e+01 1.650960e+01 8.302784e-01 9.229147e-01 1.791379e+00
+4.120000e-01 1.000000e-03 2048 9539 3.825116e+01 2.107442e+00 18.1505 0 0 2.759532e+00 8.269671e+01 1.275644e+00 3.043203e+00 3.848944e+00 3.608944e-01 1.265312e+03 2.026643e+03 8.268744e+01 -5.208531e+02 4.604366e+02 -1.557375e+03 2.899379e+02 5.914819e-01 6.129621e-01 3.443639e-01 2.132352e+01 2.281941e+01 1.539370e-01 1.507801e+01 1.613576e+01 8.269728e-01 9.020165e-01 1.715749e+00
+4.130000e-01 1.000000e-03 2048 9539 3.747003e+01 2.150443e+00 17.4243 0 0 2.761589e+00 8.236237e+01 1.241591e+00 5.454886e+00 3.839150e+00 3.442175e-01 1.268911e+03 1.932992e+03 8.235356e+01 -5.273352e+02 4.297231e+02 -1.520967e+03 2.831597e+02 5.908172e-01 6.136369e-01 3.443998e-01 2.104025e+01 2.221025e+01 1.506922e-01 1.487770e+01 1.570502e+01 8.236292e-01 8.779371e-01 1.781927e+00
+4.140000e-01 1.000000e-03 2048 9539 3.632940e+01 2.093840e+00 17.3506 0 0 2.763661e+00 8.202279e+01 1.213012e+00 3.008647e+00 3.830106e+00 3.280200e-01 1.274257e+03 1.842033e+03 8.201435e+01 -5.315718e+02 4.011766e+02 -1.484750e+03 2.764172e+02 5.901476e-01 6.142425e-01 3.444885e-01 2.022428e+01 2.169902e+01 1.486427e-01 1.430072e+01 1.534352e+01 8.202332e-01 8.577290e-01 1.725018e+00
+4.150000e-01 1.000000e-03 2048 9539 3.558641e+01 2.128666e+00 16.7177 0 0 2.765730e+00 8.168127e+01 1.183385e+00 5.340385e+00 3.821796e+00 3.123018e-01 1.281259e+03 1.753766e+03 8.167321e+01 -5.319236e+02 4.240613e+02 -1.448740e+03 2.697132e+02 5.894320e-01 6.147156e-01 3.447024e-01 1.990275e+01 2.116903e+01 1.472857e-01 1.407337e+01 1.496877e+01 8.168178e-01 8.367795e-01 1.778715e+00
+4.160000e-01 1.000000e-03 2048 9539 3.463803e+01 2.088203e+00 16.5875 0 0 2.767782e+00 8.133679e+01 1.159887e+00 2.984859e+00 3.814188e+00 2.970621e-01 1.289859e+03 1.668186e+03 8.132900e+01 -5.273435e+02 4.466272e+02 -1.412950e+03 2.630502e+02 5.886901e-01 6.150638e-01 3.450212e-01 1.921820e+01 2.074869e+01 1.475979e-01 1.358932e+01 1.467154e+01 8.133727e-01 8.201639e-01 1.739641e+00
+4.170000e-01 1.000000e-03 2048 9539 3.410208e+01 2.120173e+00 16.0846 0 0 2.769800e+00 8.099112e+01 1.139132e+00 5.238974e+00 3.807253e+00 2.822997e-01 1.299874e+03 1.585286e+03 8.098356e+01 -5.173833e+02 4.688817e+02 -1.377395e+03 2.564308e+02 5.880189e-01 6.154496e-01 3.452638e-01 1.897491e+01 2.037742e+01 1.497722e-01 1.341729e+01 1.440901e+01 8.099158e-01 8.054882e-01 1.786157e+00
+4.180000e-01 1.000000e-03 2048 9539 3.352428e+01 2.097219e+00 15.9851 0 0 2.771769e+00 8.064167e+01 1.127325e+00 2.975430e+00 3.800951e+00 2.680125e-01 1.311091e+03 1.505054e+03 8.063422e+01 -5.028127e+02 4.907076e+02 -1.342087e+03 2.498576e+02 5.874254e-01 6.158877e-01 3.454152e-01 1.850837e+01 2.016621e+01 1.526260e-01 1.308740e+01 1.425966e+01 8.064210e-01 7.971395e-01 1.764251e+00
+4.190000e-01 1.000000e-03 2048 9539 3.335637e+01 2.129484e+00 15.6641 0 0 2.773674e+00 8.028935e+01 1.121831e+00 5.151819e+00 3.795248e+00 2.541982e-01 1.323294e+03 1.427478e+03 8.028193e+01 -5.018337e+02 5.120159e+02 -1.307042e+03 2.433331e+02 5.868949e-01 6.163777e-01 3.454867e-01 1.841270e+01 2.006791e+01 1.552489e-01 1.301974e+01 1.419016e+01 8.028976e-01 7.932540e-01 1.805771e+00
+4.200000e-01 1.000000e-03 2048 9539 3.317954e+01 2.120666e+00 15.6458 0 0 2.775501e+00 7.993234e+01 1.124639e+00 2.983073e+00 3.790106e+00 2.408535e-01 1.336317e+03 1.352540e+03 7.992482e+01 -4.996579e+02 5.326025e+02 -1.272271e+03 2.368598e+02 5.864231e-01 6.168996e-01 3.454944e-01 1.814288e+01 2.011816e+01 1.582886e-01 1.282895e+01 1.422569e+01 7.993273e-01 7.952400e-01 1.796078e+00
+
+--- TIME: time for entire ParMooN program: 34.1265, 51.1279 s (CPU time, wall time)

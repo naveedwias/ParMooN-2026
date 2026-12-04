@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Thu Dec  3 07:11:58 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/build
+Arguments: condor_runs/vtadapt/supg_h64 supg vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 time_end=0.785398163397448 vtadapt_vtk_snapshots=4
+VariationalSUPG result at t = 0.7853981634 (dG(1))
+  L2      : 0.07993606499
+  min u   : -0.0906556641   max u: 1.141619456   integral: 0.09391539356
+  steps 13 accepted, 0 rejected; cells 8192, dofs 4225; sum of dofs over the steps 54925
+  solve time 0.435826 s
+Finished: Thu Dec  3 07:11:59 UTC 2026, exit status 0, wall time .542768696 s

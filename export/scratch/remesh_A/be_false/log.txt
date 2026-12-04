@@ -1,0 +1,1433 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: TNSE_layer_switch.h, variant a (layers move from x = 1, y = 1 to x = 0, y = 0)
+  lambda = 0.5/sqrt(nu) = 50, mu = 0.75/sqrt(nu) = 75, A_2 = 0.666667
+  NSE1 switched off on [0.3, 0.5], NSE2 switched on on [0.5, 0.7]
+TR-AB2: adaptive, TOLT = 1e-05, averaging after 10 steps (periodic)
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :         512
+ > h(min, max)        :   0.0883883          0.0883883
+ > dof velocity       :        2178
+ > dof velocity active:        1922
+ > dof pressure       :         289
+ > dof total          :        2467
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+Quadrature formula for triangles is Degree9Tria
+L2 projection of u_0, component 0: 32 CG iterations
+L2 projection of u_0, component 1: 32 CG iterations
+Maximal pointwise error appeared in: 0.902318 0.992136 value: 10.4
+Maximal pointwise error appeared in: 0.992136 0.902318 value: 10.6195
+Maximal pointwise error appeared in: 0.93117 0.987339 value: 383.564
+initial mesh adaptation, step 0: eta = 755.599, cells = 512, dofs = 2467, marked 512 for refinement, 0 for coarsening
+initial mesh adaptation: 0 parents derefined, new mesh has 2048 cells
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        2048
+ > h(min, max)        :   0.0441942          0.0441942
+ > dof velocity       :        8450
+ > dof velocity active:        7938
+ > dof pressure       :        1089
+ > dof total          :        9539
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+L2 projection of u_0, component 0: 30 CG iterations
+L2 projection of u_0, component 1: 30 CG iterations
+Maximal pointwise error appeared in: 0.925737 0.994119 value: 3.99703
+Maximal pointwise error appeared in: 0.994119 0.943381 value: 4.06094
+Maximal pointwise error appeared in: 0.96242 0.996835 value: 93.7186
+initial mesh adaptation, step 1: eta = 257.953, cells = 2048, dofs = 9539, marked 984 for refinement, 0 for coarsening
+initial mesh adaptation: 0 parents derefined, new mesh has 5318 cells
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        5318
+ > h(min, max)        :   0.0220971          0.0441942
+ > dof velocity       :       21782
+ > dof velocity active:       20766
+ > dof pressure       :        2787
+ > dof total          :       24569
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+L2 projection of u_0, component 0: 28 CG iterations
+L2 projection of u_0, component 1: 28 CG iterations
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.924816 0.997059 value: 1.00852
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.997059 0.940441 value: 1.0164
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999067 0.960471 value: 12.5691
+initial mesh adaptation, step 2: eta = 76.634, cells = 5318, dofs = 24569, marked 835 for refinement, 2228 for coarsening
+initial mesh adaptation: 2 parents derefined, new mesh has 8012 cells
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        8012
+ > h(min, max)        :   0.0110485          0.0441942
+ > dof velocity       :       32806
+ > dof velocity active:       31294
+ > dof pressure       :        4196
+ > dof total          :       37002
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+L2 projection of u_0, component 0: 26 CG iterations
+L2 projection of u_0, component 1: 26 CG iterations
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.9456 0.998266 value: 0.198563
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998266 0.9456 value: 0.198644
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999209 0.97498 value: 1.616
+initial mesh adaptation, step 3: eta = 19.6158, cells = 8012, dofs = 37002, marked 1092 for refinement, 3543 for coarsening
+initial mesh adaptation: 2 parents derefined, new mesh has 11574 cells
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       11574
+ > h(min, max)        :  0.00552427          0.0441942
+ > dof velocity       :       47494
+ > dof velocity active:       45102
+ > dof pressure       :        6087
+ > dof total          :       53581
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+L2 projection of u_0, component 0: 25 CG iterations
+L2 projection of u_0, component 1: 25 CG iterations
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.9941 0.996013 value: 0.0597806
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996013 0.9941 value: 0.0637393
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999767 0.982305 value: 0.277566
+initial mesh adaptation, step 4: eta = 4.7818, cells = 11574, dofs = 53581, marked 277 for refinement, 3581 for coarsening
+initial mesh adaptation: 2 parents derefined, new mesh has 12452 cells
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       12452
+ > h(min, max)        :  0.00276214          0.0441942
+ > dof velocity       :       51074
+ > dof velocity active:       48546
+ > dof pressure       :        6543
+ > dof total          :       57617
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+L2 projection of u_0, component 0: 25 CG iterations
+L2 projection of u_0, component 1: 25 CG iterations
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.912592 0.999265 value: 0.0296465
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0295223
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999407 0.925979 value: 0.23139
+initial mesh adaptation, step 5: eta = 1.81227, cells = 12452, dofs = 57617, marked 1 for refinement, 3575 for coarsening
+initial mesh adaptation: 2 parents derefined, new mesh has 12450 cells
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       12450
+ > h(min, max)        :  0.00276214          0.0441942
+ > dof velocity       :       51066
+ > dof velocity active:       48538
+ > dof pressure       :        6542
+ > dof total          :       57608
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+L2 projection of u_0, component 0: 25 CG iterations
+L2 projection of u_0, component 1: 25 CG iterations
+u0 min -19.464271282  max 1.35336053002
+u1 min -1.35336052991  max 19.4642762208
+p min 0  max 0
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925637 0.998989 value: 0.0356144
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998989 0.925637 value: 0.0356137
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999802 0.999604 value: 4.43218
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 0.0012473645646575
+ > L2(div(u)): 0.30131160349369
+ > H1-semi(u): 2.0087641889167
+ > L2(p)     : 1.2197531876073
+ > H1-semi(p): 4.5177448929349
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+INFO (Example_NSE2D): No post processing done for the current example.
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925637 0.998989 value: 0.0356144
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998989 0.925637 value: 0.0356137
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999802 0.999604 value: 4.43218
+TR-AB2: t = 0.0001 (step 1, backward Euler, next dt = 0.0001)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.912592 0.999265 value: 0.0296465
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0295222
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999407 0.925979 value: 0.231444
+estimator: eta = 1.81085, error = 0.0609391, effectivity = 29.7157, cells = 12450
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       12450
+ > h(min, max)        :  0.00276214          0.0441942
+ > dof velocity       :       51062
+ > dof velocity active:       48542
+ > dof pressure       :        6541
+ > dof total          :       57603
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+adaptive: 1 marked, 2 parents derefined, new mesh has 12450 cells
+TR-AB2: step rejected, |e| = 3.85908e-05, new dt = 5.41906e-05
+TR-AB2: step rejected, |e| = 1.35562e-05, new dt = 4.16195e-05
+TR-AB2: t = 0.000141619 (step 2, |e| = 8.38588e-06, next dt = 3.75145e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0301638
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0299375
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925979 0.999407 value: 0.259449
+estimator: eta = 1.69399, error = 0.0591894, effectivity = 28.6198, cells = 12450
+TR-AB2: step rejected, |e| = 2.00103e-05, new dt = 2.53046e-05
+TR-AB2: t = 0.000166924 (step 3, |e| = 8.73352e-06, next dt = 2.25021e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0304469
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0301734
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999604 0.92499 value: 0.228444
+estimator: eta = 1.65861, error = 0.0587033, effectivity = 28.2541, cells = 12450
+TR-AB2: t = 0.000189426 (step 4, |e| = 9.49361e-06, next dt = 1.9461e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0306985
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0303792
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.232156
+estimator: eta = 1.63586, error = 0.058331, effectivity = 28.0444, cells = 12450
+TR-AB2: t = 0.000208887 (step 5, |e| = 6.8787e-06, next dt = 1.87391e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0309131
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0305509
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999767 0.923711 value: 0.214748
+estimator: eta = 1.62141, error = 0.0580593, effectivity = 27.9269, cells = 12450
+TR-AB2: t = 0.000227626 (step 6, |e| = 6.58113e-06, next dt = 1.83119e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0311179
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0307134
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.923711 0.999767 value: 0.196793
+estimator: eta = 1.60935, error = 0.0578468, effectivity = 27.8209, cells = 12450
+TR-AB2: t = 0.000245938 (step 7, |e| = 5.91515e-06, next dt = 1.85423e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0313214
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0308691
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999604 0.922271 value: 0.195327
+estimator: eta = 1.59981, error = 0.057657, effectivity = 27.747, cells = 12450
+TR-AB2: t = 0.00026448 (step 8, |e| = 5.69566e-06, next dt = 1.90138e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0315236
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0310226
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999604 0.921084 value: 0.163654
+estimator: eta = 1.59095, error = 0.0574933, effectivity = 27.672, cells = 12450
+TR-AB2: t = 0.000283494 (step 9, |e| = 5.47117e-06, next dt = 1.97603e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0317347
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0311782
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999604 0.922271 value: 0.17425
+estimator: eta = 1.5833, error = 0.0573376, effectivity = 27.6137, cells = 12450
+TR-AB2: t = 0.000303254 (step 10, |e| = 5.367e-06, next dt = 2.06682e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0319494
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0313354
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999604 0.921084 value: 0.143154
+estimator: eta = 1.57584, error = 0.0571958, effectivity = 27.5517, cells = 12450
+TR-AB2: t = 0.000313589 (step 11, |e| = 5.29122e-06, next dt = 2.17204e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913052 0.999133 value: 0.0321763
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0314981
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999604 0.922271 value: 0.155726
+estimator: eta = 1.56919, error = 0.0570609, effectivity = 27.5002, cells = 12450
+TR-AB2: t = 0.000335309 (step 12, |e| = 3.56383e-06, next dt = 2.60405e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.926818 0.999044 value: 0.032343
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0315853
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0621543
+estimator: eta = 1.56464, error = 0.0568909, effectivity = 27.5024, cells = 12450
+TR-AB2: t = 0.000361349 (step 13, |e| = 2.88299e-07, next dt = 7.21861e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.926818 0.999044 value: 0.0329399
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0317832
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0564429
+estimator: eta = 1.55757, error = 0.0567602, effectivity = 27.4411, cells = 12450
+TR-AB2: t = 0.000433536 (step 14, |e| = 1.97279e-06, next dt = 0.000105401)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.926818 0.999044 value: 0.0345476
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.032311
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0623948
+estimator: eta = 1.54153, error = 0.0564766, effectivity = 27.2951, cells = 12450
+TR-AB2: t = 0.000538937 (step 15, |e| = 2.50346e-06, next dt = 0.000142151)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.926818 0.999044 value: 0.0366572
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.909145 value: 0.0330362
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0557791
+estimator: eta = 1.52453, error = 0.0562004, effectivity = 27.1267, cells = 12450
+TR-AB2: t = 0.000681088 (step 16, |e| = 4.00584e-06, next dt = 0.00016391)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.926818 0.999044 value: 0.0387966
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.913052 value: 0.0339591
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.935151 0.999802 value: 0.0610098
+estimator: eta = 1.5084, error = 0.0559668, effectivity = 26.9517, cells = 12450
+TR-AB2: t = 0.000844998 (step 17, |e| = 4.55743e-06, next dt = 0.000181044)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.926818 0.999044 value: 0.0404278
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999133 0.913052 value: 0.0350395
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0578608
+estimator: eta = 1.49516, error = 0.0557997, effectivity = 26.795, cells = 12450
+TR-AB2: t = 0.00102604 (step 18, |e| = 5.11484e-06, next dt = 0.000192424)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925853 0.999061 value: 0.0422149
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999265 0.92932 value: 0.0361535
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0657285
+estimator: eta = 1.4842, error = 0.0556803, effectivity = 26.6558, cells = 12450
+TR-AB2: t = 0.00121847 (step 19, |e| = 5.44309e-06, next dt = 0.000200323)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925853 0.999061 value: 0.0436951
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999265 0.92932 value: 0.0389365
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925979 0.999407 value: 0.0710807
+estimator: eta = 1.47475, error = 0.0555914, effectivity = 26.5283, cells = 12450
+TR-AB2: t = 0.00141879 (step 20, |e| = 5.69428e-06, next dt = 0.000205432)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925853 0.999061 value: 0.0447978
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999265 0.92932 value: 0.0414497
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0723112
+estimator: eta = 1.46689, error = 0.0555391, effectivity = 26.4118, cells = 12450
+TR-AB2: t = 0.00152151 (step 21, |e| = 5.86304e-06, next dt = 0.000208632)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92477 0.999133 value: 0.0465136
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999265 0.92932 value: 0.0435265
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925386 0.999209 value: 0.083335
+estimator: eta = 1.46061, error = 0.0555237, effectivity = 26.3061, cells = 12450
+TR-AB2: t = 0.00173014 (step 22, |e| = 4.01676e-06, next dt = 0.000240348)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.921731 0.998989 value: 0.0473658
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.92865 value: 0.044472
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925386 0.999209 value: 0.0822056
+estimator: eta = 1.45799, error = 0.0555247, effectivity = 26.2584, cells = 12450
+TR-AB2: t = 0.00197049 (step 23, |e| = 5.30259e-06, next dt = 0.000252404)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.921008 0.998989 value: 0.0494715
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.92865 value: 0.0466852
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.925386 0.999209 value: 0.0872477
+estimator: eta = 1.45272, error = 0.0555519, effectivity = 26.1507, cells = 12450
+TR-AB2: t = 0.00222289 (step 24, |e| = 5.68254e-06, next dt = 0.000259021)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.921008 0.998989 value: 0.0514253
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999146 0.929933 value: 0.0486874
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0914607
+estimator: eta = 1.44814, error = 0.0556, effectivity = 26.0457, cells = 12450
+TR-AB2: t = 0.00248191 (step 25, |e| = 6.03628e-06, next dt = 0.000260514)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.921008 0.998989 value: 0.053137
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999146 0.929933 value: 0.0504622
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0942325
+estimator: eta = 1.44425, error = 0.0556645, effectivity = 25.9455, cells = 12450
+TR-AB2: t = 0.00274242 (step 26, |e| = 6.18798e-06, next dt = 0.000259856)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.921008 0.998989 value: 0.0546005
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999146 0.929933 value: 0.0519749
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0957934
+estimator: eta = 1.44114, error = 0.0557443, effectivity = 25.8527, cells = 12450
+TR-AB2: t = 0.00300228 (step 27, |e| = 6.26852e-06, next dt = 0.000258086)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.921008 0.998989 value: 0.0558597
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999146 0.929933 value: 0.0532921
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0964618
+estimator: eta = 1.43869, error = 0.0558344, effectivity = 25.7671, cells = 12450
+TR-AB2: t = 0.00326037 (step 28, |e| = 6.27416e-06, next dt = 0.00025625)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0571417
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999146 0.929933 value: 0.0544135
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0968117
+estimator: eta = 1.43675, error = 0.05593, effectivity = 25.6884, cells = 12450
+TR-AB2: t = 0.00351662 (step 29, |e| = 6.24576e-06, next dt = 0.000254813)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0582878
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.954122 value: 0.0561383
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0969701
+estimator: eta = 1.43508, error = 0.0560242, effectivity = 25.6154, cells = 12450
+TR-AB2: t = 0.00377143 (step 30, |e| = 6.19557e-06, next dt = 0.000254066)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0593293
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.956075 value: 0.0582291
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0972789
+estimator: eta = 1.43364, error = 0.0561167, effectivity = 25.5475, cells = 12450
+TR-AB2: t = 0.00389846 (step 31, |e| = 6.13785e-06, next dt = 0.000254113)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0602936
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.958028 value: 0.0599357
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0976008
+estimator: eta = 1.43249, error = 0.0562093, effectivity = 25.4849, cells = 12450
+TR-AB2: t = 0.00415258 (step 32, |e| = 4.06215e-06, next dt = 0.000291649)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0607464
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.959981 value: 0.0600718
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.097839
+estimator: eta = 1.432, error = 0.0562525, effectivity = 25.4566, cells = 12450
+TR-AB2: t = 0.00444423 (step 33, |e| = 6.22815e-06, next dt = 0.000290286)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0617522
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.961934 value: 0.0611287
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0983335
+estimator: eta = 1.43102, error = 0.0563562, effectivity = 25.3925, cells = 12450
+TR-AB2: t = 0.00473451 (step 34, |e| = 5.75416e-06, next dt = 0.000296655)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0626893
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.963887 value: 0.0616004
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0987886
+estimator: eta = 1.43024, error = 0.0564559, effectivity = 25.3337, cells = 12450
+TR-AB2: t = 0.00503117 (step 35, |e| = 6.04374e-06, next dt = 0.000298242)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0635853
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.96584 value: 0.0615119
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0991602
+estimator: eta = 1.42956, error = 0.0565529, effectivity = 25.2783, cells = 12450
+TR-AB2: t = 0.00532941 (step 36, |e| = 6.04695e-06, next dt = 0.000299784)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0644246
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998087 0.967794 value: 0.0607355
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0994366
+estimator: eta = 1.42903, error = 0.0566463, effectivity = 25.2272, cells = 12450
+TR-AB2: t = 0.00562919 (step 37, |e| = 6.12873e-06, next dt = 0.000299988)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.917102 0.998989 value: 0.0652086
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.963887 value: 0.0616218
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0996828
+estimator: eta = 1.42862, error = 0.0567357, effectivity = 25.1802, cells = 12450
+TR-AB2: t = 0.00592918 (step 38, |e| = 6.17424e-06, next dt = 0.000299453)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0659844
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.96584 value: 0.0634015
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.0999657
+estimator: eta = 1.42829, error = 0.0568199, effectivity = 25.1372, cells = 12450
+TR-AB2: t = 0.00622863 (step 39, |e| = 6.21004e-06, next dt = 0.000298343)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0667256
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.967794 value: 0.0649697
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.100298
+estimator: eta = 1.42805, error = 0.0568983, effectivity = 25.0982, cells = 12450
+TR-AB2: t = 0.00652698 (step 40, |e| = 6.22021e-06, next dt = 0.000297075)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0674213
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.969747 value: 0.0661096
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998245 0.976365 value: 0.10335
+estimator: eta = 1.42784, error = 0.0569702, effectivity = 25.0629, cells = 12450
+TR-AB2: t = 0.00667551 (step 41, |e| = 6.20846e-06, next dt = 0.000296)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0680776
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.969747 value: 0.0673156
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998245 0.978911 value: 0.10865
+estimator: eta = 1.42769, error = 0.0570362, effectivity = 25.0313, cells = 12450
+TR-AB2: t = 0.00697151 (step 42, |e| = 4.11384e-06, next dt = 0.000338294)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0683882
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.9717 value: 0.0673005
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996489 0.984573 value: 0.112887
+estimator: eta = 1.42763, error = 0.0570645, effectivity = 25.0178, cells = 12450
+TR-AB2: t = 0.00730981 (step 43, |e| = 6.3045e-06, next dt = 0.000335348)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0690848
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.9717 value: 0.067687
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996292 0.986724 value: 0.129862
+estimator: eta = 1.42749, error = 0.0571291, effectivity = 24.9871, cells = 12450
+TR-AB2: t = 0.00764516 (step 44, |e| = 5.78045e-06, next dt = 0.000342185)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0697489
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.967794 value: 0.0683013
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996292 0.988677 value: 0.148403
+estimator: eta = 1.42735, error = 0.0571854, effectivity = 24.96, cells = 12450
+TR-AB2: t = 0.00798734 (step 45, |e| = 6.03065e-06, next dt = 0.000344264)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.070417
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.969747 value: 0.0690087
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996292 0.99063 value: 0.168305
+estimator: eta = 1.42718, error = 0.0572355, effectivity = 24.9353, cells = 12450
+TR-AB2: t = 0.00833161 (step 46, |e| = 5.96639e-06, next dt = 0.000347595)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0711101
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.969747 value: 0.0689997
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996489 0.992385 value: 0.188139
+estimator: eta = 1.42701, error = 0.0572801, effectivity = 24.9128, cells = 12450
+TR-AB2: t = 0.0086792 (step 47, |e| = 5.97558e-06, next dt = 0.000350778)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.913195 0.998989 value: 0.0718648
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.9717 value: 0.0688445
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999802 0.995698 value: 0.206848
+estimator: eta = 1.42688, error = 0.0573218, effectivity = 24.8925, cells = 12450
+TR-AB2: t = 0.00902998 (step 48, |e| = 5.95552e-06, next dt = 0.000354388)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.0728326
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.967794 value: 0.067765
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999883 0.997012 value: 0.223146
+estimator: eta = 1.42685, error = 0.0573624, effectivity = 24.8743, cells = 12450
+TR-AB2: t = 0.00938437 (step 49, |e| = 5.95073e-06, next dt = 0.00035813)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.073828
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.969747 value: 0.0674886
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999802 0.997651 value: 0.234772
+estimator: eta = 1.42691, error = 0.0574023, effectivity = 24.8581, cells = 12450
+TR-AB2: t = 0.0097425 (step 50, |e| = 5.95018e-06, next dt = 0.000361923)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.0746335
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.996134 0.969747 value: 0.0663551
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999802 0.998245 value: 0.24068
+estimator: eta = 1.427, error = 0.0574396, effectivity = 24.8435, cells = 12450
+TR-AB2: t = 0.00992346 (step 51, |e| = 5.9612e-06, next dt = 0.000365531)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0752374
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.930644 value: 0.0664022
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.992583 0.996292 value: 0.24332
+estimator: eta = 1.42703, error = 0.0574723, effectivity = 24.8299, cells = 12450
+TR-AB2: t = 0.010289 (step 52, |e| = 3.99969e-06, next dt = 0.000421697)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0754481
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.930644 value: 0.0665685
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.992385 0.996489 value: 0.24366
+estimator: eta = 1.42697, error = 0.0574846, effectivity = 24.8236, cells = 12450
+TR-AB2: t = 0.0107107 (step 53, |e| = 5.91088e-06, next dt = 0.000427106)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0757307
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.930644 value: 0.0669481
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.99199 0.996292 value: 0.24197
+estimator: eta = 1.42679, error = 0.0575139, effectivity = 24.8077, cells = 12450
+TR-AB2: t = 0.0111378 (step 54, |e| = 5.56421e-06, next dt = 0.000441387)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0757649
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.930644 value: 0.0673339
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.990037 0.998245 value: 0.238796
+estimator: eta = 1.42651, error = 0.0575397, effectivity = 24.7918, cells = 12450
+TR-AB2: t = 0.0115792 (step 55, |e| = 5.85098e-06, next dt = 0.000448569)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0758697
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.930644 value: 0.0677353
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.988083 0.998245 value: 0.234543
+estimator: eta = 1.42624, error = 0.0575641, effectivity = 24.7766, cells = 12450
+TR-AB2: t = 0.0120277 (step 56, |e| = 5.83712e-06, next dt = 0.000456228)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.076358
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999044 0.930644 value: 0.0681456
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.986526 0.998443 value: 0.228243
+estimator: eta = 1.42601, error = 0.0575867, effectivity = 24.7628, cells = 12450
+TR-AB2: t = 0.012484 (step 57, |e| = 5.87383e-06, next dt = 0.000463049)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.0776416
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.068569
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.98613 0.998245 value: 0.221058
+estimator: eta = 1.42574, error = 0.0576057, effectivity = 24.7499, cells = 12450
+TR-AB2: t = 0.012947 (step 58, |e| = 5.86423e-06, next dt = 0.000470229)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.0793487
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0690084
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.984258 0.998965 value: 0.213548
+estimator: eta = 1.42532, error = 0.0576185, effectivity = 24.7372, cells = 12450
+TR-AB2: t = 0.0134173 (step 59, |e| = 5.86262e-06, next dt = 0.000477563)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.919271 0.998698 value: 0.0814524
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0694535
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.98262 0.999802 value: 0.204934
+estimator: eta = 1.42477, error = 0.057626, effectivity = 24.7245, cells = 12450
+TR-AB2: t = 0.0138948 (step 60, |e| = 5.83608e-06, next dt = 0.000485746)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.919271 0.998698 value: 0.0840582
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0699023
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.982224 0.999604 value: 0.195957
+estimator: eta = 1.42418, error = 0.0576311, effectivity = 24.7121, cells = 12450
+TR-AB2: t = 0.0141377 (step 61, |e| = 5.83163e-06, next dt = 0.000494195)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.919271 0.998698 value: 0.0866096
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0703526
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.980667 0.999802 value: 0.186745
+estimator: eta = 1.42363, error = 0.0576356, effectivity = 24.7005, cells = 12450
+TR-AB2: t = 0.0146319 (step 62, |e| = 3.90316e-06, next dt = 0.000574793)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.919271 0.998698 value: 0.087703
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0705816
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.980073 0.999802 value: 0.181124
+estimator: eta = 1.42339, error = 0.0576365, effectivity = 24.696, cells = 12450
+TR-AB2: t = 0.0152067 (step 63, |e| = 5.12761e-06, next dt = 0.000610416)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.0900932
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0710981
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.175387
+estimator: eta = 1.42295, error = 0.057642, effectivity = 24.686, cells = 12450
+TR-AB2: t = 0.0158171 (step 64, |e| = 5.28108e-06, next dt = 0.000641904)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.915365 0.998698 value: 0.0919224
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0716308
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.176544
+estimator: eta = 1.42268, error = 0.0576484, effectivity = 24.6786, cells = 12450
+TR-AB2: t = 0.016459 (step 65, |e| = 5.56805e-06, next dt = 0.000663216)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.093007
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0721709
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.172224
+estimator: eta = 1.4226, error = 0.0576556, effectivity = 24.6742, cells = 12450
+TR-AB2: t = 0.0171222 (step 66, |e| = 5.68778e-06, next dt = 0.000680393)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0935674
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0727054
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.163225
+estimator: eta = 1.42272, error = 0.0576629, effectivity = 24.673, cells = 12450
+TR-AB2: t = 0.0178026 (step 67, |e| = 5.76087e-06, next dt = 0.00069505)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.907552 0.998698 value: 0.093398
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0732274
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.150617
+estimator: eta = 1.42299, error = 0.0576693, effectivity = 24.675, cells = 12450
+TR-AB2: t = 0.0184977 (step 68, |e| = 5.79917e-06, next dt = 0.000708456)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.907552 0.998698 value: 0.0926052
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0737321
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.135826
+estimator: eta = 1.42334, error = 0.0576733, effectivity = 24.6794, cells = 12450
+TR-AB2: t = 0.0192061 (step 69, |e| = 5.84565e-06, next dt = 0.000720202)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.903646 0.998698 value: 0.0914816
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0742153
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.92499 0.999604 value: 0.120216
+estimator: eta = 1.42372, error = 0.057674, effectivity = 24.6857, cells = 12450
+TR-AB2: t = 0.0199263 (step 70, |e| = 5.86992e-06, next dt = 0.000731132)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.89974 0.998698 value: 0.0898118
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0746723
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.127362
+estimator: eta = 1.42404, error = 0.0576701, effectivity = 24.6929, cells = 12450
+TR-AB2: t = 0.0202919 (step 71, |e| = 5.87168e-06, next dt = 0.000742153)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.89974 0.998698 value: 0.08799
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0751006
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.139081
+estimator: eta = 1.42424, error = 0.0576614, effectivity = 24.7001, cells = 12450
+TR-AB2: t = 0.021034 (step 72, |e| = 3.93694e-06, next dt = 0.000860716)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.89974 0.998698 value: 0.0868145
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0753037
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.14279
+estimator: eta = 1.42427, error = 0.0576535, effectivity = 24.704, cells = 12450
+TR-AB2: t = 0.0218948 (step 73, |e| = 5.4618e-06, next dt = 0.000895021)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.895833 0.998698 value: 0.084386
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.075745
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.148428
+estimator: eta = 1.42425, error = 0.0576361, effectivity = 24.711, cells = 12450
+TR-AB2: t = 0.0227898 (step 74, |e| = 5.51596e-06, next dt = 0.000927638)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.891927 0.998698 value: 0.0816351
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.076159
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.149102
+estimator: eta = 1.42402, error = 0.0576145, effectivity = 24.7164, cells = 12450
+TR-AB2: t = 0.0237174 (step 75, |e| = 5.79591e-06, next dt = 0.000945707)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.891927 0.998698 value: 0.0788572
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0765482
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.145655
+estimator: eta = 1.42363, error = 0.0575905, effectivity = 24.7198, cells = 12450
+TR-AB2: t = 0.0246631 (step 76, |e| = 5.85326e-06, next dt = 0.00096097)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.891927 0.998698 value: 0.0760955
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0769157
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.139325
+estimator: eta = 1.42312, error = 0.0575669, effectivity = 24.7211, cells = 12450
+TR-AB2: t = 0.0256241 (step 77, |e| = 5.91011e-06, next dt = 0.000973337)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.891927 0.998698 value: 0.073591
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0772702
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.131434
+estimator: eta = 1.42255, error = 0.0575454, effectivity = 24.7205, cells = 12450
+TR-AB2: t = 0.0265974 (step 78, |e| = 5.92855e-06, next dt = 0.000984841)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.89757 0.998989 value: 0.0717963
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0776197
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.123136
+estimator: eta = 1.42198, error = 0.0575275, effectivity = 24.7183, cells = 12450
+TR-AB2: t = 0.0275823 (step 79, |e| = 5.94078e-06, next dt = 0.000995797)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.901477 0.998989 value: 0.0709796
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0779712
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.115325
+estimator: eta = 1.42144, error = 0.0575136, effectivity = 24.7148, cells = 12450
+TR-AB2: t = 0.0285781 (step 80, |e| = 5.94541e-06, next dt = 0.00100661)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.905383 0.998989 value: 0.0708737
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0783244
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.108584
+estimator: eta = 1.42094, error = 0.0575037, effectivity = 24.7104, cells = 12450
+TR-AB2: t = 0.0290814 (step 81, |e| = 5.94649e-06, next dt = 0.00101748)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.909289 0.998989 value: 0.071256
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0786754
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.103167
+estimator: eta = 1.4205, error = 0.0574975, effectivity = 24.7054, cells = 12450
+TR-AB2: t = 0.0300989 (step 82, |e| = 3.9782e-06, next dt = 0.00117594)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.909289 0.998989 value: 0.0716435
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.078849
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.101108
+estimator: eta = 1.4203, error = 0.0574944, effectivity = 24.7033, cells = 12450
+TR-AB2: t = 0.0312748 (step 83, |e| = 6.39177e-06, next dt = 0.00116037)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.909289 0.998989 value: 0.0725863
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0792328
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0972907
+estimator: eta = 1.41989, error = 0.0574923, effectivity = 24.697, cells = 12450
+TR-AB2: t = 0.0324352 (step 84, |e| = 5.77697e-06, next dt = 0.00118426)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0735958
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0795821
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0951167
+estimator: eta = 1.41954, error = 0.0574927, effectivity = 24.6909, cells = 12450
+TR-AB2: t = 0.0336194 (step 85, |e| = 5.9938e-06, next dt = 0.0011939)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0748936
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0799015
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0942127
+estimator: eta = 1.41924, error = 0.0574946, effectivity = 24.6848, cells = 12450
+TR-AB2: t = 0.0348133 (step 86, |e| = 5.95262e-06, next dt = 0.00120638)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0761237
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999003 0.930684 value: 0.0801853
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0942765
+estimator: eta = 1.41898, error = 0.0574976, effectivity = 24.6789, cells = 12450
+TR-AB2: t = 0.0360197 (step 87, |e| = 5.9713e-06, next dt = 0.00121771)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.0772588
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0804661
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0949913
+estimator: eta = 1.41874, error = 0.0575019, effectivity = 24.6729, cells = 12450
+TR-AB2: t = 0.0372374 (step 88, |e| = 5.97186e-06, next dt = 0.00122912)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.998698 value: 0.078279
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0807443
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0961099
+estimator: eta = 1.41853, error = 0.0575076, effectivity = 24.6669, cells = 12450
+TR-AB2: t = 0.0384665 (step 89, |e| = 5.97916e-06, next dt = 0.00124013)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.708042 0.996961 value: 0.0801241
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0810314
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.933792 0.999802 value: 0.0974602
+estimator: eta = 1.41837, error = 0.0575154, effectivity = 24.6607, cells = 12450
+TR-AB2: t = 0.0397067 (step 90, |e| = 5.98596e-06, next dt = 0.00125076)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.70023 0.996961 value: 0.0820178
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0813156
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.727354 0.967959 value: 0.0998279
+estimator: eta = 1.41825, error = 0.0575255, effectivity = 24.6543, cells = 12450
+TR-AB2: t = 0.040332 (step 91, |e| = 5.99573e-06, next dt = 0.0012608)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.692417 0.996961 value: 0.0837951
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0815579
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.719541 0.967959 value: 0.102318
+estimator: eta = 1.41816, error = 0.0575375, effectivity = 24.6475, cells = 12450
+TR-AB2: t = 0.0415928 (step 92, |e| = 4.01363e-06, next dt = 0.00145284)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.688511 0.996961 value: 0.0842143
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0816389
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.719541 0.967959 value: 0.102891
+estimator: eta = 1.41811, error = 0.0575417, effectivity = 24.645, cells = 12450
+TR-AB2: t = 0.0430457 (step 93, |e| = 7.36786e-06, next dt = 0.00136728)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.680698 0.996961 value: 0.0861497
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0817701
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.711729 0.967959 value: 0.104887
+estimator: eta = 1.41803, error = 0.0575582, effectivity = 24.6364, cells = 12450
+TR-AB2: t = 0.044413 (step 94, |e| = 5.95307e-06, next dt = 0.00138154)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.672886 0.996961 value: 0.0878249
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0818213
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.703916 0.967959 value: 0.1065
+estimator: eta = 1.41797, error = 0.0575751, effectivity = 24.6281, cells = 12450
+TR-AB2: t = 0.0457945 (step 95, |e| = 6.1057e-06, next dt = 0.00138421)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.66898 0.996961 value: 0.0895523
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0818362
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.696104 0.967959 value: 0.107643
+estimator: eta = 1.41791, error = 0.0575924, effectivity = 24.6197, cells = 12450
+TR-AB2: t = 0.0471787 (step 96, |e| = 6.03223e-06, next dt = 0.0013925)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.660331 0.996443 value: 0.0914588
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0818179
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.688291 0.967959 value: 0.108655
+estimator: eta = 1.41784, error = 0.0576093, effectivity = 24.6113, cells = 12450
+TR-AB2: t = 0.0485712 (step 97, |e| = 6.03662e-06, next dt = 0.0014005)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.652518 0.996443 value: 0.0936481
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0817915
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.680479 0.967959 value: 0.109317
+estimator: eta = 1.41775, error = 0.0576256, effectivity = 24.6028, cells = 12450
+TR-AB2: t = 0.0499717 (step 98, |e| = 6.03117e-06, next dt = 0.00140897)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.644706 0.996443 value: 0.0957833
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0818294
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.672666 0.967959 value: 0.109866
+estimator: eta = 1.41765, error = 0.0576415, effectivity = 24.5942, cells = 12450
+TR-AB2: t = 0.05 (step 99, |e| = 6.01105e-11, next dt = 0.00132185)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.644706 0.996443 value: 0.0958263
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0818312
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.672666 0.967959 value: 0.109868
+estimator: eta = 1.41765, error = 0.0576418, effectivity = 24.5941, cells = 12450
+u0 min -19.4611261007  max 1.35349926241
+u1 min -1.35169725091  max 19.4625403869
+p min -1.95347216206  max 4.43707033818
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.644706 0.996443 value: 0.0958263
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998901 0.930787 value: 0.0818312
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.672666 0.967959 value: 0.109868
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 0.003502477698314
+ > L2(div(u)): 0.061245680488461
+ > H1-semi(u): 3.1822561939062
+ > L2(p)     : 0.0084198320214779
+ > H1-semi(p): 0.44606581479088
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+INFO (Example_NSE2D): No post processing done for the current example.
+TR-AB2: 99 accepted and 3 rejected steps (1 backward Euler)
+
+# time  dt  cells  dofs  eta  error  effectivity  n_marked_refine  n_marked_coarsen  L2(u)  H1(u)  L2(div_u)  L2(p)  E_kin  E_kin_exact  enstrophy  enstrophy_exact  L2(omega)  omega_min  omega_max  omega_min_exact  omega_max_exact  centroid_x  centroid_y  centroid_err  eta_res  eta_div  eta_F  eta_delta  eta_mu  err_grad  err_div  err_supg
+1.000000e-04 1.000000e-04 12450 57608 1.810847e+00 6.093906e-02 29.7157 1 3568 1.285277e-03 2.097897e+00 7.871677e-02 3.155978e-02 2.390174e+00 2.390175e+00 1.341927e+04 1.342230e+04 2.096420e+00 -4.033493e+03 7.495371e+02 -4.073788e+03 7.469316e+02 8.454830e-01 8.454799e-01 1.388755e-05 4.506422e-01 1.408128e+00 1.761732e-02 3.186522e-01 9.956972e-01 2.097897e-02 5.566116e-02 1.323958e-02
+1.416195e-04 4.161949e-05 12450 57603 1.693986e+00 5.918938e-02 28.6198 0 3632 1.300841e-03 2.160309e+00 7.435618e-02 2.475616e-02 2.390173e+00 2.390175e+00 1.341935e+04 1.342230e+04 2.159029e+00 -4.031919e+03 7.506328e+02 -4.073788e+03 7.469316e+02 8.454828e-01 8.454781e-01 1.555835e-05 3.788796e-01 1.330124e+00 2.050721e-02 2.679084e-01 9.405396e-01 2.160309e-02 5.257776e-02 1.650057e-02
+1.669241e-04 2.530464e-05 12450 57603 1.658606e+00 5.870330e-02 28.2541 0 3642 1.305841e-03 2.181352e+00 7.302514e-02 1.964196e-02 2.390173e+00 2.390175e+00 1.341936e+04 1.342230e+04 2.180129e+00 -4.030702e+03 7.511953e+02 -4.073788e+03 7.469316e+02 8.454826e-01 8.454768e-01 1.674517e-05 3.566882e-01 1.306313e+00 2.126697e-02 2.522167e-01 9.237031e-01 2.181352e-02 5.163657e-02 1.743307e-02
+1.894262e-04 2.250208e-05 12450 57603 1.635860e+00 5.833102e-02 28.0444 0 3658 1.311315e-03 2.198717e+00 7.211700e-02 1.868395e-02 2.390173e+00 2.390175e+00 1.341938e+04 1.342230e+04 2.197534e+00 -4.029601e+03 7.514516e+02 -4.073788e+03 7.469316e+02 8.454822e-01 8.454755e-01 1.805149e-05 3.455862e-01 1.290068e+00 2.189947e-02 2.443663e-01 9.122159e-01 2.198717e-02 5.099442e-02 1.785053e-02
+2.088872e-04 1.946097e-05 12450 57603 1.621414e+00 5.805929e-02 27.9269 0 3673 1.315100e-03 2.211377e+00 7.149162e-02 1.875870e-02 2.390173e+00 2.390175e+00 1.341938e+04 1.342230e+04 2.210221e+00 -4.028692e+03 7.515270e+02 -4.073788e+03 7.469316e+02 8.454818e-01 8.454744e-01 1.921349e-05 3.417386e-01 1.278881e+00 2.236280e-02 2.416457e-01 9.043054e-01 2.211377e-02 5.055221e-02 1.806480e-02
+2.276262e-04 1.873907e-05 12450 57603 1.609351e+00 5.784683e-02 27.8209 0 3695 1.319122e-03 2.223182e+00 7.096622e-02 2.048688e-02 2.390173e+00 2.390175e+00 1.341939e+04 1.342230e+04 2.222049e+00 -4.027671e+03 7.515254e+02 -4.073788e+03 7.469316e+02 8.454814e-01 8.454733e-01 2.040491e-05 3.387372e-01 1.269482e+00 2.279062e-02 2.395234e-01 8.976596e-01 2.223182e-02 5.018070e-02 1.827290e-02
+2.459381e-04 1.831190e-05 12450 57603 1.599810e+00 5.765700e-02 27.7470 0 3710 1.322618e-03 2.233686e+00 7.052035e-02 2.082433e-02 2.390173e+00 2.390175e+00 1.341939e+04 1.342230e+04 2.232573e+00 -4.026687e+03 7.514708e+02 -4.073788e+03 7.469316e+02 8.454810e-01 8.454722e-01 2.156887e-05 3.383845e-01 1.261506e+00 2.317779e-02 2.392739e-01 8.920198e-01 2.233686e-02 4.986542e-02 1.840746e-02
+2.644804e-04 1.854230e-05 12450 57603 1.590952e+00 5.749327e-02 27.6720 0 3719 1.326341e-03 2.244058e+00 7.011462e-02 2.193872e-02 2.390173e+00 2.390175e+00 1.341939e+04 1.342230e+04 2.242962e+00 -4.025617e+03 7.513808e+02 -4.073788e+03 7.469316e+02 8.454805e-01 8.454711e-01 2.277241e-05 3.375055e-01 1.254248e+00 2.355728e-02 2.386524e-01 8.868876e-01 2.244058e-02 4.957852e-02 1.854364e-02
+2.834942e-04 1.901375e-05 12450 57603 1.583303e+00 5.733756e-02 27.6137 0 3738 1.329897e-03 2.254013e+00 6.974339e-02 2.133548e-02 2.390173e+00 2.390175e+00 1.341939e+04 1.342230e+04 2.252934e+00 -4.024504e+03 7.512682e+02 -4.073788e+03 7.469316e+02 8.454801e-01 8.454699e-01 2.400067e-05 3.381195e-01 1.247608e+00 2.392688e-02 2.390866e-01 8.821919e-01 2.254013e-02 4.931602e-02 1.864049e-02
+3.032545e-04 1.976029e-05 12450 57603 1.575841e+00 5.719578e-02 27.5517 0 3757 1.333693e-03 2.264102e+00 6.939362e-02 2.157933e-02 2.390173e+00 2.390175e+00 1.341939e+04 1.342230e+04 2.263038e+00 -4.023908e+03 7.511379e+02 -4.073788e+03 7.469316e+02 8.454796e-01 8.454687e-01 2.528759e-05 3.378935e-01 1.241351e+00 2.429903e-02 2.389268e-01 8.777675e-01 2.264102e-02 4.906870e-02 1.873512e-02
+3.239226e-04 1.033408e-05 12450 57603 1.569186e+00 5.706092e-02 27.5002 0 3779 1.337478e-03 2.274098e+00 6.906460e-02 2.038154e-02 2.390173e+00 2.390175e+00 1.341940e+04 1.342230e+04 2.273049e+00 -4.023501e+03 7.509987e+02 -4.073788e+03 7.469316e+02 8.454790e-01 8.454675e-01 2.662653e-05 3.387964e-01 1.235465e+00 2.467132e-02 2.395652e-01 8.736057e-01 2.274098e-02 4.883604e-02 1.881057e-02
+3.353090e-04 2.172044e-05 12450 57603 1.564638e+00 5.689094e-02 27.5024 0 3797 1.339571e-03 2.279404e+00 6.889796e-02 1.106333e-03 2.390173e+00 2.390175e+00 1.341940e+04 1.342230e+04 2.278362e+00 -4.023242e+03 7.509223e+02 -4.073788e+03 7.469316e+02 8.454787e-01 8.454668e-01 2.736600e-05 3.356078e-01 1.232484e+00 2.486806e-02 2.373105e-01 8.714979e-01 2.279404e-02 4.871821e-02 1.853500e-02
+3.613495e-04 2.604046e-05 12450 57603 1.557565e+00 5.676021e-02 27.4411 0 3815 1.344319e-03 2.291322e+00 6.854485e-02 1.188156e-03 2.390173e+00 2.390175e+00 1.341940e+04 1.342230e+04 2.290296e+00 -4.022594e+03 7.507526e+02 -4.073788e+03 7.469316e+02 8.454781e-01 8.454652e-01 2.906395e-05 3.367869e-01 1.226168e+00 2.530939e-02 2.381443e-01 8.670314e-01 2.291322e-02 4.846853e-02 1.864154e-02
+4.335355e-04 7.218608e-05 12450 57603 1.541534e+00 5.647663e-02 27.2951 0 3865 1.357169e-03 2.321902e+00 6.774514e-02 1.074385e-03 2.390173e+00 2.390175e+00 1.341939e+04 1.342230e+04 2.320914e+00 -4.020477e+03 7.503473e+02 -4.073788e+03 7.469316e+02 8.454763e-01 8.454610e-01 3.365622e-05 3.393272e-01 1.211862e+00 2.643051e-02 2.399406e-01 8.569158e-01 2.321902e-02 4.790305e-02 1.886225e-02
+5.389367e-04 1.054012e-04 12450 57603 1.524531e+00 5.620040e-02 27.1267 0 3930 1.375210e-03 2.360832e+00 6.690136e-02 1.173689e-03 2.390172e+00 2.390175e+00 1.341939e+04 1.342230e+04 2.359884e+00 -4.017280e+03 7.499579e+02 -4.073788e+03 7.469316e+02 8.454739e-01 8.454551e-01 4.002309e-05 3.416063e-01 1.196768e+00 2.781570e-02 2.415522e-01 8.462427e-01 2.360832e-02 4.730641e-02 1.905875e-02
+6.810881e-04 1.421514e-04 12450 57603 1.508400e+00 5.596677e-02 26.9517 0 4035 1.398446e-03 2.404840e+00 6.610542e-02 1.079203e-03 2.390172e+00 2.390175e+00 1.341937e+04 1.342230e+04 2.403932e+00 -4.013945e+03 7.497246e+02 -4.073788e+03 7.469316e+02 8.454714e-01 8.454477e-01 4.776930e-05 3.433645e-01 1.182530e+00 2.928662e-02 2.427954e-01 8.361748e-01 2.404840e-02 4.674359e-02 1.920912e-02
+8.449981e-04 1.639100e-04 12450 57603 1.495156e+00 5.579973e-02 26.7950 0 4118 1.424113e-03 2.446876e+00 6.545551e-02 1.191961e-03 2.390172e+00 2.390175e+00 1.341933e+04 1.342230e+04 2.446000e+00 -4.011454e+03 7.495836e+02 -4.073788e+03 7.469316e+02 8.454692e-01 8.454402e-01 5.551036e-05 3.445126e-01 1.170904e+00 3.055312e-02 2.436072e-01 8.279540e-01 2.446876e-02 4.628403e-02 1.930487e-02
+1.026042e-03 1.810441e-04 12450 57603 1.484204e+00 5.568035e-02 26.6558 0 4170 1.451572e-03 2.486321e+00 6.491887e-02 1.125479e-03 2.390172e+00 2.390175e+00 1.341929e+04 1.342230e+04 2.485473e+00 -4.009472e+03 7.495796e+02 -4.073788e+03 7.469316e+02 8.454677e-01 8.454329e-01 6.287077e-05 3.453728e-01 1.161304e+00 3.159178e-02 2.442155e-01 8.211660e-01 2.486321e-02 4.590457e-02 1.936213e-02
+1.218466e-03 1.924241e-04 12450 57603 1.474746e+00 5.559141e-02 26.5283 0 4224 1.480161e-03 2.523383e+00 6.445750e-02 1.248173e-03 2.390171e+00 2.390175e+00 1.341924e+04 1.342230e+04 2.522559e+00 -4.007882e+03 7.499362e+02 -4.073788e+03 7.469316e+02 8.454666e-01 8.454259e-01 6.973646e-05 3.459631e-01 1.153051e+00 3.243654e-02 2.446328e-01 8.153300e-01 2.523383e-02 4.557833e-02 1.939779e-02
+1.418789e-03 2.003225e-04 12450 57603 1.466887e+00 5.553912e-02 26.4118 0 4255 1.509468e-03 2.558649e+00 6.407407e-02 1.206898e-03 2.390171e+00 2.390175e+00 1.341919e+04 1.342230e+04 2.557847e+00 -4.006728e+03 7.501960e+02 -4.073788e+03 7.469316e+02 8.454659e-01 8.454194e-01 7.614866e-05 3.464342e-01 1.146192e+00 3.314360e-02 2.449660e-01 8.104801e-01 2.558649e-02 4.530721e-02 1.942117e-02
+1.624221e-03 1.027162e-04 12450 57603 1.460612e+00 5.552373e-02 26.3061 0 4319 1.539065e-03 2.592217e+00 6.377159e-02 1.338512e-03 2.390171e+00 2.390175e+00 1.341914e+04 1.342230e+04 2.591433e+00 -4.005725e+03 7.503535e+02 -4.073788e+03 7.469316e+02 8.454655e-01 8.454133e-01 8.201935e-05 3.465813e-01 1.140781e+00 3.375600e-02 2.450700e-01 8.066539e-01 2.592217e-02 4.509332e-02 1.942983e-02
+1.730137e-03 2.086318e-04 12450 57603 1.457990e+00 5.552472e-02 26.2584 0 4357 1.553629e-03 2.608042e+00 6.364550e-02 1.143045e-03 2.390171e+00 2.390175e+00 1.341912e+04 1.342230e+04 2.607265e+00 -4.005179e+03 7.504020e+02 -4.073788e+03 7.469316e+02 8.454655e-01 8.454105e-01 8.468277e-05 3.466186e-01 1.138525e+00 3.402975e-02 2.450964e-01 8.050589e-01 2.608042e-02 4.500416e-02 1.942760e-02
+1.970485e-03 2.403482e-04 12450 57603 1.452720e+00 5.555188e-02 26.1507 0 4459 1.587314e-03 2.644009e+00 6.338880e-02 1.216587e-03 2.390171e+00 2.390175e+00 1.341907e+04 1.342230e+04 2.643249e+00 -4.003900e+03 7.504571e+02 -4.073788e+03 7.469316e+02 8.454656e-01 8.454044e-01 9.046658e-05 3.468807e-01 1.133933e+00 3.463189e-02 2.452817e-01 8.018119e-01 2.644009e-02 4.482265e-02 1.943870e-02
+2.222889e-03 2.524045e-04 12450 57603 1.448141e+00 5.560003e-02 26.0457 0 4536 1.621803e-03 2.679632e+00 6.316211e-02 1.292508e-03 2.390171e+00 2.390175e+00 1.341903e+04 1.342230e+04 2.678887e+00 -4.002447e+03 7.505148e+02 -4.073788e+03 7.469316e+02 8.454659e-01 8.453986e-01 9.596463e-05 3.473095e-01 1.129878e+00 3.520578e-02 2.455849e-01 7.989445e-01 2.679632e-02 4.466235e-02 1.945750e-02
+2.481911e-03 2.590211e-04 12450 57603 1.444245e+00 5.566454e-02 25.9455 0 4594 1.656180e-03 2.714094e+00 6.296568e-02 1.370096e-03 2.390171e+00 2.390175e+00 1.341898e+04 1.342230e+04 2.713363e+00 -4.000784e+03 7.507527e+02 -4.073788e+03 7.469316e+02 8.454663e-01 8.453931e-01 1.011672e-04 3.478714e-01 1.126364e+00 3.574602e-02 2.459823e-01 7.964599e-01 2.714094e-02 4.452346e-02 1.948262e-02
+2.742424e-03 2.605139e-04 12450 57603 1.441139e+00 5.574426e-02 25.8527 0 4622 1.689650e-03 2.746686e+00 6.280473e-02 1.443124e-03 2.390172e+00 2.390175e+00 1.341894e+04 1.342230e+04 2.745968e+00 -3.998977e+03 7.511073e+02 -4.073788e+03 7.469316e+02 8.454667e-01 8.453881e-01 1.059936e-04 3.485584e-01 1.123485e+00 3.624751e-02 2.464680e-01 7.944240e-01 2.746686e-02 4.440965e-02 1.951350e-02
+3.002281e-03 2.598564e-04 12450 57603 1.438694e+00 5.583443e-02 25.7671 0 4643 1.721875e-03 2.777167e+00 6.267458e-02 1.512845e-03 2.390173e+00 2.390175e+00 1.341891e+04 1.342230e+04 2.776460e+00 -3.997144e+03 7.514291e+02 -4.073788e+03 7.469316e+02 8.454672e-01 8.453835e-01 1.103289e-04 3.492874e-01 1.121157e+00 3.671150e-02 2.469835e-01 7.927777e-01 2.777167e-02 4.431762e-02 1.954907e-02
+3.260367e-03 2.580857e-04 12450 57603 1.436754e+00 5.593002e-02 25.6884 0 4678 1.752705e-03 2.805520e+00 6.256717e-02 1.575539e-03 2.390173e+00 2.390175e+00 1.341887e+04 1.342230e+04 2.804822e+00 -3.995346e+03 7.516934e+02 -4.073788e+03 7.469316e+02 8.454679e-01 8.453795e-01 1.140965e-04 3.500942e-01 1.119236e+00 3.714118e-02 2.475540e-01 7.914190e-01 2.805520e-02 4.424167e-02 1.958947e-02
+3.516617e-03 2.562503e-04 12450 57603 1.435083e+00 5.602421e-02 25.6154 0 4696 1.782161e-03 2.831860e+00 6.247120e-02 1.632321e-03 2.390174e+00 2.390175e+00 1.341885e+04 1.342230e+04 2.831171e+00 -3.993636e+03 7.518559e+02 -4.073788e+03 7.469316e+02 8.454688e-01 8.453760e-01 1.172898e-04 3.509815e-01 1.117519e+00 3.754088e-02 2.481814e-01 7.902052e-01 2.831860e-02 4.417381e-02 1.963272e-02
+3.771430e-03 2.548131e-04 12450 57603 1.433643e+00 5.611666e-02 25.5475 0 4702 1.810341e-03 2.856347e+00 6.238582e-02 1.681436e-03 2.390175e+00 2.390175e+00 1.341882e+04 1.342230e+04 2.855665e+00 -3.992057e+03 7.518965e+02 -4.073788e+03 7.469316e+02 8.454699e-01 8.453731e-01 1.199784e-04 3.518883e-01 1.115991e+00 3.791470e-02 2.488226e-01 7.891251e-01 2.856347e-02 4.411343e-02 1.967773e-02
+4.025496e-03 1.270331e-04 12450 57603 1.432490e+00 5.620930e-02 25.4849 0 4713 1.837364e-03 2.879135e+00 6.231355e-02 1.724586e-03 2.390177e+00 2.390175e+00 1.341879e+04 1.342230e+04 2.878460e+00 -3.990602e+03 7.518379e+02 -4.073788e+03 7.469316e+02 8.454712e-01 8.453706e-01 1.222666e-04 3.528313e-01 1.114699e+00 3.826623e-02 2.494894e-01 7.882110e-01 2.879135e-02 4.406233e-02 1.972445e-02
+4.152576e-03 2.541131e-04 12450 57603 1.432000e+00 5.625254e-02 25.4566 0 4708 1.849918e-03 2.889565e+00 6.228172e-02 1.737202e-03 2.390177e+00 2.390175e+00 1.341878e+04 1.342230e+04 2.888894e+00 -3.989930e+03 7.517633e+02 -4.073788e+03 7.469316e+02 8.454718e-01 8.453694e-01 1.232748e-04 3.532898e-01 1.114129e+00 3.843079e-02 2.498136e-01 7.878083e-01 2.889565e-02 4.403982e-02 1.974547e-02
+4.444225e-03 2.916491e-04 12450 57603 1.431022e+00 5.635616e-02 25.3925 0 4719 1.879080e-03 2.913055e+00 6.221491e-02 1.779721e-03 2.390179e+00 2.390175e+00 1.341876e+04 1.342230e+04 2.912390e+00 -3.988452e+03 7.515819e+02 -4.073788e+03 7.469316e+02 8.454733e-01 8.453669e-01 1.255247e-04 3.543857e-01 1.112934e+00 3.880326e-02 2.505886e-01 7.869633e-01 2.913055e-02 4.399258e-02 1.980101e-02
+4.734512e-03 2.902863e-04 12450 57603 1.430235e+00 5.645585e-02 25.3337 0 4731 1.906846e-03 2.934638e+00 6.215693e-02 1.822433e-03 2.390181e+00 2.390175e+00 1.341874e+04 1.342230e+04 2.933979e+00 -3.987091e+03 7.515018e+02 -4.073788e+03 7.469316e+02 8.454745e-01 8.453646e-01 1.276777e-04 3.554976e-01 1.111897e+00 3.915586e-02 2.513747e-01 7.862299e-01 2.934638e-02 4.395159e-02 1.985727e-02
+5.031166e-03 2.966549e-04 12450 57603 1.429559e+00 5.655286e-02 25.2783 0 4727 1.934014e-03 2.954962e+00 6.210354e-02 1.872222e-03 2.390184e+00 2.390175e+00 1.341872e+04 1.342230e+04 2.954309e+00 -3.985781e+03 7.516668e+02 -4.073788e+03 7.469316e+02 8.454756e-01 8.453622e-01 1.299147e-04 3.566433e-01 1.110942e+00 3.950049e-02 2.521849e-01 7.855546e-01 2.954962e-02 4.391384e-02 1.991534e-02
+5.329408e-03 2.982417e-04 12450 57603 1.429029e+00 5.664632e-02 25.2272 0 4729 1.960199e-03 2.973730e+00 6.205694e-02 1.933637e-03 2.390187e+00 2.390175e+00 1.341870e+04 1.342230e+04 2.973082e+00 -3.984529e+03 7.518957e+02 -4.073788e+03 7.469316e+02 8.454765e-01 8.453598e-01 1.322190e-04 3.577951e-01 1.110108e+00 3.983185e-02 2.529993e-01 7.849651e-01 2.973730e-02 4.388088e-02 1.997416e-02
+5.629192e-03 2.997841e-04 12450 57603 1.428618e+00 5.673574e-02 25.1802 0 4725 1.985468e-03 2.991000e+00 6.201614e-02 2.008999e-03 2.390190e+00 2.390175e+00 1.341869e+04 1.342230e+04 2.990357e+00 -3.983321e+03 7.518604e+02 -4.073788e+03 7.469316e+02 8.454771e-01 8.453574e-01 1.345223e-04 3.589410e-01 1.109378e+00 4.014855e-02 2.538096e-01 7.844490e-01 2.991000e-02 4.385203e-02 2.003336e-02
+5.929180e-03 2.999881e-04 12450 57603 1.428295e+00 5.681994e-02 25.1372 0 4713 2.009777e-03 3.006763e+00 6.197984e-02 2.096439e-03 2.390194e+00 2.390175e+00 1.341869e+04 1.342230e+04 3.006124e+00 -3.982159e+03 7.516133e+02 -4.073788e+03 7.469316e+02 8.454778e-01 8.453552e-01 1.366893e-04 3.600641e-01 1.108729e+00 4.044672e-02 2.546038e-01 7.839898e-01 3.006763e-02 4.382636e-02 2.009209e-02
+6.228633e-03 2.994529e-04 12450 57603 1.428045e+00 5.689834e-02 25.0982 0 4705 2.033138e-03 3.021046e+00 6.194726e-02 2.192778e-03 2.390198e+00 2.390175e+00 1.341869e+04 1.342230e+04 3.020411e+00 -3.981041e+03 7.515107e+02 -4.073788e+03 7.469316e+02 8.454785e-01 8.453532e-01 1.385789e-04 3.611765e-01 1.108146e+00 4.072327e-02 2.553903e-01 7.835777e-01 3.021046e-02 4.380333e-02 2.014990e-02
+6.526977e-03 2.983432e-04 12450 57603 1.427839e+00 5.697021e-02 25.0629 0 4693 2.055593e-03 3.033895e+00 6.191730e-02 2.297681e-03 2.390203e+00 2.390175e+00 1.341869e+04 1.342230e+04 3.033263e+00 -3.979955e+03 7.516006e+02 -4.073788e+03 7.469316e+02 8.454794e-01 8.453516e-01 1.401028e-04 3.622554e-01 1.107610e+00 4.097682e-02 2.561532e-01 7.831987e-01 3.033895e-02 4.378214e-02 2.020586e-02
+6.824052e-03 1.485377e-04 12450 57603 1.427689e+00 5.703622e-02 25.0313 0 4676 2.077231e-03 3.045401e+00 6.189104e-02 2.415826e-03 2.390208e+00 2.390175e+00 1.341870e+04 1.342230e+04 3.044772e+00 -3.978863e+03 7.515576e+02 -4.073788e+03 7.469316e+02 8.454806e-01 8.453503e-01 1.412754e-04 3.632787e-01 1.107141e+00 4.120833e-02 2.568768e-01 7.828666e-01 3.045401e-02 4.376358e-02 2.025915e-02
+6.971514e-03 2.959996e-04 12450 57603 1.427626e+00 5.706452e-02 25.0178 0 4666 2.087094e-03 3.050376e+00 6.187921e-02 2.478198e-03 2.390211e+00 2.390175e+00 1.341871e+04 1.342230e+04 3.049748e+00 -3.978286e+03 7.514526e+02 -4.073788e+03 7.469316e+02 8.454812e-01 8.453498e-01 1.417400e-04 3.637508e-01 1.106929e+00 4.131245e-02 2.572107e-01 7.827170e-01 3.050376e-02 4.375521e-02 2.028206e-02
+7.309808e-03 3.382940e-04 12450 57603 1.427492e+00 5.712911e-02 24.9871 0 4655 2.110663e-03 3.061450e+00 6.185292e-02 2.654428e-03 2.390217e+00 2.390175e+00 1.341872e+04 1.342230e+04 3.060825e+00 -3.976880e+03 7.513023e+02 -4.073788e+03 7.469316e+02 8.454827e-01 8.453486e-01 1.428142e-04 3.648122e-01 1.106459e+00 4.154572e-02 2.579612e-01 7.823844e-01 3.061450e-02 4.373662e-02 2.033705e-02
+7.645156e-03 3.353484e-04 12450 57603 1.427350e+00 5.718539e-02 24.9600 0 4652 2.133345e-03 3.071153e+00 6.182782e-02 2.864968e-03 2.390223e+00 2.390175e+00 1.341873e+04 1.342230e+04 3.070531e+00 -3.975352e+03 7.512860e+02 -4.073788e+03 7.469316e+02 8.454839e-01 8.453474e-01 1.439358e-04 3.657846e-01 1.106010e+00 4.176083e-02 2.586487e-01 7.820669e-01 3.071153e-02 4.371887e-02 2.038703e-02
+7.987342e-03 3.421852e-04 12450 57603 1.427184e+00 5.723554e-02 24.9353 0 4643 2.155784e-03 3.079919e+00 6.180274e-02 3.110960e-03 2.390230e+00 2.390175e+00 1.341874e+04 1.342230e+04 3.079299e+00 -3.973830e+03 7.512208e+02 -4.073788e+03 7.469316e+02 8.454850e-01 8.453461e-01 1.451866e-04 3.666934e-01 1.105561e+00 4.196885e-02 2.592914e-01 7.817496e-01 3.079919e-02 4.370113e-02 2.043350e-02
+8.331606e-03 3.442644e-04 12450 57603 1.427011e+00 5.728015e-02 24.9128 0 4637 2.177549e-03 3.087757e+00 6.177875e-02 3.375046e-03 2.390236e+00 2.390175e+00 1.341875e+04 1.342230e+04 3.087139e+00 -3.972712e+03 7.510992e+02 -4.073788e+03 7.469316e+02 8.454861e-01 8.453448e-01 1.464979e-04 3.675202e-01 1.105132e+00 4.217027e-02 2.598760e-01 7.814462e-01 3.087757e-02 4.368417e-02 2.047643e-02
+8.679201e-03 3.475953e-04 12450 57603 1.426883e+00 5.732182e-02 24.8925 0 4630 2.198530e-03 3.094837e+00 6.175813e-02 3.637250e-03 2.390242e+00 2.390175e+00 1.341874e+04 1.342230e+04 3.094221e+00 -3.972356e+03 7.510708e+02 -4.073788e+03 7.469316e+02 8.454870e-01 8.453434e-01 1.478593e-04 3.682834e-01 1.104763e+00 4.236821e-02 2.604157e-01 7.811854e-01 3.094837e-02 4.366959e-02 2.051721e-02
+9.029980e-03 3.507784e-04 12450 57603 1.426852e+00 5.736244e-02 24.8743 0 4618 2.218455e-03 3.101278e+00 6.174287e-02 3.874085e-03 2.390248e+00 2.390175e+00 1.341872e+04 1.342230e+04 3.100663e+00 -3.972738e+03 7.510114e+02 -4.073788e+03 7.469316e+02 8.454879e-01 8.453419e-01 1.493288e-04 3.690062e-01 1.104490e+00 4.256445e-02 2.609268e-01 7.809924e-01 3.101278e-02 4.365880e-02 2.055642e-02
+9.384367e-03 3.543876e-04 12450 57603 1.426912e+00 5.740225e-02 24.8581 0 4612 2.237074e-03 3.107201e+00 6.173268e-02 4.064391e-03 2.390252e+00 2.390175e+00 1.341868e+04 1.342230e+04 3.106588e+00 -3.973314e+03 7.509154e+02 -4.073788e+03 7.469316e+02 8.454887e-01 8.453402e-01 1.509593e-04 3.696912e-01 1.104308e+00 4.276120e-02 2.614111e-01 7.808634e-01 3.107201e-02 4.365159e-02 2.059337e-02
+9.742497e-03 3.581299e-04 12450 57603 1.427001e+00 5.743959e-02 24.8435 0 4608 2.254210e-03 3.112741e+00 6.172513e-02 4.194571e-03 2.390256e+00 2.390175e+00 1.341863e+04 1.342230e+04 3.112128e+00 -3.973353e+03 7.508454e+02 -4.073788e+03 7.469316e+02 8.454893e-01 8.453385e-01 1.527270e-04 3.703064e-01 1.104173e+00 4.295969e-02 2.618461e-01 7.807681e-01 3.112741e-02 4.364626e-02 2.062511e-02
+1.010442e-02 1.809615e-04 12450 57603 1.427028e+00 5.747227e-02 24.8299 0 4607 2.269852e-03 3.118050e+00 6.171675e-02 4.262991e-03 2.390259e+00 2.390175e+00 1.341855e+04 1.342230e+04 3.117439e+00 -3.972418e+03 7.508579e+02 -4.073788e+03 7.469316e+02 8.454899e-01 8.453366e-01 1.546128e-04 3.708073e-01 1.104023e+00 4.316040e-02 2.622004e-01 7.806621e-01 3.118050e-02 4.364034e-02 2.064847e-02
+1.028899e-02 3.655306e-04 12450 57603 1.426973e+00 5.748462e-02 24.8236 0 4605 2.276482e-03 3.120529e+00 6.171044e-02 4.265629e-03 2.390260e+00 2.390175e+00 1.341850e+04 1.342230e+04 3.119919e+00 -3.971463e+03 7.508630e+02 -4.073788e+03 7.469316e+02 8.454902e-01 8.453356e-01 1.556357e-04 3.709948e-01 1.103910e+00 4.326104e-02 2.623329e-01 7.805822e-01 3.120529e-02 4.363587e-02 2.065483e-02
+1.071069e-02 4.216970e-04 12450 57603 1.426787e+00 5.751389e-02 24.8077 0 4594 2.292115e-03 3.126490e+00 6.169366e-02 4.255458e-03 2.390261e+00 2.390175e+00 1.341838e+04 1.342230e+04 3.125881e+00 -3.969214e+03 7.508162e+02 -4.073788e+03 7.469316e+02 8.454907e-01 8.453331e-01 1.581008e-04 3.713914e-01 1.103610e+00 4.349324e-02 2.626134e-01 7.803700e-01 3.126490e-02 4.362401e-02 2.067122e-02
+1.113779e-02 4.271058e-04 12450 57603 1.426514e+00 5.753969e-02 24.7918 0 4583 2.306396e-03 3.132253e+00 6.167354e-02 4.198860e-03 2.390261e+00 2.390175e+00 1.341824e+04 1.342230e+04 3.131646e+00 -3.966172e+03 7.507530e+02 -4.073788e+03 7.469316e+02 8.454912e-01 8.453304e-01 1.607784e-04 3.717430e-01 1.103250e+00 4.372435e-02 2.628620e-01 7.801154e-01 3.132253e-02 4.360978e-02 2.068579e-02
+1.157918e-02 4.413874e-04 12450 57603 1.426243e+00 5.756409e-02 24.7766 0 4577 2.319878e-03 3.137668e+00 6.165311e-02 4.109101e-03 2.390259e+00 2.390175e+00 1.341806e+04 1.342230e+04 3.137062e+00 -3.962584e+03 7.507185e+02 -4.073788e+03 7.469316e+02 8.454917e-01 8.453275e-01 1.636927e-04 3.721165e-01 1.102884e+00 4.395623e-02 2.631261e-01 7.798570e-01 3.137668e-02 4.359533e-02 2.070207e-02
+1.202775e-02 4.485692e-04 12450 57603 1.426010e+00 5.758670e-02 24.7628 0 4564 2.332599e-03 3.142490e+00 6.163406e-02 4.000808e-03 2.390256e+00 2.390175e+00 1.341787e+04 1.342230e+04 3.141886e+00 -3.958806e+03 7.506380e+02 -4.073788e+03 7.469316e+02 8.454920e-01 8.453244e-01 1.667921e-04 3.725132e-01 1.102544e+00 4.417884e-02 2.634066e-01 7.796160e-01 3.142490e-02 4.358186e-02 2.072016e-02
+1.248398e-02 4.562281e-04 12450 57603 1.425738e+00 5.760573e-02 24.7499 0 4556 2.344869e-03 3.146846e+00 6.161379e-02 3.886246e-03 2.390252e+00 2.390175e+00 1.341765e+04 1.342230e+04 3.146243e+00 -3.956319e+03 7.505745e+02 -4.073788e+03 7.469316e+02 8.454923e-01 8.453211e-01 1.700852e-04 3.728759e-01 1.102181e+00 4.439329e-02 2.636631e-01 7.793597e-01 3.146846e-02 4.356753e-02 2.073708e-02
+1.294703e-02 4.630493e-04 12450 57603 1.425322e+00 5.761852e-02 24.7372 0 4547 2.356958e-03 3.150872e+00 6.158853e-02 3.776469e-03 2.390246e+00 2.390175e+00 1.341741e+04 1.342230e+04 3.150270e+00 -3.955856e+03 7.505298e+02 -4.073788e+03 7.469316e+02 8.454925e-01 8.453177e-01 1.735354e-04 3.731338e-01 1.101729e+00 4.459448e-02 2.638455e-01 7.790401e-01 3.150872e-02 4.354967e-02 2.074901e-02
+1.341725e-02 4.702288e-04 12450 57603 1.424774e+00 5.762598e-02 24.7245 0 4542 2.369073e-03 3.154660e+00 6.155881e-02 3.680288e-03 2.390239e+00 2.390175e+00 1.341715e+04 1.342230e+04 3.154059e+00 -3.955389e+03 7.504543e+02 -4.073788e+03 7.469316e+02 8.454927e-01 8.453141e-01 1.771182e-04 3.732931e-01 1.101198e+00 4.477741e-02 2.639581e-01 7.786642e-01 3.154660e-02 4.352865e-02 2.075626e-02
+1.389482e-02 4.775633e-04 12450 57603 1.424184e+00 5.763111e-02 24.7121 0 4532 2.381247e-03 3.158255e+00 6.152809e-02 3.602914e-03 2.390231e+00 2.390175e+00 1.341689e+04 1.342230e+04 3.157656e+00 -3.954918e+03 7.504115e+02 -4.073788e+03 7.469316e+02 8.454928e-01 8.453104e-01 1.808162e-04 3.734013e-01 1.100648e+00 4.494250e-02 2.640346e-01 7.782756e-01 3.158255e-02 4.350693e-02 2.076136e-02
+1.438056e-02 2.428731e-04 12450 57603 1.423629e+00 5.763559e-02 24.7005 0 4526 2.393402e-03 3.161566e+00 6.149961e-02 3.545508e-03 2.390222e+00 2.390175e+00 1.341662e+04 1.342230e+04 3.160968e+00 -3.954445e+03 7.503661e+02 -4.073788e+03 7.469316e+02 8.454929e-01 8.453066e-01 1.846068e-04 3.734798e-01 1.100139e+00 4.508649e-02 2.640901e-01 7.779154e-01 3.161566e-02 4.348679e-02 2.076561e-02
+1.463189e-02 4.941951e-04 12450 57603 1.423390e+00 5.763646e-02 24.6960 0 4524 2.398825e-03 3.162880e+00 6.148763e-02 3.517157e-03 2.390217e+00 2.390175e+00 1.341648e+04 1.342230e+04 3.162283e+00 -3.954203e+03 7.503405e+02 -4.073788e+03 7.469316e+02 8.454929e-01 8.453046e-01 1.865587e-04 3.734985e-01 1.099924e+00 4.514692e-02 2.641033e-01 7.777638e-01 3.162880e-02 4.347832e-02 2.076575e-02
+1.520668e-02 5.747933e-04 12450 57603 1.422950e+00 5.764200e-02 24.6860 0 4520 2.412501e-03 3.165835e+00 6.146536e-02 3.484151e-03 2.390206e+00 2.390175e+00 1.341617e+04 1.342230e+04 3.165239e+00 -3.953656e+03 7.503273e+02 -4.073788e+03 7.469316e+02 8.454929e-01 8.453001e-01 1.910648e-04 3.735431e-01 1.099526e+00 4.527042e-02 2.641348e-01 7.774821e-01 3.165835e-02 4.346257e-02 2.076907e-02
+1.581710e-02 6.104157e-04 12450 57603 1.422680e+00 5.764843e-02 24.6786 0 4515 2.426198e-03 3.168118e+00 6.145143e-02 3.467972e-03 2.390193e+00 2.390175e+00 1.341584e+04 1.342230e+04 3.167522e+00 -3.957284e+03 7.503360e+02 -4.073788e+03 7.469316e+02 8.454929e-01 8.452954e-01 1.958212e-04 3.735843e-01 1.099277e+00 4.536373e-02 2.641640e-01 7.773059e-01 3.168118e-02 4.345272e-02 2.077272e-02
+1.645900e-02 6.419045e-04 12450 57603 1.422603e+00 5.765558e-02 24.6742 0 4511 2.439506e-03 3.169544e+00 6.144637e-02 3.461201e-03 2.390179e+00 2.390175e+00 1.341551e+04 1.342230e+04 3.168948e+00 -3.962663e+03 7.503543e+02 -4.073788e+03 7.469316e+02 8.454927e-01 8.452905e-01 2.007224e-04 3.736485e-01 1.099186e+00 4.542177e-02 2.642094e-01 7.772419e-01 3.169544e-02 4.344914e-02 2.077827e-02
+1.712222e-02 6.632159e-04 12450 57603 1.422719e+00 5.766290e-02 24.6730 0 4505 2.451966e-03 3.169997e+00 6.145000e-02 3.455132e-03 2.390165e+00 2.390175e+00 1.341518e+04 1.342230e+04 3.169402e+00 -3.968779e+03 7.503687e+02 -4.073788e+03 7.469316e+02 8.454925e-01 8.452856e-01 2.056168e-04 3.737510e-01 1.099251e+00 4.544368e-02 2.642819e-01 7.772878e-01 3.169997e-02 4.345171e-02 2.078632e-02
+1.780261e-02 6.803927e-04 12450 57603 1.422987e+00 5.766927e-02 24.6750 0 4486 2.463356e-03 3.169494e+00 6.146036e-02 3.442660e-03 2.390150e+00 2.390175e+00 1.341487e+04 1.342230e+04 3.168898e+00 -3.975142e+03 7.503851e+02 -4.073788e+03 7.469316e+02 8.454922e-01 8.452807e-01 2.104403e-04 3.738868e-01 1.099436e+00 4.543340e-02 2.643779e-01 7.774189e-01 3.169494e-02 4.345904e-02 2.079634e-02
+1.849766e-02 6.950497e-04 12450 57603 1.423345e+00 5.767335e-02 24.6794 0 4482 2.473605e-03 3.168132e+00 6.147496e-02 3.420001e-03 2.390135e+00 2.390175e+00 1.341457e+04 1.342230e+04 3.167536e+00 -3.981253e+03 7.503952e+02 -4.073788e+03 7.469316e+02 8.454918e-01 8.452761e-01 2.150961e-04 3.740294e-01 1.099697e+00 4.539675e-02 2.644787e-01 7.776035e-01 3.168132e-02 4.346936e-02 2.080682e-02
+1.920611e-02 7.084557e-04 12450 57603 1.423724e+00 5.767404e-02 24.6857 0 4476 2.482775e-03 3.166092e+00 6.149090e-02 3.387385e-03 2.390121e+00 2.390175e+00 1.341428e+04 1.342230e+04 3.165494e+00 -3.986641e+03 7.503997e+02 -4.073788e+03 7.469316e+02 8.454914e-01 8.452716e-01 2.195421e-04 3.741581e-01 1.099983e+00 4.534070e-02 2.645697e-01 7.778053e-01 3.166092e-02 4.348064e-02 2.081624e-02
+1.992632e-02 7.202017e-04 12450 57603 1.424041e+00 5.767014e-02 24.6929 0 4475 2.491016e-03 3.163604e+00 6.150458e-02 3.348917e-03 2.390106e+00 2.390175e+00 1.341402e+04 1.342230e+04 3.163006e+00 -3.990912e+03 7.504046e+02 -4.073788e+03 7.469316e+02 8.454908e-01 8.452675e-01 2.237035e-04 3.742471e-01 1.100227e+00 4.527275e-02 2.646326e-01 7.779783e-01 3.163604e-02 4.349031e-02 2.082305e-02
+2.065745e-02 3.655659e-04 12450 57603 1.424244e+00 5.766144e-02 24.7001 0 4459 2.498573e-03 3.160902e+00 6.151400e-02 3.311772e-03 2.390093e+00 2.390175e+00 1.341377e+04 1.342230e+04 3.160303e+00 -3.993836e+03 7.504014e+02 -4.073788e+03 7.469316e+02 8.454902e-01 8.452637e-01 2.275366e-04 3.742738e-01 1.100396e+00 4.519961e-02 2.646516e-01 7.780973e-01 3.160902e-02 4.349696e-02 2.082608e-02
+2.103403e-02 7.421535e-04 12450 57603 1.424274e+00 5.765349e-02 24.7040 0 4454 2.501083e-03 3.159401e+00 6.151593e-02 3.288431e-03 2.390086e+00 2.390175e+00 1.341366e+04 1.342230e+04 3.158802e+00 -3.994589e+03 7.504002e+02 -4.073788e+03 7.469316e+02 8.454899e-01 8.452619e-01 2.292997e-04 3.742501e-01 1.100430e+00 4.516160e-02 2.646348e-01 7.781219e-01 3.159401e-02 4.349833e-02 2.082399e-02
+2.189475e-02 8.607157e-04 12450 57603 1.424246e+00 5.763614e-02 24.7110 0 4449 2.509313e-03 3.156441e+00 6.151635e-02 3.270486e-03 2.390072e+00 2.390175e+00 1.341340e+04 1.342230e+04 3.155842e+00 -3.995360e+03 7.503951e+02 -4.073788e+03 7.469316e+02 8.454890e-01 8.452581e-01 2.331067e-04 3.741641e-01 1.100438e+00 4.508060e-02 2.645740e-01 7.781271e-01 3.156441e-02 4.349863e-02 2.082023e-02
+2.278977e-02 8.950212e-04 12450 57603 1.424021e+00 5.761447e-02 24.7164 0 4440 2.517963e-03 3.153784e+00 6.150881e-02 3.285626e-03 2.390058e+00 2.390175e+00 1.341317e+04 1.342230e+04 3.153184e+00 -3.994403e+03 7.503879e+02 -4.073788e+03 7.469316e+02 8.454881e-01 8.452547e-01 2.364958e-04 3.739961e-01 1.100303e+00 4.500565e-02 2.644552e-01 7.780318e-01 3.153784e-02 4.349330e-02 2.081166e-02
+2.371741e-02 9.276378e-04 12450 57603 1.423627e+00 5.759055e-02 24.7198 0 4434 2.527589e-03 3.151635e+00 6.149423e-02 3.346031e-03 2.390045e+00 2.390175e+00 1.341295e+04 1.342230e+04 3.151035e+00 -3.991982e+03 7.503806e+02 -4.073788e+03 7.469316e+02 8.454870e-01 8.452518e-01 2.393916e-04 3.737677e-01 1.100042e+00 4.494105e-02 2.642937e-01 7.778474e-01 3.151635e-02 4.348299e-02 2.079954e-02
+2.466312e-02 9.457074e-04 12450 57603 1.423116e+00 5.756687e-02 24.7211 0 4430 2.538603e-03 3.150133e+00 6.147456e-02 3.456455e-03 2.390034e+00 2.390175e+00 1.341276e+04 1.342230e+04 3.149533e+00 -3.988548e+03 7.503713e+02 -4.073788e+03 7.469316e+02 8.454859e-01 8.452495e-01 2.417097e-04 3.735106e-01 1.099690e+00 4.489048e-02 2.641119e-01 7.775985e-01 3.150133e-02 4.346908e-02 2.078580e-02
+2.562409e-02 9.609698e-04 12450 57603 1.422551e+00 5.754544e-02 24.7205 0 4424 2.551463e-03 3.149293e+00 6.145223e-02 3.615116e-03 2.390024e+00 2.390175e+00 1.341257e+04 1.342230e+04 3.148694e+00 -3.984575e+03 7.503614e+02 -4.073788e+03 7.469316e+02 8.454848e-01 8.452478e-01 2.434785e-04 3.732543e-01 1.099291e+00 4.485482e-02 2.639306e-01 7.773160e-01 3.149293e-02 4.345329e-02 2.077221e-02
+2.659742e-02 9.733373e-04 12450 57603 1.421981e+00 5.752749e-02 24.7183 0 4424 2.566535e-03 3.149072e+00 6.142926e-02 3.815526e-03 2.390015e+00 2.390175e+00 1.341241e+04 1.342230e+04 3.148473e+00 -3.980850e+03 7.503512e+02 -4.073788e+03 7.469316e+02 8.454836e-01 8.452466e-01 2.446984e-04 3.730185e-01 1.098880e+00 4.483368e-02 2.637639e-01 7.770255e-01 3.149072e-02 4.343705e-02 2.075981e-02
+2.758227e-02 9.848410e-04 12450 57603 1.421438e+00 5.751356e-02 24.7148 0 4421 2.584123e-03 3.149387e+00 6.140694e-02 4.049360e-03 2.390008e+00 2.390175e+00 1.341226e+04 1.342230e+04 3.148788e+00 -3.977272e+03 7.503415e+02 -4.073788e+03 7.469316e+02 8.454823e-01 8.452460e-01 2.453913e-04 3.728159e-01 1.098481e+00 4.482571e-02 2.636206e-01 7.767431e-01 3.149387e-02 4.342126e-02 2.074945e-02
+2.857806e-02 9.957967e-04 12450 57603 1.420942e+00 5.750370e-02 24.7104 0 4416 2.604439e-03 3.150136e+00 6.138607e-02 4.308086e-03 2.390001e+00 2.390175e+00 1.341211e+04 1.342230e+04 3.149538e+00 -3.973984e+03 7.503349e+02 -4.073788e+03 7.469316e+02 8.454811e-01 8.452458e-01 2.456125e-04 3.726534e-01 1.098107e+00 4.482876e-02 2.635058e-01 7.764792e-01 3.150136e-02 4.340650e-02 2.074162e-02
+2.958467e-02 5.033063e-04 12450 57603 1.420499e+00 5.749750e-02 24.7054 0 4414 2.627616e-03 3.151209e+00 6.136712e-02 4.583743e-03 2.389996e+00 2.390175e+00 1.341198e+04 1.342230e+04 3.150611e+00 -3.971091e+03 7.503350e+02 -4.073788e+03 7.469316e+02 8.454799e-01 8.452460e-01 2.454269e-04 3.725260e-01 1.097768e+00 4.484004e-02 2.634157e-01 7.762395e-01 3.151209e-02 4.339311e-02 2.073619e-02
+3.009885e-02 1.017484e-03 12450 57603 1.420300e+00 5.749442e-02 24.7033 0 4414 2.638225e-03 3.151735e+00 6.135858e-02 4.704653e-03 2.389994e+00 2.390175e+00 1.341192e+04 1.342230e+04 3.151138e+00 -3.969842e+03 7.503393e+02 -4.073788e+03 7.469316e+02 8.454793e-01 8.452463e-01 2.451354e-04 3.724692e-01 1.097616e+00 4.484763e-02 2.633755e-01 7.761314e-01 3.151735e-02 4.338707e-02 2.073228e-02
+3.127479e-02 1.175938e-03 12450 57603 1.419887e+00 5.749231e-02 24.6970 0 4414 2.669984e-03 3.153263e+00 6.134082e-02 5.033129e-03 2.389991e+00 2.390175e+00 1.341178e+04 1.342230e+04 3.152667e+00 -3.967279e+03 7.503552e+02 -4.073788e+03 7.469316e+02 8.454779e-01 8.452472e-01 2.443281e-04 3.723542e-01 1.097298e+00 4.486679e-02 2.632942e-01 7.759069e-01 3.153263e-02 4.337451e-02 2.072945e-02
+3.243516e-02 1.160369e-03 12450 57603 1.419543e+00 5.749265e-02 24.6909 0 4417 2.704673e-03 3.154805e+00 6.132636e-02 5.354325e-03 2.389988e+00 2.390175e+00 1.341165e+04 1.342230e+04 3.154209e+00 -3.965287e+03 7.503815e+02 -4.073788e+03 7.469316e+02 8.454766e-01 8.452484e-01 2.432418e-04 3.722409e-01 1.097039e+00 4.488438e-02 2.632140e-01 7.757239e-01 3.154805e-02 4.336428e-02 2.072835e-02
+3.361942e-02 1.184264e-03 12450 57603 1.419243e+00 5.749459e-02 24.6848 0 4415 2.743346e-03 3.156321e+00 6.131430e-02 5.672947e-03 2.389986e+00 2.390175e+00 1.341152e+04 1.342230e+04 3.155726e+00 -3.963727e+03 7.504140e+02 -4.073788e+03 7.469316e+02 8.454752e-01 8.452498e-01 2.419303e-04 3.721121e-01 1.096824e+00 4.489736e-02 2.631230e-01 7.755713e-01 3.156321e-02 4.335576e-02 2.072848e-02
+3.481332e-02 1.193897e-03 12450 57603 1.418977e+00 5.749765e-02 24.6789 0 4412 2.785525e-03 3.157764e+00 6.130422e-02 5.981192e-03 2.389985e+00 2.390175e+00 1.341140e+04 1.342230e+04 3.157169e+00 -3.962549e+03 7.504446e+02 -4.073788e+03 7.469316e+02 8.454738e-01 8.452513e-01 2.404949e-04 3.719688e-01 1.096643e+00 4.490400e-02 2.630217e-01 7.754438e-01 3.157764e-02 4.334863e-02 2.072990e-02
+3.601970e-02 1.206376e-03 12450 57603 1.418741e+00 5.750187e-02 24.6729 0 4413 2.831219e-03 3.159162e+00 6.129551e-02 6.277605e-03 2.389985e+00 2.390175e+00 1.341129e+04 1.342230e+04 3.158568e+00 -3.961668e+03 7.504622e+02 -4.073788e+03 7.469316e+02 8.454725e-01 8.452529e-01 2.389789e-04 3.718259e-01 1.096487e+00 4.490511e-02 2.629206e-01 7.753336e-01 3.159162e-02 4.334247e-02 2.073319e-02
+3.723741e-02 1.217715e-03 12450 57603 1.418534e+00 5.750761e-02 24.6669 0 4416 2.880267e-03 3.160568e+00 6.128780e-02 6.560819e-03 2.389986e+00 2.390175e+00 1.341117e+04 1.342230e+04 3.159974e+00 -3.961016e+03 7.504568e+02 -4.073788e+03 7.469316e+02 8.454712e-01 8.452546e-01 2.374223e-04 3.717069e-01 1.096349e+00 4.490327e-02 2.628365e-01 7.752362e-01 3.160568e-02 4.333702e-02 2.073908e-02
+3.846653e-02 1.229121e-03 12450 57603 1.418368e+00 5.751540e-02 24.6607 0 4417 2.932497e-03 3.162043e+00 6.128131e-02 6.830095e-03 2.389987e+00 2.390175e+00 1.341106e+04 1.342230e+04 3.161450e+00 -3.960530e+03 7.504261e+02 -4.073788e+03 7.469316e+02 8.454698e-01 8.452563e-01 2.358840e-04 3.716281e-01 1.096233e+00 4.490181e-02 2.627808e-01 7.751541e-01 3.162043e-02 4.333243e-02 2.074777e-02
+3.970666e-02 1.240129e-03 12450 57603 1.418248e+00 5.752546e-02 24.6543 0 4415 2.987689e-03 3.163656e+00 6.127620e-02 7.084311e-03 2.389989e+00 2.390175e+00 1.341095e+04 1.342230e+04 3.163062e+00 -3.960153e+03 7.503750e+02 -4.073788e+03 7.469316e+02 8.454685e-01 8.452579e-01 2.344271e-04 3.715909e-01 1.096142e+00 4.490366e-02 2.627545e-01 7.750894e-01 3.163656e-02 4.332882e-02 2.075862e-02
+4.095742e-02 6.253807e-04 12450 57603 1.418156e+00 5.753754e-02 24.6475 0 4421 3.045609e-03 3.165475e+00 6.127180e-02 7.321870e-03 2.389990e+00 2.390175e+00 1.341084e+04 1.342230e+04 3.164882e+00 -3.959833e+03 7.503122e+02 -4.073788e+03 7.469316e+02 8.454671e-01 8.452594e-01 2.330682e-04 3.715886e-01 1.096063e+00 4.491048e-02 2.627528e-01 7.750338e-01 3.165475e-02 4.332571e-02 2.077084e-02
+4.159284e-02 1.260799e-03 12450 57603 1.418112e+00 5.754166e-02 24.6450 0 4421 3.070147e-03 3.166244e+00 6.126952e-02 7.392315e-03 2.389991e+00 2.390175e+00 1.341078e+04 1.342230e+04 3.165651e+00 -3.959682e+03 7.502788e+02 -4.073788e+03 7.469316e+02 8.454664e-01 8.452601e-01 2.324227e-04 3.715970e-01 1.096023e+00 4.491585e-02 2.627587e-01 7.750050e-01 3.166244e-02 4.332410e-02 2.077392e-02
+4.304569e-02 1.452845e-03 12450 57603 1.418029e+00 5.755824e-02 24.6364 0 4422 3.140521e-03 3.168720e+00 6.126460e-02 7.630541e-03 2.389994e+00 2.390175e+00 1.341066e+04 1.342230e+04 3.168128e+00 -3.959339e+03 7.502100e+02 -4.073788e+03 7.469316e+02 8.454647e-01 8.452617e-01 2.310404e-04 3.716441e-01 1.095934e+00 4.493110e-02 2.627921e-01 7.749427e-01 3.168720e-02 4.332061e-02 2.078934e-02
+4.441297e-02 1.367281e-03 12450 57603 1.417966e+00 5.757509e-02 24.6281 0 4424 3.208728e-03 3.171239e+00 6.126041e-02 7.828745e-03 2.389996e+00 2.390175e+00 1.341054e+04 1.342230e+04 3.170647e+00 -3.959008e+03 7.501710e+02 -4.073788e+03 7.469316e+02 8.454631e-01 8.452630e-01 2.298771e-04 3.717035e-01 1.095860e+00 4.494702e-02 2.628341e-01 7.748897e-01 3.171239e-02 4.331765e-02 2.080377e-02
+4.579450e-02 1.381538e-03 12450 57603 1.417909e+00 5.759244e-02 24.6197 0 4420 3.279246e-03 3.173889e+00 6.125686e-02 8.004450e-03 2.389998e+00 2.390175e+00 1.341043e+04 1.342230e+04 3.173298e+00 -3.958643e+03 7.501710e+02 -4.073788e+03 7.469316e+02 8.454614e-01 8.452643e-01 2.288465e-04 3.717458e-01 1.095796e+00 4.496174e-02 2.628640e-01 7.748447e-01 3.173889e-02 4.331514e-02 2.081658e-02
+4.717872e-02 1.384214e-03 12450 57603 1.417842e+00 5.760932e-02 24.6113 0 4418 3.351369e-03 3.176609e+00 6.125354e-02 8.158817e-03 2.390001e+00 2.390175e+00 1.341032e+04 1.342230e+04 3.176018e+00 -3.958247e+03 7.502041e+02 -4.073788e+03 7.469316e+02 8.454597e-01 8.452655e-01 2.279227e-04 3.717478e-01 1.095737e+00 4.497351e-02 2.628654e-01 7.748028e-01 3.176609e-02 4.331279e-02 2.082669e-02
+4.857122e-02 1.392503e-03 12450 57603 1.417753e+00 5.762562e-02 24.6028 0 4415 3.425308e-03 3.179386e+00 6.124987e-02 8.295831e-03 2.390004e+00 2.390175e+00 1.341020e+04 1.342230e+04 3.178796e+00 -3.957849e+03 7.502555e+02 -4.073788e+03 7.469316e+02 8.454579e-01 8.452666e-01 2.270470e-04 3.717155e-01 1.095671e+00 4.498187e-02 2.628425e-01 7.747563e-01 3.179386e-02 4.331020e-02 2.083481e-02
+4.997172e-02 1.400502e-03 12450 57603 1.417648e+00 5.764148e-02 24.5942 0 4417 3.500931e-03 3.182199e+00 6.124577e-02 8.417552e-03 2.390007e+00 2.390175e+00 1.341010e+04 1.342230e+04 3.181609e+00 -3.957474e+03 7.503172e+02 -4.073788e+03 7.469316e+02 8.454560e-01 8.452677e-01 2.262037e-04 3.716635e-01 1.095598e+00 4.498732e-02 2.628057e-01 7.747045e-01 3.182199e-02 4.330730e-02 2.084178e-02
+5.000000e-02 2.827575e-05 12450 57603 1.417646e+00 5.764180e-02 24.5941 0 4417 3.502478e-03 3.182256e+00 6.124568e-02 8.419832e-03 2.390008e+00 2.390175e+00 1.341009e+04 1.342230e+04 3.181667e+00 -3.957466e+03 7.503186e+02 -4.073788e+03 7.469316e+02 8.454560e-01 8.452678e-01 2.261870e-04 3.716623e-01 1.095596e+00 4.498741e-02 2.628049e-01 7.747034e-01 3.182256e-02 4.330724e-02 2.084191e-02
+
+--- TIME: time for entire ParMooN program: 910.494, 947.624 s (CPU time, wall time)
+##### Summary of issued warnings #####
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 

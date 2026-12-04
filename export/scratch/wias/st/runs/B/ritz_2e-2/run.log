@@ -1,0 +1,121 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: JohnMaubachTobiska1997inst.h (hump changing its height), eps = 1e-20, layer width parameter 0.0001
+INTERNAL_QUAD_RULE set to 99
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 8.13015e-07
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 2.43859e-06
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 5.6879e-06
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 1.21792e-05
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 2.51326e-05
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 5.09228e-05
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 0.000102038
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 0.000202428
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 0.000395968
+Estimator type = 5
+Maximal pointwise error appeared in: 0.376578 0.375789 value: 0.000755107
+Estimator type = 5
+Maximal pointwise error appeared in: 0.502165 0.761067 value: 0.00141294
+Estimator type = 5
+Maximal pointwise error appeared in: 0.281899 0.343101 value: 0.00274987
+Estimator type = 5
+Maximal pointwise error appeared in: 0.33746 0.337235 value: 0.00553203
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.733465 0.545062 value: 0.0101519
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.0131327
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.710031 0.616732 value: 0.0178788
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.741732 0.460031 value: 0.0162247
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.741732 0.460031 value: 0.0214118
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.365615 0.709309 value: 0.0200169
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.368816 0.71251 value: 0.0230399
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.259441 0.415635 value: 0.0209298
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.281024 0.633268 value: 0.0244403
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.281024 0.633268 value: 0.0285023
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.281024 0.633268 value: 0.0290771
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.729704 0.420702 value: 0.0310159
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.729704 0.420702 value: 0.0357023
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.730015 0.421649 value: 0.0289861
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.75765 0.492188 value: 0.029312
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.734474 0.453519 value: 0.0289918
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.734474 0.453519 value: 0.0312614
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.734474 0.453519 value: 0.0327173
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.734474 0.453519 value: 0.0329648
+VariationalAdaptiveTimeLoop: 32 accepted and 0 rejected steps, 3386 cells at the end
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.734474 0.453519 value: 0.0329657
+VariationalSUPG result at t = 0.5 (cGP(2))
+  L2      : 0.00207042744
+  H1-semi : 0.8635252608
+  SUPG    : 0.07183063841
+  min u   : 0   max u: 0.9788061507   integral: 0.1722976578
+  steps 32 accepted, 0 rejected; cells 3386, dofs 1726; sum of dofs over the steps 24083
+  solve time 13.1667 s
+--- TIME: time for entire ParMooN program: 5.51771, 13.3473 s (CPU time, wall time)
+##### Summary of issued warnings #####
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 

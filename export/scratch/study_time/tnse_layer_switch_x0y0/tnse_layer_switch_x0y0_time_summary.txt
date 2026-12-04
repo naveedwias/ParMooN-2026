@@ -1,0 +1,10 @@
+# run  cells  dofs  max_t_error  max_t_eta  eff_min  eff_mean  eff_max  steps  rate_error  rate_eta   (rates w.r.t. h ~ DoFs^-1/2 between consecutive runs)
+trab2_tolt=1e-3  1952  9322  6.9607e-02  8.4749e-01  1.448  14.796  21.229  116  ---  ---
+trab2_tolt=1e-4  2186  10340  5.9417e-02  8.4961e-01  3.434  14.421  23.682  218  3.05  -0.05
+trab2_tolt=1e-5  2889  13561  9.0617e-02  1.5943e+00  9.410  15.576  41.375  892  -3.11  -4.64
+
+# errors at the final time and rates w.r.t. h ~ DoFs^-1/2 ('error' is the norm of the method: SUPG / SPG norm)
+# run  dofs  error  rate  eta  rate  L2(u)  rate  H1(u)  rate  L2(div_u)  rate  L2(p)  rate
+trab2_tolt=1e-3  9322  6.9161e-02  ---  8.0392e-01  ---  4.0075e-02  ---  1.9613e+00  ---  3.0041e-02  ---  2.0093e-02  ---
+trab2_tolt=1e-4  10340  5.9294e-02  2.97  6.8995e-01  2.95  1.7809e-02  15.65  1.7109e+00  2.64  2.4736e-02  3.75  9.9874e-03  13.49
+trab2_tolt=1e-5  13561  4.7326e-02  1.66  5.9848e-01  1.05  6.0782e-03  7.93  1.3472e+00  1.76  2.1297e-02  1.10  2.3658e-03  10.62

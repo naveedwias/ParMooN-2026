@@ -1,0 +1,31 @@
+# SUPG with cGP(k) / dG(k) in time, adaptive in space and time (program tcd2d_vtsupg).
+# Rotating bodies (example 3), start mesh h = 1/32, at most 3 more refinement levels;
+# run adC of the comparison with AFC (scripts/vtafc/README.md): cGP(2), TOLT = TOL1 = 1e-3.
+[ ParMooN database: SUPG + cGP/dG, adaptive in space and time ]
+outfile: tcd2d_vtsupg.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+conforming_closure: true
+problem_type: 2
+example: 3
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 0.05
+time_step_length: 0.02
+adaptive_mesh: true
+adaptive_coarsening: true
+adaptive_tol1: 1.0e-3
+adaptive_tol2: 1.0e-4
+adaptive_max_cell_level: 8
+tcd_estimator_mu0: 0.0
+vtsupg_scheme: cgp2
+vtsupg_adaptive_time: true
+vtsupg_tolt: 1.0e-3
+vtsupg_tau_max: 0.1
+adaptive_table_file: tcd2d_vtsupg_table.txt

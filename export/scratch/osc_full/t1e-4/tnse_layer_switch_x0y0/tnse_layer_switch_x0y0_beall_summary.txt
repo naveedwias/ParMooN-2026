@@ -1,0 +1,6 @@
+# run  cells  dofs  max_t_error  max_t_eta  eff_min  eff_mean  eff_max  steps  rate_error  rate_eta   (rates w.r.t. h ~ DoFs^-1/2 between consecutive runs)
+tnse_layer_switch_x0y0_beall  1888  9019  6.2221e-02  8.2269e-01  5.319  14.900  26.762  184  ---  ---
+
+# errors at the final time and rates w.r.t. h ~ DoFs^-1/2 ('error' is the norm of the method: SUPG / SPG norm)
+# run  dofs  error  rate  eta  rate  L2(u)  rate  H1(u)  rate  L2(div_u)  rate  L2(p)  rate
+tnse_layer_switch_x0y0_beall  9019  5.8176e-02  ---  7.0076e-01  ---  1.3289e-02  ---  1.6535e+00  ---  2.4309e-02  ---  7.6142e-03  ---

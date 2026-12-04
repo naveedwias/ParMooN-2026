@@ -1,0 +1,100 @@
+Starting computations with solver: umfpack.
+Hexahedra grid.
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Hexa and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Hexa.
+INFO (Example): test_p0_zero.h
+Delaunay checking only available for 2D
+N_Cells    :            64
+h(min, max):      0.433013      0.433013
+dofs all   :           125
+dof active :            27
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 1, max 1
+L2     : 1.5468004034502e-16
+H1-semi: 1.0390920102732e-15
+SD     : 1.05807152186e-15
+L_inf  : 4.4408920985006e-16
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Hexa and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Hexa.
+INFO (Example): test_p1.h
+Delaunay checking only available for 2D
+N_Cells    :            64
+h(min, max):      0.433013      0.433013
+dofs all   :           125
+dof active :            27
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 1, max 10
+L2     : 8.2991150188364e-16
+H1-semi: 5.8292768282019e-15
+SD     : 6.0430005184074e-15
+L_inf  : 4.4408920985006e-15
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Hexa and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Hexa.
+INFO (Example): test_p2.h
+Delaunay checking only available for 2D
+N_Cells    :            64
+h(min, max):      0.433013      0.433013
+dofs all   :           729
+dof active :           343
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 0, max 2
+L2     : 2.0178678788261e-16
+H1-semi: 2.7554639925782e-15
+SD     : 2.9755173170822e-15
+L_inf  : 8.8817841970013e-16
+Tetrahedra grid.
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+INFO (Example): test_p0_zero.h
+Delaunay checking only available for 2D
+N_Cells    :           384
+h(min, max):      0.433013      0.612372
+dofs all   :           125
+dof active :            27
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 1, max 1
+L2     : 5.2297559067701e-16
+H1-semi: 3.3009303617867e-15
+SD     : 3.3632919826993e-15
+L_inf  : 1.5543122344752e-15
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+INFO (Example): test_p1.h
+Delaunay checking only available for 2D
+N_Cells    :           384
+h(min, max):      0.433013      0.612372
+dofs all   :           125
+dof active :            27
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 1, max 10
+L2     : 1.3351530059386e-15
+H1-semi: 1.0699693400757e-14
+SD     : 1.0990111212669e-14
+L_inf  : 5.3290705182008e-15
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+INFO (Example): test_p2.h
+Delaunay checking only available for 2D
+N_Cells    :           384
+h(min, max):      0.433013      0.612372
+dofs all   :           729
+dof active :           343
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 0, max 2
+L2     : 1.9672521954613e-16
+H1-semi: 3.0919429221282e-15
+SD     : 3.2873643355975e-15
+L_inf  : 1.1102230246252e-15
+--- TIME: time for entire ParMooN program: 0.13655, 0.151875 s (CPU time, wall time)

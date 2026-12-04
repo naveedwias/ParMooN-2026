@@ -1,0 +1,8 @@
+name eff_sweep_cgp2_fast_n0
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 55f7712 Example 1 of Ahmed & John: plotting script and first local results
+start 2026-12-03T09:57:10+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.004 time_start=1.14 time_end=1.164 vtsupg_check_time_error=true vtsupg_check_every=6 vtsupg_check_substeps=20
+wall 103.220572383
+status 0

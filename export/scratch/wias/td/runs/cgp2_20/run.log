@@ -1,0 +1,35 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Maximal pointwise error appeared in: 0.565665 0.69383 value: 1.17195
+Maximal pointwise error appeared in: 0.534415 0.69383 value: 1.19103
+Maximal pointwise error appeared in: 0.503165 0.69383 value: 1.15858
+Maximal pointwise error appeared in: 0.466884 0.702192 value: 1.12279
+Maximal pointwise error appeared in: 0.190665 0.496835 value: 1.06372
+Maximal pointwise error appeared in: 0.204058 0.376866 value: 1.04953
+Maximal pointwise error appeared in: 0.340585 0.21242 value: 1.03014
+Maximal pointwise error appeared in: 0.559335 0.11867 value: 1.00989
+Maximal pointwise error appeared in: 0.534415 0.246835 value: 1.02175
+Maximal pointwise error appeared in: 0.715585 0.346915 value: 1.02877
+Maximal pointwise error appeared in: 0.746835 0.52492 value: 1.01679
+Maximal pointwise error appeared in: 0.715585 0.628165 value: 1.01754
+Maximal pointwise error appeared in: 0.653085 0.690665 value: 1.01897
+Maximal pointwise error appeared in: 0.60008 0.721915 value: 1.01657
+Maximal pointwise error appeared in: 0.565665 0.746835 value: 1.01273
+Maximal pointwise error appeared in: 0.534415 0.746835 value: 1.01587
+Maximal pointwise error appeared in: 0.503165 0.746835 value: 1.01502
+Maximal pointwise error appeared in: 0.49367 0.746835 value: 1.01127
+Maximal pointwise error appeared in: 0.471915 0.746835 value: 1.01407
+Maximal pointwise error appeared in: 0.46242 0.746835 value: 1.00969
+VariationalAdaptiveTimeLoop: 20 accepted and 0 rejected steps, 2048 cells at the end
+Maximal pointwise error appeared in: 0.46242 0.746835 value: 1.00969
+VariationalSUPG result at t = 1.4 (cGP(2))
+  L2      : 0.286400997
+  H1-semi : 2.568451488
+  SUPG    : 0.2100348577
+  min u   : -0.2360038835   max u: 1.012888197   integral: 0.09505012487
+  steps 20 accepted, 0 rejected; cells 2048, dofs 1089; sum of dofs over the steps 21780
+  solve time 0.690932 s
+--- TIME: time for entire ParMooN program: 0.716693, 0.724309 s (CPU time, wall time)

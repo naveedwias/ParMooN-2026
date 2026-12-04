@@ -1,0 +1,37 @@
+# Time study (study A): example 20 (rotating bodies, speed 1 / (1 + 0.98 sin 4t), eps = 1e-20),
+# P1-SUPG on a fixed mesh, h = 1/32 (TwoTriangles, 5 refinements), T = 1.6 (through the
+# first maximum of the speed at 3 pi / 8). The time error u_{h,tau}(T) - u_{h,ref}(T) with the
+# spatial error removed: vtsupg_reference_nodal = final values of a run with a small step on
+# the same mesh. Set vtsupg_scheme, vtsupg_adaptive_time, vtsupg_tolt or time_step_length.
+[ ParMooN database: time study, example 20 ]
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+problem_type: 2
+example: 20
+diffusion_coefficient: 1e-20
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 1.6
+time_step_length: 1.0e-4
+adaptive_mesh: false
+adaptive_initial_mesh: false
+vtsupg_scheme: cgp3
+vtsupg_adaptive_time: true
+vtsupg_controller: pc11
+vtsupg_tolt: 3e-6
+vtsupg_tau_min: 1.0e-12
+vtsupg_tau_max: 0.1
+vtsupg_time_dependent_coefficients: true
+outfile: run.out
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+vtsupg_reference_nodal: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/st/runs/A/ref/final.nodal
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: cgp3_a3e-6

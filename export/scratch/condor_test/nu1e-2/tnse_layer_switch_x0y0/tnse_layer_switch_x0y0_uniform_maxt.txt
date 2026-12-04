@@ -1,0 +1,9 @@
+run  mean_dofs  mean_cells  steps  max L2(u)  order  max L2(p)  order  max error  order  max eta  order
+level 3  659  128  120  4.414e-02  -  2.553e-02  -  2.015e-01  -  4.379e+00  -
+level 4  2467  512  157  6.698e-03  1.43  1.036e-02  0.68  7.239e-02  0.78  1.570e+00  0.78
+effectivity: run  t_end  time-integrated  min  mean  max  final  max/max  time-integrated[0.3,0.7]
+effectivity: level 3  1.000  20.47  10.67  19.84  27.44  19.21  21.73  22.13
+effectivity: level 4  1.000  21.68  5.15  20.37  26.26  21.41  21.68  22.01
+maxima over t >= 0.5: level 3: L2(u) 4.414e-02, L2(p) 1.134e-02, error 2.015e-01, eta 4.379e+00; level 4: L2(u) 6.698e-03, L2(p) 1.956e-03, error 7.239e-02, eta 1.570e+00
+wrote nu1e-2/tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_uniform_maxt.png
+wrote nu1e-2/tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_uniform_maxt.pdf

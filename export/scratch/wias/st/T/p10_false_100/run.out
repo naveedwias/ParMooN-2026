@@ -1,0 +1,271 @@
+# current date and time: Thu Dec  3 20:59:38 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 38 parameters and 0 nested databases
+
+# The name of the database.
+[ ParMooN database: time study, example 20 ]
+
+outfile: run.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+example: 20
+diffusion_coefficient: 9.999999999999999e-21
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 10
+DELTA0: 0.25
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 1.6
+time_step_length: 0.016
+adaptive_mesh: false
+adaptive_initial_mesh: false
+vtsupg_scheme: cgp2
+vtsupg_adaptive_time: false
+vtsupg_controller: pc11
+vtsupg_tolt: 0.001
+vtsupg_tau_min: 1.000000000000000e-12
+vtsupg_tau_max: 0.1
+vtsupg_time_dependent_coefficients: true
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+vtsupg_paper_mass_form: false
+vtsupg_reference_nodal: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/st/T/ref10/final.nodal
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: p10_false_100
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Thu Dec  3 20:59:38 2026
+
+EXECUTED FILE: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/st/pC
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.25
+SDFEM_TYPE: 10
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Maximal pointwise error appeared in: 0.346915 0.746835 value: 0.804669
+Maximal pointwise error appeared in: 0.378165 0.653085 value: 0.768105
+Maximal pointwise error appeared in: 0.378165 0.85008 value: 0.764995
+Maximal pointwise error appeared in: 0.371835 0.846915 value: 0.735151
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.726923
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.73704
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.746497
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.755316
+Maximal pointwise error appeared in: 0.440665 0.81883 value: 0.773515
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.771138
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.778194
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.784714
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.790723
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.796243
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.801296
+Maximal pointwise error appeared in: 0.454058 0.626866 value: 0.815554
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.899659
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.898911
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.898213
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.897554
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.896928
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.896326
+Maximal pointwise error appeared in: 0.44383 0.596915 value: 0.78704
+Maximal pointwise error appeared in: 0.44383 0.596915 value: 0.78796
+Maximal pointwise error appeared in: 0.44383 0.628165 value: 0.973277
+Maximal pointwise error appeared in: 0.44383 0.628165 value: 0.95821
+Maximal pointwise error appeared in: 0.440665 0.63133 value: 0.966089
+Maximal pointwise error appeared in: 0.440665 0.63133 value: 0.947618
+Maximal pointwise error appeared in: 0.440665 0.63133 value: 0.928765
+Maximal pointwise error appeared in: 0.440665 0.63133 value: 0.909563
+Maximal pointwise error appeared in: 0.440665 0.63133 value: 0.890044
+Maximal pointwise error appeared in: 0.440665 0.63133 value: 0.870241
+Maximal pointwise error appeared in: 0.434335 0.628165 value: 0.931998
+Maximal pointwise error appeared in: 0.434335 0.628165 value: 0.910259
+Maximal pointwise error appeared in: 0.434335 0.628165 value: 0.887936
+Maximal pointwise error appeared in: 0.434335 0.628165 value: 0.865069
+Maximal pointwise error appeared in: 0.43117 0.621835 value: 0.894466
+Maximal pointwise error appeared in: 0.43117 0.621835 value: 0.874494
+Maximal pointwise error appeared in: 0.434335 0.58742 value: 0.856099
+Maximal pointwise error appeared in: 0.434335 0.58742 value: 0.860663
+Maximal pointwise error appeared in: 0.434335 0.58742 value: 0.865426
+Maximal pointwise error appeared in: 0.434335 0.58742 value: 0.87036
+Maximal pointwise error appeared in: 0.434335 0.58742 value: 0.875433
+Maximal pointwise error appeared in: 0.434335 0.58742 value: 0.880598
+Maximal pointwise error appeared in: 0.420942 0.579058 value: 0.80566
+Maximal pointwise error appeared in: 0.329058 0.795942 value: 0.817774
+Maximal pointwise error appeared in: 0.322917 0.802083 value: 0.873904
+Maximal pointwise error appeared in: 0.422808 0.577192 value: 0.859248
+Maximal pointwise error appeared in: 0.422808 0.577192 value: 0.857204
+Maximal pointwise error appeared in: 0.422808 0.577192 value: 0.8548
+Maximal pointwise error appeared in: 0.422808 0.577192 value: 0.851946
+Maximal pointwise error appeared in: 0.422808 0.577192 value: 0.848539
+Maximal pointwise error appeared in: 0.409415 0.60008 value: 0.847353
+Maximal pointwise error appeared in: 0.409415 0.60008 value: 0.82538
+Maximal pointwise error appeared in: 0.283116 0.766558 value: 0.85581
+Maximal pointwise error appeared in: 0.279384 0.764692 value: 0.804748
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.842459
+Maximal pointwise error appeared in: 0.391558 0.595616 value: 0.795333
+Maximal pointwise error appeared in: 0.253165 0.746835 value: 0.87323
+Maximal pointwise error appeared in: 0.239583 0.729167 value: 0.875741
+Maximal pointwise error appeared in: 0.440665 0.590585 value: 0.832025
+Maximal pointwise error appeared in: 0.220616 0.704058 value: 0.895424
+Maximal pointwise error appeared in: 0.371835 0.565665 value: 0.821715
+Maximal pointwise error appeared in: 0.202192 0.672808 value: 0.821681
+Maximal pointwise error appeared in: 0.185634 0.639692 value: 0.853369
+Maximal pointwise error appeared in: 0.170942 0.610308 value: 0.831069
+Maximal pointwise error appeared in: 0.159415 0.56883 value: 0.855921
+Maximal pointwise error appeared in: 0.159415 0.53758 value: 0.871891
+Maximal pointwise error appeared in: 0.18117 0.465585 value: 0.841884
+Maximal pointwise error appeared in: 0.215585 0.378165 value: 0.82865
+Maximal pointwise error appeared in: 0.346915 0.28758 value: 0.833781
+Maximal pointwise error appeared in: 0.485308 0.251866 value: 0.938702
+Maximal pointwise error appeared in: 0.653085 0.284415 value: 0.972379
+Maximal pointwise error appeared in: 0.746835 0.440665 value: 0.982905
+Maximal pointwise error appeared in: 0.71242 0.621835 value: 0.991764
+Maximal pointwise error appeared in: 0.61867 0.715585 value: 0.992817
+Maximal pointwise error appeared in: 0.501866 0.735308 value: 0.99214
+Maximal pointwise error appeared in: 0.434335 0.721915 value: 0.993548
+Maximal pointwise error appeared in: 0.376866 0.704058 value: 0.98587
+Maximal pointwise error appeared in: 0.346915 0.684335 value: 0.983649
+Maximal pointwise error appeared in: 0.315665 0.653085 value: 0.982527
+Maximal pointwise error appeared in: 0.309335 0.628165 value: 0.979716
+Maximal pointwise error appeared in: 0.284415 0.621835 value: 0.974989
+Maximal pointwise error appeared in: 0.278085 0.596915 value: 0.977272
+Maximal pointwise error appeared in: 0.284415 0.590585 value: 0.973285
+Maximal pointwise error appeared in: 0.278085 0.565665 value: 0.975753
+Maximal pointwise error appeared in: 0.278085 0.565665 value: 0.972899
+Maximal pointwise error appeared in: 0.264692 0.560634 value: 0.96601
+Maximal pointwise error appeared in: 0.278085 0.534415 value: 0.969056
+Maximal pointwise error appeared in: 0.266558 0.533116 value: 0.970113
+Maximal pointwise error appeared in: 0.264692 0.529384 value: 0.969842
+Maximal pointwise error appeared in: 0.253165 0.528085 value: 0.968652
+Maximal pointwise error appeared in: 0.253165 0.528085 value: 0.964374
+Maximal pointwise error appeared in: 0.266558 0.501866 value: 0.96607
+Maximal pointwise error appeared in: 0.266558 0.501866 value: 0.968696
+Maximal pointwise error appeared in: 0.264692 0.498134 value: 0.969128
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.969985
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.969483
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.967552
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.964452
+VariationalAdaptiveTimeLoop: 100 accepted and 0 rejected steps, 2048 cells at the end
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.964452
+VariationalSUPG result at t = 1.6 (cGP(2))
+  L2      : 0.1649757315
+  H1-semi : 2.257717967
+  SUPG    : 0.0379632338
+  min u   : -0.1579684911   max u: 0.966444841   integral: 0.09703007069
+  steps 100 accepted, 0 rejected; cells 2048, dofs 1089; sum of dofs over the steps 108900
+  solve time 4.7956 s
+Maximal pointwise error appeared in: 0.733442 0.435634 value: 0.188332
+  reference difference L2 0.05877020377 SUPG 0.02614244552
+--- TIME: time for entire ParMooN program: 4.69025, 4.85176 s (CPU time, wall time)

@@ -1,0 +1,37 @@
+INFO (read_parameters): Parameter database (old) read with 9 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for UnitSquare and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Shishkin mesh: tau = 0.25, N = 64, h_fine = 0.0078125, h_coarse = 0.0234375
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        4096
+ > h(min, max)        :   0.0174693          0.0281684
+ > dof velocity       :       33282
+ > dof velocity active:       32258
+ > dof pressure       :        4225
+ > dof total          :       37507
+--- TIME: time for setting up spaces, matrices, linear assemble: 0.102795, 0.110275 s (CPU time, wall time)
+--- TIME: time for solving procedure: 1.84711, 1.99528 s (CPU time, wall time)
+u0 min -0.257537420066  max 0.257537420066
+u1 min -0.123301638522  max 0
+p min -1.00064405775  max 1.00064405775
+Maximal pointwise error appeared in: 0.723921 0.142386 value: 3.82096e-07
+Maximal pointwise error appeared in: 0.729204 0.314261 value: 1.38575e-07
+Maximal pointwise error appeared in: 0.751651 0.965448 value: 0.000158701
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 1.3165888887073e-07
+ > L2(div(u)): 3.9733049270719e-05
+ > H1-semi(u): 5.1407395450856e-05
+ > L2(p)     : 8.768645431356e-06
+ > H1-semi(p): 0.034791525823408
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+--- TIME: time for complete NSE2D_ParMooN program: 2.0797, 2.2379 s (CPU time, wall time)
+--- TIME: time for entire ParMooN program: 2.11605, 2.27587 s (CPU time, wall time)

@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Thu Dec  3 09:17:57 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/td
+Arguments: runs/dg1_80 supg example=20 adaptive_mesh=false adaptive_initial_mesh=false vtsupg_adaptive_time=false time_start=1.0 time_end=1.4 vtadapt_vtk=false vtsupg_scheme=dg1 time_step_length=0.005
+VariationalSUPG result at t = 1.4 (dG(1))
+  L2      : 0.3003937172
+  min u   : -0.04768802768   max u: 0.967867737   integral: 0.09496115305
+  steps 80 accepted, 0 rejected; cells 2048, dofs 1089; sum of dofs over the steps 87120
+  solve time 1.93747 s
+Finished: Thu Dec  3 09:17:59 UTC 2026, exit status 0, wall time 1.976824430 s

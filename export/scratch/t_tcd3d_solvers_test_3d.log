@@ -1,0 +1,444 @@
+Starting computations with solver: umfpack.
+Hexahedra grid.
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Hexa and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Hexa.
+Example: linear_space_time.h
+
+STATS (TimeConvectionDiffusion): Mesh data and problem size on finest grid
+ > n cells     :            64
+ > h(min, max) :      0.433013      0.433013
+ > n dofs      :           125
+ > n dof active:            27
+
+CURRENT TIME: 0.1
+STATS (MinMax): c min 1, max 3.7
+0.1  L2   : 3.4880739007491e-16
+0.1  H1   : 2.0058490784898e-15
+0.1  L_inf: 1.3322676295502e-15
+0.1  L2(0,T;L2)      : 7.7995703526178e-17
+0.1  L2(0,T;H1)      : 4.4852148921084e-16
+0.1  L_inf(0,T;L_inf): 1.3322676295502e-15 at time 0.1
+0.1  L_inf(0,T;L2)   : 3.4880739007491e-16 at time 0.1
+
+CURRENT TIME: 0.2
+STATS (MinMax): c min 1, max 4.4
+0.2  L2   : 3.7294229853779e-16
+0.2  H1   : 2.3950101949496e-15
+0.2  L_inf: 1.7763568394003e-15
+0.2  L2(0,T;L2)      : 1.3827855017688e-16
+0.2  L2(0,T;H1)      : 8.301486278152e-16
+0.2  L_inf(0,T;L_inf): 1.7763568394003e-15 at time 0.2
+0.2  L_inf(0,T;L2)   : 3.7294229853779e-16 at time 0.2
+
+CURRENT TIME: 0.3
+STATS (MinMax): c min 1, max 5.1
+0.3  L2   : 4.5030991985784e-16
+0.3  H1   : 2.5829659674419e-15
+0.3  L_inf: 1.7763568394003e-15
+0.3  L2(0,T;L2)      : 1.9030030619279e-16
+0.3  L2(0,T;H1)      : 1.1443496386189e-15
+0.3  L_inf(0,T;L_inf): 1.7763568394003e-15 at time 0.2
+0.3  L_inf(0,T;L2)   : 4.5030991985784e-16 at time 0.3
+
+CURRENT TIME: 0.4
+STATS (MinMax): c min 1, max 5.8
+0.4  L2   : 5.0406344748235e-16
+0.4  H1   : 3.2456739362729e-15
+0.4  L_inf: 2.6645352591004e-15
+0.4  L2(0,T;L2)      : 2.4301678067076e-16
+0.4  L2(0,T;H1)      : 1.4730382615144e-15
+0.4  L_inf(0,T;L_inf): 2.6645352591004e-15 at time 0.4
+0.4  L_inf(0,T;L2)   : 5.0406344748235e-16 at time 0.4
+
+CURRENT TIME: 0.5
+STATS (MinMax): c min 1, max 6.5
+0.5  L2   : 4.8382034094347e-16
+0.5  H1   : 3.051994401004e-15
+0.5  L_inf: 2.2204460492503e-15
+0.5  L2(0,T;L2)      : 2.8890354749899e-16
+0.5  L2(0,T;H1)      : 1.7782843349992e-15
+0.5  L_inf(0,T;L_inf): 2.6645352591004e-15 at time 0.4
+0.5  L_inf(0,T;L2)   : 5.0406344748235e-16 at time 0.4
+
+CURRENT TIME: 0.6
+STATS (MinMax): c min 1, max 7.2
+0.6  L2   : 6.1317172815209e-16
+0.6  H1   : 3.6753938814443e-15
+0.6  L_inf: 2.6645352591004e-15
+0.6  L2(0,T;L2)      : 3.3759197899726e-16
+0.6  L2(0,T;H1)      : 2.0744769645574e-15
+0.6  L_inf(0,T;L_inf): 2.6645352591004e-15 at time 0.4
+0.6  L_inf(0,T;L2)   : 6.1317172815209e-16 at time 0.6
+
+CURRENT TIME: 0.7
+STATS (MinMax): c min 1, max 7.9
+0.7  L2   : 7.0869200245353e-16
+0.7  H1   : 5.6226848271433e-15
+0.7  L_inf: 3.5527136788005e-15
+0.7  L2(0,T;L2)      : 3.9734058490244e-16
+0.7  L2(0,T;H1)      : 2.5611735433072e-15
+0.7  L_inf(0,T;L_inf): 3.5527136788005e-15 at time 0.7
+0.7  L_inf(0,T;L2)   : 7.0869200245353e-16 at time 0.7
+
+CURRENT TIME: 0.8
+STATS (MinMax): c min 1, max 8.6
+0.8  L2   : 6.830384105717e-16
+0.8  H1   : 5.5698316476675e-15
+0.8  L_inf: 2.6645352591004e-15
+0.8  L2(0,T;L2)      : 4.5422332793848e-16
+0.8  L2(0,T;H1)      : 3.1131158637889e-15
+0.8  L_inf(0,T;L_inf): 3.5527136788005e-15 at time 0.7
+0.8  L_inf(0,T;L2)   : 7.0869200245353e-16 at time 0.7
+
+CURRENT TIME: 0.9
+STATS (MinMax): c min 1, max 9.3
+0.9  L2   : 7.0330889633598e-16
+0.9  H1   : 4.3519068671379e-15
+0.9  L_inf: 2.6645352591004e-15
+0.9  L2(0,T;L2)      : 5.0435907381804e-16
+0.9  L2(0,T;H1)      : 3.4913602334268e-15
+0.9  L_inf(0,T;L_inf): 3.5527136788005e-15 at time 0.7
+0.9  L_inf(0,T;L2)   : 7.0869200245353e-16 at time 0.7
+
+CURRENT TIME: 1
+STATS (MinMax): c min 1, max 10
+1  L2   : 9.5029279607856e-16
+1  H1   : 4.3110318608163e-15
+1  L_inf: 3.5527136788005e-15
+1  L2(0,T;L2)      : 5.6944101137853e-16
+1  L2(0,T;H1)      : 3.7504400720202e-15
+1  L_inf(0,T;L_inf): 3.5527136788005e-15 at time 0.7
+1  L_inf(0,T;L2)   : 9.5029279607856e-16 at time 1
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Hexa and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Hexa.
+Example: quadratic_space_time.h
+
+STATS (TimeConvectionDiffusion): Mesh data and problem size on finest grid
+ > n cells     :            64
+ > h(min, max) :      0.433013      0.433013
+ > n dofs      :           729
+ > n dof active:           343
+
+CURRENT TIME: 0.1
+STATS (MinMax): c min 0, max 0.02
+0.1  L2   : 1.9145765763884e-18
+0.1  H1   : 2.9483238784424e-17
+0.1  L_inf: 1.3877787807814e-17
+0.1  L2(0,T;L2)      : 4.2811233729333e-19
+0.1  L2(0,T;H1)      : 6.592652611883e-18
+0.1  L_inf(0,T;L_inf): 1.3877787807814e-17 at time 0.1
+0.1  L_inf(0,T;L2)   : 1.9145765763884e-18 at time 0.1
+
+CURRENT TIME: 0.2
+STATS (MinMax): c min 0, max 0.08
+0.2  L2   : 7.8283605657301e-18
+0.2  H1   : 1.1498372097578e-16
+0.2  L_inf: 5.5511151231258e-17
+0.2  L2(0,T;L2)      : 1.8522207762682e-18
+0.2  L2(0,T;H1)      : 2.7349386490262e-17
+0.2  L_inf(0,T;L_inf): 5.5511151231258e-17 at time 0.2
+0.2  L_inf(0,T;L2)   : 7.8283605657301e-18 at time 0.2
+
+CURRENT TIME: 0.3
+STATS (MinMax): c min 0, max 0.18
+0.3  L2   : 1.7401607679179e-17
+0.3  H1   : 2.5955006916186e-16
+0.3  L_inf: 1.1102230246252e-16
+0.3  L2(0,T;L2)      : 4.6514170692808e-18
+0.3  L2(0,T;H1)      : 6.9118475576085e-17
+0.3  L_inf(0,T;L_inf): 1.1102230246252e-16 at time 0.3
+0.3  L_inf(0,T;L2)   : 1.7401607679179e-17 at time 0.3
+
+CURRENT TIME: 0.4
+STATS (MinMax): c min 0, max 0.32
+0.4  L2   : 3.4333265120446e-17
+0.4  H1   : 5.2610472301729e-16
+0.4  L_inf: 2.2204460492503e-16
+0.4  L2(0,T;L2)      : 9.7834111093698e-18
+0.4  L2(0,T;H1)      : 1.4827334408151e-16
+0.4  L_inf(0,T;L_inf): 2.2204460492503e-16 at time 0.4
+0.4  L_inf(0,T;L2)   : 3.4333265120446e-17 at time 0.4
+
+CURRENT TIME: 0.5
+STATS (MinMax): c min 0, max 0.5
+0.5  L2   : 5.4359100116903e-17
+0.5  H1   : 8.1786603530819e-16
+0.5  L_inf: 2.2204460492503e-16
+0.5  L2(0,T;L2)      : 1.7389634150909e-17
+0.5  L2(0,T;H1)      : 2.6319106392449e-16
+0.5  L_inf(0,T;L_inf): 2.2204460492503e-16 at time 0.4
+0.5  L_inf(0,T;L2)   : 5.4359100116903e-17 at time 0.5
+
+CURRENT TIME: 0.6
+STATS (MinMax): c min 0, max 0.72
+0.6  L2   : 7.7009442055168e-17
+0.6  H1   : 1.1548252005172e-15
+0.6  L_inf: 4.4408920985006e-16
+0.6  L2(0,T;L2)      : 2.7325220446702e-17
+0.6  L2(0,T;H1)      : 4.1157725994364e-16
+0.6  L_inf(0,T;L_inf): 4.4408920985006e-16 at time 0.6
+0.6  L_inf(0,T;L2)   : 7.7009442055168e-17 at time 0.6
+
+CURRENT TIME: 0.7
+STATS (MinMax): c min 0, max 0.98
+0.7  L2   : 1.0718323818693e-16
+0.7  H1   : 1.712923578691e-15
+0.7  L_inf: 5.5511151231258e-16
+0.7  L2(0,T;L2)      : 4.021943197206e-17
+0.7  L2(0,T;H1)      : 6.1869399739449e-16
+0.7  L_inf(0,T;L_inf): 5.5511151231258e-16 at time 0.7
+0.7  L_inf(0,T;L2)   : 1.0718323818693e-16 at time 0.7
+
+CURRENT TIME: 0.8
+STATS (MinMax): c min 0, max 1.28
+0.8  L2   : 1.5296266551679e-16
+0.8  H1   : 2.2061487877329e-15
+0.8  L_inf: 8.8817841970013e-16
+0.8  L2(0,T;L2)      : 5.7981841016537e-17
+0.8  L2(0,T;H1)      : 8.7911446661657e-16
+0.8  L_inf(0,T;L_inf): 8.8817841970013e-16 at time 0.8
+0.8  L_inf(0,T;L2)   : 1.5296266551679e-16 at time 0.8
+
+CURRENT TIME: 0.9
+STATS (MinMax): c min 0, max 1.62
+0.9  L2   : 1.7579800435365e-16
+0.9  H1   : 2.7798254386215e-15
+0.9  L_inf: 8.8817841970013e-16
+0.9  L2(0,T;L2)      : 7.7955241366462e-17
+0.9  L2(0,T;H1)      : 1.1843007821308e-15
+0.9  L_inf(0,T;L_inf): 8.8817841970013e-16 at time 0.8
+0.9  L_inf(0,T;L2)   : 1.7579800435365e-16 at time 0.9
+
+CURRENT TIME: 1
+STATS (MinMax): c min 0, max 2
+1  L2   : 2.1024612386167e-16
+1  H1   : 3.3206204300524e-15
+1  L_inf: 1.7763568394003e-15
+1  L2(0,T;L2)      : 9.9158651680941e-17
+1  L2(0,T;H1)      : 1.5297927369549e-15
+1  L_inf(0,T;L_inf): 1.7763568394003e-15 at time 1
+1  L_inf(0,T;L2)   : 2.1024612386167e-16 at time 1
+Tetrahedra grid.
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+Example: linear_space_time.h
+
+STATS (TimeConvectionDiffusion): Mesh data and problem size on finest grid
+ > n cells     :           384
+ > h(min, max) :      0.433013      0.612372
+ > n dofs      :           125
+ > n dof active:            27
+
+CURRENT TIME: 0.1
+STATS (MinMax): c min 1, max 3.7
+0.1  L2   : 6.3138909854769e-16
+0.1  H1   : 4.4081004055682e-15
+0.1  L_inf: 2.2204460492503e-15
+0.1  L2(0,T;L2)      : 1.411828944605e-16
+0.1  L2(0,T;H1)      : 9.856812158495e-16
+0.1  L_inf(0,T;L_inf): 2.2204460492503e-15 at time 0.1
+0.1  L_inf(0,T;L2)   : 6.3138909854769e-16 at time 0.1
+
+CURRENT TIME: 0.2
+STATS (MinMax): c min 1, max 4.4
+0.2  L2   : 8.9089092212532e-16
+0.2  H1   : 6.0849945553641e-15
+0.2  L_inf: 3.1086244689504e-15
+0.2  L2(0,T;L2)      : 2.8204529978844e-16
+0.2  L2(0,T;H1)      : 1.9479458040453e-15
+0.2  L_inf(0,T;L_inf): 3.1086244689504e-15 at time 0.2
+0.2  L_inf(0,T;L2)   : 8.9089092212532e-16 at time 0.2
+
+CURRENT TIME: 0.3
+STATS (MinMax): c min 1, max 5.1
+0.3  L2   : 9.455549247375e-16
+0.3  H1   : 7.0459812470966e-15
+0.3  L_inf: 3.1086244689504e-15
+0.3  L2(0,T;L2)      : 4.0489207040122e-16
+0.3  L2(0,T;H1)      : 2.8509898946085e-15
+0.3  L_inf(0,T;L_inf): 3.1086244689504e-15 at time 0.2
+0.3  L_inf(0,T;L2)   : 9.455549247375e-16 at time 0.3
+
+CURRENT TIME: 0.4
+STATS (MinMax): c min 1, max 5.8
+0.4  L2   : 1.205286409957e-15
+0.4  H1   : 9.120849849173e-15
+0.4  L_inf: 4.4408920985006e-15
+0.4  L2(0,T;L2)      : 5.3035559859391e-16
+0.4  L2(0,T;H1)      : 3.8431668015375e-15
+0.4  L_inf(0,T;L_inf): 4.4408920985006e-15 at time 0.4
+0.4  L_inf(0,T;L2)   : 1.205286409957e-15 at time 0.4
+
+CURRENT TIME: 0.5
+STATS (MinMax): c min 1, max 6.5
+0.5  L2   : 1.1472813652554e-15
+0.5  H1   : 8.2843767873165e-15
+0.5  L_inf: 3.5527136788005e-15
+0.5  L2(0,T;L2)      : 6.478622955647e-16
+0.5  L2(0,T;H1)      : 4.7287388488591e-15
+0.5  L_inf(0,T;L_inf): 4.4408920985006e-15 at time 0.4
+0.5  L_inf(0,T;L2)   : 1.205286409957e-15 at time 0.4
+
+CURRENT TIME: 0.6
+STATS (MinMax): c min 1, max 7.2
+0.6  L2   : 1.3595324030642e-15
+0.6  H1   : 9.7183100458607e-15
+0.6  L_inf: 4.4408920985006e-15
+0.6  L2(0,T;L2)      : 7.6023331834151e-16
+0.6  L2(0,T;H1)      : 5.5240196909311e-15
+0.6  L_inf(0,T;L_inf): 4.4408920985006e-15 at time 0.4
+0.6  L_inf(0,T;L2)   : 1.3595324030642e-15 at time 0.6
+
+CURRENT TIME: 0.7
+STATS (MinMax): c min 1, max 7.9
+0.7  L2   : 1.8400772972593e-15
+0.7  H1   : 1.248314020329e-14
+0.7  L_inf: 6.2172489379009e-15
+0.7  L2(0,T;L2)      : 9.1633254829242e-16
+0.7  L2(0,T;H1)      : 6.5596120708406e-15
+0.7  L_inf(0,T;L_inf): 6.2172489379009e-15 at time 0.7
+0.7  L_inf(0,T;L2)   : 1.8400772972593e-15 at time 0.7
+
+CURRENT TIME: 0.8
+STATS (MinMax): c min 1, max 8.6
+0.8  L2   : 1.5479309045348e-15
+0.8  H1   : 1.1244536983129e-14
+0.8  L_inf: 5.3290705182008e-15
+0.8  L2(0,T;L2)      : 1.0624330879238e-15
+0.8  L2(0,T;H1)      : 7.5592281738888e-15
+0.8  L_inf(0,T;L_inf): 6.2172489379009e-15 at time 0.7
+0.8  L_inf(0,T;L2)   : 1.8400772972593e-15 at time 0.7
+
+CURRENT TIME: 0.9
+STATS (MinMax): c min 1, max 9.3
+0.9  L2   : 1.7207177142897e-15
+0.9  H1   : 1.2122801716284e-14
+0.9  L_inf: 5.3290705182008e-15
+0.9  L2(0,T;L2)      : 1.1817834163625e-15
+0.9  L2(0,T;H1)      : 8.4149882504838e-15
+0.9  L_inf(0,T;L_inf): 6.2172489379009e-15 at time 0.7
+0.9  L_inf(0,T;L2)   : 1.8400772972593e-15 at time 0.7
+
+CURRENT TIME: 1
+STATS (MinMax): c min 1, max 10
+1  L2   : 1.9424073301074e-15
+1  H1   : 1.6528159797379e-14
+1  L_inf: 7.9936057773011e-15
+1  L2(0,T;L2)      : 1.3165495917761e-15
+1  L2(0,T;H1)      : 9.5822307759092e-15
+1  L_inf(0,T;L_inf): 7.9936057773011e-15 at time 1
+1  L_inf(0,T;L2)   : 1.9424073301074e-15 at time 1
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+Example: quadratic_space_time.h
+
+STATS (TimeConvectionDiffusion): Mesh data and problem size on finest grid
+ > n cells     :           384
+ > h(min, max) :      0.433013      0.612372
+ > n dofs      :           729
+ > n dof active:           343
+
+CURRENT TIME: 0.1
+STATS (MinMax): c min 0, max 0.02
+0.1  L2   : 2.2913234103709e-18
+0.1  H1   : 3.0447082136748e-17
+0.1  L_inf: 1.2143064331838e-17
+0.1  L2(0,T;L2)      : 5.123554904026e-19
+0.1  L2(0,T;H1)      : 6.8081745374288e-18
+0.1  L_inf(0,T;L_inf): 1.2143064331838e-17 at time 0.1
+0.1  L_inf(0,T;L2)   : 2.2913234103709e-18 at time 0.1
+
+CURRENT TIME: 0.2
+STATS (MinMax): c min 0, max 0.08
+0.2  L2   : 8.5876942757979e-18
+0.2  H1   : 1.2051566490198e-16
+0.2  L_inf: 4.8572257327351e-17
+0.2  L2(0,T;L2)      : 2.0524231887747e-18
+0.2  L2(0,T;H1)      : 2.8616494463902e-17
+0.2  L_inf(0,T;L_inf): 4.8572257327351e-17 at time 0.2
+0.2  L_inf(0,T;L2)   : 8.5876942757979e-18 at time 0.2
+
+CURRENT TIME: 0.3
+STATS (MinMax): c min 0, max 0.18
+0.3  L2   : 1.7779375633365e-17
+0.3  H1   : 2.8821170954511e-16
+0.3  L_inf: 9.7144514654701e-17
+0.3  L2(0,T;L2)      : 4.8687961027509e-18
+0.3  L2(0,T;H1)      : 7.5487777193972e-17
+0.3  L_inf(0,T;L_inf): 9.7144514654701e-17 at time 0.3
+0.3  L_inf(0,T;L2)   : 1.7779375633365e-17 at time 0.3
+
+CURRENT TIME: 0.4
+STATS (MinMax): c min 0, max 0.32
+0.4  L2   : 2.9911147134403e-17
+0.4  H1   : 4.7890168364637e-16
+0.4  L_inf: 1.6653345369377e-16
+0.4  L2(0,T;L2)      : 9.1784705441904e-18
+0.4  L2(0,T;H1)      : 1.4601042809197e-16
+0.4  L_inf(0,T;L_inf): 1.6653345369377e-16 at time 0.4
+0.4  L_inf(0,T;L2)   : 2.9911147134403e-17 at time 0.4
+
+CURRENT TIME: 0.5
+STATS (MinMax): c min 0, max 0.5
+0.5  L2   : 4.4973594887609e-17
+0.5  H1   : 9.0631302335225e-16
+0.5  L_inf: 2.2204460492503e-16
+0.5  L2(0,T;L2)      : 1.5169356266207e-17
+0.5  L2(0,T;H1)      : 2.7176561787036e-16
+0.5  L_inf(0,T;L_inf): 2.2204460492503e-16 at time 0.5
+0.5  L_inf(0,T;L2)   : 4.4973594887609e-17 at time 0.5
+
+CURRENT TIME: 0.6
+STATS (MinMax): c min 0, max 0.72
+0.6  L2   : 6.5975637995776e-17
+0.6  H1   : 1.139234598066e-15
+0.6  L_inf: 4.4408920985006e-16
+0.6  L2(0,T;L2)      : 2.3428184347796e-17
+0.6  L2(0,T;H1)      : 4.2405128150129e-16
+0.6  L_inf(0,T;L_inf): 4.4408920985006e-16 at time 0.6
+0.6  L_inf(0,T;L2)   : 6.5975637995776e-17 at time 0.6
+
+CURRENT TIME: 0.7
+STATS (MinMax): c min 0, max 0.98
+0.7  L2   : 9.9135910843961e-17
+0.7  H1   : 1.7866293700049e-15
+0.7  L_inf: 5.5511151231258e-16
+0.7  L2(0,T;L2)      : 3.5467104522711e-17
+0.7  L2(0,T;H1)      : 6.3585728595544e-16
+0.7  L_inf(0,T;L_inf): 5.5511151231258e-16 at time 0.7
+0.7  L_inf(0,T;L2)   : 9.9135910843961e-17 at time 0.7
+
+CURRENT TIME: 0.8
+STATS (MinMax): c min 0, max 1.28
+0.8  L2   : 1.1296092386527e-16
+0.8  H1   : 2.131533632179e-15
+0.8  L_inf: 5.5511151231258e-16
+0.8  L2(0,T;L2)      : 4.8860213468554e-17
+0.8  L2(0,T;H1)      : 8.8943155703311e-16
+0.8  L_inf(0,T;L_inf): 5.5511151231258e-16 at time 0.7
+0.8  L_inf(0,T;L2)   : 1.1296092386527e-16 at time 0.8
+
+CURRENT TIME: 0.9
+STATS (MinMax): c min 0, max 1.62
+0.9  L2   : 1.5255433733098e-16
+0.9  H1   : 2.99080178853e-15
+0.9  L_inf: 8.8817841970013e-16
+0.9  L2(0,T;L2)      : 6.4722254813489e-17
+0.9  L2(0,T;H1)      : 1.2105804569774e-15
+0.9  L_inf(0,T;L_inf): 8.8817841970013e-16 at time 0.9
+0.9  L_inf(0,T;L2)   : 1.5255433733098e-16 at time 0.9
+
+CURRENT TIME: 1
+STATS (MinMax): c min 0, max 2
+1  L2   : 2.1070118536944e-16
+1  H1   : 3.6401771000965e-15
+1  L_inf: 1.3322676295502e-15
+1  L2(0,T;L2)      : 8.7019314154223e-17
+1  L2(0,T;H1)      : 1.6047723438958e-15
+1  L_inf(0,T;L_inf): 1.3322676295502e-15 at time 1
+1  L_inf(0,T;L2)   : 2.1070118536944e-16 at time 1
+--- TIME: time for entire ParMooN program: 0.614801, 0.662475 s (CPU time, wall time)

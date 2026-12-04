@@ -1,0 +1,22 @@
+[ ParMooN database ]
+outfile: s2mr_dg1_bjk.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 4
+problem_type: 2
+output_compute_errors: true
+output_write_vtk: false
+time_start: 0.0
+time_end: 0.4
+time_step_length: 0.03125
+vtafc_scheme: dg1
+vtafc_stabilisation: bjk
+vtafc_nodal_output: s2mr_dg1_bjk.nodal
+example: 14
+diffusion_coefficient: 0.0001
+translating_sigma: 0.1
+vtafc_limiting: spacetime
+vtafc_relax: smooth1
+vtafc_gamma_t: 4.0
+vtafc_mass: consistent
+vtafc_relax_space: smooth

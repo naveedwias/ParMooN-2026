@@ -1,0 +1,7 @@
+run  mean_dofs  mean_cells  steps  max L2(u)  order  max L2(p)  order  max error  order  max eta  order
+TOL1 5e-2  10639  2252  218  1.781e-02  -  2.553e-02  -  5.942e-02  -  8.496e-01  -
+TOL1 2.5e-2  15736  3353  190  2.503e-02  -0.87  1.789e-02  0.91  4.285e-02  0.84  4.892e-01  1.41
+TOL1 1.25e-2  22153  4747  173  1.322e-02  1.87  9.563e-03  1.83  2.696e-02  1.35  3.502e-01  0.98
+maxima over t >= 0.5: TOL1 5e-2: L2(u) 1.781e-02, L2(p) 1.214e-02, error 5.942e-02, eta 8.496e-01; TOL1 2.5e-2: L2(u) 2.503e-02, L2(p) 1.789e-02, error 4.285e-02, eta 4.397e-01; TOL1 1.25e-2: L2(u) 1.310e-02, L2(p) 5.120e-03, error 2.696e-02, eta 2.981e-01
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_adaptive_maxt.png
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_adaptive_maxt.pdf

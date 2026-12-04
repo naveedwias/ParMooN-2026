@@ -1,0 +1,632 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\newcommand{\spg}{\mathrm{spg}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\title{Layer-switch examples 36/37:\\ results of the pair and viscosity runs}
+\date{24 November 2026}
+\author{}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+
+This report collects the results of the pair, viscosity and mesh studies for the layer-switch examples 36 and 37. The time-integrated effectivity of the estimator lies between 8 and 27 for all four element pairs, both examples and three viscosities. On uniform meshes it lies between 20 and 30 for every level and viscosity tested. Hence, in these runs, the effectivity is bounded in $h$ and $\nu$. On adaptive meshes the SPG error decreases at the optimal rate $N^{-1}$ or faster. At $\nu = 10^{-3}$, the adaptive run gives a 1.7 times smaller error than the uniform mesh $h = 1/128$, with 6.7 times fewer unknowns and 5.8 times less computing time (Figure~\ref{fig:9}).
+
+\begin{itemize}
+\item Among the pairs at $\nu = 10^{-3}$, P3/P2 has the smallest error in the SPG norm ($1.6\cdot10^{-2}$ at $t = 1$) with the fewest unknowns (10\,800 on average). P1/P1 needs 21\,500 cells and still has the largest error ($7.9\cdot10^{-2}$).
+\item The equal-order pairs P2/P2 and P1/P1 ran without instability. After the switch, their $L^2(u)$ error is 3--6 times that of P2/P1 and P3/P2.
+\item The uploaded P2/P1 run reproduces our earlier run to all digits shown (498 steps, max $L^2(u)$ error $4.53\cdot10^{-3}$). The results are therefore reproducible across machines.
+\item Example 37 behaves like example 36. The pairs rank in the same way, and the SPG errors differ by at most 16\,\% (Figures~\ref{fig:9} and~\ref{fig:11}). Figure~\ref{fig:7} uses the uploaded mesh files of the four pair runs. No mesh files of example 37 were uploaded.
+\end{itemize}
+
+Unless stated otherwise, all runs use example 36 with adaptive meshes, adaptive time steps and the final settings. Figures~\ref{fig:9} and~\ref{fig:11} also use example 37. Both examples are described in Section~\ref{sec:examples}.
+
+\section{The two examples (36 and 37)}
+\label{sec:examples}
+
+In both examples, we solve the transient Navier--Stokes equations on the unit square for $t \in [0,1]$, with $u = 0$ on the whole boundary. The right-hand side $f$ is computed from a prescribed exact solution. This solution switches between two steady flows with boundary layers (source: \texttt{include/Examples/TNSE\_2D/TNSE\_layer\_switch.h}).
+
+\paragraph{Steady building block.} For a layer parameter $k$ and mirrored coordinates $\xi$, $\eta$:
+\[
+\phi(x,y) = A(\xi)\,A(\eta),\qquad A(s) = s^2\bigl(1 - e^{k(s-1)}\bigr)^2,\qquad
+u = \operatorname{curl}\phi = (\phi_y,\,-\phi_x),\qquad p = e^{\xi+\eta} - (e-1)^2 .
+\]
+Since $A$ and $A'$ vanish at $s = 0$ and $s = 1$, we have $u = 0$ on the boundary. Moreover, $\nabla\cdot u = 0$ and $p$ has zero mean. The layers lie at the walls where $\xi = 1$ or $\eta = 1$, and their width is about $1/k$.
+
+\paragraph{Time dependence.} $S$ is a $C^2$ step from 0 to 1 on $[0,1]$:
+\[
+u(t) = T_1(t)\,u_1 + T_2(t)\,u_2,\qquad
+T_1(t) = 1 - S\Bigl(\tfrac{t-0.3}{0.2}\Bigr),\qquad
+T_2(t) = \tfrac{\kappa_1}{\kappa_2}\,S\Bigl(\tfrac{t-0.5}{0.2}\Bigr),\qquad
+S(\tau) = \tau^3(10 - 15\tau + 6\tau^2),
+\]
+and the same for $p$. The first flow $u_1$ is switched off on $[0.3, 0.5]$, and the second flow $u_2$ is switched on on $[0.5, 0.7]$. Both factors vanish at $t = 0.5$, so that $u(0.5) = 0$ in the whole domain. With these default times, the two flows are never active at the same time. The second flow is scaled by $\kappa_1/\kappa_2 = 2/3$. With this scaling, the peak velocities of both flows agree to within about 10\,\%.
+
+\begin{table}[H]
+\centering
+\small
+\caption{The two examples. $\lambda = \kappa_1/\sqrt{\nu}$, $\mu = \kappa_2/\sqrt{\nu}$, $\kappa_1 = 0.5$, $\kappa_2 = 0.75$.}
+\begin{tabular}{p{0.24\textwidth}p{0.33\textwidth}p{0.33\textwidth}}
+\toprule
+ & Example 36 (variant a) & Example 37 (variant b) \\
+\midrule
+First flow $u_1$, $t \in [0, 0.5]$ & $\xi = x$, $\eta = y$, $k = \lambda$: layers at $x = 1$ and $y = 1$ & the same \\
+Second flow $u_2$, $t \in [0.5, 1]$ & $\xi = 1-x$, $\eta = 1-y$, $k = \mu$: layers at $x = 0$ and $y = 0$ & $\xi = x$, $\eta = 1-y$, $k = \mu$: layers at $x = 1$ and $y = 0$ \\
+Second-flow pressure & $e^{2-x-y} - (e-1)^2$, largest at $(0,0)$ & $e^{1+x-y} - (e-1)^2$, largest at $(1,0)$ \\
+Where the refinement must go after the switch & both layers move to the opposite walls & the layer at $x = 1$ comes back at the same wall, 1.5 times thinner; the layer at $y = 1$ moves to $y = 0$ \\
+What the example tests & full relocation of the refinement & re-refinement of a wall that stays, at a finer width, plus one relocation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Layer widths, the same in both examples.}
+\begin{tabular}{lrr}
+\toprule
+$\nu$ & $1/\lambda$ (first flow) & $1/\mu$ (second flow) \\
+\midrule
+$10^{-2}$ & 0.20 & 0.13 \\
+$10^{-3}$ & 0.063 & 0.042 \\
+$10^{-4}$ & 0.020 & 0.013 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How the results differ.}
+\begin{itemize}
+\item For $t \le 0.5$, the two examples are the same problem. The runs agree to all digits up to $t = 0.5$, and all differences come from $[0.5, 1]$.
+\item After the switch, the SPG errors differ by at most 16\,\%, and the pairs rank in the same way (Figures~\ref{fig:9} and~\ref{fig:11}). The $L^2(u)$ and $L^2(p)$ errors differ more, by up to a factor 1.9.
+\item The results are close because $u(0.5) = 0$. At $t = 0.5$, both adaptive meshes are coarsened to about 2\,600 unknowns, close to the initial mesh. Hence no refinement at $x = 1$ survives into the second part of example 37. In both examples, the second part starts from an almost uniform mesh. The layer at $x = 1$ in example 37 therefore changes the adaptive history only little.
+\item The examples become different if the two flows overlap in time. The switch times are parameters (\texttt{layer\_switch\_c1}, \texttt{\_c}, \texttt{\_d}, \texttt{\_d2}). For instance, with $d = 0.4$ and $c = 0.6$ both layer systems are present on $(0.4, 0.6)$. The mesh must then resolve the old and the new layers at the same time. In example 37, it must keep and sharpen the refinement at $x = 1$ instead of rebuilding it. In addition, the convective term couples the two flows. This is a harder test of the adaptive method. It has not been run yet.
+\end{itemize}
+
+\section{Definitions}
+
+This section defines the quantities in the run tables, as implemented in \texttt{NSE\_SPG\_ErrorEstimator.C} (transient mode). We denote by $U_h$ the discrete velocity, by $U_t$ the discrete time derivative of the time integrator, and by $e_u = u - u_h$, $e_p = p - p_h$ the errors.
+
+\begin{table}[H]
+\centering
+\caption{Stabilization parameters ($h_K$ = cell size, $\delta_0 = \mu_0 = 0.5$).}
+\begin{tabular}{lll}
+\toprule
+Pair & $\delta_K$ & $\mu_K$ \\
+\midrule
+inf-sup stable (P2/P1, P3/P2) & $\delta_0 h_K^2$ & $\mu_0$ \\
+equal order (P2/P2, P1/P1) & $\delta_0 h_K$ if $\nu < h_K$, else $\delta_0 h_K^2$ & $\mu_0 h_K$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Error in the SPG norm} (column \texttt{error}) and its parts (\texttt{err\_grad}, \texttt{err\_div}, \texttt{err\_supg}, each the square root of its term):
+\begin{equation}
+\|(e_u,e_p)\|_{\spg}^2 = \nu\|\nabla e_u\|^2 + \sum_K \mu_K \|\nabla\cdot e_u\|_K^2 + \sum_K \delta_K \|(U_h\cdot\nabla) e_u + \nabla e_p\|_K^2 .
+\end{equation}
+
+\textbf{Residuals.} Cell residual and facet residual (jump across an interior edge $F$; zero on Dirichlet edges):
+\begin{equation}
+r_K = f - U_t + \nu\Delta u_h - (u_h\cdot\nabla)u_h - \nabla p_h, \qquad r_F = \big[\!\big[(-\nu\nabla u_h + p_h I)\,n_F\big]\!\big].
+\end{equation}
+
+\textbf{Estimator} (column \texttt{eta}) and its five parts (columns \texttt{eta\_res}, \texttt{eta\_div}, \texttt{eta\_F}, \texttt{eta\_delta}, \texttt{eta\_mu}, each the square root of its sum):
+\begin{align}
+\eta^2 &= \eta_{res}^2 + \eta_{div}^2 + \eta_F^2 + \eta_\delta^2 + \eta_\mu^2, \\
+\eta_{res}^2 &= \sum_K \min\{h_K^2/\nu,\; 320\,\delta_K\}\,\|r_K\|_K^2, \qquad
+\eta_\delta^2 = \sum_K 160\,\delta_K\,\|r_K\|_K^2, \\
+\eta_{div}^2 &= 640\,\max_K\delta_K\,\|\nabla\cdot u_h\|^2 \ \text{(equal order)}, \qquad
+640\,\frac{\max_K\delta_K}{h^2}\,\|\nabla\cdot u_h\|^2 \ \text{(inf-sup stable)}, \\
+\eta_F^2 &= \sum_F \min\Big\{\frac{h_F}{\nu},\; \frac{320}{\|U_h\|_{L^\infty(F)}^2}\Big\}\,\|r_F\|_F^2, \qquad
+\eta_\mu^2 = \sum_K \min\Big\{\frac{320\,d\,\mu_K^2}{\delta_K^\alpha},\; \frac{d\,\mu_K^2}{\nu}\Big\}\,\|\nabla\cdot u_h\|_K^2 .
+\end{align}
+Here $d = 2$, and $\alpha = 1$ for equal-order pairs with $\nu < h$, otherwise $\alpha = 0$. The constants are those of the code. They were not checked against the transient bound of the manuscript.
+
+\textbf{Local indicator.} The indicator $\eta_K$ is the share of cell $K$ in the same five terms. Each interior facet term is split equally between the two neighbours, and the global divergence term is distributed over the cells. A cell is refined if $\eta_K > \mathrm{TOL1}$ and coarsened if $\eta_K < \mathrm{TOL2}$. \textbf{Local error.} $\mathrm{error}_K$ is the SPG norm of the error on cell $K$.
+
+\textbf{Effectivity.} Pointwise in time: $\eta(t)/\mathrm{error}(t)$ (column \texttt{effectivity}). Time-integrated, with $dt_n$ the length of step $n$:
+\begin{equation}
+\mathrm{eff}_{ti} = \Big(\sum_n dt_n\,\eta_n^2\Big)^{1/2} \Big/ \Big(\sum_n dt_n\,\|(e_u,e_p)\|_{\spg,n}^2\Big)^{1/2}.
+\end{equation}
+The estimator measures the spatial error at the current time. The time error is controlled separately by TOLT.
+
+\section{Runs used}
+
+The run stores come from the uploaded archives \texttt{results\_for\_report-1.tar.gz} and \texttt{jsonl\_runs.tar.gz}, and the mesh files of Figure~\ref{fig:7} from \texttt{meshes\_pairs.tar.gz}. The final settings are $\mathrm{TOL1} = 2.5\cdot10^{-2}$, $\mathrm{TOL2} = 1.25\cdot10^{-3}$ and $\mathrm{TOLT} = 10^{-5}$, with a backward Euler step after every mesh change.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Runs and where they are used.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+Runs & Pair & $\nu$ & Mesh & Interval & Used in \\
+\midrule
+\texttt{ex36\_pairs}, pairs\_full & P2/P1, P3/P2, P2/P2, P1/P1 & $10^{-3}$ & adaptive & $[0,1]$ & Fig.~1, 2a, 3, 6a, 10a, 11 \\
+\texttt{ex36\_pairs} mesh files & P2/P1, P3/P2, P2/P2, P1/P1 & $10^{-3}$ & adaptive & $t = 0.5, 1$ & Fig.~7 \\
+\texttt{ex36\_nu1e-2}, final\_a & P2/P1 & $10^{-2}$ & adaptive & $[0,1]$ & Fig.~2b, 4, 5, 6b, 10b \\
+\texttt{ex36\_nu1e-4}, final\_a\_t03 & P2/P1 & $10^{-4}$ & adaptive & $[0,0.3]$ & Fig.~2b, 4, 5, 6b, 10b \\
+\texttt{effectivity\_matrix} & P2/P1 & $10^{-2}, 10^{-3}, 10^{-4}$ & uniform, $h = 1/8 \dots 1/64$ & $[0,0.02]$ & Fig.~2c, 8 \\
+\texttt{nu1e-2/}, \texttt{nu1e-3/} (ex.\ 36, 37) & P2/P1 & $10^{-2}, 10^{-3}$ & uniform $h = 1/8 \dots 1/128$, adaptive & $[0,1]$ & Fig.~9 \\
+\texttt{ex37\_pairs\_nu1e-2}, \texttt{\_nu1e-3}, \texttt{ex36\_pairs\_nu1e-2} & P2/P1, P3/P2, P2/P2, P1/P1 & $10^{-2}, 10^{-3}$ & adaptive & $[0,1]$ & Fig.~11 \\
+\texttt{tnse\_layer\_switch\_x0y0}, time & P2/P1 & $10^{-3}$ & adaptive & $[0,1]$ & Fig.~10c, 10d \\
+\texttt{ex36\_pairs\_nu5e-4} & P2/P1 & $5\cdot10^{-4}$ & adaptive & stopped at $t = 0.065$ & open points \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Key numbers per run (time-integrated effectivity as defined above).}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Run & Steps & Cells (min--max) & Mean unknowns & Max $L^2(u)$ & Max error (SPG) & Error at $t = 1$ & eff$_{ti}$ & min / mean / max \\
+\midrule
+P2/P1, $\nu = 10^{-3}$ & 498 & 535--5459 & 13\,408 & 4.5e-3 & 3.5e-2 & 3.3e-2 & 14.0 & 10.3 / 17.8 / 51.0 \\
+P3/P2, $\nu = 10^{-3}$ & 408 & 520--1609 & 10\,771 & 4.0e-3 & 1.6e-2 & 1.6e-2 & 14.0 & 3.0 / 15.5 / 42.4 \\
+P2/P2, $\nu = 10^{-3}$ & 233 & 653--4860 & 20\,090 & 2.3e-2 & 6.9e-2 & 6.3e-2 & 9.3 & 3.3 / 17.0 / 31.4 \\
+P1/P1, $\nu = 10^{-3}$ & 326 & 1358--21\,517 & 25\,887 & 1.3e-2 & 8.6e-2 & 7.9e-2 & 26.7 & 11.9 / 25.5 / 34.1 \\
+P2/P1, $\nu = 10^{-2}$ & 213 & 512--1167 & 4\,232 & 1.5e-3 & 1.6e-2 & 1.6e-2 & 19.1 & 2.3 / 18.8 / 24.7 \\
+P2/P1, $\nu = 10^{-4}$, $t \le 0.3$ & 181 & 14\,618--14\,679 & 68\,059 & 2.1e-2 & 5.1e-2 & 5.1e-2 ($t=0.3$) & 23.5 & 21.2 / 24.5 / 29.6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Effectivity $\eta/\mathrm{error}$ at $t = 0.02$ on uniform meshes (P2/P1).}
+\begin{tabular}{lrrr}
+\toprule
+$h$ & $\nu = 10^{-2}$ & $\nu = 10^{-3}$ & $\nu = 10^{-4}$ \\
+\midrule
+1/8 & 24.5 & 29.9 & 23.6 \\
+1/16 & 22.5 & 27.9 & 28.1 \\
+1/32 & 23.6 & 25.7 & 27.2 \\
+1/64 & 24.6 & 25.4 & 26.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Errors for the element pairs (Figure 1)}
+
+At $\nu = 10^{-3}$, the higher-order pair P3/P2 gives the smallest SPG error, except briefly near $t = 0.5$, where P2/P1 is lower. It uses about a third of the cells of P2/P1. After the switch, the equal-order pairs are the least accurate.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig1_pairs_errors.png}
+\caption{Example 36, $\nu = 10^{-3}$: $L^2(u)$, $L^2(p)$, SPG error and cells over time for P2/P1, P3/P2, P2/P2, P1/P1. Shaded: switch intervals.}
+\label{fig:1}
+\end{figure}
+
+\begin{itemize}
+\item Before the switch ($t < 0.3$) the SPG error is $4.3\cdot10^{-3}$ (P3/P2), $8.4\cdot10^{-3}$ (P2/P2), $1.2\cdot10^{-2}$ (P2/P1) and $5.1\cdot10^{-2}$ (P1/P1).
+\item After the switch $L^2(u)$ settles at about $4\cdot10^{-3}$ for P2/P1 and P3/P2, but at $1.3\cdot10^{-2}$ (P1/P1) and $2.3\cdot10^{-2}$ (P2/P2).
+\item P1/P1 uses up to 21\,517 cells and the most unknowns (25\,900 on average) and still has the largest error.
+\item For all pairs, the pressure error oscillates around $t = 0.5$. The spikes occur at the first step on a new mesh.
+\end{itemize}
+
+This figure shows $\nu = 10^{-3}$ only. The pairs at $\nu = 10^{-2}$ are compared in Figure~\ref{fig:11}.
+
+\section{Effectivity index (Figure 2)}
+
+While the solution is steady, the effectivity lies between about 20 and 30 for every pair, viscosity and uniform mesh level. It changes only during the switch.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig2_effectivity.png}
+\caption{Effectivity $\eta/\mathrm{error}$: (a) element pairs, (b) viscosities, (c) uniform meshes against $h$.}
+\label{fig:2}
+\end{figure}
+
+\begin{itemize}
+\item (a) Pairs at $\nu = 10^{-3}$: time-integrated effectivity 14.0 (P2/P1), 14.0 (P3/P2), 9.3 (P2/P2), 26.7 (P1/P1). Before the switch, all pairs lie at 23--31. After the switch, P2/P1 and P3/P2 settle at about 13, P2/P2 at about 8.5 and P1/P1 at about 28.
+\item (b) P2/P1 at three viscosities: time-integrated 19.1 ($\nu = 10^{-2}$), 14.0 ($\nu = 10^{-3}$) and 23.5 ($\nu = 10^{-4}$, $t \le 0.3$).
+\item (c) Uniform meshes at $t = 0.02$: 22.5--29.9 for all 12 combinations of $h = 1/8 \dots 1/64$ and $\nu = 10^{-2} \dots 10^{-4}$, with no trend in $h$ or $\nu$.
+\item The dips near $t = 0.5$ (down to 2.3 for $\nu = 10^{-2}$ and 3.0 for P3/P2) occur when the velocity passes through zero. The error carried over from earlier steps is then larger than what the residual at the current time detects. The peaks (up to 51 for P2/P1) occur right after mesh changes.
+\end{itemize}
+
+\section{Estimator and its parts for the element pairs (Figure 3)}
+
+For every pair, the divergence term $\eta_{div}$ is the largest or the second-largest part. The facet term $\eta_F$ is the smallest, except for P1/P1, where $\eta_\mu$ is smaller.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig3_eta_parts_pairs.png}
+\caption{Example 36, $\nu = 10^{-3}$: $\eta$ and its five parts over time for each pair.}
+\label{fig:3}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Parts of $\eta$ at $t = 1$, $\nu = 10^{-3}$.}
+\begin{tabular}{lrrrrrr}
+\toprule
+Pair & $\eta$ & $\eta_{res}$ & $\eta_{div}$ & $\eta_F$ & $\eta_\delta$ & $\eta_\mu$ \\
+\midrule
+P2/P1 & 0.421 & 0.203 & 0.271 & 0.069 & 0.144 & 0.192 \\
+P3/P2 & 0.209 & 0.127 & 0.108 & 0.045 & 0.090 & 0.076 \\
+P2/P2 & 0.540 & 0.175 & 0.337 & 0.028 & 0.380 & 0.039 \\
+P1/P1 & 2.23 & 0.342 & 1.67 & 0.203 & 1.43 & 0.065 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item For the inf-sup stable pairs (P2/P1, P3/P2) the five parts are within a factor of about 4 of each other.
+\item For the equal-order pairs, $\eta_\delta$ and $\eta_{div}$ dominate and $\eta_\mu$ is small. The reason is that $\delta_K$ is of order $h$ (not $h^2$) and $\mu_K$ of order $h$ (not 1) for these pairs.
+\item All parts follow the solution. They decrease by one to two orders of magnitude towards $t = 0.5$, where the velocity passes through zero, and increase again as the new layers form.
+\end{itemize}
+
+\section{SPG-norm error at different viscosities (Figure 4)}
+
+The curves for $\nu = 10^{-4}$ end at $t = 0.3$ by design. After $t = 0.3$, the steady flow at this viscosity amplifies perturbations, and the error would measure this instability rather than the method. The runs for $\nu = 10^{-2}$ and $10^{-3}$ cover $[0, 1]$.
+
+With the same tolerances, the SPG error on the steady interval increases from $9.6\cdot10^{-3}$ ($\nu = 10^{-2}$) to $1.2\cdot10^{-2}$ ($\nu = 10^{-3}$) and $4.7\cdot10^{-2}$ ($\nu = 10^{-4}$). At the same time, the adaptive mesh grows from 1\,167 to about 14\,650 cells.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig4_spg_error_viscosities.png}
+\caption{Example 36, P2/P1: SPG error for three viscosities (a) and its three parts per viscosity (b--d).}
+\label{fig:4}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{SPG error and parts at $t = 0.2$ (P2/P1).}
+\begin{tabular}{lrrrrr}
+\toprule
+$\nu$ & error & $\nu^{1/2}$ grad part & div part & SUPG/PSPG part & cells \\
+\midrule
+$10^{-2}$ & 9.6e-3 & 3.7e-3 & 5.0e-3 & 7.3e-3 & 1\,167 \\
+$10^{-3}$ & 1.2e-2 & 7.4e-3 & 8.2e-3 & 4.6e-3 & 5\,459 \\
+$10^{-4}$ & 4.7e-2 & 2.9e-2 & 3.3e-2 & 1.7e-2 & about 14\,650 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item The exact solution changes with $\nu$, since the layer width is proportional to $\nu^{1/2}$. The errors at different $\nu$ therefore belong to different problems. Only their behaviour can be compared, not their size.
+\item At $t = 1$, the error is $1.6\cdot10^{-2}$ ($\nu = 10^{-2}$) and $3.3\cdot10^{-2}$ ($\nu = 10^{-3}$). The gradient part dominates ($1.2\cdot10^{-2}$ and $3.0\cdot10^{-2}$).
+\end{itemize}
+
+\section{Estimator at different viscosities (Figure 5)}
+
+The estimator follows the error at every viscosity, with $\eta/\mathrm{error}$ between 20 and 25 on the steady interval. The divergence term $\eta_{div}$ is the largest part at all three viscosities.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig5_eta_viscosities.png}
+\caption{Example 36, P2/P1: $\eta$ for three viscosities (a) and its five parts per viscosity (b--d).}
+\label{fig:5}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Estimator and parts at $t = 0.2$ (P2/P1).}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$\nu$ & $\eta$ & $\eta_{res}$ & $\eta_{div}$ & $\eta_F$ & $\eta_\delta$ & $\eta_\mu$ & $\eta/\mathrm{error}$ \\
+\midrule
+$10^{-2}$ & 0.198 & 0.108 & 0.126 & 0.010 & 0.096 & 0.050 & 20.7 \\
+$10^{-3}$ & 0.277 & 0.087 & 0.208 & 0.021 & 0.062 & 0.147 & 23.1 \\
+$10^{-4}$ & 1.09 & 0.284 & 0.838 & 0.041 & 0.201 & 0.593 & 23.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item The grad-div term $\eta_\mu$ grows relative to $\eta$ as $\nu$ decreases. Indeed, its weight is $\min\{320\,d\,\mu_K^2/\delta_K^\alpha,\ d\,\mu_K^2/\nu\}$, and the second entry grows like $1/\nu$.
+\item $\eta_F$ stays the smallest part at all viscosities (4--8\,\% of $\eta$).
+\end{itemize}
+
+\section{Meshes and error indicator (Figures 6 and 7)}
+
+At $t = 0.5$, when the velocity passes through zero, all meshes are close to the initial $16\times16$ mesh. At $t = 1$, the refinement is located at the new walls $x = 0$ and $y = 0$.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth]{fig6_meshes_pairs.png}
+\caption{Meshes of P2/P1, P3/P2, P2/P2, P1/P1 at $t \approx 0.5$ (top) and $t = 1$ (bottom), $\nu = 10^{-3}$. Cells at $t = 0.5$ / $t = 1$: P2/P1 540 / 2\,974, P3/P2 530 / 964, P2/P2 653 / 3\,401, P1/P1 1\,358 / 21\,517.}
+\label{fig:6a}
+\end{subfigure}
+\caption{Adaptive meshes of example 36.}
+\label{fig:6}
+\end{figure}
+
+\begin{figure}[H]
+\ContinuedFloat
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.85\linewidth]{fig6b_meshes_viscosities.png}
+\caption{P2/P1 meshes for $\nu = 10^{-2}$ and $10^{-3}$ at $t \approx 0.5$ and $t = 1$, and for $\nu = 10^{-4}$ at $t = 0$ and $t = 0.3$ (end of that run). The refined band at the walls narrows and the cell count grows as $\nu$ decreases: 872, 2\,974 and about 14\,650 cells.}
+\label{fig:6b}
+\end{subfigure}
+\caption[]{Adaptive meshes of example 36 (continued).}
+\end{figure}
+
+Figure~\ref{fig:7} tests the local efficiency, that is, whether $\eta_K$ is large where the local error is large. It uses the mesh files of the four pair runs. For P2/P1, these files give the same numbers as our earlier run, to all digits shown.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth]{fig7a_maps_pairs.png}
+\caption{$\eta_K$ (top) and $\mathrm{error}_K$ (bottom) at $t = 1$ for P2/P1, P3/P2, P2/P2, P1/P1 ($\nu = 10^{-3}$, logarithmic colour scales).}
+\label{fig:7a}
+\end{subfigure}
+\caption{Local error indicator $\eta_K$ and local error $\mathrm{error}_K$, $\nu = 10^{-3}$.}
+\label{fig:7}
+\end{figure}
+
+\begin{figure}[H]
+\ContinuedFloat
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth]{fig7b_scatter_pairs.png}
+\caption{$\eta_K$ against $\mathrm{error}_K$ per cell for the four pairs at $t \approx 0.5$ (light) and $t = 1$ (dark); lines $\eta_K = 10$ and $30\times\mathrm{error}_K$.}
+\label{fig:7b}
+\end{subfigure}
+\caption[]{Local error indicator and local error (continued).}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Local agreement per pair. Rank correlation: 1 means $\eta_K$ orders the cells exactly like $\mathrm{error}_K$. Share: fraction of the squared error in the 10\,\% of cells with the largest $\eta_K$, against the best possible fraction.}
+\begin{tabular}{lrrrrr}
+\toprule
+Pair & $t$ & Cells & Rank correlation & Share of error$^2$ (best) & $\eta_K/\mathrm{error}_K$, 10--50--90\,\% \\
+\midrule
+P2/P1 & 0.50 & 540 & 0.89 & 0.65 (0.74) & 11.7 / 19.5 / 32.9 \\
+P2/P1 & 1.0 & 2\,974 & 0.73 & 0.34 (0.52) & 7.6 / 14.9 / 22.9 \\
+P3/P2 & 0.50 & 530 & 0.76 & 0.57 (0.89) & 1.7 / 7.7 / 22.4 \\
+P3/P2 & 1.0 & 964 & 0.89 & 0.49 (0.59) & 3.2 / 13.8 / 22.0 \\
+P2/P2 & 0.50 & 653 & 0.60 & 0.28 (0.71) & 1.1 / 4.4 / 25.4 \\
+P2/P2 & 1.0 & 3\,401 & 0.51 & 0.19 (0.73) & 2.8 / 20.1 / 41.0 \\
+P1/P1 & 0.50 & 1\,358 & 0.22 & 0.22 (0.37) & 3.5 / 13.4 / 31.5 \\
+P1/P1 & 1.0 & 21\,517 & 0.65 & 0.19 (0.32) & 14.4 / 26.3 / 43.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item For the inf-sup stable pairs, the indicator follows the local error well at $t = 1$. The rank correlation is 0.73 and 0.89, and most cells lie within $\eta_K = 10$--$30\times\mathrm{error}_K$. The maps show the same structure, with the largest values in the new layers at $x = 0$ and $y = 0$.
+\item For the equal-order pairs, the local agreement is weaker (0.51--0.65 at $t = 1$, 0.22 for P1/P1 at $t = 0.5$). For P2/P2, the scatter splits into two branches. The 10\,\% of cells with the largest $\eta_K$ hold only 19\,\% of the squared error, while 73\,\% would be possible. The indicator still finds the layer regions, but it ranks the cells within them poorly.
+\item At $t = 0.5$, the velocity is close to zero, and the errors are small and partly carried over from earlier times. The local agreement at this time is less meaningful than at $t = 1$.
+\item On uniform meshes (earlier check, P2/P1), the rank correlation was 1.00. On adaptive meshes, the indicators are nearly equal by construction, so that small differences reorder the cells.
+\end{itemize}
+
+\section{Spatial convergence on uniform meshes (Figure 8)}
+
+Where the layers are resolved ($\nu = 10^{-2}$), the SPG error converges with order about 2, $L^2(u)$ with order about 3 and $L^2(p)$ with order about 2. At every viscosity, $\eta$ converges at the same rate as the error.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth]{fig8_spatial_uniform.png}
+\caption{Example 36, P2/P1, uniform meshes, $t = 0.02$: SPG error, $\eta/25$, $L^2(u)$, $H^1(u)$ and $L^2(p)$ against $h$ for three viscosities.}
+\label{fig:8a}
+\end{subfigure}
+\caption{Spatial convergence on uniform meshes (example 36, P2/P1, $t = 0.02$).}
+\label{fig:8}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Observed orders between $h = 1/32$ and $h = 1/64$ (P2/P1, $t = 0.02$, uniform meshes).}
+\begin{tabular}{lrrrrr}
+\toprule
+$\nu$ & SPG error & $\eta$ & $L^2(u)$ & $H^1(u)$ & $L^2(p)$ \\
+\midrule
+$10^{-2}$ & 1.89 & 1.83 & 3.15 & 2.13 & 2.08 \\
+$10^{-3}$ & 1.79 & 1.81 & 2.80 & 1.63 & 2.95 \\
+$10^{-4}$ & 1.58 & 1.63 & 1.65 & 0.99 & 1.32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item For P2/P1, the expected orders are 2 (SPG error, $H^1$, $L^2(p)$) and 3 ($L^2(u)$). They are reached at $\nu = 10^{-2}$.
+\item At $\nu = 10^{-3}$ and $10^{-4}$, the orders are lower, since the meshes are still too coarse for the layers (widths 0.063 and 0.020 against $h = 1/64 \approx 0.016$). This is pre-asymptotic behaviour, not a defect of the method.
+\item At all three viscosities, $\eta/25$ lies on top of the SPG error. Hence the effectivity is almost constant in $h$.
+\item These are short runs ($t \le 0.02$, steady phase). The comparison over the whole interval, for both examples, is given in Figure~\ref{fig:9}.
+\end{itemize}
+
+Figure~\ref{fig:8b} shows that, on uniform meshes, every part of $\eta$ and of the error decreases with $h$ at every viscosity. The only exception is the facet term $\eta_F$ at $\nu = 10^{-4}$. It stays at about 0.2--0.6, since the layers (width 0.020) are not yet resolved at $h = 1/64$.
+
+\begin{figure}[H]
+\ContinuedFloat
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth]{fig8b_parts_uniform.png}
+\caption{Uniform meshes, $t = 0.02$: $\eta$ and its five parts (top) and the SPG error and its three parts (bottom) against $h$ for three viscosities.}
+\label{fig:8b}
+\end{subfigure}
+\caption[]{Spatial convergence on uniform meshes (continued).}
+\end{figure}
+
+\begin{itemize}
+\item At $\nu = 10^{-2}$ and $10^{-3}$, $\eta_{div}$ is the largest part of $\eta$. At $\nu = 10^{-4}$, $\eta_{res}$, $\eta_{div}$ and $\eta_\mu$ are of similar size.
+\item In the error, the divergence part dominates at $\nu = 10^{-2}$ and $10^{-3}$. At $\nu = 10^{-4}$, the SUPG/PSPG part dominates on the coarse meshes.
+\end{itemize}
+
+\section{Adaptive against uniform meshes, examples 36 and 37 (Figure 9)}
+
+At $\nu = 10^{-3}$ the adaptive run with $\mathrm{TOL1} = 1.25\cdot10^{-2}$ has a 1.7 times smaller SPG error than the uniform mesh $h = 1/128$, with 6.7 times fewer unknowns and 5.8 times less computing time (example 37: $2.5\cdot10^{-2}$ against $4.3\cdot10^{-2}$, 22\,100 against 148\,700 unknowns, 1\,540\,s against 8\,960\,s).
+
+Since the two examples coincide up to $t = 0.5$ (Section~\ref{sec:examples}), all maxima in Figures~\ref{fig:9} and~\ref{fig:11} are taken over $t \in [0.5, 1]$. This also excludes the start-up transient of the pressure at $t = 0$, where the maximum of $L^2(p)$ over $[0,1]$ is attained for most runs. We denote by $N = \sum_n dt_n N_n / T$ the time-averaged number of unknowns. The mean over the steps would favour the adaptive runs, which take many small steps while the mesh is coarse.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth]{fig9_adaptive_vs_uniform.png}
+\caption{Maximum over $t \in [0.5, 1]$ of the SPG error, $L^2(u)$ and $L^2(p)$ against $N$; uniform $h = 1/8, \dots, 1/128$ (orange) and adaptive $\mathrm{TOL1} = 5\cdot10^{-2}, 2.5\cdot10^{-2}, 1.25\cdot10^{-2}$ (blue); example 36 open markers and dashed, example 37 filled; dotted: slope $N^{-1}$.}
+\label{fig:9a}
+\end{subfigure}
+\caption{Adaptive against uniform meshes, P2/P1, $\nu = 10^{-2}$ (top) and $10^{-3}$ (bottom).}
+\label{fig:9}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Example 37, P2/P1, maxima over $t \in [0.5, 1]$. For example 36 the SPG error is within 16\,\% of these values; $L^2(u)$ and $L^2(p)$ differ by up to a factor 1.9.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+Run & $\nu$ & $N$ & Steps & SPG error & $L^2(u)$ & $L^2(p)$ & eff$_{ti}$ & Wall time (s) \\
+\midrule
+uniform $h = 1/32$ & $10^{-2}$ & 9\,539 & 158 & 2.3e-2 & 8.4e-4 & 6.0e-4 & 23.5 & 268 \\
+uniform $h = 1/64$ & $10^{-2}$ & 37\,507 & 157 & 6.2e-3 & 1.7e-4 & 9.5e-5 & 24.8 & 1\,029 \\
+uniform $h = 1/128$ & $10^{-2}$ & 148\,739 & 153 & 1.6e-3 & 1.9e-4 & 6.9e-5 & 25.3 & 4\,312 \\
+adaptive TOL1 $= 5\cdot10^{-2}$ & $10^{-2}$ & 3\,609 & 226 & 2.1e-2 & 1.6e-3 & 2.6e-3 & 20.1 & 113 \\
+adaptive TOL1 $= 2.5\cdot10^{-2}$ & $10^{-2}$ & 4\,339 & 211 & 1.6e-2 & 1.4e-3 & 9.3e-4 & 19.0 & 133 \\
+adaptive TOL1 $= 1.25\cdot10^{-2}$ & $10^{-2}$ & 6\,432 & 196 & 1.0e-2 & 2.3e-3 & 7.1e-4 & 19.0 & 181 \\
+\midrule
+uniform $h = 1/32$ & $10^{-3}$ & 9\,539 & 277 & 0.42 & 0.12 & 0.12 & 20.1 & 679 \\
+uniform $h = 1/64$ & $10^{-3}$ & 37\,507 & 229 & 0.14 & 1.6e-2 & 1.5e-2 & 22.3 & 2\,142 \\
+uniform $h = 1/128$ & $10^{-3}$ & 148\,739 & 213 & 4.3e-2 & 2.3e-3 & 2.0e-3 & 25.2 & 8\,963 \\
+adaptive TOL1 $= 5\cdot10^{-2}$ & $10^{-3}$ & 11\,281 & 660 & 5.3e-2 & 6.8e-3 & 3.6e-3 & 13.5 & 1\,073 \\
+adaptive TOL1 $= 2.5\cdot10^{-2}$ & $10^{-3}$ & 16\,542 & 501 & 3.4e-2 & 3.9e-3 & 3.9e-3 & 14.3 & 1\,267 \\
+adaptive TOL1 $= 1.25\cdot10^{-2}$ & $10^{-3}$ & 22\,112 & 406 & 2.5e-2 & 1.0e-2 & 8.5e-3 & 14.4 & 1\,540 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+\item Rate of the SPG error. For P2/P1 the optimal rate is $h^2$, which is $N^{-1}$. The adaptive runs reach observed orders against $N$ of 1.1--1.35 at $\nu = 10^{-3}$ (example 37: 1.16, 1.10; example 36: 1.34, 1.33). The uniform runs reach 0.84--0.89 at $\nu = 10^{-3}$, which is still pre-asymptotic, and 0.94--0.99 at $\nu = 10^{-2}$.
+\item Gain from adaptivity. At $\nu = 10^{-3}$ the adaptive runs lie a factor 7--10 below the uniform line at equal $N$. At $\nu = 10^{-2}$ the layers are wider, so the gain is smaller: $\mathrm{TOL1} = 1.25\cdot10^{-2}$ has a 2.3 times smaller error than $h = 1/32$ with 1.5 times fewer unknowns.
+\item Effectivity. At $\nu = 10^{-3}$, it is 13.5--14.4 on the adaptive meshes and 20--25 on the uniform meshes. It changes little with $h$ and TOL1.
+\item $L^2(u)$ and $L^2(p)$ are not monotone in TOL1. At $\nu = 10^{-3}$, $\mathrm{TOL1} = 1.25\cdot10^{-2}$ gives a larger max $L^2(u)$ than $2.5\cdot10^{-2}$ ($1.0\cdot10^{-2}$ against $3.9\cdot10^{-3}$). The estimator controls the SPG norm, not the $L^2$ norms. See Figure~\ref{fig:9b} and the open points.
+\end{itemize}
+
+Figure~\ref{fig:9b}: before the switch the adaptive mesh with $\mathrm{TOL1} = 1.25\cdot10^{-2}$ has about 34\,500 unknowns, close to the uniform $h = 1/64$. The saving comes during and after the switch: the mesh coarsens to 2\,600 unknowns at $t = 0.5$ and ends with 16\,300.
+
+\begin{figure}[H]
+\ContinuedFloat
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth]{fig9b_time_ex37.png}
+\caption{Example 37, $\nu = 10^{-3}$: SPG error, $L^2(u)$ and unknowns over time for uniform $h = 1/32, 1/64, 1/128$ and adaptive $\mathrm{TOL1} = 5\cdot10^{-2}, 2.5\cdot10^{-2}, 1.25\cdot10^{-2}$.}
+\label{fig:9b}
+\end{subfigure}
+\caption[]{Adaptive against uniform meshes (continued).}
+\end{figure}
+
+\begin{itemize}
+\item After the switch the SPG error of all adaptive runs is flat and lies below that of $h = 1/128$.
+\item $L^2(u)$ grows from $t = 0.55$ to $t = 1$ in all runs, including $h = 1/128$ (from $4.4\cdot10^{-4}$ at $t = 0.55$ to $2.3\cdot10^{-3}$ at $t = 1$), while the SPG error stays flat. Where it comes from is not yet known. At $\nu = 10^{-2}$, $L^2(u)$ stalls at $1.7\cdot10^{-4}$ from $h = 1/64$ to $1/128$ (Figure~\ref{fig:9a}), so that part is not a spatial error. The time error at $\mathrm{TOLT} = 10^{-5}$ is the likely source (plausible, not checked).
+\end{itemize}
+
+\section{Time adaptivity (Figure 10)}
+
+The time step grows to its maximum 0.01 within about 0.05 time units and stays there while the solution is steady. During the switch, it decreases by one to two orders of magnitude. The smaller TOLT, the smaller the step.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig10_time_adaptivity.png}
+\caption{Example 36: time step over time for the pairs (a), the viscosities (b) and three time tolerances (c), and the number of accepted steps (d).}
+\label{fig:10}
+\end{figure}
+
+\begin{itemize}
+\item (a) For P2/P1 and P3/P2, $dt$ drops to $2$--$3\cdot10^{-4}$ during the switch. For the equal-order pairs, $dt$ stays constant over long intervals (about $5.5\cdot10^{-3}$ for P2/P2 and $2.7\cdot10^{-3}$ for P1/P1). This value is the lower bound $dt \ge 0.5\min_K\delta_K$ (\texttt{tnse\_dt\_alpha}). The bound is larger for equal-order pairs, since $\delta_K$ is proportional to $h$ there, not to $h^2$. On these intervals, $dt$ is set by the bound and not by TOLT.
+\item (b) The smaller $\nu$, the smaller the step. At $\nu = 10^{-4}$, $dt$ stays close to $3\cdot10^{-3}$ even on the steady interval.
+\item (c, d) With $\mathrm{TOLT} = 10^{-3}$, $dt$ stays at 0.01 almost everywhere (109 steps). With $\mathrm{TOLT} = 10^{-5}$, 498 steps are needed, about 400 of them in the switch interval $[0.3, 0.7]$.
+\item The regular dips to $dt/2$ are the periodic averaging of the trapezoidal rule (every 10 steps), not rejected steps.
+\end{itemize}
+
+\section{Example 37: element pairs (Figure 11)}
+
+For example 37 the pairs rank as for example 36 (Figure~\ref{fig:1}). P3/P2 has the smallest SPG error at both viscosities: $5.0\cdot10^{-3}$ at $\nu = 10^{-2}$ and $1.3\cdot10^{-2}$ at $\nu = 10^{-3}$. At $\nu = 10^{-3}$ the equal-order pairs have the largest errors.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig11_ex37_pairs.png}
+\caption{Example 37: SPG error over time for P2/P1, P3/P2, P2/P2, P1/P1 at $\nu = 10^{-2}$ and $10^{-3}$; right: maximum over $t \in [0.5, 1]$ of the SPG error against $N$ for examples 36 (open) and 37 (filled).}
+\label{fig:11}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Example 37, element pairs, maxima over $t \in [0.5, 1]$.}
+\begin{tabular}{llrrrrrr}
+\toprule
+Pair & $\nu$ & $N$ & Cells (min--max) & Steps & SPG error & eff$_{ti}$ & Wall time (s) \\
+\midrule
+P2/P1 & $10^{-2}$ & 4\,339 & 512--1\,167 & 211 & 1.6e-2 & 19.0 & 161 \\
+P3/P2 & $10^{-2}$ & 6\,051 & 516--602 & 164 & 5.0e-3 & 23.4 & 136 \\
+P2/P2 & $10^{-2}$ & 5\,750 & 522--1\,037 & 106 & 1.3e-2 & 26.8 & 98 \\
+P1/P1 & $10^{-2}$ & 14\,129 & 539--15\,513 & 255 & 3.4e-2 & 21.1 & 1\,172 \\
+\midrule
+P2/P1 & $10^{-3}$ & 16\,542 & 535--5\,459 & 501 & 3.4e-2 & 14.3 & 1\,549 \\
+P3/P2 & $10^{-3}$ & 11\,802 & 516--1\,609 & 414 & 1.3e-2 & 15.2 & 864 \\
+P2/P2 & $10^{-3}$ & 19\,282 & 653--4\,860 & 259 & 7.9e-2 & 8.4 & 1\,317 \\
+P1/P1 & $10^{-3}$ & 27\,647 & 1\,353--21\,340 & 310 & 7.7e-2 & 26.7 & 2\,745 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Examples 36 and 37 give nearly the same numbers (right panel, open and filled markers). The largest difference is P3/P2 at $\nu = 10^{-3}$, with $1.6\cdot10^{-2}$ against $1.3\cdot10^{-2}$.
+\item P2/P2 is second best at $\nu = 10^{-2}$ and worst at $\nu = 10^{-3}$. The equal-order pairs lose the most as the layers get sharper.
+\item The effectivity depends on the pair: 8.4--26.8, a factor of about 3. P2/P2 at $\nu = 10^{-3}$ is again the lowest, as in example 36 (9.3).
+\item At $\nu = 10^{-2}$, P1/P1 has an SPG error of 0.64 at the first step, a start-up transient that has decayed to $2.2\cdot10^{-2}$ by $t = 0.005$. Its maximum over $[0.5, 1]$ is $3.4\cdot10^{-2}$.
+\item Example 37 has no mesh figure: the uploads hold no VTK files for it.
+\end{itemize}
+
+\section{Other results in the uploads, and open points}
+\label{sec:open}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Remaining uploaded runs.}
+\begin{tabular}{p{0.32\textwidth}p{0.6\textwidth}}
+\toprule
+Runs & Result \\
+\midrule
+Example 36, TOLT $= 10^{-3}, 10^{-4}, 10^{-5}$ & max $L^2(u)$ over time: 4.9e-2, 2.1e-2, 4.5e-3. Time-integrated effectivity 8.4, 12.3, 14.0. The estimator does not measure the time error, so a loose TOLT lowers the effectivity. \\
+Example 36, BE step only after coarsening / after every mesh change, $t \in [0.5, 0.65]$ & 376 / 148 steps, min $dt$ 1.7e-5 / 6.4e-5, max $L^2(p)$ 2.2e-2 / 5.5e-3 \\
+Example 23, first step semidiscrete / backward Euler, levels 4--6 & $L^2(p)$ at $t = 0.006$: 0.51 / 1.43 / 1.35 against 7.2e-2 / 1.7e-2 / 3.4e-3 \\
+Example 36, $\nu = 10^{-4}$, TOL1 $= 5\cdot10^{-2}$ (coarse) & 9\,260--9\,770 cells, max $L^2(u)$ 3.5e-2, time-integrated effectivity 22.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Open points:
+\begin{enumerate}
+\item $\nu$ below $10^{-3}$. Example 36 with P2/P1 at $\nu = 5\cdot10^{-4}$ stopped at the 10-hour timeout at $t = 0.065$, with $dt$ about $3\cdot10^{-5}$, 27\,000 cells and 124\,000 unknowns. It needs a longer time limit or a looser TOL1.
+\item $L^2(u)$ grows after the switch in all runs and is not monotone in TOL1 (Figure~\ref{fig:9}). To test whether the time error causes it, rerun example 37 at $\mathrm{TOL1} = 1.25\cdot10^{-2}$ with $\mathrm{TOLT} = 10^{-6}$.
+\item The constants of the transient estimator were not checked against the manuscript.
+\item Pressure spikes after mesh changes remain (Figure~\ref{fig:1}, $L^2(p)$).
+\end{enumerate}
+
+Command for the element pairs at $\nu = 10^{-4}$, up to $t = 0.3$ only (the flow becomes unstable later):
+\begin{verbatim}
+python3 ../ParMooN-2026/scripts/transient_study.py --program tnse \
+  --base ../ParMooN-2026/data/input_files/tnse2d_adaptive_spg_layer_switch_a.dat \
+  --name pairs_nu1e-4 --set output_write_vtk=false reynolds_number=1.0e4 time_end=0.3 \
+  --vary VELOCITY_SPACE/PRESSURE_SPACE=2/1,3/2,2/2,1/1 --outdir ex36_pairs_nu1e-4
+\end{verbatim}
+
+\end{document}

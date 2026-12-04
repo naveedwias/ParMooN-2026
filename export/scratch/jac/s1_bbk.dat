@@ -1,0 +1,67 @@
+# Time-dependent convection-diffusion with cGP(k) / dG(k) in time and algebraic
+# stabilisation in space and time (program tcd2d_vtafc, see
+# include/System/TimeConvectionDiffusion_VariationalAFC.h and SpaceTimeAFC.h).
+# The settings below: translating Gaussian (example 14), eps = 1e-4, sigma = 0.1, T = 0.4,
+# h = 1/16 (TwoTriangles refined 4 times: diagonals from bottom left to top right), tau = h/2,
+# dG(1), SMUAS, spatial limiting only (stage 1).
+[ ParMooN database for TCD2D, variational time AFC ]
+
+outfile: tcd2d_vtafc.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 3
+problem_type: 2
+# 3 rotating bodies, 14 translating Gaussian, 15 flat top, 16 corner heat kernel
+example: 14
+diffusion_coefficient: 1e-4
+translating_sigma: 0.1
+flat_top_power: 2.0
+output_compute_errors: true
+output_write_vtk: false
+
+time_start: 0.0
+time_end: 0.4
+time_step_length: 0.0625
+
+# ----- variational time discretisation and algebraic stabilisation -----
+# dg<k>, cgp<k>, be, cn
+vtafc_scheme: dg1
+# bjk kuzmin mc muas smuas bbk none
+vtafc_stabilisation: bbk
+# space (stage 1), spacetime (stage 2), low
+vtafc_limiting: space
+# lumped, consistent
+vtafc_mass: lumped
+# stage 2: 4 recommended with relaxation
+vtafc_gamma_t: 1.0
+vtafc_limit_time: true
+# pair, node
+vtafc_time_theta: pair
+# C^1 regularisation delta (0.5 with node theta for dG(2), cGP(3))
+vtafc_reg: 0.0
+# none, smooth, smooth1 (bounds of the time limiter)
+vtafc_relax: none
+# none, smooth, smooth1 (bounds of the spatial limiter)
+vtafc_relax_space: none
+vtafc_omega: 1.0
+# graph, reflect, lsq, reflect+lsq
+vtafc_indicator: reflect+lsq
+# range, none
+vtafc_flat: range
+# > 0: floor c (max u - min u) (h_a / l)^s
+vtafc_floor_c: 0.0
+vtafc_floor_s: 1.5
+# low: galerkin, afc
+vtafc_high: galerkin
+vtafc_limit: true
+# true: bounds [vtafc_bound_lo, vtafc_bound_hi] (rotating bodies: 0, 1)
+vtafc_bounds_given: false
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0
+# f = 0 and no Neumann data
+vtafc_f_zero: true
+# newton, hybrid
+vtafc_solver: newton
+vtafc_newton_tol: 1e-10
+vtafc_newton_maxiter: 50
+

@@ -1,0 +1,19 @@
+time_trab2_tolt-1e-3: running ... done in 197 s
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_files/time_trab2_tolt-1e-3/tnse_layer_switch_x0y0_meshes.pdf
+time_trab2_tolt-1e-4: running ... done in 310 s
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_files/time_trab2_tolt-1e-4/tnse_layer_switch_x0y0_meshes.pdf
+time_trab2_tolt-1e-5: running ... done in 940 s
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_files/time_trab2_tolt-1e-5/tnse_layer_switch_x0y0_meshes.pdf
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_tables.pdf
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_flow.pdf
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_summary.txt
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_spatial.pdf
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_time.png
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_time.pdf
+run  mean_dofs  mean_cells  steps  max L2(u)  order  max L2(p)  order  max error  order  max eta  order
+TOLT 1e-5  9648  2043  892  6.078e-03  -  7.932e-02  -  9.062e-02  -  1.594e+00  -
+TOLT 1e-4  10639  2252  218  1.781e-02  -11.00  2.553e-02  11.60  5.942e-02  4.32  8.496e-01  6.44
+TOLT 1e-3  12115  2565  116  4.009e-02  -6.24  2.653e-02  -0.30  6.961e-02  -1.22  8.475e-01  0.02
+maxima over t >= 0.5: TOLT 1e-5: L2(u) 6.078e-03, L2(p) 7.932e-02, error 9.062e-02, eta 1.594e+00; TOLT 1e-4: L2(u) 1.781e-02, L2(p) 1.214e-02, error 5.942e-02, eta 8.496e-01; TOLT 1e-3: L2(u) 4.009e-02, L2(p) 2.653e-02, error 6.961e-02, eta 8.475e-01
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_maxt.png
+wrote tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_time_maxt.pdf

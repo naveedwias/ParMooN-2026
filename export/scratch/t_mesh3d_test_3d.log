@@ -1,0 +1,43 @@
+Starting computations with solver: umfpack.
+Tetrahedra grid.
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+TCollection::writeMesh mesh written on tmp_unicube.mesh
+INFO (Example): test_p0_zero.h
+Delaunay checking only available for 2D
+N_Cells    :           384
+h(min, max):      0.433013      0.612372
+dofs all   :           125
+dof active :            27
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 1, max 1
+L2     : 5.2297559067701e-16
+H1-semi: 3.3009303617867e-15
+SD     : 3.3632919826993e-15
+L_inf  : 1.5543122344752e-15
+INFO (Domain): Initializing Domain using .mesh file tmp_unicube.mesh and no .PRM file.
+INFO (Mesh::createInnerFaces()): 
+INFO (Mesh): Mesh::createInnerFaces() finished. Created 6 triangles
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() is creating the faceToTetra map
+INFO (Mesh): Mesh::createFaceTetrahedraMap() is creating the hash vector
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() - I found 12 boundary faces and 6 inner faces
+INFO (Domain): TDomain::buildBoundary() - N_BoundComps: 12
+INFO (Domain): TDomain::setVertices() total number of vertices: 8
+INFO (Domain): number of joints: 18
+TCollection::writeMesh mesh written on tmp_unicube.mesh
+INFO (Example): test_p0_zero.h
+Delaunay checking only available for 2D
+N_Cells    :           384
+h(min, max):      0.433013      0.612372
+dofs all   :           125
+dof active :            27
+hanging nodes:             0
+The mesh is not Delaunay
+STATS (MinMax): c min 1, max 1
+L2     : 5.2297559067701e-16
+H1-semi: 3.3009303617867e-15
+SD     : 3.3632919826993e-15
+L_inf  : 1.5543122344752e-15
+--- TIME: time for entire ParMooN program: 0.082586, 0.096175 s (CPU time, wall time)

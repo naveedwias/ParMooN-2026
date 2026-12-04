@@ -1,0 +1,46 @@
+# Space study (study B): hump changing its height (example 11, John, Maubach, Tobiska 1997),
+# u = 16 sin(pi t) x(1-x) y(1-y) (1/2 + atan(d (r0^2 - |x - x0|^2)) / pi), b = (2, 3), c = 1,
+# eps = 1e-20 with the layer width of eps = 1e-4 (hump_layer_eps, d = 2 / sqrt(1e-4) = 200);
+# f from u, so u is exact for eps = 1e-20. P1-SUPG, cGP(2) with TOLT 1e-5, T = 0.5 (the hump at
+# its maximum). Uniform: adaptive_mesh false, refinement_n_initial_steps 4..8 (h = 1/16..1/256);
+# adaptive: John-Novo SUPG estimator (estimator_type 5), adaptive_tol1 / adaptive_tol2 from the
+# coarse mesh h = 1/16 (mu_0 = c = 1).
+[ ParMooN database: space study, hump ]
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 4
+conforming_closure: true
+problem_type: 2
+example: 11
+diffusion_coefficient: 1e-20
+hump_layer_eps: 1e-4
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 0.5
+time_step_length: 1.0e-6
+tcd_estimator_mu0: 1.0
+adaptive_mesh: true
+adaptive_initial_mesh: false
+adaptive_coarsening: true
+adaptive_tol1: 1e-2
+adaptive_tol2: 1e-3
+adaptive_max_cell_level: 12
+vtsupg_scheme: cgp2
+vtsupg_f_zero: false
+vtsupg_adaptive_time: true
+vtsupg_controller: pc11
+vtsupg_tolt: 1.0e-5
+vtsupg_tau_min: 1.0e-12
+vtsupg_tau_max: 0.1
+outfile: run.out
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+adaptive_mesh_every: 40
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: every40

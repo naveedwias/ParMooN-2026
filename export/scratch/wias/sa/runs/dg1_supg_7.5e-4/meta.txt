@@ -1,0 +1,8 @@
+name dg1_supg_7.5e-4
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit c22f3c2 Paper draft in LaTeX: methods and numerical results with figures
+start 2026-12-04T07:23:55+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_max_cell_level=7 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=false adaptive_tol1=7.5e-4 adaptive_tol2=7.500000000000001e-05 vtsupg_scheme=dg1
+wall 325.797326598
+status 0

@@ -1,0 +1,9 @@
+Starting job on vm
+Date: Fri Nov 27 19:48:38 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/condor_test
+Arguments: --program tnse --base layer_switch_a --name uniform --set adaptive_mesh=false adaptive_initial_mesh=false trab2_tolt=1e-5 reynolds_number=1.0e2 output_write_vtk=false output_write_ps=false --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/space/ex1_nu1e-2_uniform_L4
+uniform_refinement_n_initial_steps-4: running ... done in 25 s
+wrote condor_runs/space/ex1_nu1e-2_uniform_L4/tnse_layer_switch_x0y0_uniform_tables.pdf
+wrote condor_runs/space/ex1_nu1e-2_uniform_L4/tnse_layer_switch_x0y0_uniform_flow.pdf
+wrote condor_runs/space/ex1_nu1e-2_uniform_L4/tnse_layer_switch_x0y0_uniform_summary.txt
+Finished: Fri Nov 27 19:49:05 UTC 2026, exit status 0

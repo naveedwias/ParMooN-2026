@@ -1,0 +1,1360 @@
+# current date and time: Wed Dec  2 17:11:41 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 41 parameters and 0 nested databases
+
+# The name of the database.
+[ ParMooN database: adaptive SUPG (FGJN14), Example 3 ]
+
+outfile: tr3.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: /home/user/parmoon-sva/data/mesh/UnitSquare25x25_tria.GEO
+refinement_n_initial_steps: 0
+conforming_closure: true
+example: 14
+output_write_vtk: false
+steps_per_output: 20
+output_compute_errors: false
+output_basename: fgjn_ex3
+space_discretization_type: supg
+diffusion_coefficient: 0.0001
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+time_start: 0.0
+time_end: 0.2
+time_step_length: 0.01
+solver_type: direct
+direct_solver_type: umfpack
+adaptive_mesh: true
+trab2_adaptive: true
+trab2_tolt: 1.000000000000000e-05
+trab2_dt0: 1.000000000000000e-10
+trab2_dt_max: 0.1
+adaptive_output_time: 0.2
+adaptive_coarsening: true
+adaptive_tol1: 0.001
+adaptive_tol2: 5.000000000000000e-05
+tcd_estimator_mu0: 0.0
+adaptive_max_cell_level: 14
+tcd_write_table: tr3_table.txt
+trab2_averaging: periodic
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Wed Dec  2 17:11:41 2026
+
+EXECUTED FILE: /home/user/build_sva/parMooN_tcd2d_adaptive_tr_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.5
+SDFEM_TYPE: 0
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for /home/user/parmoon-sva/data/mesh/UnitSquare25x25_tria.GEO and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: FGJN14_Example3.h (de Frutos et al. 2014, Example 3: exponential and parabolic boundary layers), eps = 0.0001
+Estimator type = 5
+initial mesh adaptation, step 0: eta = 0.28283, cells = 1250, dofs = 676, marked 643 for refinement, 0 for coarsening
+initial mesh adaptation: 0 parents derefined, new mesh has 3436 cells
+Estimator type = 5
+initial mesh adaptation, step 1: eta = 0.141828, cells = 3436, dofs = 1819, marked 988 for refinement, 863 for coarsening
+initial mesh adaptation: 166 parents derefined, new mesh has 6250 cells
+Estimator type = 5
+initial mesh adaptation, step 2: eta = 0.0710273, cells = 6250, dofs = 3326, marked 1086 for refinement, 1816 for coarsening
+initial mesh adaptation: 128 parents derefined, new mesh has 9808 cells
+Estimator type = 5
+initial mesh adaptation, step 3: eta = 0.0357799, cells = 9808, dofs = 5305, marked 206 for refinement, 3160 for coarsening
+initial mesh adaptation: 457 parents derefined, new mesh has 9863 cells
+Estimator type = 5
+initial mesh adaptation, step 4: eta = 0.0312508, cells = 9863, dofs = 5436, marked 0 for refinement, 2539 for coarsening
+initial mesh adaptation: 172 parents derefined, new mesh has 9355 cells
+Estimator type = 5
+initial mesh adaptation, step 5: eta = 0.0312529, cells = 9355, dofs = 5182, marked 0 for refinement, 1865 for coarsening
+initial mesh adaptation: 0 parents derefined, new mesh has 9355 cells
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error is zero
+TR-AB2: t = 1e-10 (step 1, |e| = 5.23265e-20, next dt = 4.89604e-06)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0025 0.00300643 value: 2.06352e-10
+estimator: eta = 0.0312529, error = 2.01621e-10, effectivity = 1.55008e+08, cells = 9355
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0025 0.00300643 value: 2.06352e-10
+TR-AB2: t = 4.89614e-06 (step 2, |e| = 9.76403e-13, next dt = 0.000903763)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0025 0.00300643 value: 1.00731e-05
+estimator: eta = 0.0312002, error = 9.85308e-06, effectivity = 3166.54, cells = 9355
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0025 0.00300643 value: 1.00731e-05
+TR-AB2: t = 0.000908659 (step 3, |e| = 3.60307e-06, next dt = 0.00107957)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.00550643 0.00550643 value: 0.00140982
+estimator: eta = 0.0285366, error = 0.00143298, effectivity = 19.9141, cells = 9355
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.00550643 0.00550643 value: 0.00140982
+TR-AB2: t = 0.00198822 (step 4, |e| = 3.40094e-06, next dt = 0.00131462)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.00550643 0.00550643 value: 0.00291699
+estimator: eta = 0.0303224, error = 0.00262301, effectivity = 11.5601, cells = 9355
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.00550643 0.00550643 value: 0.00291699
+adaptive: 2 marked, 286 parents derefined, new mesh has 8513 cells
+TR-AB2: t = 0.00330285 (step 5, |e| = 2.23513e-06, next dt = 0.00184128)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.00550643 0.00550643 value: 0.00425723
+estimator: eta = 0.0341105, error = 0.00385835, effectivity = 8.84069, cells = 8513
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.00550643 0.00550643 value: 0.00425723
+adaptive: 1 marked, 0 parents derefined, new mesh has 8522 cells
+TR-AB2: t = 0.00514413 (step 6, |e| = 3.19894e-06, next dt = 0.00228842)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0126493 0.994701 value: 0.00631544
+estimator: eta = 0.0407588, error = 0.0054448, effectivity = 7.48582, cells = 8522
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0126493 0.994701 value: 0.00631544
+adaptive: 798 marked, 0 parents derefined, new mesh has 11317 cells
+TR-AB2: t = 0.00702253 (step 7, |e| = 8.45033e-06, next dt = 0.00168881)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.00853763
+estimator: eta = 0.0350145, error = 0.00643872, effectivity = 5.43811, cells = 11317
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.00853763
+adaptive: 2 marked, 0 parents derefined, new mesh has 11331 cells
+TR-AB2: t = 0.00842294 (step 8, |e| = 6.93523e-06, next dt = 0.00134479)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0101958
+estimator: eta = 0.0473136, error = 0.00792142, effectivity = 5.97286, cells = 11331
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0101958
+adaptive: 799 marked, 0 parents derefined, new mesh has 16900 cells
+TR-AB2: t = 0.00956513 (step 9, |e| = 7.86886e-06, next dt = 0.0010516)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0115357
+estimator: eta = 0.0366639, error = 0.00818149, effectivity = 4.48132, cells = 16900
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0115357
+adaptive: 3 marked, 0 parents derefined, new mesh has 16921 cells
+TR-AB2: t = 0.00999735 (step 10, |e| = 7.08158e-06, next dt = 0.000824353)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0120392
+estimator: eta = 0.0423859, error = 0.00876512, effectivity = 4.83574, cells = 16921
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0120392
+adaptive: 1 marked, 0 parents derefined, new mesh has 16928 cells
+TR-AB2: t = 0.0108217 (step 11, |e| = 2.6072e-06, next dt = 0.00109683)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0129966
+estimator: eta = 0.0502403, error = 0.00975068, effectivity = 5.15249, cells = 16928
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0129966
+TR-AB2: t = 0.0119185 (step 12, |e| = 3.71542e-06, next dt = 0.00129685)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.014261
+estimator: eta = 0.0554439, error = 0.0107215, effectivity = 5.17127, cells = 16928
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.014261
+adaptive: 3 marked, 0 parents derefined, new mesh has 16945 cells
+TR-AB2: t = 0.0132154 (step 13, |e| = 8.88302e-07, next dt = 0.00247052)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.015743
+estimator: eta = 0.061111, error = 0.0117848, effectivity = 5.18557, cells = 16945
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.015743
+adaptive: 18 marked, 0 parents derefined, new mesh has 17018 cells
+TR-AB2: t = 0.0156859 (step 14, |e| = 4.06217e-06, next dt = 0.00283545)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0185295
+estimator: eta = 0.0709945, error = 0.013706, effectivity = 5.1798, cells = 17018
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0185295
+adaptive: 3163 marked, 195 parents derefined, new mesh has 27616 cells
+TR-AB2: t = 0.0173931 (step 15, |e| = 9.35546e-06, next dt = 0.00148369)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0204276
+estimator: eta = 0.0561943, error = 0.0152872, effectivity = 3.67591, cells = 27616
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0204276
+adaptive: 5 marked, 0 parents derefined, new mesh has 27654 cells
+TR-AB2: t = 0.0183929 (step 16, |e| = 8.6557e-06, next dt = 0.000891712)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.021529
+estimator: eta = 0.0694506, error = 0.0167569, effectivity = 4.1446, cells = 27654
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.021529
+adaptive: 4 marked, 0 parents derefined, new mesh has 27678 cells
+TR-AB2: t = 0.0192846 (step 17, |e| = 8.26073e-06, next dt = 0.000807801)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0225052
+estimator: eta = 0.0696198, error = 0.0172871, effectivity = 4.02727, cells = 27678
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0225052
+adaptive: 7 marked, 0 parents derefined, new mesh has 27723 cells
+TR-AB2: t = 0.0200924 (step 18, |e| = 3.33077e-06, next dt = 0.000990547)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0233846
+estimator: eta = 0.0740361, error = 0.0179777, effectivity = 4.11821, cells = 27723
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.987649 0.994701 value: 0.0233846
+adaptive: 357 marked, 0 parents derefined, new mesh has 30216 cells
+TR-AB2: t = 0.0210829 (step 19, |e| = 5.1419e-06, next dt = 0.00105096)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.991013 0.994747 value: 0.0244396
+estimator: eta = 0.0743965, error = 0.018675, effectivity = 3.98374, cells = 30216
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.991013 0.994747 value: 0.0244396
+adaptive: 7 marked, 0 parents derefined, new mesh has 30275 cells
+TR-AB2: t = 0.0216084 (step 20, |e| = 4.80287e-06, next dt = 0.0011407)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.991013 0.994747 value: 0.0250046
+estimator: eta = 0.0764235, error = 0.0190717, effectivity = 4.00717, cells = 30275
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.991013 0.994747 value: 0.0250046
+adaptive: 3 marked, 0 parents derefined, new mesh has 30300 cells
+TR-AB2: t = 0.0227491 (step 21, |e| = 1.32009e-06, next dt = 0.00190424)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0676493 0.994701 value: 0.0261591
+estimator: eta = 0.0803312, error = 0.0199241, effectivity = 4.03186, cells = 30300
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0676493 0.994701 value: 0.0261591
+adaptive: 4 marked, 0 parents derefined, new mesh has 30332 cells
+TR-AB2: t = 0.0246534 (step 22, |e| = 2.83814e-06, next dt = 0.00246299)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0676493 0.994701 value: 0.0279868
+estimator: eta = 0.0865588, error = 0.0213603, effectivity = 4.05232, cells = 30332
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0676493 0.994701 value: 0.0279868
+adaptive: 60 marked, 0 parents derefined, new mesh has 30551 cells
+TR-AB2: t = 0.0271164 (step 23, |e| = 3.53191e-06, next dt = 0.00296173)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0664739 0.994701 value: 0.0299086
+estimator: eta = 0.0945765, error = 0.0232478, effectivity = 4.06819, cells = 30551
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0664739 0.994701 value: 0.0299086
+adaptive: 6289 marked, 5 parents derefined, new mesh has 52561 cells
+TR-AB2: t = 0.0285423 (step 24, |e| = 8.67889e-06, next dt = 0.00127063)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0688246 0.994701 value: 0.0309157
+estimator: eta = 0.0743446, error = 0.0235557, effectivity = 3.15612, cells = 52561
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0688246 0.994701 value: 0.0309157
+adaptive: 2 marked, 0 parents derefined, new mesh has 52575 cells
+TR-AB2: t = 0.0293561 (step 25, |e| = 9.30819e-06, next dt = 0.000708502)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0714739 0.994701 value: 0.031549
+estimator: eta = 0.0864754, error = 0.0250676, effectivity = 3.44969, cells = 52575
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0714739 0.994701 value: 0.031549
+adaptive: 1 marked, 0 parents derefined, new mesh has 52582 cells
+TR-AB2: t = 0.0300646 (step 26, |e| = 9.9895e-06, next dt = 0.000602437)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0714739 0.994701 value: 0.0320654
+estimator: eta = 0.0846176, error = 0.0254134, effectivity = 3.32965, cells = 52582
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0714739 0.994701 value: 0.0320654
+adaptive: 2 marked, 0 parents derefined, new mesh has 52596 cells
+TR-AB2: t = 0.030667 (step 27, |e| = 4.68372e-06, next dt = 0.000659377)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0738246 0.994701 value: 0.0325459
+estimator: eta = 0.0888995, error = 0.0260286, effectivity = 3.41545, cells = 52596
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0738246 0.994701 value: 0.0325459
+adaptive: 1 marked, 0 parents derefined, new mesh has 52603 cells
+TR-AB2: t = 0.0313264 (step 28, |e| = 4.50077e-06, next dt = 0.000731348)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0738246 0.994701 value: 0.0330574
+estimator: eta = 0.0892523, error = 0.0264806, effectivity = 3.37047, cells = 52603
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0738246 0.994701 value: 0.0330574
+adaptive: 3 marked, 0 parents derefined, new mesh has 52620 cells
+TR-AB2: t = 0.0320578 (step 29, |e| = 3.62887e-06, next dt = 0.000871537)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0764739 0.994701 value: 0.0336526
+estimator: eta = 0.0925294, error = 0.0271021, effectivity = 3.41411, cells = 52620
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0764739 0.994701 value: 0.0336526
+adaptive: 1 marked, 0 parents derefined, new mesh has 52627 cells
+TR-AB2: t = 0.0324935 (step 30, |e| = 3.66953e-06, next dt = 0.00103475)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0764739 0.994701 value: 0.034004
+estimator: eta = 0.0933382, error = 0.0274235, effectivity = 3.40358, cells = 52627
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0764739 0.994701 value: 0.034004
+TR-AB2: t = 0.0335283 (step 31, |e| = 2.52226e-06, next dt = 0.00139206)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0788246 0.994701 value: 0.0348402
+estimator: eta = 0.0962646, error = 0.028226, effectivity = 3.41049, cells = 52627
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0788246 0.994701 value: 0.0348402
+adaptive: 3 marked, 0 parents derefined, new mesh has 52644 cells
+TR-AB2: t = 0.0349203 (step 32, |e| = 7.49688e-07, next dt = 0.00280618)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0814739 0.994701 value: 0.0359948
+estimator: eta = 0.100359, error = 0.0293096, effectivity = 3.42411, cells = 52644
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0814739 0.994701 value: 0.0359948
+adaptive: 50 marked, 3 parents derefined, new mesh has 52923 cells
+TR-AB2: t = 0.0377265 (step 33, |e| = 8.37622e-06, next dt = 0.00253038)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0510129 0.0310129 value: 0.0386109
+estimator: eta = 0.107917, error = 0.0314626, effectivity = 3.43001, cells = 52923
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0510129 0.0310129 value: 0.0386109
+adaptive: 44 marked, 147 parents derefined, new mesh has 52570 cells
+TR-AB2: t = 0.0402569 (step 34, |e| = 7.03145e-06, next dt = 0.00241874)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0505064 0.0110129 value: 0.0411478
+estimator: eta = 0.114214, error = 0.0337778, effectivity = 3.38134, cells = 52570
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0505064 0.0110129 value: 0.0411478
+adaptive: 2 marked, 48 parents derefined, new mesh has 52308 cells
+TR-AB2: t = 0.0426756 (step 35, |e| = 2.80272e-06, next dt = 0.00314158)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0523507 0.0105972 value: 0.0435323
+estimator: eta = 0.120785, error = 0.035859, effectivity = 3.36834, cells = 52308
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0523507 0.0105972 value: 0.0435323
+TR-AB2: t = 0.0458172 (step 36, |e| = 3.24691e-06, next dt = 0.00388517)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0605064 0.0110129 value: 0.04676
+estimator: eta = 0.129453, error = 0.0381879, effectivity = 3.38991, cells = 52308
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0605064 0.0110129 value: 0.04676
+adaptive: 46 marked, 92 parents derefined, new mesh has 52344 cells
+TR-AB2: t = 0.0497024 (step 37, |e| = 4.06829e-06, next dt = 0.00445682)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0605064 0.0110129 value: 0.0509099
+estimator: eta = 0.140047, error = 0.0424561, effectivity = 3.29864, cells = 52344
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0605064 0.0110129 value: 0.0509099
+adaptive: 12596 marked, 1 parents derefined, new mesh has 96508 cells
+TR-AB2: t = 0.0519145 (step 38, |e| = 8.96095e-06, next dt = 0.00195035)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0623507 0.0105972 value: 0.0530789
+estimator: eta = 0.1165, error = 0.0435117, effectivity = 2.67745, cells = 96508
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0623507 0.0105972 value: 0.0530789
+adaptive: 10 marked, 0 parents derefined, new mesh has 96550 cells
+TR-AB2: t = 0.0529328 (step 39, |e| = 7.20106e-06, next dt = 0.000965648)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.065 0.0110129 value: 0.0541155
+estimator: eta = 0.12456, error = 0.0448788, effectivity = 2.77548, cells = 96550
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.065 0.0110129 value: 0.0541155
+adaptive: 4 marked, 0 parents derefined, new mesh has 96579 cells
+TR-AB2: t = 0.0533078 (step 40, |e| = 7.59903e-06, next dt = 0.000698585)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.065 0.0110129 value: 0.0544966
+estimator: eta = 0.123973, error = 0.0450371, effectivity = 2.75268, cells = 96579
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.065 0.0110129 value: 0.0544966
+adaptive: 47 marked, 0 parents derefined, new mesh has 96864 cells
+TR-AB2: t = 0.0540064 (step 41, |e| = 4.4159e-06, next dt = 0.000779768)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0670521 0.0105972 value: 0.055208
+estimator: eta = 0.125304, error = 0.0454943, effectivity = 2.75429, cells = 96864
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0670521 0.0105972 value: 0.055208
+adaptive: 2 marked, 0 parents derefined, new mesh has 96878 cells
+TR-AB2: t = 0.0547861 (step 42, |e| = 2.14757e-06, next dt = 0.0011068)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0670521 0.0105972 value: 0.0560167
+estimator: eta = 0.127019, error = 0.0460771, effectivity = 2.75667, cells = 96878
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0670521 0.0105972 value: 0.0560167
+adaptive: 2 marked, 0 parents derefined, new mesh has 96892 cells
+TR-AB2: t = 0.0558929 (step 43, |e| = 1.36908e-06, next dt = 0.00182534)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0705064 0.0110129 value: 0.0572228
+estimator: eta = 0.129197, error = 0.0468571, effectivity = 2.75725, cells = 96892
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0705064 0.0110129 value: 0.0572228
+adaptive: 2 marked, 0 parents derefined, new mesh has 96906 cells
+TR-AB2: t = 0.0577183 (step 44, |e| = 2.30838e-06, next dt = 0.00252926)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0705064 0.0110129 value: 0.0591736
+estimator: eta = 0.133387, error = 0.0481698, effectivity = 2.7691, cells = 96906
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0705064 0.0110129 value: 0.0591736
+adaptive: 3 marked, 0 parents derefined, new mesh has 96927 cells
+TR-AB2: t = 0.0602475 (step 45, |e| = 2.69758e-06, next dt = 0.00332727)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0723507 0.0105972 value: 0.0616938
+estimator: eta = 0.138961, error = 0.0499645, effectivity = 2.78118, cells = 96927
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0723507 0.0105972 value: 0.0616938
+adaptive: 4 marked, 96 parents derefined, new mesh has 96672 cells
+TR-AB2: t = 0.0635748 (step 46, |e| = 3.45842e-06, next dt = 0.00402915)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0770521 0.0105972 value: 0.0650362
+estimator: eta = 0.146532, error = 0.0536512, effectivity = 2.7312, cells = 96672
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0770521 0.0105972 value: 0.0650362
+adaptive: 3 marked, 0 parents derefined, new mesh has 96693 cells
+TR-AB2: t = 0.067604 (step 47, |e| = 4.22046e-06, next dt = 0.00456576)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0805064 0.0110129 value: 0.0692529
+estimator: eta = 0.155556, error = 0.0564451, effectivity = 2.75588, cells = 96693
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0805064 0.0110129 value: 0.0692529
+adaptive: 2 marked, 0 parents derefined, new mesh has 96707 cells
+TR-AB2: t = 0.0721697 (step 48, |e| = 4.85408e-06, next dt = 0.00493813)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0870521 0.0105972 value: 0.0737649
+estimator: eta = 0.166127, error = 0.0596365, effectivity = 2.78566, cells = 96707
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0870521 0.0105972 value: 0.0737649
+adaptive: 3 marked, 0 parents derefined, new mesh has 96725 cells
+TR-AB2: t = 0.0771079 (step 49, |e| = 5.25403e-06, next dt = 0.00520177)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0905064 0.0110129 value: 0.0788656
+estimator: eta = 0.177504, error = 0.0631003, effectivity = 2.81305, cells = 96725
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0905064 0.0110129 value: 0.0788656
+adaptive: 141 marked, 0 parents derefined, new mesh has 97018 cells
+TR-AB2: t = 0.0797087 (step 50, |e| = 9.94528e-06, next dt = 0.0044296)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0939871 0.0110129 value: 0.0812971
+estimator: eta = 0.183081, error = 0.0648892, effectivity = 2.82145, cells = 97018
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.0939871 0.0110129 value: 0.0812971
+adaptive: 2 marked, 3 parents derefined, new mesh has 97024 cells
+TR-AB2: t = 0.0841383 (step 51, |e| = 7.27333e-06, next dt = 0.0041867)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.100506 0.0110129 value: 0.0858479
+estimator: eta = 0.193017, error = 0.0680162, effectivity = 2.83781, cells = 97024
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.100506 0.0110129 value: 0.0858479
+adaptive: 2 marked, 6 parents derefined, new mesh has 97022 cells
+TR-AB2: t = 0.088325 (step 52, |e| = 4.21082e-06, next dt = 0.0047479)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.102351 0.0105972 value: 0.0900316
+estimator: eta = 0.202359, error = 0.0710136, effectivity = 2.84957, cells = 97022
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.102351 0.0105972 value: 0.0900316
+adaptive: 2 marked, 87 parents derefined, new mesh has 96774 cells
+TR-AB2: t = 0.0930729 (step 53, |e| = 6.05589e-06, next dt = 0.00477011)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0948184
+estimator: eta = 0.213141, error = 0.075201, effectivity = 2.83429, cells = 96774
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0948184
+adaptive: 25159 marked, 45 parents derefined, new mesh has 184748 cells
+TR-AB2: t = 0.0943111 (step 54, |e| = 9.08948e-06, next dt = 0.00108648)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0961003
+estimator: eta = 0.102592, error = 0.0772032, effectivity = 1.32885, cells = 184748
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0961003
+adaptive: 33 marked, 0 parents derefined, new mesh has 184896 cells
+TR-AB2: t = 0.094768 (step 55, |e| = 7.34225e-06, next dt = 0.000430524)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0965643
+estimator: eta = 0.106314, error = 0.0791683, effectivity = 1.34289, cells = 184896
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0965643
+adaptive: 35 marked, 0 parents derefined, new mesh has 185044 cells
+TR-AB2: t = 0.0950963 (step 56, |e| = 7.55278e-06, next dt = 0.000306414)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0968944
+estimator: eta = 0.108753, error = 0.0791459, effectivity = 1.37408, cells = 185044
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0968944
+adaptive: 96 marked, 0 parents derefined, new mesh has 185405 cells
+TR-AB2: t = 0.0954028 (step 57, |e| = 5.35734e-06, next dt = 0.000320684)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0971998
+estimator: eta = 0.107027, error = 0.0795795, effectivity = 1.3449, cells = 185405
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0971998
+adaptive: 11 marked, 0 parents derefined, new mesh has 185463 cells
+TR-AB2: t = 0.0957234 (step 58, |e| = 4.35693e-06, next dt = 0.000359559)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0975165
+estimator: eta = 0.107466, error = 0.0797487, effectivity = 1.34756, cells = 185463
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.0975165
+adaptive: 9 marked, 1 parents derefined, new mesh has 185504 cells
+TR-AB2: t = 0.096083 (step 59, |e| = 4.009e-06, next dt = 0.000414486)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.097868
+estimator: eta = 0.1075, error = 0.0800811, effectivity = 1.34239, cells = 185504
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.110506 0.0110129 value: 0.097868
+adaptive: 8 marked, 0 parents derefined, new mesh has 185547 cells
+TR-AB2: t = 0.0962902 (step 60, |e| = 3.98874e-06, next dt = 0.000478612)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.112351 0.0105972 value: 0.098075
+estimator: eta = 0.107734, error = 0.080208, effectivity = 1.34318, cells = 185547
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.112351 0.0105972 value: 0.098075
+adaptive: 5 marked, 1 parents derefined, new mesh has 185570 cells
+TR-AB2: t = 0.0967689 (step 61, |e| = 2.82297e-06, next dt = 0.000620155)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.112351 0.0105972 value: 0.0985535
+estimator: eta = 0.108164, error = 0.0805462, effectivity = 1.34288, cells = 185570
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.112351 0.0105972 value: 0.0985535
+adaptive: 9 marked, 0 parents derefined, new mesh has 185612 cells
+TR-AB2: t = 0.097389 (step 62, |e| = 8.52175e-07, next dt = 0.00119787)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.112351 0.0105972 value: 0.0991643
+estimator: eta = 0.108719, error = 0.0809816, effectivity = 1.34252, cells = 185612
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.112351 0.0105972 value: 0.0991643
+adaptive: 8 marked, 0 parents derefined, new mesh has 185647 cells
+TR-AB2: t = 0.0985869 (step 63, |e| = 3.33465e-06, next dt = 0.00146829)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.113987 0.0110129 value: 0.100316
+estimator: eta = 0.109945, error = 0.0817976, effectivity = 1.34411, cells = 185647
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.113987 0.0110129 value: 0.100316
+adaptive: 11 marked, 0 parents derefined, new mesh has 185693 cells
+TR-AB2: t = 0.100055 (step 64, |e| = 2.82598e-06, next dt = 0.00190184)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.117052 0.0105972 value: 0.101806
+estimator: eta = 0.111434, error = 0.0827936, effectivity = 1.34593, cells = 185693
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.117052 0.0105972 value: 0.101806
+adaptive: 12 marked, 0 parents derefined, new mesh has 185742 cells
+TR-AB2: t = 0.101957 (step 65, |e| = 3.74527e-06, next dt = 0.00224267)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.120506 0.0110129 value: 0.103734
+estimator: eta = 0.113375, error = 0.0840752, effectivity = 1.3485, cells = 185742
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.120506 0.0110129 value: 0.103734
+adaptive: 14 marked, 3 parents derefined, new mesh has 185793 cells
+TR-AB2: t = 0.1042 (step 66, |e| = 4.0817e-06, next dt = 0.00256983)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.120506 0.0110129 value: 0.106038
+estimator: eta = 0.115629, error = 0.0856127, effectivity = 1.35061, cells = 185793
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.120506 0.0110129 value: 0.106038
+adaptive: 14 marked, 7 parents derefined, new mesh has 185836 cells
+TR-AB2: t = 0.10677 (step 67, |e| = 4.62434e-06, next dt = 0.00282471)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.122351 0.0105972 value: 0.108569
+estimator: eta = 0.118284, error = 0.0873991, effectivity = 1.35338, cells = 185836
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.122351 0.0105972 value: 0.108569
+adaptive: 10 marked, 86 parents derefined, new mesh has 185618 cells
+TR-AB2: t = 0.109594 (step 68, |e| = 4.92313e-06, next dt = 0.00304073)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.127052 0.0105972 value: 0.111353
+estimator: eta = 0.121287, error = 0.090025, effectivity = 1.34725, cells = 185618
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.127052 0.0105972 value: 0.111353
+adaptive: 10 marked, 0 parents derefined, new mesh has 185667 cells
+TR-AB2: t = 0.112635 (step 69, |e| = 5.13622e-06, next dt = 0.00322738)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.130506 0.0110129 value: 0.114442
+estimator: eta = 0.124601, error = 0.0920729, effectivity = 1.35328, cells = 185667
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.130506 0.0110129 value: 0.114442
+adaptive: 9 marked, 0 parents derefined, new mesh has 185709 cells
+TR-AB2: t = 0.114249 (step 70, |e| = 5.28808e-06, next dt = 0.00339236)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.130506 0.0110129 value: 0.116019
+estimator: eta = 0.126343, error = 0.0931611, effectivity = 1.35618, cells = 185709
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.130506 0.0110129 value: 0.116019
+adaptive: 3 marked, 1 parents derefined, new mesh has 185722 cells
+TR-AB2: t = 0.117641 (step 71, |e| = 3.67811e-06, next dt = 0.00402451)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.135 0.0110129 value: 0.119297
+estimator: eta = 0.130155, error = 0.0954664, effectivity = 1.36336, cells = 185722
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.135 0.0110129 value: 0.119297
+adaptive: 96 marked, 0 parents derefined, new mesh has 186024 cells
+TR-AB2: t = 0.121666 (step 72, |e| = 6.53115e-06, next dt = 0.00394277)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.140506 0.0110129 value: 0.123344
+estimator: eta = 0.134394, error = 0.0981692, effectivity = 1.369, cells = 186024
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.140506 0.0110129 value: 0.123344
+adaptive: 8 marked, 0 parents derefined, new mesh has 186063 cells
+TR-AB2: t = 0.124923 (step 73, |e| = 6.99645e-06, next dt = 0.00311928)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.142351 0.0105972 value: 0.126542
+estimator: eta = 0.13741, error = 0.100381, effectivity = 1.36889, cells = 186063
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.142351 0.0105972 value: 0.126542
+adaptive: 5 marked, 5 parents derefined, new mesh has 186073 cells
+TR-AB2: t = 0.128043 (step 74, |e| = 3.57358e-06, next dt = 0.00373627)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.147052 0.0105972 value: 0.129559
+estimator: eta = 0.140697, error = 0.102535, effectivity = 1.37218, cells = 186073
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.147052 0.0105972 value: 0.129559
+adaptive: 8 marked, 91 parents derefined, new mesh has 185841 cells
+TR-AB2: t = 0.131779 (step 75, |e| = 2.55568e-06, next dt = 0.00500444)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.150506 0.0110129 value: 0.133306
+estimator: eta = 0.144677, error = 0.105716, effectivity = 1.36854, cells = 185841
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.150506 0.0110129 value: 0.133306
+adaptive: 6 marked, 46 parents derefined, new mesh has 185733 cells
+TR-AB2: t = 0.136783 (step 76, |e| = 4.01586e-06, next dt = 0.00576565)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.155 0.0110129 value: 0.138109
+estimator: eta = 0.150203, error = 0.111468, effectivity = 1.34749, cells = 185733
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.155 0.0110129 value: 0.138109
+adaptive: 53 marked, 0 parents derefined, new mesh has 186175 cells
+TR-AB2: t = 0.142549 (step 77, |e| = 8.84759e-06, next dt = 0.00510496)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.160506 0.0110129 value: 0.14379
+estimator: eta = 0.1562, error = 0.115291, effectivity = 1.35483, cells = 186175
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.160506 0.0110129 value: 0.14379
+adaptive: 8 marked, 0 parents derefined, new mesh has 186211 cells
+TR-AB2: t = 0.146728 (step 78, |e| = 7.07026e-06, next dt = 0.00398738)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.178806 0.110597 value: 0.147743
+estimator: eta = 0.160452, error = 0.118087, effectivity = 1.35876, cells = 186211
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.178806 0.110597 value: 0.147743
+adaptive: 5 marked, 9 parents derefined, new mesh has 186215 cells
+TR-AB2: t = 0.150715 (step 79, |e| = 5.1322e-06, next dt = 0.00423323)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.181194 0.109403 value: 0.151813
+estimator: eta = 0.164672, error = 0.120812, effectivity = 1.36304, cells = 186215
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.181194 0.109403 value: 0.151813
+adaptive: 3 marked, 87 parents derefined, new mesh has 185974 cells
+TR-AB2: t = 0.152832 (step 80, |e| = 3.02241e-06, next dt = 0.00536175)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.182026 0.115949 value: 0.153888
+estimator: eta = 0.166952, error = 0.122757, effectivity = 1.36002, cells = 185974
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.182026 0.115949 value: 0.153888
+adaptive: 2 marked, 1 parents derefined, new mesh has 185983 cells
+TR-AB2: t = 0.158194 (step 81, |e| = 3.19829e-06, next dt = 0.00666427)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.181013 0.0220257 value: 0.159104
+estimator: eta = 0.172854, error = 0.126364, effectivity = 1.36791, cells = 185983
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.181013 0.0220257 value: 0.159104
+adaptive: 91 marked, 1 parents derefined, new mesh has 186275 cells
+TR-AB2: t = 0.164858 (step 82, |e| = 9.80933e-06, next dt = 0.00570109)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.198806 0.0905972 value: 0.165896
+estimator: eta = 0.179853, error = 0.130825, effectivity = 1.37476, cells = 186275
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.198806 0.0905972 value: 0.165896
+adaptive: 7 marked, 4 parents derefined, new mesh has 186301 cells
+TR-AB2: t = 0.169499 (step 83, |e| = 7.12359e-06, next dt = 0.00441706)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.202389 0.0894028 value: 0.170606
+estimator: eta = 0.184717, error = 0.13397, effectivity = 1.3788, cells = 186301
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.202389 0.0894028 value: 0.170606
+adaptive: 3 marked, 93 parents derefined, new mesh has 186041 cells
+TR-AB2: t = 0.173916 (step 84, |e| = 5.92657e-06, next dt = 0.00446977)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.204051 0.113923 value: 0.175004
+estimator: eta = 0.189469, error = 0.13745, effectivity = 1.37845, cells = 186041
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.204051 0.113923 value: 0.175004
+adaptive: 4 marked, 47 parents derefined, new mesh has 185927 cells
+TR-AB2: t = 0.178386 (step 85, |e| = 3.11405e-06, next dt = 0.00560525)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.201013 0.0220257 value: 0.179406
+estimator: eta = 0.194363, error = 0.142254, effectivity = 1.36631, cells = 185927
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.201013 0.0220257 value: 0.179406
+adaptive: 3150 marked, 2 parents derefined, new mesh has 260856 cells
+TR-AB2: t = 0.180708 (step 86, |e| = 9.12822e-06, next dt = 0.00203433)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.207974 0.0220257 value: 0.181734
+estimator: eta = 0.176606, error = 0.142408, effectivity = 1.24014, cells = 260856
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.207974 0.0220257 value: 0.181734
+adaptive: 99 marked, 1 parents derefined, new mesh has 261510 cells
+TR-AB2: t = 0.182003 (step 87, |e| = 9.26463e-06, next dt = 0.00112945)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.183069
+estimator: eta = 0.178909, error = 0.144339, effectivity = 1.2395, cells = 261510
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.183069
+adaptive: 62 marked, 1 parents derefined, new mesh has 261774 cells
+TR-AB2: t = 0.182915 (step 88, |e| = 7.45236e-06, next dt = 0.000855386)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.184005
+estimator: eta = 0.180416, error = 0.14526, effectivity = 1.24203, cells = 261774
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.184005
+adaptive: 6 marked, 0 parents derefined, new mesh has 261851 cells
+TR-AB2: t = 0.183771 (step 89, |e| = 8.07328e-06, next dt = 0.000780845)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.184884
+estimator: eta = 0.180456, error = 0.145706, effectivity = 1.2385, cells = 261851
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.184884
+adaptive: 1 marked, 0 parents derefined, new mesh has 261858 cells
+TR-AB2: t = 0.184161 (step 90, |e| = 5.62803e-06, next dt = 0.000803892)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.185284
+estimator: eta = 0.181112, error = 0.146044, effectivity = 1.24012, cells = 261858
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.185284
+adaptive: 1 marked, 1 parents derefined, new mesh has 261873 cells
+TR-AB2: t = 0.184965 (step 91, |e| = 3.62023e-06, next dt = 0.000958749)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.186106
+estimator: eta = 0.18197, error = 0.146626, effectivity = 1.24105, cells = 261873
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.186106
+adaptive: 1 marked, 3 parents derefined, new mesh has 261883 cells
+TR-AB2: t = 0.185924 (step 92, |e| = 9.81995e-07, next dt = 0.00176639)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.187084
+estimator: eta = 0.182865, error = 0.147282, effectivity = 1.2416, cells = 261883
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.187084
+adaptive: 2 marked, 0 parents derefined, new mesh has 261943 cells
+TR-AB2: t = 0.18769 (step 93, |e| = 2.70452e-06, next dt = 0.00232172)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.188877
+estimator: eta = 0.184606, error = 0.14849, effectivity = 1.24322, cells = 261943
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.188877
+adaptive: 199 marked, 4 parents derefined, new mesh has 263333 cells
+TR-AB2: t = 0.190012 (step 94, |e| = 3.78018e-06, next dt = 0.00272934)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.191209
+estimator: eta = 0.185558, error = 0.150045, effectivity = 1.23669, cells = 263333
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.211013 0.0210129 value: 0.191209
+adaptive: 12277 marked, 89 parents derefined, new mesh has 336771 cells
+TR-AB2: t = 0.191126 (step 95, |e| = 9.52611e-06, next dt = 0.000962463)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.214701 0.0205972 value: 0.192333
+estimator: eta = 0.0996208, error = 0.149714, effectivity = 0.665406, cells = 336771
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.214701 0.0205972 value: 0.192333
+adaptive: 17 marked, 0 parents derefined, new mesh has 336922 cells
+TR-AB2: t = 0.191709 (step 96, |e| = 9.76816e-06, next dt = 0.00049919)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.214701 0.0205972 value: 0.192918
+estimator: eta = 0.101111, error = 0.151673, effectivity = 0.666641, cells = 336922
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.214701 0.0205972 value: 0.192918
+adaptive: 5 marked, 0 parents derefined, new mesh has 336964 cells
+TR-AB2: t = 0.192113 (step 97, |e| = 7.34291e-06, next dt = 0.000380524)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.193325
+estimator: eta = 0.100987, error = 0.151833, effectivity = 0.665116, cells = 336964
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.193325
+adaptive: 3 marked, 0 parents derefined, new mesh has 336994 cells
+TR-AB2: t = 0.192493 (step 98, |e| = 7.55775e-06, next dt = 0.000355088)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.193718
+estimator: eta = 0.101336, error = 0.152097, effectivity = 0.666254, cells = 336994
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.193718
+adaptive: 2 marked, 0 parents derefined, new mesh has 337018 cells
+TR-AB2: t = 0.192848 (step 99, |e| = 6.21618e-06, next dt = 0.000353656)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.194085
+estimator: eta = 0.101369, error = 0.152412, effectivity = 0.665098, cells = 337018
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.194085
+adaptive: 4 marked, 0 parents derefined, new mesh has 337078 cells
+TR-AB2: t = 0.193025 (step 100, |e| = 5.86538e-06, next dt = 0.000359116)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.194267
+estimator: eta = 0.101436, error = 0.152502, effectivity = 0.665146, cells = 337078
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.194267
+adaptive: 2 marked, 0 parents derefined, new mesh has 337102 cells
+TR-AB2: t = 0.193384 (step 101, |e| = 3.61159e-06, next dt = 0.000428634)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.194637
+estimator: eta = 0.101598, error = 0.152746, effectivity = 0.665146, cells = 337102
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.194637
+adaptive: 2 marked, 0 parents derefined, new mesh has 337126 cells
+TR-AB2: t = 0.193813 (step 102, |e| = 6.59731e-07, next dt = 0.000901675)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.195079
+estimator: eta = 0.101765, error = 0.153043, effectivity = 0.664947, cells = 337126
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.195079
+adaptive: 2 marked, 0 parents derefined, new mesh has 337150 cells
+TR-AB2: t = 0.194714 (step 103, |e| = 2.78568e-06, next dt = 0.00117352)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.196006
+estimator: eta = 0.102197, error = 0.153649, effectivity = 0.665131, cells = 337150
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.196006
+adaptive: 4 marked, 0 parents derefined, new mesh has 337246 cells
+TR-AB2: t = 0.195888 (step 104, |e| = 2.24034e-06, next dt = 0.00164238)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.197208
+estimator: eta = 0.102706, error = 0.154439, effectivity = 0.665028, cells = 337246
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.197208
+adaptive: 2 marked, 0 parents derefined, new mesh has 337270 cells
+TR-AB2: t = 0.19753 (step 105, |e| = 3.35826e-06, next dt = 0.00200842)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.19888
+estimator: eta = 0.1035, error = 0.155539, effectivity = 0.665431, cells = 337270
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.19888
+adaptive: 2 marked, 0 parents derefined, new mesh has 337294 cells
+TR-AB2: t = 0.199539 (step 106, |e| = 3.60273e-06, next dt = 0.00239918)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.2009
+estimator: eta = 0.104453, error = 0.156891, effectivity = 0.665765, cells = 337294
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.2009
+adaptive: 11 marked, 0 parents derefined, new mesh has 337396 cells
+TR-AB2: t = 0.2 (step 107, |e| = 1.95775e-07, next dt = 0.00145462)
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.201359
+estimator: eta = 0.104687, error = 0.157193, effectivity = 0.665974, cells = 337396
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.221013 0.0210129 value: 0.201359
+adaptive: 8 marked, 0 parents derefined, new mesh has 337450 cells
+TR-AB2: 107 accepted and 37 rejected steps (0 backward Euler)
+
+# time  dt  cells  dofs  eta  error  effectivity  n_marked_refine  n_marked_coarsen  L2(u)  H1(u)
+1.000000e-10 1.000000e-10 9355 5182 3.125291e-02 2.016207e-10 155008410.4335 0 2787 9.977319e-11 4.385111e-09
+4.896142e-06 4.896042e-06 9355 5182 3.120021e-02 9.853083e-06 3166.5425 0 2790 4.885007e-06 2.144480e-04
+9.086588e-04 9.037626e-04 9355 5182 2.853662e-02 1.432983e-03 19.9141 0 3060 9.058900e-04 3.477784e-02
+1.988225e-03 1.079566e-03 9355 5182 3.032236e-02 2.623009e-03 11.5601 2 3993 1.981013e-03 7.025634e-02
+3.302850e-03 1.314625e-03 8513 4762 3.411051e-02 3.858355e-03 8.8407 1 3141 3.289494e-03 1.113238e-01
+5.144129e-03 1.841279e-03 8522 4767 4.075878e-02 5.444801e-03 7.4858 798 2560 5.119378e-03 1.672817e-01
+7.022526e-03 1.878397e-03 11317 6364 3.501448e-02 6.438717e-03 5.4381 2 3584 6.985610e-03 2.323025e-01
+8.422938e-03 1.400412e-03 11331 6372 4.731357e-02 7.921425e-03 5.9729 799 3725 8.376264e-03 2.895969e-01
+9.565125e-03 1.142187e-03 16900 9555 3.666385e-02 8.181492e-03 4.4813 3 5472 9.509822e-03 3.481595e-01
+9.997348e-03 4.322231e-04 16921 9567 4.238588e-02 8.765125e-03 4.8357 1 5451 9.938587e-03 3.762925e-01
+1.082170e-02 8.243535e-04 16928 9571 5.024027e-02 9.750676e-03 5.1525 0 4527 1.075582e-02 4.233257e-01
+1.191854e-02 1.096834e-03 16928 9571 5.544387e-02 1.072152e-02 5.1713 3 4460 1.184178e-02 4.707172e-01
+1.321539e-02 1.296852e-03 16945 9581 6.111100e-02 1.178482e-02 5.1856 18 4546 1.312439e-02 5.230448e-01
+1.568591e-02 2.470525e-03 17018 9623 7.099452e-02 1.370603e-02 5.1798 3163 4922 1.556413e-02 6.189257e-01
+1.739310e-02 1.707185e-03 27616 15664 5.619434e-02 1.528720e-02 3.6759 5 5976 1.724893e-02 7.633318e-01
+1.839288e-02 9.997847e-04 27654 15686 6.945059e-02 1.675689e-02 4.1446 4 5100 1.823473e-02 8.565081e-01
+1.928460e-02 8.917122e-04 27678 15700 6.961984e-02 1.728708e-02 4.0273 7 5089 1.911265e-02 8.894521e-01
+2.009240e-02 8.078005e-04 27723 15726 7.403611e-02 1.797774e-02 4.1182 357 5292 1.990751e-02 9.317794e-01
+2.108294e-02 9.905466e-04 30216 17151 7.439647e-02 1.867505e-02 3.9837 7 4541 2.088147e-02 9.728812e-01
+2.160842e-02 5.254799e-04 30275 17184 7.642353e-02 1.907168e-02 4.0072 3 4567 2.139776e-02 9.958490e-01
+2.274912e-02 1.140700e-03 30300 17198 8.033115e-02 1.992411e-02 4.0319 4 4230 2.251819e-02 1.045433e+00
+2.465336e-02 1.904242e-03 30332 17216 8.655883e-02 2.136031e-02 4.0523 60 4084 2.438666e-02 1.129822e+00
+2.711636e-02 2.462993e-03 30551 17341 9.457652e-02 2.324780e-02 4.0682 6289 4179 2.679970e-02 1.243585e+00
+2.854226e-02 1.425901e-03 52561 29919 7.434459e-02 2.355567e-02 3.1561 2 5745 2.819599e-02 1.467898e+00
+2.935611e-02 8.138489e-04 52575 29927 8.647540e-02 2.506757e-02 3.4497 1 5875 2.899227e-02 1.582237e+00
+3.006461e-02 7.085017e-04 52582 29931 8.461760e-02 2.541337e-02 3.3296 2 5885 2.968456e-02 1.604270e+00
+3.066705e-02 6.024374e-04 52596 29939 8.889947e-02 2.602864e-02 3.4154 1 5939 3.027298e-02 1.648233e+00
+3.132642e-02 6.593770e-04 52603 29943 8.925230e-02 2.648064e-02 3.3705 3 5163 3.091664e-02 1.679062e+00
+3.205777e-02 7.313477e-04 52620 29953 9.252945e-02 2.710205e-02 3.4141 1 5253 3.163020e-02 1.722500e+00
+3.249354e-02 4.357685e-04 52627 29957 9.333821e-02 2.742351e-02 3.4036 0 5359 3.205508e-02 1.744704e+00
+3.352829e-02 1.034748e-03 52627 29957 9.626455e-02 2.822601e-02 3.4105 3 5514 3.306363e-02 1.800056e+00
+3.492034e-02 1.392056e-03 52644 29967 1.003593e-01 2.930964e-02 3.4241 50 5695 3.441920e-02 1.874695e+00
+3.772652e-02 2.806180e-03 52923 30107 1.079173e-01 3.146265e-02 3.4300 44 5651 3.714822e-02 2.023436e+00
+4.025690e-02 2.530376e-03 52570 29931 1.142140e-01 3.377777e-02 3.3813 2 4727 3.960347e-02 2.156946e+00
+4.267564e-02 2.418739e-03 52308 29800 1.207851e-01 3.585898e-02 3.3683 0 4518 4.194623e-02 2.283552e+00
+4.581722e-02 3.141580e-03 52308 29800 1.294534e-01 3.818785e-02 3.3899 46 4624 4.498271e-02 2.447361e+00
+4.970239e-02 3.885173e-03 52344 29807 1.400473e-01 4.245607e-02 3.2986 12596 4491 4.872813e-02 2.650187e+00
+5.191452e-02 2.212132e-03 96508 55051 1.165004e-01 4.351174e-02 2.6774 10 4480 5.085702e-02 3.058305e+00
+5.293280e-02 1.018276e-03 96550 55075 1.245604e-01 4.487883e-02 2.7755 4 4534 5.183568e-02 3.180807e+00
+5.330779e-02 3.749929e-04 96579 55091 1.239727e-01 4.503708e-02 2.7527 47 4493 5.219565e-02 3.191868e+00
+5.400638e-02 6.985849e-04 96864 55234 1.253045e-01 4.549427e-02 2.7543 2 4274 5.286669e-02 3.228768e+00
+5.478614e-02 7.797676e-04 96878 55242 1.270192e-01 4.607709e-02 2.7567 2 4365 5.361472e-02 3.277124e+00
+5.589294e-02 1.106798e-03 96892 55250 1.291968e-01 4.685714e-02 2.7572 2 4474 5.467571e-02 3.340831e+00
+5.771828e-02 1.825341e-03 96906 55258 1.333871e-01 4.816977e-02 2.7691 3 4419 5.642355e-02 3.448191e+00
+6.024754e-02 2.529261e-03 96927 55270 1.389606e-01 4.996454e-02 2.7812 4 4476 5.884144e-02 3.594216e+00
+6.357481e-02 3.327266e-03 96672 55145 1.465318e-01 5.365116e-02 2.7312 3 4260 6.201559e-02 3.787552e+00
+6.760396e-02 4.029153e-03 96693 55157 1.555555e-01 5.644506e-02 2.7559 2 4457 6.584815e-02 4.019563e+00
+7.216972e-02 4.565757e-03 96707 55165 1.661273e-01 5.963654e-02 2.7857 3 4473 7.017698e-02 4.283169e+00
+7.710785e-02 4.938134e-03 96725 55175 1.775040e-01 6.310025e-02 2.8130 141 4488 7.484193e-02 4.566388e+00
+7.970874e-02 2.600884e-03 97018 55322 1.830815e-01 6.488920e-02 2.8214 2 4534 7.728932e-02 4.715731e+00
+8.413833e-02 4.429597e-03 97024 55326 1.930170e-01 6.801615e-02 2.8378 2 4525 8.145072e-02 4.969575e+00
+8.832504e-02 4.186702e-03 97022 55326 2.023585e-01 7.101361e-02 2.8496 2 4592 8.537091e-02 5.209094e+00
+9.307294e-02 4.747904e-03 96774 55203 2.131413e-01 7.520103e-02 2.8343 25159 4312 8.980163e-02 5.480361e+00
+9.431111e-02 1.238173e-03 184748 105469 1.025918e-01 7.720324e-02 1.3289 33 29348 9.095635e-02 6.413783e+00
+9.476805e-02 4.569351e-04 184896 105554 1.063144e-01 7.916828e-02 1.3429 35 29413 9.138228e-02 6.669238e+00
+9.509634e-02 3.282909e-04 185044 105633 1.087530e-01 7.914595e-02 1.3741 96 29437 9.168802e-02 6.655715e+00
+9.540275e-02 3.064142e-04 185405 105817 1.070266e-01 7.957947e-02 1.3449 11 29396 9.197333e-02 6.709524e+00
+9.572344e-02 3.206845e-04 185463 105849 1.074661e-01 7.974875e-02 1.3476 9 29481 9.227153e-02 6.724473e+00
+9.608300e-02 3.595588e-04 185504 105872 1.074997e-01 8.008109e-02 1.3424 8 29468 9.260575e-02 6.762033e+00
+9.629024e-02 2.072431e-04 185547 105896 1.077339e-01 8.020803e-02 1.3432 5 29478 9.279832e-02 6.774738e+00
+9.676885e-02 4.786121e-04 185570 105909 1.081640e-01 8.054620e-02 1.3429 9 29256 9.324297e-02 6.809910e+00
+9.738901e-02 6.201554e-04 185612 105933 1.087191e-01 8.098157e-02 1.3425 8 29318 9.381885e-02 6.855465e+00
+9.858688e-02 1.197870e-03 185647 105953 1.099449e-01 8.179760e-02 1.3441 11 29408 9.493039e-02 6.939641e+00
+1.000552e-01 1.468290e-03 185693 105979 1.114340e-01 8.279355e-02 1.3459 12 29488 9.629141e-02 7.042329e+00
+1.019570e-01 1.901842e-03 185742 106007 1.133750e-01 8.407518e-02 1.3485 14 29500 9.805197e-02 7.173809e+00
+1.041997e-01 2.242672e-03 185793 106037 1.156291e-01 8.561273e-02 1.3506 14 29478 1.001247e-01 7.329273e+00
+1.067695e-01 2.569829e-03 185836 106063 1.182838e-01 8.739914e-02 1.3534 10 29492 1.024952e-01 7.506430e+00
+1.095942e-01 2.824706e-03 185618 105957 1.212866e-01 9.002502e-02 1.3473 10 29255 1.050957e-01 7.701471e+00
+1.126349e-01 3.040734e-03 185667 105985 1.246008e-01 9.207291e-02 1.3533 9 29394 1.078883e-01 7.910654e+00
+1.142486e-01 1.613688e-03 185709 106009 1.263428e-01 9.316107e-02 1.3562 3 29457 1.093661e-01 8.021853e+00
+1.176410e-01 3.392363e-03 185722 106016 1.301551e-01 9.546638e-02 1.3634 96 29422 1.124696e-01 8.255266e+00
+1.216655e-01 4.024509e-03 186024 106169 1.343938e-01 9.816917e-02 1.3690 8 29589 1.161414e-01 8.531832e+00
+1.249233e-01 3.257826e-03 186063 106191 1.374103e-01 1.003810e-01 1.3689 5 29630 1.191043e-01 8.755694e+00
+1.280426e-01 3.119280e-03 186073 106198 1.406970e-01 1.025354e-01 1.3722 8 29715 1.219340e-01 8.969907e+00
+1.317789e-01 3.736273e-03 185841 106085 1.446772e-01 1.057162e-01 1.3685 6 29415 1.253145e-01 9.226399e+00
+1.367833e-01 5.004441e-03 185733 106033 1.502026e-01 1.114683e-01 1.3475 53 29327 1.298261e-01 9.569648e+00
+1.425490e-01 5.765651e-03 186175 106256 1.562002e-01 1.152914e-01 1.3548 8 29473 1.350017e-01 9.964786e+00
+1.467281e-01 4.179073e-03 186211 106276 1.604519e-01 1.180866e-01 1.3588 5 29366 1.387372e-01 1.025109e+01
+1.507154e-01 3.987375e-03 186215 106280 1.646719e-01 1.208121e-01 1.3630 3 29481 1.422894e-01 1.052411e+01
+1.528320e-01 2.116614e-03 185974 106161 1.669517e-01 1.227567e-01 1.3600 2 29281 1.441683e-01 1.066893e+01
+1.581938e-01 5.361746e-03 185983 106166 1.728541e-01 1.263637e-01 1.3679 91 29315 1.489179e-01 1.103573e+01
+1.648581e-01 6.664267e-03 186275 106313 1.798528e-01 1.308249e-01 1.3748 7 29137 1.547923e-01 1.149127e+01
+1.694991e-01 4.641029e-03 186301 106329 1.847174e-01 1.339698e-01 1.3788 3 29223 1.588633e-01 1.180842e+01
+1.739161e-01 4.417064e-03 186041 106200 1.894689e-01 1.374504e-01 1.3785 4 28861 1.627234e-01 1.211014e+01
+1.783859e-01 4.469766e-03 185927 106144 1.943631e-01 1.422541e-01 1.3663 3150 28783 1.666148e-01 1.241532e+01
+1.807076e-01 2.321655e-03 260856 143610 1.766058e-01 1.424078e-01 1.2401 99 45483 1.686332e-01 1.248753e+01
+1.820029e-01 1.295355e-03 261510 143938 1.789090e-01 1.443393e-01 1.2395 62 48530 1.697591e-01 1.269123e+01
+1.829153e-01 9.123777e-04 261774 144070 1.804163e-01 1.452596e-01 1.2420 6 48728 1.705496e-01 1.279292e+01
+1.837707e-01 8.553864e-04 261851 144110 1.804562e-01 1.457059e-01 1.2385 1 48779 1.712898e-01 1.283441e+01
+1.841611e-01 3.904223e-04 261858 144114 1.811119e-01 1.460440e-01 1.2401 1 48823 1.716273e-01 1.287098e+01
+1.849650e-01 8.038924e-04 261873 144121 1.819704e-01 1.466258e-01 1.2411 1 48845 1.723222e-01 1.293138e+01
+1.859238e-01 9.587489e-04 261883 144126 1.828648e-01 1.472818e-01 1.2416 2 48817 1.731502e-01 1.299723e+01
+1.876901e-01 1.766393e-03 261943 144156 1.846059e-01 1.484899e-01 1.2432 199 48790 1.746740e-01 1.312150e+01
+1.900119e-01 2.321717e-03 263333 144851 1.855583e-01 1.500447e-01 1.2367 12277 48770 1.766732e-01 1.328487e+01
+1.911260e-01 1.114133e-03 336771 181570 9.962078e-02 1.497143e-01 0.6654 17 48383 1.776328e-01 1.352097e+01
+1.917087e-01 5.827089e-04 336922 181646 1.011114e-01 1.516729e-01 0.6666 5 48446 1.781342e-01 1.374517e+01
+1.921126e-01 4.038799e-04 336964 181667 1.009868e-01 1.518333e-01 0.6651 3 48522 1.784811e-01 1.375935e+01
+1.924931e-01 3.805237e-04 336994 181682 1.013356e-01 1.520974e-01 0.6663 2 48548 1.788078e-01 1.378834e+01
+1.928482e-01 3.550883e-04 337018 181694 1.013688e-01 1.524117e-01 0.6651 4 48591 1.791125e-01 1.382141e+01
+1.930250e-01 1.768279e-04 337078 181724 1.014358e-01 1.525017e-01 0.6651 2 48612 1.792642e-01 1.383107e+01
+1.933841e-01 3.591157e-04 337102 181736 1.015982e-01 1.527458e-01 0.6651 2 48609 1.795723e-01 1.385691e+01
+1.938128e-01 4.286344e-04 337126 181748 1.017652e-01 1.530427e-01 0.6649 2 48683 1.799398e-01 1.388826e+01
+1.947144e-01 9.016755e-04 337150 181760 1.021965e-01 1.536487e-01 0.6651 4 48665 1.807126e-01 1.395212e+01
+1.958880e-01 1.173525e-03 337246 181808 1.027063e-01 1.544391e-01 0.6650 2 48692 1.817174e-01 1.403531e+01
+1.975304e-01 1.642379e-03 337270 181820 1.035003e-01 1.555388e-01 0.6654 2 48682 1.831218e-01 1.415087e+01
+1.995388e-01 2.008418e-03 337294 181832 1.044526e-01 1.568910e-01 0.6658 11 48732 1.848366e-01 1.429276e+01
+2.000000e-01 4.612292e-04 337396 181883 1.046865e-01 1.571930e-01 0.6660 8 48716 1.852299e-01 1.432482e+01
+
+--- TIME: time for entire ParMooN program: 359.138, 367.86 s (CPU time, wall time)
+##### Summary of issued warnings #####
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 

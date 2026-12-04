@@ -1,0 +1,23 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies.h
+  check slab (0, 0.0628319] tau 0.0628319 eta_t 0.00795776 error 0.00845695 Pi_error 0.00575743 effectivity 0.940973 effectivity_coarse_ref nan ref_change nan (1.12461 s)
+Maximal pointwise error appeared in: 0.469683 0.602029 value: 0.765893
+  check slab (0.0628319, 0.125664] tau 0.0628319 eta_t 0.00467979 error 0.00546944 Pi_error 0.00224573 effectivity 0.855624 effectivity_coarse_ref nan ref_change nan (1.17517 s)
+Maximal pointwise error appeared in: 0.463542 0.598958 value: 0.833282
+  check slab (0.125664, 0.188496] tau 0.0628319 eta_t 0.0038627 error 0.00441968 Pi_error 0.00150414 effectivity 0.873978 effectivity_coarse_ref nan ref_change nan (1.02196 s)
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.754994
+  check slab (0.188496, 0.19] tau 0.00150444 eta_t 2.3363e-06 error 2.33657e-06 Pi_error 2.0911e-08 effectivity 0.999882 effectivity_coarse_ref nan ref_change nan (1.0332 s)
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.758022
+VariationalAdaptiveTimeLoop: 4 accepted and 0 rejected steps, 8192 cells at the end
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.758022
+VariationalSUPG result at t = 0.19 (dG(1))
+  L2      : 0.06594334314
+  H1-semi : 6.7680011
+  SUPG    : 0.2630161579
+  min u   : -0.1532615015   max u: 1.171146721   integral: 0.09391445179
+  steps 4 accepted, 0 rejected; cells 8192, dofs 4225; sum of dofs over the steps 16900
+  solve time 4.55562 s
+--- TIME: time for entire ParMooN program: 4.33896, 4.64552 s (CPU time, wall time)

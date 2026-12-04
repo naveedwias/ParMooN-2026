@@ -1,0 +1,17 @@
+INFO (read_parameters): Parameter database (old) read with 0 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+Example: cube_of_ones.h, eps = 1e-06
+VariationalAFC: 729 vertices (343 free), 4184 edges, scheme cGP(2), stabilisation bjk, limiting spacetime
+VariationalAFC result at t = 0.3
+  L2      : 0
+  H1-semi : 0.6374070748
+  max(vtx): 0.916982149
+  d_h     : 0.1483257914
+  min u   : -3.274464357e-09   max u: 0.3840199249
+  bounds [0, 1]  overshoot 0  undershoot 4.91719e-09  (at t_n: 0, 4.91719e-09)
+  steps 3  Newton iterations 61 (max 24)  fixed-point steps 0  Anderson 0/0  not converged 0  residual max 7.75764e-11  FD colours 93
+  solve time 3.49292 s
+--- TIME: time for entire ParMooN program: 3.38959, 3.57328 s (CPU time, wall time)

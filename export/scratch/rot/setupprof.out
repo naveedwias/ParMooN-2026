@@ -1,0 +1,255 @@
+# current date and time: Thu Dec  3 05:32:09 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 47 parameters and 0 nested databases
+
+# The name of the database.
+[ db ]
+
+outfile: setupprof.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+conforming_closure: true
+example: 3
+vtadapt_discretisation: afc
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 0.05
+time_step_length: 0.02
+adaptive_mesh: true
+adaptive_coarsening: true
+adaptive_tol1: 0.001
+adaptive_tol2: 0.0001
+adaptive_max_cell_level: 8
+tcd_estimator_mu0: 0.0
+vtafc_scheme: dg1
+vtsupg_adaptive_time: true
+vtsupg_tolt: 0.001
+vtsupg_tau_max: 0.1
+adaptive_table_file: setupprof_table.txt
+vtsupg_nodal_output: setupprof.nodal
+vtafc_bounds_given: true
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0
+vtafc_stabilisation: bjk
+vtafc_limiting: spacetime
+vtafc_relax: smooth1
+vtafc_gamma_t: 4.0
+vtafc_mass: consistent
+vtafc_relax_space: smooth
+vtafc_solver: hybrid
+vtafc_newton_stall: 0
+vtafc_anderson_depth: 10
+vtafc_transfer: conservative
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Thu Dec  3 05:32:09 2026
+
+EXECUTED FILE: /home/user/build_sva/parMooN_tcd2d_vtsupg_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.5
+SDFEM_TYPE: 0
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies.h
+    init: space 0.000385916 s, mesh 0.000163613 s, assembly 0.00524454 s, stabilisation 0.00242924 s
+VariationalAFC: 1089 vertices (961 free), 3136 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.00873257 s, runner 2.1149e-05 s
+Estimator type = 5
+    init: space 0.000560495 s, mesh 0.00028526 s, assembly 0.00802257 s, stabilisation 0.00349704 s
+VariationalAFC: 2058 vertices (1930 free), 6043 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.013187 s, runner 2.34e-05 s
+initial mesh adaptation, step 0: eta = 2.87552, cells 2048 -> 3986
+Estimator type = 5
+    init: space 0.00147657 s, mesh 0.000545459 s, assembly 0.0156282 s, stabilisation 0.00718117 s
+VariationalAFC: 4645 vertices (4517 free), 13804 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0258638 s, runner 7.6669e-05 s
+initial mesh adaptation, step 1: eta = 2.63696, cells 3986 -> 9160
+Estimator type = 5
+    init: space 0.00382218 s, mesh 0.0010405 s, assembly 0.024744 s, stabilisation 0.0102326 s
+VariationalAFC: 7169 vertices (7041 free), 21376 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0433443 s, runner 9.5065e-05 s
+initial mesh adaptation, step 2: eta = 2.63116, cells 9160 -> 14208
+Estimator type = 5
+    init: space 0.00256727 s, mesh 0.00095003 s, assembly 0.0235738 s, stabilisation 0.00969888 s
+VariationalAFC: 6684 vertices (6556 free), 19921 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0384696 s, runner 7.5203e-05 s
+initial mesh adaptation, step 3: eta = 2.62077, cells 14208 -> 13238
+Estimator type = 5
+    init: space 0.00265075 s, mesh 0.000958562 s, assembly 0.0233555 s, stabilisation 0.0105139 s
+VariationalAFC: 6686 vertices (6558 free), 19927 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0391318 s, runner 8.5454e-05 s
+initial mesh adaptation, step 4: eta = 2.62077, cells 13238 -> 13242
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.476167 0.601958 value: 0.915122
+    init: space 0.00282664 s, mesh 0.0011053 s, assembly 0.0245612 s, stabilisation 0.0104394 s
+VariationalAFC: 7068 vertices (6940 free), 21073 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0407659 s, runner 0.000126866 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.474726 0.601796 value: 0.904737
+    init: space 0.00307711 s, mesh 0.00120406 s, assembly 0.0248656 s, stabilisation 0.0102433 s
+VariationalAFC: 7187 vertices (7059 free), 21430 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0414543 s, runner 0.000134592 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.474493 0.601329 value: 0.932904
+    init: space 0.00328033 s, mesh 0.00123367 s, assembly 0.0252628 s, stabilisation 0.0107705 s
+VariationalAFC: 7284 vertices (7156 free), 21721 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0425659 s, runner 6.4373e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.473052 0.601167 value: 0.911704
+    init: space 0.00326061 s, mesh 0.0012538 s, assembly 0.0256614 s, stabilisation 0.01061 s
+VariationalAFC: 7486 vertices (7358 free), 22327 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0428159 s, runner 0.000157222 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.473052 0.601167 value: 0.932868
+    init: space 0.00289502 s, mesh 0.00114381 s, assembly 0.0218143 s, stabilisation 0.00883237 s
+VariationalAFC: 7632 vertices (7504 free), 22765 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0364426 s, runner 7.8272e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.472261 0.600771 value: 0.952388
+    init: space 0.00337167 s, mesh 0.00135449 s, assembly 0.0266296 s, stabilisation 0.0109081 s
+VariationalAFC: 7671 vertices (7543 free), 22882 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.044454 s, runner 7.9279e-05 s
+  AFC: bounds [0, 1], overshoot 3.24181e-10, undershoot 6.42108e-09 (all slabs, all time nodes)
+  AFC: Newton iterations 768 (Jacobians 0, max 172 per slab), fixed-point steps 0, not converged slabs 0, residual max 9.74118e-11
+  AFC: transfers 6 (conservative), mass change -4.72398e-11 in total, largest relative 2.78935e-10
+  AFC profile [s]: setup 0.418822, estimator 0.340016, slabs 4.6757, jacobian 0 (0), symbolic 0.129722 (14), numeric 0.695881 (14), solve 0.95114 (785), residual 1.81902 (768), transfer 0.391548
+VariationalAdaptiveTimeLoop: 6 accepted and 2 rejected steps, 15212 cells at the end
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.472261 0.600771 value: 0.952388
+VariationalAFC (adaptive) result at t = 0.05 (dG(1))
+  L2      : 0.03422566262
+  H1-semi : 12.20390387
+  d_h     : 0.07009007793
+  min u   : -1.717286301e-14   max u: 0.999999984   integral: 0.09406501371
+  steps 6 accepted, 2 rejected; cells 15212, dofs 7671; sum of dofs over the steps 43343
+  solve time 6.20972 s
+--- TIME: time for entire ParMooN program: 5.96653, 6.26853 s (CPU time, wall time)
+##### Summary of issued warnings #####
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 

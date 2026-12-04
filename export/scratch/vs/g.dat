@@ -1,0 +1,22 @@
+[ db ]
+outfile: g.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+problem_type: 2
+example: 17
+diffusion_coefficient: 1e-3
+translating_sigma: 0.1
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 0.2
+time_step_length: 0.05
+adaptive_mesh: false
+vtsupg_adaptive_time: false
+vtsupg_scheme: dg1
+vtsupg_check_time_error: true

@@ -1,0 +1,24 @@
+INFO (read_parameters): Parameter database (old) read with 0 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: translating_gaussian.h, eps = 0.0001, sigma = 0.1
+VariationalAFC: 81 vertices (49 free), 208 edges, scheme dG(1), stabilisation none, limiting space
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.14315e-09
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.01291e-09
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.99978e-09
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.14315e-09
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.14315e-09
+    Jacobian check: max |J_exact - J_fd| / max |J| = 2.13001e-09
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.99978e-09
+Maximal pointwise error appeared in: 0.691232 0.507464 value: 0.540799
+VariationalAFC result at t = 0.4
+  L2      : 0.07089602624
+  H1-semi : 1.491281757
+  max(vtx): 0.3708366401
+  d_h     : 0
+  min u   : -0.150744297   max u: 0.4899077416
+  bounds [2.74879e-43, 0.606531]  overshoot 0  undershoot 0.16606  (at t_n: 0, 0.16606)
+  steps 7  Newton iterations 7 (max 1)  fixed-point steps 0  Anderson 0/0  not converged 0  residual max 5.32865e-18  FD colours 24
+  solve time 0.0043517 s
+--- TIME: time for entire ParMooN program: 0.033481, 0.035692 s (CPU time, wall time)

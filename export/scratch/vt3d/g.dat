@@ -1,0 +1,22 @@
+[ db ]
+outfile: run.out
+boundary_file: Default_UnitCube
+geo_file: Default_UnitCube_Tetra
+refinement_n_initial_steps: 3
+problem_type: 2
+example: 6
+diffusion_coefficient: 1e-3
+translating_sigma: 0.25
+output_compute_errors: true
+output_write_vtk: false
+time_start: 0.0
+time_end: 0.2
+time_step_length: 0.05
+vtafc_scheme: dg1
+vtafc_stabilisation: smuas
+vtafc_limiting: spacetime
+vtafc_relax: smooth1
+vtafc_gamma_t: 4.0
+vtafc_bounds_given: false
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0

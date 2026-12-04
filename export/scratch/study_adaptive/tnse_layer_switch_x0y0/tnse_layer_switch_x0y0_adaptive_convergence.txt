@@ -1,0 +1,7 @@
+# convergence study, value per run: final time, DoFs: final; rates w.r.t. h ~ DoFs^-1/2; effectivity at the final time and its min/mean/max over time
+
+# tnse_layer_switch_x0y0_adaptive
+# cells  dofs  error  rate  eta  rate  L2(u)  rate  H1(u)  rate  L2(div_u)  rate  L2(p)  rate  L2(omega)  rate  centroid_err  rate  eta_res  rate  eta_div  rate  eta_F  rate  eta_delta  rate  eta_mu  rate  err_grad  rate  err_div  rate  err_supg  rate  effectivity  eff_min  eff_mean  eff_max
+2186  10340  5.9294e-02  ---  6.8995e-01  ---  1.7809e-02  ---  1.7109e+00  ---  2.4736e-02  ---  9.9874e-03  ---  1.7107e+00  ---  5.4439e-03  ---  3.3814e-01  ---  4.4249e-01  ---  1.0407e-01  ---  2.3910e-01  ---  3.1288e-01  ---  5.4103e-02  ---  1.7491e-02  ---  1.6811e-02  ---  11.636  3.434  14.421  23.682
+3007  14207  4.2841e-02  2.05  4.2457e-01  3.06  2.5030e-02  -2.14  1.2506e+00  1.97  1.4994e-02  3.15  1.3618e-02  -1.95  1.2505e+00  1.97  7.1313e-03  -1.70  2.1149e-01  2.95  2.6823e-01  3.15  7.2430e-02  2.28  1.4955e-01  2.95  1.8967e-01  3.15  3.9548e-02  1.97  1.0603e-02  3.15  1.2608e-02  1.81  9.910  1.665  13.627  23.204
+4099  19321  2.4339e-02  3.68  2.8295e-01  2.64  1.1151e-02  5.26  7.0340e-01  3.74  1.0003e-02  2.63  2.7337e-03  10.45  7.0333e-01  3.74  4.7885e-03  2.59  1.4074e-01  2.65  1.7895e-01  2.63  4.8095e-02  2.66  9.9521e-02  2.65  1.2653e-01  2.63  2.2243e-02  3.74  7.0735e-03  2.63  6.8967e-03  3.92  11.625  1.328  14.549  25.154

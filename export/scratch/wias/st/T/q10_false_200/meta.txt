@@ -1,0 +1,8 @@
+name q10_false_200
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 
+start 2026-12-03T21:04:04+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtsupg_time_study.dat SDFEM_TYPE=10 DELTA0=0.25 vtsupg_adaptive_time=false vtsupg_scheme=cgp2 time_step_length=0.008 vtsupg_paper_mass_form=false vtsupg_reference_nodal=/tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/st/T/ref10c3/final.nodal
+wall 16.562933351
+status 0

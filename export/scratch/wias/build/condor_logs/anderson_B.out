@@ -1,0 +1,40 @@
+Starting job on vm
+Date: Thu Dec  3 07:10:04 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/build
+Arguments: condor_runs/vtadapt/anderson_B afc vtadapt_vtk=true vtafc_solver=hybrid adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3 time_end=0.785398163397448 vtadapt_vtk_snapshots=4
+VariationalAFC: 1089 vertices (961 free), 3136 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 2011 vertices (1883 free), 5902 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3359 vertices (3231 free), 9946 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3163 vertices (3035 free), 9358 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3325 vertices (3197 free), 9844 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3422 vertices (3294 free), 10135 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3520 vertices (3392 free), 10429 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3618 vertices (3490 free), 10723 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3746 vertices (3618 free), 11107 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 3926 vertices (3798 free), 11647 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4044 vertices (3916 free), 12001 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4208 vertices (4080 free), 12493 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4342 vertices (4214 free), 12895 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4385 vertices (4257 free), 13024 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4527 vertices (4399 free), 13450 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4604 vertices (4476 free), 13681 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4622 vertices (4494 free), 13735 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4738 vertices (4610 free), 14083 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4797 vertices (4669 free), 14260 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4835 vertices (4707 free), 14374 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4877 vertices (4749 free), 14500 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4838 vertices (4710 free), 14383 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4898 vertices (4770 free), 14563 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4919 vertices (4791 free), 14626 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4946 vertices (4818 free), 14707 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4929 vertices (4801 free), 14656 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+VariationalAFC: 4859 vertices (4731 free), 14446 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+  AFC: bounds [0, 1], overshoot 4.34364e-12, undershoot 1.3173e-09 (all slabs, all time nodes)
+  AFC: nonlinear iterations 3001 (Anderson 3001, Jacobians 0, max 167 per slab), fixed-point steps 0, not converged slabs 0, residual max 9.76657e-11
+  AFC: transfers 23 (conservative), mass change -1.97045e-08 in total, largest relative 3.53922e-08
+VariationalAFC (adaptive) result at t = 0.7853981634 (dG(1))
+  L2      : 0.05887575327
+  min u   : -5.263418758e-11   max u: 0.9998858154   integral: 0.09465340255
+  steps 23 accepted, 0 rejected; cells 9588, dofs 4859; sum of dofs over the steps 99229
+  solve time 13.0959 s
+Finished: Thu Dec  3 07:10:17 UTC 2026, exit status 0, wall time 13.159935176 s

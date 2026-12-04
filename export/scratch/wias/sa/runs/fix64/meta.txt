@@ -1,0 +1,8 @@
+name fix64
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 883b6e3 Effectivity jobs of the time indicator for Example 1 (tau sweeps at the speed peak and in the slow phase, adaptive runs) and their figures
+start 2026-12-03T14:40:43+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 vtadapt_vtk_snapshots=20 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6
+wall 71.987901800
+status 0

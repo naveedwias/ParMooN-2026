@@ -1,0 +1,8 @@
+name anderson_B_pc11
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 444bc89 Effectivity check of the time indicator for AFC, Condor jobs; fix 3D conforming closure edge marking
+start 2026-12-03T08:51:43+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_afc.dat vtafc_solver=hybrid vtsupg_controller=pc11 adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+wall 79.458665143
+status 0

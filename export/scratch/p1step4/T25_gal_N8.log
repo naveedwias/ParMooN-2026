@@ -1,0 +1,37 @@
+INFO (read_parameters): Parameter database (old) read with 9 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for UnitSquare and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Shishkin mesh: tau = 0.25, N = 8, h_fine = 0.0625, h_coarse = 0.1875
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :          64
+ > h(min, max)        :    0.139754          0.225347
+ > dof velocity       :         578
+ > dof velocity active:         450
+ > dof pressure       :          81
+ > dof total          :         659
+--- TIME: time for setting up spaces, matrices, linear assemble: 0.00727, 0.00727105 s (CPU time, wall time)
+--- TIME: time for solving procedure: 0.003858, 0.00385904 s (CPU time, wall time)
+u0 min -0.257537420066  max 0.257537420066
+u1 min -0.123254156402  max 0
+p min -1.04441822858  max 1.04441822858
+Maximal pointwise error appeared in: 0.541368 0.139088 value: 0.000248223
+Maximal pointwise error appeared in: 0.728868 0.360912 value: 9.42714e-05
+Maximal pointwise error appeared in: 0.763208 0.973584 value: 0.00856129
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 8.4674728508618e-05
+ > L2(div(u)): 0.0032886651105776
+ > H1-semi(u): 0.0039637339505419
+ > L2(p)     : 0.0020979903983386
+ > H1-semi(p): 0.28239418299501
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+--- TIME: time for complete NSE2D_ParMooN program: 0.013207, 0.0132082 s (CPU time, wall time)
+--- TIME: time for entire ParMooN program: 0.03924, 0.0409741 s (CPU time, wall time)

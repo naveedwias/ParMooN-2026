@@ -1,0 +1,27 @@
+
+################################################################################
+
+next test:
+  conforming_closure: true
+  simplices: true
+  ansatz_order: 1
+
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+Element has already been refined
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  ************************************************************
+Error in file /home/user/parmoon-sva/src/Geometry/Joint.C, line 341:
+Error in SetMapType: could not find vertex

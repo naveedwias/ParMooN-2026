@@ -1,0 +1,8 @@
+name ex1_cgp2_5e-3
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 1b99d01 Time step controllers PC11 and PID of Ahmed & John (2015) for the variational adaptive loop
+start 2026-12-03T09:22:08+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat vtsupg_scheme=cgp2 vtsupg_tolt=5.0e-3 vtadapt_vtk=true
+wall 236.803085566
+status 0

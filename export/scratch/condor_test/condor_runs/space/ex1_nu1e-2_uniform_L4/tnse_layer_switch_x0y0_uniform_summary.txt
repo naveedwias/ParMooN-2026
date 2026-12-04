@@ -1,0 +1,6 @@
+# run  cells  dofs  max_t_error  max_t_eta  eff_min  eff_mean  eff_max  steps  rate_error  rate_eta   (rates w.r.t. h ~ DoFs^-1/2 between consecutive runs)
+refinement_n_initial_steps=4  512  2467  7.2388e-02  1.5697e+00  5.151  20.132  23.957  157  ---  ---
+
+# errors at the final time and rates w.r.t. h ~ DoFs^-1/2 ('error' is the norm of the method: SUPG / SPG norm)
+# run  dofs  error  rate  eta  rate  L2(u)  rate  H1(u)  rate  L2(div_u)  rate  L2(p)  rate
+refinement_n_initial_steps=4  2467  7.2154e-02  ---  1.5451e+00  ---  6.6985e-03  ---  4.8748e-01  ---  7.3851e-02  ---  1.9560e-03  ---

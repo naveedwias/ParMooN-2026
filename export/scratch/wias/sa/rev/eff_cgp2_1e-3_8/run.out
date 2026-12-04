@@ -1,0 +1,427 @@
+# current date and time: Fri Dec  4 14:13:00 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 42 parameters and 0 nested databases
+
+# The name of the database.
+[ ParMooN database: SUPG + dG(1), adaptive in space and time ]
+
+outfile: run.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 6
+conforming_closure: true
+example: 20
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 6.164546203
+time_step_length: 0.02
+adaptive_mesh: false
+adaptive_coarsening: true
+adaptive_tol1: 0.001
+adaptive_tol2: 0.0001
+adaptive_max_cell_level: 8
+tcd_estimator_mu0: 0.0
+vtsupg_scheme: cgp2
+vtsupg_adaptive_time: true
+vtsupg_tolt: 0.001
+vtsupg_tau_max: 0.1
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: eff_cgp2_1e-3_8
+vtadapt_vtk_snapshots: 16
+adaptive_initial_mesh: false
+vtsupg_check_time_error: true
+vtsupg_check_substeps: 20
+vtsupg_check_every: 8
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Fri Dec  4 14:13:00 2026
+
+EXECUTED FILE: /home/user/build_sva/parMooN_tcd2d_vtsupg_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.5
+SDFEM_TYPE: 0
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Maximal pointwise error appeared in: 0.451542 0.60621 value: 0.925328
+Maximal pointwise error appeared in: 0.469683 0.602029 value: 0.696617
+Maximal pointwise error appeared in: 0.469683 0.602029 value: 0.751568
+Maximal pointwise error appeared in: 0.463542 0.598958 value: 0.804993
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.714401
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.827869
+Maximal pointwise error appeared in: 0.44996 0.592167 value: 0.884327
+  check slab (0.433217, 0.533217] tau 0.1 eta_t 0.00022792 error 0.000265735 Pi_error 9.54598e-05 effectivity 0.857697 effectivity_coarse_ref nan ref_change nan (22.1101 s)
+Maximal pointwise error appeared in: 0.444846 0.592817 value: 0.791683
+Maximal pointwise error appeared in: 0.438433 0.586404 value: 0.844869
+Maximal pointwise error appeared in: 0.432292 0.583333 value: 0.827958
+Maximal pointwise error appeared in: 0.42504 0.579708 value: 0.785955
+Maximal pointwise error appeared in: 0.420942 0.569846 value: 0.903527
+Maximal pointwise error appeared in: 0.414529 0.563433 value: 0.835918
+Maximal pointwise error appeared in: 0.407183 0.555154 value: 0.825561
+Maximal pointwise error appeared in: 0.404667 0.548458 value: 0.863071
+  check slab (0.990961, 1.01428] tau 0.0233152 eta_t 0.000491449 error 0.000603068 Pi_error 0.000226102 effectivity 0.814914 effectivity_coarse_ref nan ref_change nan (20.7697 s)
+Maximal pointwise error appeared in: 0.401042 0.536458 value: 0.840232
+Maximal pointwise error appeared in: 0.395833 0.526042 value: 0.802317
+Maximal pointwise error appeared in: 0.39379 0.517208 value: 0.802907
+Maximal pointwise error appeared in: 0.391558 0.508279 value: 0.797526
+Maximal pointwise error appeared in: 0.392208 0.498417 value: 0.812992
+Maximal pointwise error appeared in: 0.39379 0.485958 value: 0.80078
+Maximal pointwise error appeared in: 0.151042 0.473958 value: 0.748517
+Maximal pointwise error appeared in: 0.151042 0.473958 value: 0.787173
+  check slab (1.10131, 1.10819] tau 0.00687391 eta_t 0.000499373 error 0.00059855 Pi_error 0.000211287 effectivity 0.834306 effectivity_coarse_ref nan ref_change nan (22.7545 s)
+Maximal pointwise error appeared in: 0.157183 0.430154 value: 0.784382
+Maximal pointwise error appeared in: 0.166667 0.395833 value: 0.792318
+Maximal pointwise error appeared in: 0.180154 0.360308 value: 0.802174
+Maximal pointwise error appeared in: 0.194846 0.327192 value: 0.839984
+Maximal pointwise error appeared in: 0.217167 0.29371 value: 0.835591
+Maximal pointwise error appeared in: 0.249067 0.257346 value: 0.787376
+Maximal pointwise error appeared in: 0.272971 0.233442 value: 0.812392
+Maximal pointwise error appeared in: 0.305154 0.210471 value: 0.790844
+  check slab (1.14146, 1.14494] tau 0.00347652 eta_t 0.000502515 error 0.000598498 Pi_error 0.000208421 effectivity 0.839628 effectivity_coarse_ref nan ref_change nan (20.7347 s)
+Maximal pointwise error appeared in: 0.342167 0.189083 value: 0.794449
+Maximal pointwise error appeared in: 0.382346 0.170942 value: 0.779925
+Maximal pointwise error appeared in: 0.42504 0.157833 value: 0.768643
+Maximal pointwise error appeared in: 0.517208 0.39379 value: 0.794936
+Maximal pointwise error appeared in: 0.530317 0.397971 value: 0.804674
+Maximal pointwise error appeared in: 0.545292 0.403085 value: 0.792485
+Maximal pointwise error appeared in: 0.626583 0.17504 value: 0.791005
+Maximal pointwise error appeared in: 0.666667 0.192708 value: 0.797917
+  check slab (1.16541, 1.16803] tau 0.00261453 eta_t 0.000504901 error 0.000597296 Pi_error 0.000205586 effectivity 0.845311 effectivity_coarse_ref nan ref_change nan (21.0178 s)
+Maximal pointwise error appeared in: 0.701542 0.215585 value: 0.792353
+Maximal pointwise error appeared in: 0.585471 0.436567 value: 0.795869
+Maximal pointwise error appeared in: 0.766558 0.273904 value: 0.797444
+Maximal pointwise error appeared in: 0.79371 0.310917 value: 0.803941
+Maximal pointwise error appeared in: 0.813433 0.352029 value: 0.803824
+Maximal pointwise error appeared in: 0.83129 0.392208 value: 0.804146
+Maximal pointwise error appeared in: 0.842167 0.434335 value: 0.808649
+Maximal pointwise error appeared in: 0.848958 0.479167 value: 0.804635
+  check slab (1.18608, 1.18878] tau 0.00270448 eta_t 0.000504219 error 0.000595281 Pi_error 0.000206176 effectivity 0.847027 effectivity_coarse_ref nan ref_change nan (19.8855 s)
+Maximal pointwise error appeared in: 0.848958 0.526042 value: 0.805205
+Maximal pointwise error appeared in: 0.842817 0.569846 value: 0.807638
+Maximal pointwise error appeared in: 0.842167 0.57496 value: 0.800486
+Maximal pointwise error appeared in: 0.585471 0.561567 value: 0.798327
+Maximal pointwise error appeared in: 0.807292 0.661458 value: 0.784392
+Maximal pointwise error appeared in: 0.782833 0.701542 value: 0.785419
+Maximal pointwise error appeared in: 0.727029 0.766558 value: 0.781551
+Maximal pointwise error appeared in: 0.689083 0.795292 value: 0.779598
+  check slab (1.21088, 1.2148] tau 0.00392128 eta_t 0.000500655 error 0.000591939 Pi_error 0.000210682 effectivity 0.845789 effectivity_coarse_ref nan ref_change nan (21.2989 s)
+Maximal pointwise error appeared in: 0.648904 0.813433 value: 0.773895
+Maximal pointwise error appeared in: 0.602029 0.829058 value: 0.778206
+Maximal pointwise error appeared in: 0.498417 0.60621 value: 0.781763
+Maximal pointwise error appeared in: 0.51246 0.842167 value: 0.7774
+Maximal pointwise error appeared in: 0.465585 0.842167 value: 0.784562
+Maximal pointwise error appeared in: 0.420292 0.840585 value: 0.783479
+Maximal pointwise error appeared in: 0.376583 0.826542 value: 0.784237
+Maximal pointwise error appeared in: 0.335471 0.805154 value: 0.788378
+  check slab (1.2562, 1.26594] tau 0.00973993 eta_t 0.000488743 error 0.000578342 Pi_error 0.00021971 effectivity 0.845075 effectivity_coarse_ref nan ref_change nan (23.0268 s)
+Maximal pointwise error appeared in: 0.295292 0.782833 value: 0.783848
+Maximal pointwise error appeared in: 0.26246 0.748417 value: 0.78736
+Maximal pointwise error appeared in: 0.232792 0.715585 value: 0.78726
+Maximal pointwise error appeared in: 0.204058 0.680154 value: 0.79163
+Maximal pointwise error appeared in: 0.180154 0.641558 value: 0.78603
+Maximal pointwise error appeared in: 0.170942 0.601096 value: 0.789743
+Maximal pointwise error appeared in: 0.154667 0.559335 value: 0.789141
+Maximal pointwise error appeared in: 0.154667 0.517208 value: 0.791875
+  check slab (1.45615, 1.53839] tau 0.0822334 eta_t 0.000449255 error 0.00054317 Pi_error 0.000254607 effectivity 0.827099 effectivity_coarse_ref nan ref_change nan (22.6256 s)
+Maximal pointwise error appeared in: 0.155317 0.476096 value: 0.792541
+Maximal pointwise error appeared in: 0.157183 0.445779 value: 0.786288
+Maximal pointwise error appeared in: 0.163596 0.420942 value: 0.782066
+Maximal pointwise error appeared in: 0.404667 0.454708 value: 0.783542
+Maximal pointwise error appeared in: 0.172808 0.383279 value: 0.78367
+Maximal pointwise error appeared in: 0.185917 0.371835 value: 0.774358
+Maximal pointwise error appeared in: 0.414529 0.438433 value: 0.784652
+Maximal pointwise error appeared in: 0.202192 0.335471 value: 0.775197
+  check slab (2.23839, 2.33839] tau 0.1 eta_t 0.00014213 error 0.00015595 Pi_error 4.46479e-05 effectivity 0.911385 effectivity_coarse_ref nan ref_change nan (22.9198 s)
+Maximal pointwise error appeared in: 0.215585 0.310917 value: 0.773013
+Maximal pointwise error appeared in: 0.241721 0.280317 value: 0.773118
+Maximal pointwise error appeared in: 0.272971 0.249067 value: 0.770801
+Maximal pointwise error appeared in: 0.454708 0.404667 value: 0.779641
+Maximal pointwise error appeared in: 0.345333 0.201542 value: 0.771443
+Maximal pointwise error appeared in: 0.479167 0.395833 value: 0.771163
+Maximal pointwise error appeared in: 0.429221 0.170942 value: 0.774423
+Maximal pointwise error appeared in: 0.471915 0.157833 value: 0.770853
+  check slab (2.64736, 2.65997] tau 0.0126115 eta_t 0.000474873 error 0.000568612 Pi_error 0.000196831 effectivity 0.835143 effectivity_coarse_ref nan ref_change nan (22.1583 s)
+Maximal pointwise error appeared in: 0.523904 0.397971 value: 0.784799
+Maximal pointwise error appeared in: 0.569846 0.170942 value: 0.780783
+Maximal pointwise error appeared in: 0.617654 0.179221 value: 0.782355
+Maximal pointwise error appeared in: 0.659415 0.204708 value: 0.782324
+Maximal pointwise error appeared in: 0.701542 0.23121 value: 0.784511
+Maximal pointwise error appeared in: 0.73754 0.267208 value: 0.784421
+Maximal pointwise error appeared in: 0.766558 0.305154 value: 0.780892
+Maximal pointwise error appeared in: 0.798458 0.346915 value: 0.791189
+  check slab (2.71067, 2.71525] tau 0.00458619 eta_t 0.000495806 error 0.000594875 Pi_error 0.000208056 effectivity 0.833463 effectivity_coarse_ref nan ref_change nan (21.3024 s)
+Maximal pointwise error appeared in: 0.814083 0.39379 value: 0.788251
+Maximal pointwise error appeared in: 0.827192 0.444846 value: 0.795128
+Maximal pointwise error appeared in: 0.833333 0.494792 value: 0.790854
+Maximal pointwise error appeared in: 0.829708 0.545292 value: 0.792409
+Maximal pointwise error appeared in: 0.814083 0.596915 value: 0.789003
+Maximal pointwise error appeared in: 0.798458 0.64379 value: 0.78671
+Maximal pointwise error appeared in: 0.76879 0.689083 value: 0.786179
+Maximal pointwise error appeared in: 0.741721 0.733442 value: 0.78788
+  check slab (2.74102, 2.74424] tau 0.00322173 eta_t 0.000500429 error 0.000601342 Pi_error 0.000215366 effectivity 0.832188 effectivity_coarse_ref nan ref_change nan (22.7356 s)
+Maximal pointwise error appeared in: 0.701542 0.767208 value: 0.786944
+Maximal pointwise error appeared in: 0.654667 0.79371 value: 0.785607
+Maximal pointwise error appeared in: 0.607792 0.814083 value: 0.785178
+Maximal pointwise error appeared in: 0.554221 0.827192 value: 0.790448
+Maximal pointwise error appeared in: 0.501583 0.83129 value: 0.789521
+Maximal pointwise error appeared in: 0.44996 0.826542 value: 0.792075
+Maximal pointwise error appeared in: 0.397971 0.811567 value: 0.794399
+Maximal pointwise error appeared in: 0.348958 0.791667 value: 0.79601
+  check slab (2.7674, 2.77115] tau 0.00375193 eta_t 0.000498072 error 0.000598129 Pi_error 0.000220851 effectivity 0.832717 effectivity_coarse_ref nan ref_change nan (18.2539 s)
+Maximal pointwise error appeared in: 0.304221 0.764692 value: 0.794835
+Maximal pointwise error appeared in: 0.264042 0.73121 value: 0.796272
+Maximal pointwise error appeared in: 0.232792 0.684335 value: 0.799933
+Maximal pointwise error appeared in: 0.201542 0.642208 value: 0.801525
+Maximal pointwise error appeared in: 0.185917 0.590585 value: 0.803429
+Maximal pointwise error appeared in: 0.172808 0.539529 value: 0.805268
+Maximal pointwise error appeared in: 0.170292 0.485958 value: 0.804724
+Maximal pointwise error appeared in: 0.177083 0.432292 value: 0.800337
+  check slab (2.80808, 2.81636] tau 0.00828006 eta_t 0.000487909 error 0.000586149 Pi_error 0.000230418 effectivity 0.832399 effectivity_coarse_ref nan ref_change nan (21.3636 s)
+Maximal pointwise error appeared in: 0.188433 0.383279 value: 0.797714
+Maximal pointwise error appeared in: 0.217817 0.335471 value: 0.800074
+Maximal pointwise error appeared in: 0.251583 0.295292 value: 0.798704
+Maximal pointwise error appeared in: 0.279667 0.251583 value: 0.79719
+Maximal pointwise error appeared in: 0.322917 0.223958 value: 0.794108
+Maximal pointwise error appeared in: 0.366721 0.202192 value: 0.796698
+Maximal pointwise error appeared in: 0.413596 0.186567 value: 0.79848
+Maximal pointwise error appeared in: 0.45629 0.173458 value: 0.794217
+  check slab (2.96979, 3.03465] tau 0.0648552 eta_t 0.000445306 error 0.000543527 Pi_error 0.000258936 effectivity 0.819289 effectivity_coarse_ref nan ref_change nan (20.7501 s)
+Maximal pointwise error appeared in: 0.503165 0.173458 value: 0.798679
+Maximal pointwise error appeared in: 0.545292 0.184335 value: 0.796391
+Maximal pointwise error appeared in: 0.570779 0.188433 value: 0.795119
+Maximal pointwise error appeared in: 0.592167 0.189083 value: 0.796727
+Maximal pointwise error appeared in: 0.61254 0.189083 value: 0.797382
+Maximal pointwise error appeared in: 0.623417 0.204708 value: 0.795605
+Maximal pointwise error appeared in: 0.642208 0.20629 value: 0.79972
+Maximal pointwise error appeared in: 0.654667 0.220333 value: 0.796775
+  check slab (3.73465, 3.83465] tau 0.1 eta_t 5.04794e-05 error 5.33695e-05 Pi_error 1.27148e-05 effectivity 0.945847 effectivity_coarse_ref nan ref_change nan (23.3492 s)
+Maximal pointwise error appeared in: 0.672808 0.227029 value: 0.794109
+Maximal pointwise error appeared in: 0.695779 0.241721 value: 0.795827
+Maximal pointwise error appeared in: 0.727029 0.272971 value: 0.797869
+Maximal pointwise error appeared in: 0.764042 0.309335 value: 0.801932
+Maximal pointwise error appeared in: 0.782183 0.352029 value: 0.799109
+Maximal pointwise error appeared in: 0.810917 0.392208 value: 0.802079
+Maximal pointwise error appeared in: 0.811567 0.444846 value: 0.804403
+Maximal pointwise error appeared in: 0.827192 0.491721 value: 0.802435
+  check slab (4.21961, 4.23387] tau 0.0142622 eta_t 0.000470333 error 0.000570206 Pi_error 0.00020531 effectivity 0.824847 effectivity_coarse_ref nan ref_change nan (21.4972 s)
+Maximal pointwise error appeared in: 0.820779 0.547808 value: 0.803565
+Maximal pointwise error appeared in: 0.811567 0.601096 value: 0.803377
+Maximal pointwise error appeared in: 0.782183 0.648904 value: 0.804485
+Maximal pointwise error appeared in: 0.751583 0.690665 value: 0.798166
+Maximal pointwise error appeared in: 0.717167 0.735958 value: 0.803645
+Maximal pointwise error appeared in: 0.670292 0.767208 value: 0.803431
+Maximal pointwise error appeared in: 0.621835 0.795292 value: 0.804288
+Maximal pointwise error appeared in: 0.569846 0.811567 value: 0.803791
+  check slab (4.28798, 4.29275] tau 0.00476314 eta_t 0.000491856 error 0.00059747 Pi_error 0.000217166 effectivity 0.823231 effectivity_coarse_ref nan ref_change nan (20.1738 s)
+Maximal pointwise error appeared in: 0.510417 0.817708 value: 0.806607
+Maximal pointwise error appeared in: 0.454708 0.810917 value: 0.808257
+Maximal pointwise error appeared in: 0.398904 0.797808 value: 0.810954
+Maximal pointwise error appeared in: 0.345333 0.779667 value: 0.811991
+Maximal pointwise error appeared in: 0.298458 0.748417 value: 0.811148
+Maximal pointwise error appeared in: 0.258279 0.704058 value: 0.812707
+Maximal pointwise error appeared in: 0.221915 0.657833 value: 0.816172
+Maximal pointwise error appeared in: 0.204058 0.602029 value: 0.818451
+  check slab (4.32035, 4.32406] tau 0.0037017 eta_t 0.000496246 error 0.000602085 Pi_error 0.000225095 effectivity 0.824213 effectivity_coarse_ref nan ref_change nan (23.8586 s)
+Maximal pointwise error appeared in: 0.185917 0.548458 value: 0.818054
+Maximal pointwise error appeared in: 0.189083 0.48754 value: 0.819966
+Maximal pointwise error appeared in: 0.188433 0.430154 value: 0.818948
+Maximal pointwise error appeared in: 0.210471 0.374067 value: 0.818933
+Maximal pointwise error appeared in: 0.235308 0.320779 value: 0.817061
+Maximal pointwise error appeared in: 0.278085 0.279667 value: 0.817811
+Maximal pointwise error appeared in: 0.326542 0.246835 value: 0.815812
+Maximal pointwise error appeared in: 0.373417 0.215585 value: 0.817032
+  check slab (4.35436, 4.3601] tau 0.00574597 eta_t 0.000490763 error 0.000594167 Pi_error 0.000231865 effectivity 0.825968 effectivity_coarse_ref nan ref_change nan (21.8221 s)
+Maximal pointwise error appeared in: 0.429221 0.202192 value: 0.8176
+Maximal pointwise error appeared in: 0.485958 0.190665 value: 0.821002
+Maximal pointwise error appeared in: 0.541667 0.192708 value: 0.820773
+Maximal pointwise error appeared in: 0.596915 0.204708 value: 0.823183
+Maximal pointwise error appeared in: 0.648904 0.226096 value: 0.824077
+Maximal pointwise error appeared in: 0.695779 0.257346 value: 0.825139
+Maximal pointwise error appeared in: 0.735958 0.295292 value: 0.825448
+Maximal pointwise error appeared in: 0.764042 0.340585 value: 0.825888
+  check slab (4.43927, 4.46513] tau 0.0258623 eta_t 0.000460179 error 0.000557379 Pi_error 0.000246877 effectivity 0.825612 effectivity_coarse_ref nan ref_change nan (20.7592 s)
+Maximal pointwise error appeared in: 0.797808 0.383279 value: 0.824026
+Maximal pointwise error appeared in: 0.798458 0.435917 value: 0.825232
+Maximal pointwise error appeared in: 0.814083 0.482792 value: 0.827594
+Maximal pointwise error appeared in: 0.810917 0.528085 value: 0.826287
+Maximal pointwise error appeared in: 0.80004 0.564083 value: 0.824941
+Maximal pointwise error appeared in: 0.797808 0.586404 value: 0.824072
+Maximal pointwise error appeared in: 0.795292 0.60621 value: 0.823284
+Maximal pointwise error appeared in: 0.782183 0.617654 value: 0.820656
+  check slab (5.03183, 5.13183] tau 0.1 eta_t 8.23462e-06 error 8.5603e-06 Pi_error 2.21521e-06 effectivity 0.961954 effectivity_coarse_ref nan ref_change nan (23.5818 s)
+Maximal pointwise error appeared in: 0.782183 0.633279 value: 0.820178
+Maximal pointwise error appeared in: 0.766558 0.648904 value: 0.823589
+Maximal pointwise error appeared in: 0.764692 0.663596 value: 0.820233
+Maximal pointwise error appeared in: 0.750933 0.680154 value: 0.819194
+Maximal pointwise error appeared in: 0.727029 0.704058 value: 0.822919
+Maximal pointwise error appeared in: 0.695779 0.735308 value: 0.821264
+Maximal pointwise error appeared in: 0.654667 0.767208 value: 0.821009
+Maximal pointwise error appeared in: 0.608442 0.788596 value: 0.820865
+  check slab (5.73733, 5.76457] tau 0.0272415 eta_t 0.000395522 error 0.000471683 Pi_error 0.00016826 effectivity 0.838533 effectivity_coarse_ref nan ref_change nan (20.9356 s)
+Maximal pointwise error appeared in: 0.560917 0.798458 value: 0.821313
+Maximal pointwise error appeared in: 0.505208 0.807292 value: 0.824676
+Maximal pointwise error appeared in: 0.451542 0.798458 value: 0.824947
+Maximal pointwise error appeared in: 0.395833 0.791667 value: 0.825725
+Maximal pointwise error appeared in: 0.345333 0.764042 value: 0.827864
+Maximal pointwise error appeared in: 0.295292 0.73121 value: 0.829803
+Maximal pointwise error appeared in: 0.253165 0.689083 value: 0.82985
+Maximal pointwise error appeared in: 0.220333 0.639042 value: 0.830011
+  check slab (5.85002, 5.8561] tau 0.00608319 eta_t 0.00048479 error 0.00059028 Pi_error 0.000216005 effectivity 0.821287 effectivity_coarse_ref nan ref_change nan (21.7726 s)
+Maximal pointwise error appeared in: 0.20629 0.579708 value: 0.83296
+Maximal pointwise error appeared in: 0.204708 0.51879 value: 0.832213
+Maximal pointwise error appeared in: 0.202192 0.460471 value: 0.834068
+Maximal pointwise error appeared in: 0.217167 0.403085 value: 0.832326
+Maximal pointwise error appeared in: 0.235958 0.342167 value: 0.835205
+Maximal pointwise error appeared in: 0.279667 0.298458 value: 0.835487
+Maximal pointwise error appeared in: 0.322917 0.255208 value: 0.834296
+Maximal pointwise error appeared in: 0.373417 0.220333 value: 0.83529
+  check slab (5.88851, 5.8926] tau 0.00408762 eta_t 0.000493027 error 0.000598781 Pi_error 0.000224608 effectivity 0.823384 effectivity_coarse_ref nan ref_change nan (22.4206 s)
+Maximal pointwise error appeared in: 0.434335 0.201542 value: 0.83718
+Maximal pointwise error appeared in: 0.496835 0.201542 value: 0.839849
+Maximal pointwise error appeared in: 0.557292 0.208333 value: 0.8402
+Maximal pointwise error appeared in: 0.617654 0.219683 value: 0.840885
+Maximal pointwise error appeared in: 0.670292 0.251583 value: 0.842672
+Maximal pointwise error appeared in: 0.719683 0.289529 value: 0.842576
+Maximal pointwise error appeared in: 0.751583 0.342167 value: 0.844248
+Maximal pointwise error appeared in: 0.782833 0.39379 value: 0.844668
+  check slab (5.92568, 5.93209] tau 0.00640934 eta_t 0.000486307 error 0.000588195 Pi_error 0.000231916 effectivity 0.826779 effectivity_coarse_ref nan ref_change nan (23.3499 s)
+Maximal pointwise error appeared in: 0.795292 0.454708 value: 0.847067
+Maximal pointwise error appeared in: 0.798458 0.514042 value: 0.846869
+Maximal pointwise error appeared in: 0.795292 0.57496 value: 0.844979
+Maximal pointwise error appeared in: 0.764042 0.626583 value: 0.845558
+Maximal pointwise error appeared in: 0.732792 0.673458 value: 0.843771
+Maximal pointwise error appeared in: 0.695779 0.719683 value: 0.846964
+Maximal pointwise error appeared in: 0.654667 0.751583 value: 0.844993
+Maximal pointwise error appeared in: 0.60621 0.779667 value: 0.846048
+  check slab (6.03108, 6.06783] tau 0.0367494 eta_t 0.000449153 error 0.000544963 Pi_error 0.000250616 effectivity 0.824189 effectivity_coarse_ref nan ref_change nan (23.1405 s)
+Maximal pointwise error appeared in: 0.554221 0.795942 value: 0.847085
+Maximal pointwise error appeared in: 0.507346 0.795942 value: 0.846296
+Maximal pointwise error appeared in: 0.48121 0.795292 value: 0.84626
+VariationalAdaptiveTimeLoop: 226 accepted and 0 rejected steps, 8192 cells at the end
+Maximal pointwise error appeared in: 0.48121 0.795292 value: 0.84626
+VariationalSUPG result at t = 6.164546203 (cGP(2))
+  L2      : 0.1355101119
+  H1-semi : 2.610404559
+  SUPG    : 0.1238502413
+  min u   : -0.07830947325   max u: 0.8600875567   integral: 0.09494291612
+  steps 226 accepted, 0 rejected; cells 8192, dofs 4225; sum of dofs over the steps 954850
+  solve time 650.032 s
+--- TIME: time for entire ParMooN program: 635.028, 650.169 s (CPU time, wall time)

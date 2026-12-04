@@ -1,0 +1,38 @@
+# Ahmed & John, CMAME 285 (2015), Example 1: rotating bodies with the speed 1 / (1 + 0.98 sin 4t)
+# (example 20), five revolutions, program tcd2d_vtsupg. As in the paper: Q2 on squares,
+# h = 1/64 (16641 dofs), SUPG with delta_K = 0.25 h_K (SDFEM_TYPE 10: delta0 h_K for eps < h_K,
+# h_K the diameter), fixed mesh, adaptive time step with the PC11 controller (theta 0.8,
+# ratios in [0.1, 2]), first step 1e-8. Set vtsupg_scheme (dg1, dg2, cgp2, cgp3) and vtsupg_tolt
+# (paper: 5e-3, 1e-3, 5e-4). The matrices are assembled at every time node.
+[ ParMooN database: Ahmed & John 2015, Example 1 ]
+boundary_file: Default_UnitSquare
+geo_file: UnitSquare
+refinement_n_initial_steps: 6
+problem_type: 2
+example: 20
+space_discretization_type: supg
+ANSATZ_ORDER: 2
+SDFEM_TYPE: 10
+DELTA0: 0.25
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 6.164546203
+time_step_length: 1.0e-8
+adaptive_mesh: false
+adaptive_initial_mesh: false
+vtsupg_scheme: dg1
+vtsupg_adaptive_time: true
+vtsupg_controller: pc11
+vtsupg_tolt: 5e-3
+vtsupg_tau_min: 1.0e-12
+vtsupg_tau_max: 1.0
+vtsupg_time_dependent_coefficients: true
+outfile: run.out
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: paper_hedge_dg1_5e-3
+vtadapt_vtk_snapshots: 20
+CELL_MEASURE: 2

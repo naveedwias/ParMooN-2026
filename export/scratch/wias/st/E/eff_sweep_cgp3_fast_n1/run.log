@@ -1,0 +1,27 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for UnitSquare and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Maximal pointwise error appeared in: 0.45204 0.76671 value: 1.28755
+Maximal pointwise error appeared in: 0.45421 0.61046 value: 1.28455
+Maximal pointwise error appeared in: 0.42079 0.717665 value: 1.32024
+Maximal pointwise error appeared in: 0.395781 0.73546 value: 1.29229
+Maximal pointwise error appeared in: 0.376085 0.73329 value: 1.31163
+Maximal pointwise error appeared in: 0.438585 0.86046 value: 1.30382
+Maximal pointwise error appeared in: 0.333281 0.723906 value: 1.27116
+Maximal pointwise error appeared in: 0.369844 0.842665 value: 1.28338
+Maximal pointwise error appeared in: 0.344835 0.82921 value: 1.30356
+Maximal pointwise error appeared in: 0.302031 0.807344 value: 1.29329
+  check slab (1.16, 1.162] tau 0.002 eta_t 0.0140912 error 0.00794983 Pi_error 0.0160162 effectivity 1.77252 effectivity_coarse_ref nan ref_change nan (215.763 s)
+Maximal pointwise error appeared in: 0.280165 0.786406 value: 1.2962
+VariationalAdaptiveTimeLoop: 11 accepted and 0 rejected steps, 4096 cells at the end
+Maximal pointwise error appeared in: 0.280165 0.786406 value: 1.2962
+VariationalSUPG result at t = 1.162 (cGP(3))
+  L2      : 0.3235477945
+  H1-semi : 10.13620984
+  SUPG    : 7.056536689
+  min u   : -0.3136126958   max u: 1.330541738   integral: 0.09495234643
+  steps 11 accepted, 0 rejected; cells 4096, dofs 16641; sum of dofs over the steps 183051
+  solve time 241.42 s
+--- TIME: time for entire ParMooN program: 234.106, 241.8 s (CPU time, wall time)

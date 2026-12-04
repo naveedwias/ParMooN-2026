@@ -1,0 +1,56 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies.h
+    init: space 0.0010019 s, mesh 0.000526378 s, assembly 0.0125948 s, stabilisation 0.00513532 s
+VariationalAFC: 4225 vertices (3969 free), 12416 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0201775 s, runner 5.0208e-05 s
+Maximal pointwise error appeared in: 0.451542 0.60621 value: 0.795736
+Maximal pointwise error appeared in: 0.473958 0.604167 value: 0.75928
+Maximal pointwise error appeared in: 0.469683 0.602029 value: 0.710941
+Maximal pointwise error appeared in: 0.45629 0.845333 value: 0.765318
+Maximal pointwise error appeared in: 0.467817 0.601096 value: 0.77261
+Maximal pointwise error appeared in: 0.467817 0.601096 value: 0.800626
+Maximal pointwise error appeared in: 0.463542 0.598958 value: 0.824962
+Maximal pointwise error appeared in: 0.463542 0.598958 value: 0.840373
+Maximal pointwise error appeared in: 0.461404 0.601096 value: 0.80451
+Maximal pointwise error appeared in: 0.423458 0.842167 value: 0.815061
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.805159
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.821585
+Maximal pointwise error appeared in: 0.45629 0.595333 value: 0.886283
+Maximal pointwise error appeared in: 0.454708 0.596915 value: 0.857064
+Maximal pointwise error appeared in: 0.451542 0.595333 value: 0.82845
+Maximal pointwise error appeared in: 0.451542 0.595333 value: 0.845652
+Maximal pointwise error appeared in: 0.44996 0.592167 value: 0.887676
+Maximal pointwise error appeared in: 0.383279 0.829058 value: 0.738283
+Maximal pointwise error appeared in: 0.376583 0.826542 value: 0.793474
+Maximal pointwise error appeared in: 0.373417 0.82496 value: 0.75882
+Maximal pointwise error appeared in: 0.442708 0.588542 value: 0.816629
+Maximal pointwise error appeared in: 0.442708 0.588542 value: 0.827291
+Maximal pointwise error appeared in: 0.438433 0.586404 value: 0.790975
+Maximal pointwise error appeared in: 0.438433 0.586404 value: 0.810297
+Maximal pointwise error appeared in: 0.438433 0.586404 value: 0.829884
+Maximal pointwise error appeared in: 0.436567 0.585471 value: 0.826977
+Maximal pointwise error appeared in: 0.436567 0.585471 value: 0.843672
+Maximal pointwise error appeared in: 0.432292 0.583333 value: 0.78081
+Maximal pointwise error appeared in: 0.327192 0.804221 value: 0.807895
+Maximal pointwise error appeared in: 0.432292 0.583333 value: 0.803165
+Maximal pointwise error appeared in: 0.430154 0.579058 value: 0.792805
+Maximal pointwise error appeared in: 0.430154 0.579058 value: 0.800746
+  check slab (0.5, 0.515625] tau 0.015625 eta_t 0.000173857 error 0.000177925 Pi_error 4.16599e-05 effectivity 0.977141 effectivity_coarse_ref 0.977144 ref_change 6.81834e-08 (7.77543 s)
+Maximal pointwise error appeared in: 0.429221 0.577192 value: 0.811914
+  AFC: bounds [0, 1], overshoot 4.95735e-06, undershoot 9.13517e-05 (all slabs, all time nodes)
+  AFC: nonlinear iterations 5431 (Anderson 5225, Jacobians 206, max 550 per slab), fixed-point steps 2, not converged slabs 2, residual max 1.29974e-07
+  AFC: transfers 0 (conservative), mass change 0 in total, largest relative 0
+  AFC profile [s]: setup 0.0202505, estimator 0, slabs 37.0277, jacobian 7.80424 (206), symbolic 1.61008 (215), numeric 13.0487 (215), solve 5.71861 (8340), residual 10.8998 (8964), transfer 0
+VariationalAdaptiveTimeLoop: 33 accepted and 0 rejected steps, 8192 cells at the end
+Maximal pointwise error appeared in: 0.429221 0.577192 value: 0.811914
+VariationalAFC (adaptive) result at t = 0.515625 (dG(1))
+  L2      : 0.08189463955
+  H1-semi : 5.291699478
+  d_h     : 0.1162859685
+  min u   : -7.404776497e-06   max u: 0.9802648796   integral: 0.09391429204
+  steps 33 accepted, 0 rejected; cells 8192, dofs 4225; sum of dofs over the steps 139425
+  solve time 45.1543 s
+--- TIME: time for entire ParMooN program: 44.4845, 45.1987 s (CPU time, wall time)

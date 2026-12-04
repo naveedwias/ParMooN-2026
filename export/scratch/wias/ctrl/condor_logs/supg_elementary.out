@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Thu Dec  3 08:51:26 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/ctrl
+Arguments: condor_runs/supg_B_elementary supg vtsupg_controller=elementary adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+VariationalSUPG result at t = 6.283185307 (dG(1))
+  L2      : 0.08861405879
+  min u   : -0.05390310872   max u: 1.111742799   integral: 0.09426740504
+  steps 116 accepted, 1 rejected; cells 7748, dofs 3939; sum of dofs over the steps 455003
+  solve time 13.6467 s
+Finished: Thu Dec  3 08:51:39 UTC 2026, exit status 0, wall time 13.730132181 s

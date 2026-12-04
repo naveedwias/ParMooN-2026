@@ -1,0 +1,280 @@
+
+\subsection{The global upper bound}
+
+\begin{theorem}[A posteriori error estimate for the auxiliary error]\label{thm:upper}
+Let (A1), \eqref{eq:deltacond}, and Hypothesis~\ref{hyp:all} hold, and let
+$(\tu,\tp)\in\tilde{\bV}\times\tilde Q$ be sufficiently smooth. Then
+\begin{equation}\label{eq:upper}
+\norm{(\tu-\bU^{n+1},\tp-P^{n+1})}_{\spg}^2\le\frac{1}{1-8\kappa}\Bigl(\sum_{K\in\Th}\bigl(\eta_{K,\mathrm{res}}^2+\eta_{K,\delta}^2+\eta_{K,\mu}^2\bigr)+\eta_{\mathrm{div}}^2+\sum_{F\in\Fh}\eta_F^2+\Theta_h^2\Bigr) ,
+\end{equation}
+where, with $\alpha$ from \cite[Eq.~(23)]{AAJ27} and positive constants $C$
+independent of $h$, $\dt_n$, $\nu$, $\bU^{n+1}$, and the stabilization parameters,
+\begin{align*}
+\eta_{K,\mathrm{res}}^2&=\min\Bigl\{\frac{Ch_K^2}{\nu},\,320\delta_K\Bigr\}\norm{\br_K}_{L^2(K)}^2,\qquad
+\eta_{K,\delta}^2=160\delta_K\norm{\br_K}_{L^2(K)}^2,\\
+\eta_{\mathrm{div}}^2&=\begin{cases}640\max_K\delta_K\,\norm{\dive\bU^{n+1}}_{L^2(\Omega)}^2,&\text{equal order pairs},\\[1mm]
+640h^{-2}\max_K\delta_K\,\norm{\dive\bU^{n+1}}_{L^2(\Omega)}^2,&\text{inf-sup stable pairs},\end{cases}\\
+\eta_F^2&=\min\Bigl\{\frac{Ch_F}{\nu},\,\frac{320}{\norm{\bU^{n+1}}_{L^\infty(F)}^2}\Bigr\}\norm{\br_F}_{L^2(F)}^2,\qquad
+\eta_{K,\mu}^2=\min\Bigl\{320d\mu_K^2\delta_K^{-\alpha},\,\frac{Cd\mu_K^2}{\nu}\Bigr\}\norm{\dive\bU^{n+1}}_{L^2(K)}^2,
+\end{align*}
+with $\kappa<\frac18$ from (H6) and
+\[
+\Theta_h^2=16\sum_{K\in\Th}\delta_KC_{\mathrm{inv}}^2\nu^2h_K^{-2}\norm{\nabla(\tu-\bI_h^{\bV}\tu)}_{L^2(K)}^2+16\sum_{K\in\Th}\delta_K\nu^2\norm{\Delta(\tu-\bI_h^{\bV}\tu)}_{L^2(K)}^2 .
+\]
+In particular, the factor $(1-8\kappa)^{-1}$ is at most $2$ if $\kappa\le\frac1{16}$.
+\end{theorem}
+\begin{proof}
+By (H0), the second term on the right-hand side of \eqref{eq:prelim} is
+bounded by $\frac12\norm{\be}_{\spg}^2$ and can be absorbed. Hence
+\begin{equation}\label{eq:prelim2}
+\norm{\be}_{\spg}^2\le4A^{\bb^{n+1}}(\be,\be)+\tfrac12\Theta_h^2 .
+\end{equation}
+Set $E:=\norm{\be}_{\spg}$, $\bm\eta_{\bu}:=\tu-\bI_h^{\bV}\tu=\be_{\bu}-\bI_h^{\bV}\be_{\bu}$, and
+$\eta_p:=\tp-I_h^Q\tp=e_p-I_h^Qe_p$ (the interpolants reproduce discrete functions). With
+$(\bv,q)=\be$, \eqref{eq:resid-id} reads $A^{\bb^{n+1}}(\be,\be)=T_1+\dots+T_5-\Psi(\be)$, where $T_1$ to $T_5$ are the cell
+residual, pressure, facet, SUPG, and grad-div terms. Each of them is bounded by $\sum W(\cdot)^2+\frac1{40}E^2$.
+We use Young's inequality in the form $xy\le10x^2+\frac1{40}y^2$, and $E\ge\nu^{1/2}\norm{\nabla\be_{\bu}}$,
+$E\ge(\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2)^{1/2}$.
+
+\emph{Cell residual.} Let $S_1$ be the set of cells with $Ch_K^2/\nu\le320\delta_K$, with the constant
+$C$ fixed below, and $S_2=\Th\setminus S_1$. On $S_1$, \eqref{eq:interp} with $s=0$, $t=1$ applied to
+$\be_{\bu}$ and the finite overlap of the patches $\omega_K$ give
+$\sum_{S_1}|(\br_K,\bm\eta_{\bu})_K|\le C_1a_1E$ with $a_1^2=\sum_{S_1}h_K^2\nu^{-1}\norm{\br_K}_K^2$.
+On $S_2$, (H1) gives $\sum_{S_2}|(\br_K,\bm\eta_{\bu})_K|\le\sqrt2\,a_2E$ with
+$a_2^2=\sum_{S_2}\delta_K\norm{\br_K}_K^2$. Hence, with $(x+y)^2\le2x^2+2y^2$,
+\[
+|T_1|\le(C_1a_1+\sqrt2a_2)E\le20C_1^2a_1^2+40a_2^2+\tfrac1{40}E^2
+\le\sum_K\min\Bigl\{\frac{20C_1^2h_K^2}{\nu},40\delta_K\Bigr\}\norm{\br_K}_K^2+\tfrac1{40}E^2,
+\]
+where $S_1$ is defined with $C=160C_1^2$.
+
+\emph{Pressure.} By (H5) and (H1), $\norm{\eta_p}\le2\norm{\bm\eta_{\bu}}\le2(\max_K\delta_K)^{1/2}\sqrt2E$,
+with an additional factor $h^{-1}$ for inf-sup stable pairs. So
+$|T_2|\le2\sqrt2(\max_K\delta_K)^{1/2}\norm{\dive\bU^{n+1}}E\le80\max_K\delta_K\norm{\dive\bU^{n+1}}^2+\frac1{40}E^2$,
+respectively with $80h^{-2}\max_K\delta_K$.
+
+\emph{Facets.} The trace inequality and \eqref{eq:interp} give
+$\norm{\bm\eta_{\bu}}_F\le C_2h_F^{1/2}\norm{\nabla\be_{\bu}}_{\omega_{K_F}}$, with $K_F$ a cell such that $F\subset\partial K_F$. On the complementary facets,
+(H3) is used with the factor $\norm{\bU^{n+1}}_{L^\infty(F)}$ moved to the residual. The same splitting as for $T_1$ gives
+$|T_3|\le\sum_F\min\{20C_2^2h_F/\nu,\,40/\norm{\bU^{n+1}}_{L^\infty(F)}^2\}\norm{\br_F}_F^2+\frac1{40}E^2$.
+
+\emph{SUPG term.} By (H4), $|T_4|\le\sqrt2(\sum_K\delta_K\norm{\br_K}_K^2)^{1/2}E\le20\sum_K\delta_K\norm{\br_K}_K^2+\frac1{40}E^2$.
+
+\emph{Grad-div term.} We use $\norm{\dive\bm\eta_{\bu}}_K\le\sqrt d\norm{\nabla\bm\eta_{\bu}}_K$, (H2)
+on one set of cells, and $\norm{\nabla\bm\eta_{\bu}}_K\le C_3\norm{\nabla\be_{\bu}}_{\omega_K}$ (from \eqref{eq:interp} with
+$s=t=1$) on the other. The same splitting gives
+$|T_5|\le\sum_K\min\{20C_3^2d\mu_K^2/\nu,\,40d\mu_K^2\delta_K^{-\alpha}\}\norm{\dive\bU^{n+1}}_K^2+\frac1{40}E^2$.
+
+\emph{Nonlinear term.} With $\bw=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$, H\"older's inequality and
+$\norm{\be_{\bu}}_{L^4}\le C_S\norm{\nabla\be_{\bu}}$ give
+$|((\be_{\bu}\cdot\nabla)\tu,\be_{\bu})|\le C_S^2\norm{\nabla\tu}\norm{\nabla\be_{\bu}}^2\le C_S^2\nu^{-1}\norm{\nabla\tu}E^2$ and
+$|\sum_K\delta_K((\be_{\bu}\cdot\nabla)\tu,\bw)_K|\le(\max_K\delta_K)^{1/2}\norm{\be_{\bu}}_{L^4}\norm{\nabla\tu}_{L^4}(\sum_K\delta_K\norm{\bw}_K^2)^{1/2}
+\le C_S(\max_K\delta_K/\nu)^{1/2}\norm{\nabla\tu}_{L^4}E^2$. Hence $|\Psi(\be)|\le\kappa E^2$, with $\kappa$ from (H6).
+
+\emph{Conclusion.} Summing, $A^{\bb^{n+1}}(\be,\be)\le\sum W(\cdot)^2+\frac18E^2+\kappa E^2$, with the weights $W$ above.
+Inserting this in \eqref{eq:prelim2} gives $E^2\le4\sum W(\cdot)^2+(\frac12+4\kappa)E^2+\frac12\Theta_h^2$, i.e.,
+$(\frac12-4\kappa)E^2\le4\sum W(\cdot)^2+\frac12\Theta_h^2$. Since $\kappa<\frac18$,
+$E^2\le(1-8\kappa)^{-1}\bigl(8\sum W(\cdot)^2+\Theta_h^2\bigr)$. Multiplying the weights by $8$ gives the constants $320$ (cell residual,
+facets, grad-div), $160$ (SUPG term, $\eta_{K,\delta}$), and $640$ ($\eta_{\mathrm{div}}$) in \eqref{eq:upper}.
+The generic constants $C$ absorb $160C_i^2$. In the cell residual, the minimum is not combined with
+$\eta_{K,\delta}$, which comes from $T_4$. These constants differ from $40$ and $160$ of \cite{AAJ27} for two reasons.
+The absorption of (H0) doubles the factor in \eqref{eq:prelim2}, and a single absorbed term per
+two-option estimate doubles the hypothesis-based weights. The factor $(1-8\kappa)^{-1}$ in \eqref{eq:upper} comes from $\Psi$. For $\kappa=0$ it equals $1$.
+The choice $\frac1{40}$ is the best one among
+equal Young constants for the five terms. It is not optimal in general.
+\end{proof}
+
+\begin{remark}
+Since $\eta_{K,\mathrm{res}}^2\le2\eta_{K,\delta}^2$, the first indicator never
+contributes more than twice the second. It is kept for comparability with
+\cite{AAJ27}, where both are of similar size in all experiments. The term
+$\eta_{\mathrm{div}}$ is a global quantity and is not localized, as in
+\cite{AAJ27}. For marking we use $\eta_{\mathrm{div},K}^2:=640\max_{K'\in\Th}\delta_{K'}\norm{\dive\bU^{n+1}}_{L^2(K)}^2$
+(with the factor $h^{-2}$ for inf-sup stable pairs), which sums to $\eta_{\mathrm{div}}^2$. The terms in
+$\Theta_h$ are the ones discussed in \cite[Remark~3]{AAJ27} and
+\cite[Remark~3]{JN13}. They carry the factor $\nu^2$ and are negligible in
+the convection-dominated regime.
+\end{remark}
+
+\begin{remark}[Local lower bounds]
+The derivation in \cite[Appendix~A]{AAJ27} uses neither $\dive\bb=0$ nor
+$\sigma>0$. It applies with $\bb=\bU^{n+1}$ and the residual \eqref{eq:rK}.
+The discrete residual
+$\br_{K,h}$ uses a polynomial approximation of $\bf^{n+1}$ only (and of $\bg^{n+1}$
+in $\br_F$), since $\bb^{n+1}=\bU^{n+1}$ and $\bud^{n+1}$ belong to $\bV_h$ and are
+already polynomials. As there, the bound of the local indicator contains
+$\norm{\be}_{\spg,\omega_K}$, the local error of the pressure gradient, data
+approximation errors, and terms with the factor $\nu$.
+\end{remark}
+
+\subsection{On the neglected part of the error}\label{sec:neglected}
+
+Theorem~\ref{thm:upper} estimates the second term of the splitting
+\eqref{eq:split}. The adaptive algorithm uses the estimator for the full
+error, which amounts to neglecting $(\bd,\pi)$, as in \cite[Eq.~(7)]{FGJN14}.
+We make the structure of this term explicit. We evaluate \eqref{eq:nse} at
+$t_{n+1}$, use $(\bu\cdot\nabla)\bu-(\tu\cdot\nabla)\tu=(\bu\cdot\nabla)\bd+(\bd\cdot\nabla)\tu$ with $\bu=\bu(t_{n+1})$,
+and subtract \eqref{eq:aux}. Then $(\bd,\pi)$ solves the linearized steady Navier--Stokes problem
+\begin{equation}\label{eq:d-eq}
+-\nu\Delta\bd+(\bu\cdot\nabla)\bd+(\bd\cdot\nabla)\tu+\nabla\pi=\bud^{n+1}-\partial_t\bu(t_{n+1}),\qquad\dive\bd=0,
+\end{equation}
+with homogeneous boundary data (the Neumann data cancel). As in \cite{FGJN14}, the only
+source term is the one of \cite[Section~3.2]{FGJN14}. There it is argued,
+with proof in one space dimension, that it is of higher order in
+$h$. More precisely, \cite[Theorem~1]{FGJN14} shows $\norm{u-\tilde u_h}_{\mathrm{SUPG}}=\mathcal O(h^2)$,
+against $\mathcal O(h^{3/2})$ for $u-u_h$. Here $\tilde u_h$ is the quadratic SUPG approximation of $\tilde u$,
+which replaces $\tilde u$ by assumption. The result holds for the spatially semidiscrete problem with
+$P_1$ elements on a uniform mesh, $\delta=h/2$, $\varepsilon\ll h$, a time-independent convection, and
+initial data $u_h(0)=\Pi_hu_0$, the SUPG projection, which gives $e_h(0)=0$ in \cite[Lemma~2]{FGJN14}. Two
+points of this source term are specific to the present setting. First, $\bud^{n+1}-\partial_t\bu(t_{n+1})$ also
+contains the temporal error of the discrete time derivative. This error is not of higher order in
+$h$ and is not controlled directly by $\bm\epsilon^{n+1}$, which estimates the error of $\bU^{n+1}$. The
+trapezoidal derivative \eqref{eq:udot} carries the undamped $(-1)^n$ mode of
+stiff components, which is the reason for the averaging of \cite{GGS08}. Second, $\bU^0$ is the
+$\bm L^2$ projection rather than a stabilized projection. So the argument of \cite[Lemma~2]{FGJN14} does
+not apply near $t=0$, and $\bud^{n+1}-\partial_t\bu(t_{n+1})$ may show an initial layer.
+The nonlinearity now appears in the operator of \eqref{eq:d-eq}, not in its
+source. If $\Gamma_D=\partial\Omega$, testing \eqref{eq:d-eq} with $\bd$ and using $((\bu\cdot\nabla)\bd,\bd)=0$ gives
+$\nu\norm{\nabla\bd}^2\le C_S^2\norm{\nabla\tu}\norm{\nabla\bd}^2+\norm{\bud^{n+1}-\partial_t\bu(t_{n+1})}_{\bV'}\norm{\nabla\bd}$.
+Hence, by (H6),
+\[
+\nu^{1/2}\norm{\nabla\bd}\le\frac87\,\nu^{-1/2}\norm{\bud^{n+1}-\partial_t\bu(t_{n+1})}_{\bV'} .
+\]
+So, under the same small-data condition as Theorem~\ref{thm:upper}, the velocity part of $\bd$ is controlled by the error of the
+discrete time derivative alone, but with the non-robust factor $\nu^{-1/2}$. The SUPG/PSPG part of
+$\norm{(\bd,\pi)}_{\spg}$ and the grad-div part (which vanishes, since $\dive\bd=0$) are not covered by this bound. The
+former contains $\nabla\pi$. We therefore state plainly what is proved and what is not. The estimate
+\eqref{eq:upper} for $(\be_{\bu},e_p)$ is proved under the hypotheses. The
+step from $(\be_{\bu},e_p)$ to $(\bE^{n+1},E_p^{n+1})$ rests on the
+assumption
+\begin{equation}\label{eq:heur}
+\norm{(\bd,\pi)}_{\spg}\le c\,\norm{(\be_{\bu},e_p)}_{\spg}\quad\text{with a moderate constant }c,
+\end{equation}
+which is the analogue of the higher order assumption of \cite{FGJN14} (there, $c\to0$ as $h\to0$). We
+cannot prove it. A robust bound of $\bd$ through \eqref{eq:d-eq} in the norm
+\eqref{eq:norm} is not available, since the stability of the continuous linearized
+problem in a $\nu$-uniform way holds only in norms that contain a dual norm of
+the convective derivative, see \cite{Verf05}. Moreover, the
+one-dimensional analysis of \cite{FGJN14} has no counterpart for
+\eqref{eq:nse}, since a one-dimensional incompressible velocity is constant in
+space. The support for \eqref{eq:heur} can therefore only be numerical, through
+the effectivity indices in Section~\ref{sec:numerics}. If the nonlinear term in
+\eqref{eq:nse} is replaced by $(\bb\cdot\nabla)\bu$ with a given
+divergence-free $\bb$, i.e., for the evolutionary Oseen problem, the auxiliary problem becomes the
+Oseen problem with field $\bb$, and $\Psi$ and (H6) disappear. Then (H0) becomes void, (A1) becomes the
+condition $\bb\cdot\bn\ge0$ on $\Gamma_N$ on the given field (void if $\Gamma_N=\emptyset$),
+and the situation is the one of \cite{FGJN14}.
+
+\begin{remark}[The frozen Oseen problem as auxiliary problem]\label{rem:oseen}
+One may instead take as auxiliary problem the Oseen problem with the frozen field $\bb^{n+1}=\bU^{n+1}$,
+\[
+-\nu\Delta\hat\bu+(\bb^{n+1}\cdot\nabla)\hat\bu+\nabla\hat p=\bF^{n+1},\qquad\dive\hat\bu=0,
+\]
+with the boundary conditions of \eqref{eq:aux}. By Lemma~\ref{lem:exact}, $(\bU^{n+1},P^{n+1})$ is also its
+discrete solution, now with the exact Galerkin orthogonality ($\Psi=0$). The proof of Theorem~\ref{thm:upper}
+then applies without (H6), with $\kappa=0$ (factor $1$), and with $(\hat\bu,\hat p)$ in place of $(\tu,\tp)$ in
+(H0)--(H5) and $\Theta_h$. This gives a $\nu$-robust bound. However, $(\hat\bu,\hat p)$ is not related to \eqref{eq:nse} in the sense of \cite{FGJN14}.
+The neglected part $\bu(t_{n+1})-\hat\bu$ solves the frozen Oseen problem with source
+$\bigl(\bud^{n+1}-\partial_t\bu(t_{n+1})\bigr)-(\bE^{n+1}\cdot\nabla)\bu(t_{n+1})$. The second source term is of the order of the
+full error times $\norm{\nabla\bu}_{L^\infty}$. So it cannot be of higher order, and the heuristic of
+\cite{FGJN14} fails. In short, the frozen Oseen formulation gives a robust bound for a quantity that is not
+related to the true error by a higher order term. The steady Navier--Stokes formulation estimates the right quantity, under the
+non-robust condition (H6). Both lead to the same computable indicator \eqref{eq:etaK}, since the
+residuals and weights coincide. Only the factor $(1-8\kappa)^{-1}$ and the meaning of the estimate differ.
+\end{remark}
+
+\section{The adaptive algorithm}
+\label{sec:algo}
+
+The local error indicator at $t_{n+1}$ is
+\begin{equation}\label{eq:etaK}
+\eta_K^{n+1}=\Bigl(\eta_{K,\mathrm{res}}^2+\eta_{\mathrm{div},K}^2+\sum_{F\subset\partial K}\omega_F\,\eta_F^2+\eta_{K,\delta}^2+\eta_{K,\mu}^2\Bigr)^{1/2},\qquad K\in\Th^{n},
+\end{equation}
+computed with the constants $C=1$, as in \cite{AAJ27,FGJN14}. Here $\omega_F=\frac12$ for
+interior facets, which are shared by two cells, and $\omega_F=1$ for boundary facets. The global estimator is
+$\eta^{n+1}=(\sum_K(\eta_K^{n+1})^2)^{1/2}$. Like the
+generic constants and $\Theta_h$, the factor $(1-8\kappa)^{-1}$ of \eqref{eq:upper} is not computable and is omitted.
+
+The time step is controlled as in \cite{GGS08}. With the AB2 predictor
+\[
+\bU^{n+1}_{\mathrm{AB2}}=\bU^n+\frac{\dt_n}{2}\Bigl[\Bigl(2+\frac{\dt_n}{\dt_{n-1}}\Bigr)\bud^n-\frac{\dt_n}{\dt_{n-1}}\bud^{n-1}\Bigr],
+\]
+the local truncation error of the trapezoidal step is estimated by
+$\bm\epsilon^{n+1}=(\bU^{n+1}-\bU^{n+1}_{\mathrm{AB2}})/(3(1+\dt_{n-1}/\dt_n))$.
+The proposed next step is
+\begin{equation}\label{eq:stepsize}
+\dt_{n+1}=\min\Bigl\{\max\Bigl\{0.85\,\dt_n\Bigl(\frac{\TOL_T}{\norm{\bm\epsilon^{n+1}}_{L^2(\Omega)}}\Bigr)^{1/3},\ \dt_{\min}\Bigr\},\ \dt_{\max}\Bigr\},
+\qquad \dt_{\min}=\alpha\min_K\delta_K .
+\end{equation}
+The factor $0.85$ is the modification used in \cite[Section~3.3]{FGJN14}. The lower bound $\dt_{\min}$ is the
+bound for the PSPG part of Remark~\ref{rem:dtsupg}(ii). It is recomputed after every mesh change. A
+trapezoidal step is rejected if $\norm{\bm\epsilon^{n+1}}_{L^2(\Omega)}>\TOL_T$ and $\dt_n>\dt_{\min}$. It is
+then repeated with the step given by \eqref{eq:stepsize}. The very small initial step $\dt_0=10^{-10}$
+of \cite{GGS08}, which is used in \cite[Section~3.3]{FGJN14} for a scalar problem, conflicts with $\dt_{\min}$.
+We therefore prescribe a larger $\dt_0$. Every $n^*$ accepted trapezoidal steps, the last two states are
+averaged as in \cite{GGS08} to suppress the $(-1)^n$ mode. The averaged pair $(\frac12(\bU^{n+1}+\bU^n),\frac12(\bud^{n+1}+\bud^n))$
+belongs to the midpoint $t_n+\frac12\dt_n$, which becomes the current time. It no longer satisfies
+\eqref{eq:disc-aux}. So the estimator is evaluated with the non-averaged pair at $t_{n+1}$.
+
+A backward Euler step \eqref{eq:BE} is accepted without an error estimate, and the proposed step size is kept.
+In the prediction that follows, the derivative of the backward Euler step takes the place of both $\bud^n$ and $\bud^{n-1}$.
+The spatial and temporal controls are combined as follows.
+\begin{enumerate}
+\setcounter{enumi}{-1}
+\item Initial mesh. Start from a uniform mesh $\Th^0$. Compute $\bU^0$, take a trial backward Euler step of
+length $\dt_0$, and compute $\eta_K$. Mark, refine, and coarsen as in steps 4 and 5, and compute $\bU^0$ again on
+the new mesh. Repeat until the number of cells changes by less than $0.5\%$, at most ten times. Discard the trial step.
+\item Time step. If $n=0$ or the mesh has changed in the previous step, perform the backward Euler step \eqref{eq:BE} on $\Th^n$.
+Otherwise perform the trapezoidal step \eqref{eq:TR}--\eqref{eq:udot}.
+\item Step size. After a trapezoidal step, compute $\bm\epsilon^{n+1}$. If the step is rejected,
+return to step 1 with the reduced step.
+\item Averaging. If $n^*$ trapezoidal steps have been accepted since the last averaging or backward Euler step, average.
+\item Estimate and marking. Compute $\eta_K^{n+1}$ from \eqref{eq:etaK}. Mark $K$ for refinement if
+$\eta_K^{n+1}>\TOL_1$ and its refinement level is below $L_{\max}$. Mark it as a coarsening candidate if $\eta_K^{n+1}<\TOL_2$.
+\item Mesh change. A parent cell can be derefined if all its children are coarsening candidates, none of them is refined further,
+and the conforming closure of the mesh is kept. Cells of the initial mesh are never removed.
+Change the mesh if a cell is marked for refinement, or if the children of the parents that can be
+derefined make up at least the fraction $\theta_c$ of the cells. Otherwise keep $\Th^{n+1}=\Th^n$.
+\item Transfer. If the mesh has changed, refine the marked cells (red refinement with a conforming green
+closure), derefine the parents found in step 5, and interpolate $\bU^{n+1}$, $P^{n+1}$, $\bud^{n+1}$, and $\bud^n$
+to $\Th^{n+1}$. The Dirichlet values are taken from the data. Recompute $\delta_K$, $\mu_K$, and $\dt_{\min}$.
+Return to step 1 until $t=T$.
+\end{enumerate}
+The initial mesh adaptation in step 0 is needed because an unresolved initial condition is not repaired
+by later refinement. Its error is transported and decays only on the viscous time scale. The trial step damps
+the inconsistent part of $\bU^0$, which otherwise enlarges $\eta_K$ in the whole domain and prevents coarsening.
+Step 5 avoids mesh changes for a few cells. Each mesh change perturbs the time stepping, see
+Remark~\ref{rem:transfer}, and frequent small changes stall the step size control.
+
+\begin{remark}[Effect of the mesh transfer on the time stepping]\label{rem:transfer}
+Write $\bI$ for the interpolation to $\Th^{n+1}$. After the transfer, a trapezoidal step to $t_{n+2}$
+would start from $(\bI\bU^{n+1},\bI\bud^{n+1})$. In general $\bI\bud^{n+1}\neq\Phi(t_{n+1},\bI\bU^{n+1})$
+on the new mesh (notation of Lemma~\ref{lem:TR}). To describe the effect, consider the linearized,
+frozen-coefficient model $M\dot{\bm y}=-S\bm y+\bm g$ of \eqref{eq:semi} on $\Th^{n+1}$ (velocity
+unknowns after elimination of the pressure), and set $L=-M^{-1}S$. The defect
+\[
+\bd=\bI\bud^{n+1}-\bigl(L\,\bI\bU^{n+1}+M^{-1}\bm g\bigr)
+\]
+is a commutator of the interpolation and the discrete operator, plus the interpolation error of
+$\bud^{n+1}$. Its size is of the order of $\nu h^{-2}$ and $\norm{\bU^{n+1}}_{L^\infty}h^{-1}$ times
+the interpolation error of $\bU^{n+1}$. So it is not small in general. Since \eqref{eq:TR}--\eqref{eq:udot}
+is linear in the initial data, the perturbations compared with the step that starts from the consistent value are
+\[
+\delta\bm y^{n+2}=\Bigl(I-\frac{\dt_{n+1}}{2}L\Bigr)^{-1}\frac{\dt_{n+1}}{2}\,\bd,\qquad
+\delta\dot{\bm y}^{n+2}=\frac{2}{\dt_{n+1}}\delta\bm y^{n+2}-\bd .
+\]
+For an eigenmode of $L$ with $z=\lambda\dt_{n+1}$, these are $\frac{\dt_{n+1}/2}{1-z/2}\,d$ and
+$\frac{z/2}{1-z/2}\,d$. For stiff modes ($|z|\gg1$), $\delta\bm y^{n+2}\approx-d/\lambda$ is small,
+but $\delta\dot{\bm y}^{n+2}\approx-d$ is not damped. Afterwards, the perturbation propagates with the
+amplification factor $R(z)=(1+z/2)/(1-z/2)\to-1$ for $z\to-\infty$. It therefore persists, with
+alternating sign, in the data $\bF^m$ of all later auxiliary problems, $m\ge n+2$. Only nonstiff modes
+are damped. In addition, the estimate $\bm\epsilon^{n+2}$ is polluted by a term of the order of
+$\dt_{n+1}\bd$ instead of $\mathcal O(\dt_{n+1}^3)$. This can cause spurious rejections or
+step-size reductions directly after a mesh change. None of these effects is controlled by $\eta^{n+1}$.
+
+This is why the algorithm takes a backward Euler step after every mesh change. It does not use
+$\bI\bud^{n+1}$, its amplification factor $(1-z)^{-1}$ tends to $0$ for stiff modes, and by Lemma~\ref{lem:TR}
+it gives $\bud^{n+2}=\Phi(t_{n+2},\bU^{n+2})$ on the new mesh. So the next trapezoidal step is again a step of the
+trapezoidal rule. The price is a local error of order $\dt_{n+1}^2$ in each such step. Section~\ref{sec:ex1}
+shows that this step is needed after refinements as well as after coarsening.
+\end{remark}

@@ -1,0 +1,19 @@
+[ db ]
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+problem_type: 2
+output_compute_errors: true
+output_write_vtk: false
+time_start: 0.0
+time_end: 6.283185307179586
+example: 3
+vtafc_scheme: dg0
+vtafc_bounds_given: true
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0
+vtafc_verbose_steps: 0
+vtafc_stabilisation: bjk
+refinement_n_initial_steps: 6
+time_step_length: 0.06283185307179587
+outfile: bjk_dg0_64.out
+vtafc_nodal_output: bjk_dg0_64.nodal

@@ -1,0 +1,42 @@
+[ transient SUPG/PSPG/grad-div Navier-Stokes, Example 1 of the manuscript (smooth solution), uniform mesh, equidistant time step ]
+outfile: tnse2d_adaptive_spg_ex1.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 6
+conforming_closure: true
+problem_type: 5
+example: 23
+verbosity: 2
+output_write_vtk: false
+output_compute_errors: true
+output_basename: tnse_ex1
+space_discretization_type: supg_pspg_graddiv
+spg_delta0: 0.5
+spg_mu0: 0.5
+spg_estimator_sigma0: 0.0
+nonlinloop_maxit: 30
+nonlinloop_epsilon: 1e-10
+solver_type: direct
+direct_solver_type: umfpack
+VELOCITY_SPACE: 2
+PRESSURE_SPACE: 1
+reynolds_number: 100.0
+NSTYPE: 14
+LAPLACETYPE: 0
+NSE_NONLINEAR_FORM: 0
+time_start: 0.0
+time_end: 0.006
+time_step_length: 1.0e-3
+trab2_adaptive: false
+trab2_tolt: 1.0e-5
+trab2_dt0: 1.0e-4
+trab2_dt_max: 0.02
+adaptive_mesh: false
+adaptive_output_time: 1.0
+tnse_write_table: tnse2d_adaptive_spg_ex1_table.txt
+output_directory: vtk
+trab2_averaging: periodic
+# initial velocity: L2 projection of u_0 (manuscript, Section 2)
+tnse_initial_value: l2_projection
+# lower bound dt >= alpha min delta_K (adaptive step control only)
+tnse_dt_alpha: 0.5

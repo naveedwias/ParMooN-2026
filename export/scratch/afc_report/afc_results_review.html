@@ -1,0 +1,235 @@
+<title>Anisotropic AFC Results Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column for the text, figures and tables allowed to run a little wider; numbered sections because the order follows the paper */
+:root {
+  --bg: #fbfbf9;
+  --surface: #f1f1ec;
+  --fg: #1c1f24;
+  --muted: #5d636d;
+  --rule: #d9dad3;
+  --accent: #1f5f8b;
+  --good: #2c6e49;
+  --warn: #9a5b00;
+  --bad: #a3322b;
+  --font-head: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181c; --surface: #1d2126; --fg: #e4e6e9; --muted: #9ba2ac; --rule: #2f343b;
+    --accent: #7db4dc; --good: #7cc49a; --warn: #e2a84b; --bad: #ef8a80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181c; --surface: #1d2126; --fg: #e4e6e9; --muted: #9ba2ac; --rule: #2f343b;
+  --accent: #7db4dc; --good: #7cc49a; --warn: #e2a84b; --bad: #ef8a80; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+main { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+.prose { max-width: 68ch; }
+header { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--rule); padding-bottom: 24px; }
+.eyebrow { font-family: var(--font-data); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: 34px; font-weight: 600; }
+h2 { font-size: 24px; font-weight: 600; display: flex; gap: 12px; align-items: baseline; }
+h2 .num { font-family: var(--font-data); font-size: 14px; color: var(--accent); font-weight: 500; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.lede { font-size: 17px; color: var(--fg); }
+.meta { font-size: 14px; color: var(--muted); }
+code, .mono { font-family: var(--font-data); font-size: .88em; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
+.summary { background: var(--surface); border-radius: 6px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+.summary h2 { font-size: 20px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+th { font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+td.n { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.src { font-family: var(--font-data); font-size: 12px; color: var(--muted); }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figure img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #ffffff; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 80ch; }
+.tag { display: inline-block; font-family: var(--font-data); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 3px; border: 1px solid currentColor; vertical-align: 1px; margin-right: 6px; }
+.tag.good { color: var(--good); } .tag.warn { color: var(--warn); } .tag.bad { color: var(--bad); }
+.points { counter-reset: q; list-style: none; padding: 0; gap: 14px; }
+.points li { counter-increment: q; display: grid; grid-template-columns: 2.2em 1fr; gap: 4px; }
+.points li::before { content: "Q" counter(q); font-family: var(--font-data); font-size: 13px; color: var(--accent); padding-top: 2px; }
+.points li > div { min-width: 0; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+a { color: var(--accent); }
+@media (max-width: 560px) { h1 { font-size: 27px; } body { font-size: 15px; } }
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">Group meeting · results review · 19 Nov 2026</div>
+  <h1>Algebraic stabilizations on layer-adapted meshes: ParMooN results</h1>
+  <p class="lede prose">The full ParMooN run of the study (branch <code>adaptive-refactor</code>), all 13 tables and 16 figures of <code>paper_results/</code>, regenerated on 19 Nov with the corrected table conventions (commit <code>822ef57</code>). Eight algebraic stabilizations (BJK, Kuzmin, MC, MUAS, SMUAS, BBK, F-BBK, S-BBK) against Galerkin and SUPG, P1 elements, nonlinear tolerance |r|<sub>2</sub> ≤ 10<sup>−10</sup>, at most 3000 iterations.</p>
+  <p class="meta">Below: the five examples, what each table and figure says, and the questions to settle before the numbers go into the paper.</p>
+</header>
+
+<section class="summary">
+  <h2>In short</h2>
+  <ul class="prose">
+    <li><strong>Accuracy is fine where the nonlinear problem is solved.</strong> On Shishkin meshes the limiters of the BJK/MUAS/BBK family reach the Galerkin-level error with almost order 1.6 for the exponential layer, and they stay within [0, 1] where Galerkin oscillates.</li>
+    <li><strong>The nonlinear solver is the bottleneck.</strong> At n = 128 the fixed point iteration fails for most methods on Examples 2 and 3 and on all crossed meshes. Anderson acceleration and the layer switch help a lot; Newton with continuation, counted as solved only when it ends on the original scheme (σ = 0), solves 24 of the 56 cases of <span class="mono">aniso_anderson</span>, in 23–107 steps.</li>
+    <li><strong>F-BBK and S-BBK are almost never solved</strong> on layer-adapted meshes; their best unsolved iterates stay bounded but are inaccurate (Example 4: maximal error up to 0.33).</li>
+    <li><strong>Galerkin and SUPG win in L<sup>2</sup> on aligned meshes</strong> (boundary layers, rotating profile); the limiters pay for bound preservation with 2–10× larger L<sup>2</sup> errors.</li>
+    <li><strong>Six presentation issues</strong> in the tables need a decision before they go into the paper (section 7).</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">1</span>The examples</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paper</th><th>Problem</th><th>Data</th><th>Layers</th><th>Meshes</th></tr></thead>
+      <tbody>
+        <tr><td>Ex. 1</td><td>Exponential layer <span class="src">exp_layer, CD2D 27</span></td><td>b = (1, 0), exact solution; ε = 10<sup>−4</sup>, 10<sup>−8</sup></td><td>outflow layer at x = 1</td><td>uniform, Shishkin /, \, ×, Bakhvalov–Shishkin, Bakhvalov, Durán–Lombardi</td></tr>
+        <tr><td>Ex. 2</td><td>Boundary layers <span class="src">boundary_layers, CD2D 7</span></td><td>b = (2, 3), exact solution; ε = 10<sup>−8</sup></td><td>outflow layers at x = 1 and y = 1</td><td>as Ex. 1</td></tr>
+        <tr><td>Ex. 3</td><td>Parabolic layers <span class="src">parabolic_layers, CD2D 18</span></td><td>b = (1, 0), f = 1, u = 0 on ∂Ω; ε = 10<sup>−8</sup>; no exact solution, 0 ≤ u ≤ 1</td><td>parabolic layers at y = 0, 1, outflow layer at x = 1</td><td>as Ex. 1</td></tr>
+        <tr><td>Ex. 4</td><td>Straight interior layer <span class="src">interior_layer, CD2D 29</span></td><td>b = (1, 0), inflow jump 0 → 1 at y = ½; ε = 10<sup>−8</sup>; reference ½ erfc((½ − y)/(2√(εx)))</td><td>interior layer along y = ½</td><td>uniform, Shishkin, Bakhvalov–Shishkin, Bakhvalov</td></tr>
+        <tr><td>Ex. 5</td><td>Profile transported along circles <span class="src">rotating_profile, CD2D 30</span></td><td>b = (−y, x), ε = 10<sup>−5</sup>; reference: radial heat equation</td><td>interior layers along r = 0.375, 0.5, 0.625, 0.75</td><td>uniform, polar, polar layer-adapted, tensor layer-refined</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <img src="figures/aniso_meshes.png" alt="The four mesh types for Example 3 at n = 16: uniform, Shishkin with slash diagonals, Shishkin with backslash diagonals, crossed Shishkin.">
+    <figcaption><span class="mono">aniso_meshes</span> — the four mesh types of Examples 1–3 (n = 16, ε = 10<sup>−2</sup> only to make the layer cells visible). At n = 128 and ε = 10<sup>−8</sup> the aspect ratios reach 3·10<sup>7</sup> (Ex. 2, Shishkin /) and 6·10<sup>7</sup> (crossed) and the crossed meshes have angles of 180° with 12 000–16 000 edges where the P1 Laplacian has a positive off-diagonal entry (<span class="mono">aniso_mesh</span>).</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Accuracy, Examples 1–3</h2>
+  <p class="prose">Tables <span class="mono">aniso_accuracy</span>, <span class="mono">aniso_layermesh_acc</span>; figure <span class="mono">aniso_errors</span>. Values at n = 128.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Case</th><th>Mesh</th><th>Galerkin</th><th>SUPG</th><th>BJK / MUAS / BBK</th><th>Kuzmin</th><th>F-BBK</th></tr></thead>
+      <tbody>
+        <tr><td>Ex. 1, ε = 10<sup>−4</sup>, max error (order)</td><td>Shishkin /</td><td class="n">7.8e-4 (1.61)</td><td class="n">1.9e-12</td><td class="n">7.7e-4 (1.56)</td><td class="n">3.0e-3 (0.95)</td><td class="n">6.3e-2*</td></tr>
+        <tr><td>Ex. 1, ε = 10<sup>−8</sup>, max error</td><td>uniform</td><td class="n">2.4e3</td><td class="n">3.5e-14</td><td class="n">2.2e-16</td><td class="n">1.9e-9</td><td class="n">1.2e-1</td></tr>
+        <tr><td>Ex. 2, ε = 10<sup>−8</sup>, L<sup>2</sup></td><td>Shishkin /</td><td class="n">6.5e-5</td><td class="n">3.0e-5</td><td class="n">3.0e-4 – 7.4e-4*</td><td class="n">3.3e-4</td><td class="n">5.6e-4*</td></tr>
+        <tr><td>Ex. 1, ε = 10<sup>−8</sup>, L<sup>2</sup></td><td>Bakhvalov</td><td class="n">1.7e-4</td><td class="n">—</td><td class="n">5.4e-8 (MUAS)</td><td class="n">6.8e-8</td><td class="n">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">* nonlinear problem not solved (fixed point, 3000 iterations)</p>
+  <figure>
+    <img src="figures/aniso_errors.png" alt="L2 error against n for Examples 1 and 2 on uniform, Shishkin slash and crossed Shishkin meshes, eight algebraic methods and SUPG.">
+    <figcaption><span class="mono">aniso_errors</span> — L<sup>2</sup> error against n. On the uniform meshes all methods stall near 5·10<sup>−2</sup> (unresolved layer). On the Shishkin meshes the methods except F-BBK roughly follow (N<sup>−1</sup> ln N)<sup>2</sup> for Example 1. For Example 2, SUPG (dashed) is 6–50× more accurate than every limiter on both Shishkin meshes. The F-BBK spike at n = 32 (Ex. 1, Shishkin /) is an unsolved run.</figcaption>
+  </figure>
+  <ul class="prose">
+    <li><span class="tag good">expected</span>Layer-adapted meshes work: Bakhvalov gives the smallest errors for Example 1 (Kuzmin, MUAS: L<sup>2</sup> ≈ 6·10<sup>−8</sup>, error away from the layer at round-off).</li>
+    <li><span class="tag warn">discuss</span>Example 2: on the Shishkin / mesh the limiters' maximal error (2–5·10<sup>−2</sup>) is larger than Galerkin's (1.5·10<sup>−2</sup>). The limiter adds diffusion inside the layer that Galerkin does not need on these meshes.</li>
+    <li><span class="tag warn">discuss</span>Durán–Lombardi is poor for Example 2 (L<sup>2</sup> 5.7·10<sup>−3</sup> against 3·10<sup>−4</sup> on the other layer-adapted meshes).</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Discrete maximum principle</h2>
+  <p class="prose">Table <span class="mono">aniso_dmp</span>: the sufficient mesh condition holds everywhere for BJK, MUAS, SMUAS and BBK. Kuzmin, MC, F-BBK and S-BBK lose it on the crossed meshes, on 8 000–12 000 edges (every case). On the "/" meshes it holds for all methods.</p>
+  <p class="prose">The computed solutions agree: the limiters stay in [0, 1] wherever the problem is solved, except Example 3, where Kuzmin's max u<sub>h</sub> is 1.008–1.015 on the layer-adapted meshes (<span class="mono">aniso_layermesh_acc</span>, last column). That is not a DMP violation: with f = 1 and u = 0 on the boundary the DMP gives only u<sub>h</sub> ≥ 0; the bound 1 is a property of the exact solution.</p>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Nonlinear solvers</h2>
+  <p class="prose">Tables <span class="mono">aniso_efficiency</span>, <span class="mono">aniso_layermesh_it</span>, <span class="mono">aniso_anderson</span>, <span class="mono">aniso_newton_all</span>, <span class="mono">aniso_newton_reg</span>; figure <span class="mono">aniso_iterations</span>. Fixed point with the dynamic damping of John &amp; Knobloch (2008), minimal damping 10<sup>−4</sup>.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Ex. 1, ε = 10<sup>−4</sup>, Shishkin /, n = 128</th><th>BJK</th><th>Kuzmin</th><th>MC</th><th>MUAS</th><th>BBK</th><th>F-BBK</th></tr></thead>
+      <tbody>
+        <tr><td>fixed point</td><td class="n">1070</td><td class="n">105</td><td class="n">594</td><td class="n">856</td><td class="n">1478</td><td class="n">3000*</td></tr>
+        <tr><td>fixed point, limiter off along the layers</td><td class="n">7</td><td class="n">29</td><td class="n">8</td><td class="n">29</td><td class="n">6</td><td class="n">3000*</td></tr>
+        <tr><td>Anderson</td><td class="n">251</td><td class="n">37</td><td class="n">56</td><td class="n">46</td><td class="n">410</td><td class="n">3000*</td></tr>
+        <tr><td>Newton, regularized, continuation</td><td class="n">27</td><td class="n">27</td><td class="n">—</td><td class="n">23</td><td class="n">38*</td><td class="n">67*</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">* not solved; MC has no regularized Newton variant</p>
+  <figure>
+    <img src="figures/aniso_iterations.png" alt="Fixed point iterations against n for Examples 1 to 3 on uniform, Shishkin slash and crossed meshes; open markers mark runs that did not converge.">
+    <figcaption><span class="mono">aniso_iterations</span> — fixed point iterations against n (open markers: not converged in 3000). Kuzmin is the only method that converges in most panels; on the crossed meshes and on Examples 2 and 3 most methods hit the limit already at small n.</figcaption>
+  </figure>
+  <ul class="prose">
+    <li><span class="tag good">helps</span>Switching the limiter off along the layers cuts the iterations by up to 250× (BBK 1478 → 6). Its effect on accuracy depends on the mesh (<span class="mono">aniso_layermesh_acc</span>): for Example 2 it lowers the error away from the layers (Kuzmin, Shishkin: 1.4·10<sup>−2</sup> → 2.5·10<sup>−3</sup>), for Example 1 on the Bakhvalov mesh it costs accuracy (Kuzmin L<sup>2</sup> 6.8·10<sup>−8</sup> → 2.3·10<sup>−6</sup>).</li>
+    <li><span class="tag good">helps</span>Anderson solves most methods on the crossed meshes of Example 1 where the fixed point fails (e.g. MC 165, SMUAS 139 iterations). On the crossed mesh of Example 2 only Kuzmin converges, and only with the safeguard (2702 iterations).</li>
+    <li><span class="tag warn">discuss</span>Switching off where the local Péclet number is ≤ 1 (<span class="mono">aniso_roff</span>, Ex. 2) changes neither errors nor iterations (equal to two digits except SMUAS on ×), although the switch is active on many edges (n = 128: 20 608 edges on Shishkin /, 32 896 on the crossed mesh; n = 64: 5 184 and 8 256). The switched-off edges are probably short edges inside the resolved layer, where the limiter does little anyway (not checked).</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Example 4: straight interior layer</h2>
+  <p class="prose">Table <span class="mono">aniso_interior</span> (n = 64); figures <span class="mono">interior_cut_*</span>, <span class="mono">interior_solutions_shishkin_n64</span>, <span class="mono">interior_errors</span>.</p>
+  <figure>
+    <img src="figures/interior_cut_shishkin_n64.png" alt="Cross sections of the solution at x = 0.5 across the interior layer on the Shishkin mesh for ten methods, with and without the limiter switched off along the layers.">
+    <figcaption><span class="mono">interior_cut_shishkin_n64</span> — u along x = ½ across the layer (zoomed, (y − ½)·10<sup>4</sup>), against the asymptotic reference. At x = ½ every method resolves the layer, also the four unsolved ones (BJK, SMUAS, F-BBK, S-BBK); F-BBK and S-BBK are slightly smeared. Their large errors (below) lie elsewhere in the domain.</figcaption>
+  </figure>
+  <figure>
+    <img src="figures/interior_errors.png" alt="Maximal nodal error against n for Example 4 on four meshes; Galerkin on the uniform mesh reaches errors up to 10^5.">
+    <figcaption><span class="mono">interior_errors</span> — maximal error for 0.1 ≤ x ≤ 1 − τ<sub>x</sub>. Galerkin on the uniform mesh: 3·10<sup>3</sup> at n = 64. On the Bakhvalov-type meshes MUAS and BBK reach 4.6–5.4·10<sup>−3</sup>, the best solved values in the table (BJK is similar but not solved).</figcaption>
+  </figure>
+  <ul class="prose">
+    <li><span class="tag bad">problem</span>F-BBK is not solved on any layer-adapted mesh, S-BBK only on the Bakhvalov mesh with the layer switch. Their best iterates are bounded (max u<sub>h</sub> ≤ 1.006) but have maximal errors up to 0.33. The first version of the table showed regularized Newton solutions with max u<sub>h</sub> up to 3.06; with galerkit's solver order (Q6) these are no longer chosen.</li>
+    <li><span class="tag good">helps</span>Limiter off along the layers improves Kuzmin and MC on the Shishkin mesh (max error 5.6 → 4.7·10<sup>−2</sup> and 7.7 → 4.1·10<sup>−2</sup>) at the price of a 0.6 % overshoot (max u<sub>h</sub> 1.006).</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">6</span>Example 5: profile transported along circles</h2>
+  <p class="prose">Table <span class="mono">aniso_rotating</span> (n = 64); figures <span class="mono">rotating_solutions_n64</span>, <span class="mono">rotating_outlet_*_n64</span>, <span class="mono">rotating_errors</span>.</p>
+  <figure>
+    <img src="figures/rotating_solutions_n64.png" alt="Rows of meshes (uniform, polar, polar layer-adapted, tensor layer-refined) with the solutions of Galerkin, SUPG, Kuzmin, MUAS and BBK, minimum and maximum in the titles.">
+    <figcaption><span class="mono">rotating_solutions_n64</span> — the four meshes and five methods, min and max of u<sub>h</sub> in the titles. Galerkin oscillates on the uniform and tensor meshes ([−0.45, 1.31] on the tensor mesh); Kuzmin, MUAS and BBK stay in [0, 1] on every mesh.</figcaption>
+  </figure>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>L<sup>2</sup> (r ≤ 1) / undershoot</th><th>uniform</th><th>polar</th><th>polar, layer-adapted</th><th>tensor, layer-refined</th></tr></thead>
+      <tbody>
+        <tr><td>Galerkin</td><td class="n">5.6e-2 / 0.16</td><td class="n">2.1e-2 / 0.046</td><td class="n">1.2e-2 / 0.045</td><td class="n">7.2e-2 / 0.45</td></tr>
+        <tr><td>Kuzmin</td><td class="n">6.8e-2 / 0</td><td class="n">7.1e-2 / 0</td><td class="n">6.8e-2 / 0</td><td class="n">1.0e-1 / 0</td></tr>
+        <tr><td>MC + off</td><td class="n">—</td><td class="n">6.7e-2 / 0.003</td><td class="n">2.9e-2 / 0.004</td><td class="n">7.7e-2 / 0.35</td></tr>
+        <tr><td>MUAS, μ = 2</td><td class="n">6.1e-2 / 0</td><td class="n">5.4e-2 / 0</td><td class="n">5.7e-2 / 0</td><td class="n">8.2e-2 / 0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <img src="figures/rotating_errors.png" alt="L2 error against n for Example 5 on four meshes and ten methods.">
+    <figcaption><span class="mono">rotating_errors</span> — L<sup>2</sup> error against n = 32, 64, 128. The polar layer-adapted mesh is best for almost every method; there Galerkin and SUPG are 3–8× below the limiters at n = 64.</figcaption>
+  </figure>
+  <ul class="prose">
+    <li><span class="tag warn">discuss</span>Switching off along the layers helps only on the aligned (polar) meshes; on the tensor mesh, which is not aligned with the circles, it brings undershoots of 0.30–0.35 back.</li>
+    <li><span class="tag good">helps</span>The relaxed limiter (μ = 2) lowers the L<sup>2</sup> error of Kuzmin, MUAS and SMUAS by 10–25 %, with undershoots of at most 3·10<sup>−6</sup>.</li>
+    <li><span class="tag warn">discuss</span>On the polar mesh no method reaches max u<sub>h</sub> = 1: no mesh node lies where the inflow profile reaches 1. A property of the mesh, not of the methods.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">7</span>Questions for the meeting</h2>
+  <p class="prose"><span class="tag good">update</span>Settled in the code (branch <span class="mono">adaptive-refactor</span>, commit <span class="mono">822ef57</span>): Q1 F-BBK and S-BBK stay, unsolved values marked and explained in the captions; Q2 Newton counts as solved only if it ends at σ = 0, in every table; Q3 “--” for missing runs; Q4 caption note; Q5 table kept, with the number of switched-off edges; Q6 galerkit's solver order in <span class="mono">aniso_interior</span>. This page now uses the regenerated tables: compared cell by cell with the first version, only the cells these changes concern differ (captions; 9 Newton cells now unsolved; “--” in <span class="mono">aniso_newton_all</span>; the new <span class="mono">off</span> column; the solver choice in <span class="mono">aniso_interior</span>), all other numbers are identical.</p>
+  <ol class="points prose">
+    <li><div><strong>Keep F-BBK and S-BBK in the paper?</strong> Solved in few runs on layer-adapted meshes with any solver (<span class="mono">aniso_newton_all</span>), and their unsolved iterates are inaccurate (Example 4: maximal error up to 0.33). Options: drop them, or show them only on uniform meshes and in the solver tables.</div></li>
+    <li><div><strong>One definition of "solved" for Newton.</strong> <span class="mono">aniso_anderson</span> and <span class="mono">aniso_newton_all</span> count a continuation run as solved when it reaches σ = 10<sup>−6</sup>; <span class="mono">aniso_newton_reg</span> requires the final Newton steps on σ = 0. The same run differs: Ex. 3, uniform, n = 128, Kuzmin, 79 steps, solved in <span class="mono">aniso_anderson</span> but not in <span class="mono">aniso_newton_reg</span>. Proposal: σ = 0 everywhere (galerkit's definition).</div></li>
+    <li><div><strong>"0" in <span class="mono">aniso_newton_all</span> rows "uniform + off".</strong> The fixed point runs with the switch on uniform meshes were never made; the table prints 0/4 where it should print —. Uniform meshes have no long cell edges, so the switch does nothing there anyway.</div></li>
+    <li><div><strong>Anderson with 0 iterations</strong> on the uniform meshes of Example 1 (<span class="mono">aniso_anderson</span>): the low-order start is already the solution (the nodal values are exact). Correct, but the caption should say so.</div></li>
+    <li><div><strong>Drop or explain <span class="mono">aniso_roff</span>?</strong> The Péclet switch has no visible effect at ε = 10<sup>−8</sup>, although it is active on hundreds to thousands of edges (section 4).</div></li>
+    <li><div><strong>Solver choice in <span class="mono">aniso_interior</span>.</strong> This table takes Newton first, the Example 4 figures take Anderson first (galerkit's order), so a few "not solved" marks differ between table and figure. Proposal: galerkit's order in both.</div></li>
+  </ol>
+</section>
+
+<footer>
+  <p>Source: <span class="mono">paper_results/</span> from the full ParMooN run (13 tables, 16 figures; this page shows 7 of the figures). Code: <span class="mono">scripts/aniso_afc/</span>, run guide <span class="mono">documentation/ANISO_AFC_RUNS.md</span>, branch <span class="mono">adaptive-refactor</span>. The figures and three of the tables (<span class="mono">aniso_layermesh_acc</span>, <span class="mono">aniso_newton_reg</span>, <span class="mono">aniso_rotating</span>) were checked against galerkit; the other ten tables have not been compared with galerkit's layout yet.</p>
+</footer>
+</main>

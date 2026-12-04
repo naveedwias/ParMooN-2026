@@ -1,0 +1,36 @@
+INFO (read_parameters): Parameter database (old) read with 9 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for UnitSquare and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 1
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :         256
+ > h(min, max)        :   0.0883883          0.0883883
+ > dof velocity       :        2178
+ > dof velocity active:        1922
+ > dof pressure       :         289
+ > dof total          :        2467
+--- TIME: time for setting up spaces, matrices, linear assemble: 0.016473, 0.0460789 s (CPU time, wall time)
+--- TIME: time for solving procedure: 0.043231, 0.0466938 s (CPU time, wall time)
+u0 min -0.257537420066  max 0.257537420066
+u1 min -0.123300045775  max 0
+p min -1.00717093335  max 1.00717093335
+Maximal pointwise error appeared in: 0.944544 0.242956 value: 1.62514e-05
+Maximal pointwise error appeared in: 0.555456 0.944544 value: 6.21987e-06
+Maximal pointwise error appeared in: 0.986792 0.0132078 value: 0.000541839
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 5.5095965452653e-06
+ > L2(div(u)): 0.00045218758624233
+ > H1-semi(u): 0.00067721186909514
+ > L2(p)     : 0.0001074635569997
+ > H1-semi(p): 0.12607476774378
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+--- TIME: time for complete NSE2D_ParMooN program: 0.06783, 0.100898 s (CPU time, wall time)
+--- TIME: time for entire ParMooN program: 0.097407, 0.116665 s (CPU time, wall time)

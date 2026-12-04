@@ -1,0 +1,8 @@
+name ex1_dg2_1e-4
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 0e479d8 SUPG with time-dependent coefficients; Example 1 of Ahmed & John (2015)
+start 2026-12-03T09:41:51+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat vtsupg_scheme=dg2 vtsupg_tolt=1e-4
+wall 2026.659553119
+status 0

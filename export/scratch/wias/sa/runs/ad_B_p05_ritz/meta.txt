@@ -1,0 +1,8 @@
+name ad_B_p05_ritz
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 
+start 2026-12-04T03:42:42+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 adaptive_tol_speed_exponent=0.5 vtsupg_transfer=ritz
+wall 196.303028761
+status 0

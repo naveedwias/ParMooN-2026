@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Thu Dec  3 09:17:05 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/td
+Arguments: runs/static supg time_end=1.5 adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+VariationalSUPG result at t = 1.5 (dG(1))
+  L2      : 0.06777944149
+  min u   : -0.05908134047   max u: 1.12217946   integral: 0.09447958263
+  steps 38 accepted, 1 rejected; cells 7440, dofs 3785; sum of dofs over the steps 150959
+  solve time 4.80429 s
+Finished: Thu Dec  3 09:17:10 UTC 2026, exit status 0, wall time 4.888051209 s

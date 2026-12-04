@@ -1,0 +1,8 @@
+name newton_h64
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 77d6acc tcd2d_vtsupg: Anderson acceleration is the default for adaptive AFC
+start 2026-12-03T07:11:25+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_afc.dat vtadapt_vtk=true vtafc_solver=newton adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 time_end=0.785398163397448 vtadapt_vtk_snapshots=4
+wall 33.499684947
+status 0

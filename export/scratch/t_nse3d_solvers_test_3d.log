@@ -1,0 +1,270 @@
+>>>>> Starting computations with solver: <<<<<umfpack.
+>>>>> Hexahedra grid. <<<<<
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Hexa and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Hexa.
+
+>>>>> Q2/Q1 element on hexahedral grid. <<<<<
+******* Check -3 2 -4711 4 *******
+INFO (EXAMPLE): test_u_2_p_1.
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :           8
+ > h(min, max)        :    0.866025          0.866025
+ > dof velocity       :         375
+ > dof velocity active:          81
+ > dof pressure       :          27
+ > dof total          :         402
+INFO (Quadrature formula for hexahedra is ): Gauss4Hexa
+nonlinear step   0	
+	2-residual:     3.341060614 (momentum:     3.3359  mass:   0.185637)
+	max residual:    0.9949537037 (momentum:   0.994954  mass:  0.0651042)
+nonlinear step   1	
+	2-residual:   0.06202833402 (momentum:  0.0620283  mass: 3.0893e-17)
+	max residual:   0.03131061453 (momentum:  0.0313106  mass: 2.03412e-17)
+nonlinear step   2	
+	2-residual: 0.0004508083101 (momentum: 0.000450808  mass: 3.70589e-17)
+	max residual: 0.0001598115844 (momentum: 0.000159812  mass: 1.60806e-17)
+nonlinear step   3	
+	2-residual: 2.363705703e-06 (momentum: 2.36371e-06  mass: 4.64942e-17)
+	max residual: 1.047931713e-06 (momentum: 1.04793e-06  mass: 2.92534e-17)
+nonlinear step   4	
+	2-residual: 5.923085426e-09 (momentum: 5.92309e-09  mass: 3.45006e-17)
+	max residual: 1.497625607e-09 (momentum: 1.49763e-09  mass: 1.73613e-17)
+STATS (MinMax): u0 min 0, max 1
+STATS (MinMax): u1 min 0, max 1
+STATS (MinMax): u2 min -1, max 0
+STATS (MinMax): p min -1.50000000001, max 1.50000000005
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 1.4493912380734e-12
+ > L2(div(u)): 7.2041500984326e-12
+ > H1-semi(u): 1.5794773435533e-11
+ > L2(p)     : 2.6899644337909e-11
+ > H1-semi(p): 1.9723416178953e-10
+--------------------------------------------
+INFO (Example_NSE3D): No post processing done for the current example.
+
+>>>>> Q2/P1^disc element on hexahedral grid. <<<<<
+******* Check -3 22 -4711 2 *******
+INFO (EXAMPLE): test_u_2_p_1.
+velocity space        22
+pressure space      -110
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :           8
+ > h(min, max)        :    0.866025          0.866025
+ > dof velocity       :         375
+ > dof velocity active:          81
+ > dof pressure       :          32
+ > dof total          :         407
+nonlinear step   0	
+	2-residual:       3.3545767 (momentum:     3.3359  mass:   0.353497)
+	max residual:    0.9949537037 (momentum:   0.994954  mass:   0.210069)
+nonlinear step   1	
+	2-residual:   0.06199355938 (momentum:  0.0619936  mass: 5.2343e-17)
+	max residual:   0.03138573146 (momentum:  0.0313857  mass: 2.52619e-17)
+nonlinear step   2	
+	2-residual: 0.0003898867385 (momentum: 0.000389887  mass: 5.11148e-17)
+	max residual: 0.0001275699788 (momentum: 0.00012757  mass: 3.1984e-17)
+nonlinear step   3	
+	2-residual: 2.046427959e-06 (momentum: 2.04643e-06  mass: 5.14714e-17)
+	max residual: 6.417631764e-07 (momentum: 6.41763e-07  mass: 2.6563e-17)
+nonlinear step   4	
+	2-residual: 5.981598667e-09 (momentum: 5.9816e-09  mass: 4.53925e-17)
+	max residual: 1.760438843e-09 (momentum: 1.76044e-09  mass: 2.03288e-17)
+STATS (MinMax): u0 min 0, max 1
+STATS (MinMax): u1 min 0, max 1
+STATS (MinMax): u2 min -1, max 0
+STATS (MinMax): p min -1.49999999999, max 1.50000000001
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 1.6904138760319e-12
+ > L2(div(u)): 4.9273518293884e-12
+ > H1-semi(u): 1.6862660069534e-11
+ > L2(p)     : 3.2813277550024e-11
+ > H1-semi(p): 1.7862904742618e-10
+--------------------------------------------
+INFO (Example_NSE3D): No post processing done for the current example.
+
+>>>>> Q3/Q2 element on hexahedral grid. <<<<<
+******* Check -4 3 -4711 3 *******
+INFO (EXAMPLE): test_u_3_p_2.
+velocity space         3
+pressure space         2
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :           8
+ > h(min, max)        :    0.866025          0.866025
+ > dof velocity       :        1029
+ > dof velocity active:         375
+ > dof pressure       :         125
+ > dof total          :        1154
+INFO (Quadrature formula for hexahedra is ): Gauss5Hexa
+nonlinear step   0	
+	2-residual:     2.859495572 (momentum:    2.85618  mass:   0.137692)
+	max residual:     1.100197501 (momentum:     1.1002  mass:   0.063658)
+nonlinear step   1	
+	2-residual:   0.05219921889 (momentum:  0.0521992  mass: 1.31899e-16)
+	max residual:   0.02287633861 (momentum:  0.0228763  mass: 1.12975e-16)
+nonlinear step   2	
+	2-residual: 0.0004124326541 (momentum: 0.000412433  mass: 1.08605e-16)
+	max residual: 0.0001305649494 (momentum: 0.000130565  mass: 8.83298e-17)
+nonlinear step   3	
+	2-residual: 2.685565034e-06 (momentum: 2.68557e-06  mass: 5.41621e-17)
+	max residual: 8.759341345e-07 (momentum: 8.75934e-07  mass: 2.36455e-17)
+nonlinear step   4	
+	2-residual: 1.384088482e-08 (momentum: 1.38409e-08  mass: 1.08288e-16)
+	max residual:  3.26523242e-09 (momentum: 3.26523e-09  mass: 8.53422e-17)
+STATS (MinMax): u0 min 0, max 2
+STATS (MinMax): u1 min -1, max 0
+STATS (MinMax): u2 min -1, max 0
+STATS (MinMax): p min -0.33333333348, max 0.666666667005
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 4.9531843077145e-12
+ > L2(div(u)): 7.1607286727542e-12
+ > H1-semi(u): 5.2747557055197e-11
+ > L2(p)     : 1.170424666319e-10
+ > H1-semi(p): 9.0849878603573e-10
+--------------------------------------------
+INFO (Example_NSE3D): No post processing done for the current example.
+>>>>> Tetrahedral grid. <<<<<
+INFO (Domain): Trying to find a default geometry and mesh  for Default_UnitCube_Tetra and Default_UnitCube
+INFO (Domain): Loading default domain description: Default_UnitCube.
+INFO (Domain): Loading default initial mesh: Default_UnitCube_Tetra.
+
+>>>>> P2/P1 element on tetrahedral grid. <<<<<
+******* Check -3 2 -4711 4 *******
+INFO (EXAMPLE): test_u_2_p_1.
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :          48
+ > h(min, max)        :    0.866025          1.22474
+ > dof velocity       :         375
+ > dof velocity active:          81
+ > dof pressure       :          27
+ > dof total          :         402
+INFO (Quadrature formula for tetrahedra is ): P5Tetra
+nonlinear step   0	
+	2-residual:     2.928838047 (momentum:    2.92249  mass:   0.192706)
+	max residual:    0.7562127976 (momentum:   0.756213  mass:  0.0961155)
+nonlinear step   1	
+	2-residual:   0.05469916015 (momentum:  0.0546992  mass: 5.03255e-17)
+	max residual:   0.02148810576 (momentum:  0.0214881  mass: 2.71468e-17)
+nonlinear step   2	
+	2-residual: 0.0002742590723 (momentum: 0.000274259  mass: 2.82394e-17)
+	max residual: 7.810388354e-05 (momentum: 7.81039e-05  mass: 1.27903e-17)
+nonlinear step   3	
+	2-residual: 1.208412233e-06 (momentum: 1.20841e-06  mass: 2.06162e-17)
+	max residual: 3.765214633e-07 (momentum: 3.76521e-07  mass: 8.23013e-18)
+nonlinear step   4	
+	2-residual: 2.010882772e-09 (momentum: 2.01088e-09  mass: 4.43704e-17)
+	max residual: 7.006097577e-10 (momentum: 7.0061e-10  mass: 2.82544e-17)
+STATS (MinMax): u0 min -2.77555756156e-17, max 1
+STATS (MinMax): u1 min -5.55111512313e-17, max 1
+STATS (MinMax): u2 min -1, max 2.77555756156e-17
+STATS (MinMax): p min -1.5, max 1.50000000001
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 2.1303504157488e-13
+ > L2(div(u)): 2.0065396373836e-12
+ > H1-semi(u): 2.9581999935343e-12
+ > L2(p)     : 1.1997740973964e-11
+ > H1-semi(p): 1.1386047352212e-10
+--------------------------------------------
+INFO (Example_NSE3D): No post processing done for the current example.
+
+>>>>> CR/P0 element on tetrahedral grid. <<<<<
+******* Check -2 -1 -4711 3 *******
+INFO (EXAMPLE): test_u_1_p_0. Linear velocity solution u=(x,-y,0), constant zero pressure solution p=0. 
+
+velocity space        -1
+pressure space         0
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :          48
+ > h(min, max)        :    0.866025          1.22474
+ > dof velocity       :         360
+ > dof velocity active:         216
+ > dof pressure       :          48
+ > dof total          :         408
+nonlinear step   0	
+	2-residual:     5.766705522 (momentum:    5.74499  mass:        0.5)
+	max residual:     1.383854167 (momentum:    1.38385  mass:      0.125)
+nonlinear step   1	
+	2-residual:   0.06995736293 (momentum:  0.0699574  mass: 5.56728e-17)
+	max residual:  0.009103287042 (momentum: 0.00910329  mass: 2.20093e-17)
+nonlinear step   2	
+	2-residual:  0.001318550407 (momentum: 0.00131855  mass: 6.52093e-17)
+	max residual:  0.000284371007 (momentum: 0.000284371  mass: 4.19936e-17)
+nonlinear step   3	
+	2-residual: 1.986837989e-05 (momentum: 1.98684e-05  mass: 4.32212e-17)
+	max residual: 6.217608928e-06 (momentum: 6.21761e-06  mass: 1.48471e-17)
+nonlinear step   4	
+	2-residual: 4.480477698e-07 (momentum: 4.48048e-07  mass: 3.76278e-17)
+	max residual: 1.534181334e-07 (momentum: 1.53418e-07  mass: 1.25836e-17)
+nonlinear step   5	
+	2-residual:  9.48877726e-09 (momentum: 9.48878e-09  mass: 5.36763e-17)
+	max residual: 3.674901673e-09 (momentum: 3.6749e-09  mass: 2.23943e-17)
+STATS (MinMax): u0 min -1.16971543562e-10, max 1.00000000018
+STATS (MinMax): u1 min -1.0000000002, max 9.34185506729e-11
+STATS (MinMax): u2 min -3.27465562016e-11, max 4.5599589174e-11
+STATS (MinMax): p min -5.27063805022e-10, max 4.76852259284e-10
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 4.4578404105881e-11
+ > L2(div(u)): 5.0042989716673e-16
+ > H1-semi(u): 2.7915352846926e-10
+ > L2(p)     : 2.4257128076013e-10
+ > H1-semi(p): 0
+--------------------------------------------
+INFO (Example_NSE3D): No post processing done for the current example.
+
+>>>>> P3/P2 element on tetrahedral grid. <<<<<
+******* Check -4 3 -4711 4 *******
+INFO (EXAMPLE): test_u_3_p_2.
+velocity space         3
+pressure space         2
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :          48
+ > h(min, max)        :    0.866025          1.22474
+ > dof velocity       :        1029
+ > dof velocity active:         375
+ > dof pressure       :         125
+ > dof total          :        1154
+INFO (Quadrature formula for tetrahedra is ): P8Tetra
+nonlinear step   0	
+	2-residual:     3.448061843 (momentum:    3.44474  mass:   0.151401)
+	max residual:    0.8117635831 (momentum:   0.811764  mass:  0.0491936)
+nonlinear step   1	
+	2-residual:   0.06152683473 (momentum:  0.0615268  mass: 5.94243e-17)
+	max residual:   0.01794074622 (momentum:  0.0179407  mass: 2.96103e-17)
+nonlinear step   2	
+	2-residual: 0.0004100605198 (momentum: 0.000410061  mass: 8.86941e-17)
+	max residual:  9.81357142e-05 (momentum: 9.81357e-05  mass: 6.87429e-17)
+nonlinear step   3	
+	2-residual: 2.359225709e-06 (momentum: 2.35923e-06  mass: 7.81186e-17)
+	max residual: 6.510140022e-07 (momentum: 6.51014e-07  mass: 6.06099e-17)
+nonlinear step   4	
+	2-residual: 1.006437077e-08 (momentum: 1.00644e-08  mass: 1.20201e-16)
+	max residual: 2.397756709e-09 (momentum: 2.39776e-09  mass: 1.03755e-16)
+STATS (MinMax): u0 min -1.87298736191e-15, max 2
+STATS (MinMax): u1 min -1, max 1.03415218775e-15
+STATS (MinMax): u2 min -1, max 1.76684798479e-16
+STATS (MinMax): p min -0.333333333487, max 0.666666666998
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 2.4847264576836e-12
+ > L2(div(u)): 6.1716280965365e-12
+ > H1-semi(u): 2.7748240291961e-11
+ > L2(p)     : 7.8248988661276e-11
+ > H1-semi(p): 7.0830926654034e-10
+--------------------------------------------
+INFO (Example_NSE3D): No post processing done for the current example.
+--- TIME: time for entire ParMooN program: 0.662533, 0.718518 s (CPU time, wall time)

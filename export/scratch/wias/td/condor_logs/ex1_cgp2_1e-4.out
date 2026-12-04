@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Thu Dec  3 09:34:36 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/td
+Arguments: runs/ex1_cgp2_1e-4 ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat vtsupg_scheme=cgp2 vtsupg_tolt=1e-4
+VariationalSUPG result at t = 6.164546203 (cGP(2))
+  L2      : 0.07902573985
+  min u   : -0.1676705722   max u: 1.279813449   integral: 0.09496998492
+  steps 1299 accepted, 0 rejected; cells 4096, dofs 16641; sum of dofs over the steps 2.16167e+07
+  solve time 1078.27 s
+Finished: Thu Dec  3 09:52:35 UTC 2026, exit status 0, wall time 1078.446558412 s

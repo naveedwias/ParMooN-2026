@@ -1,0 +1,39 @@
+# Rotating bodies (example 3), program tcd2d_vtsupg: SUPG (DELTA0 = 0.5) with dG(1) in time,
+# adaptive in space (John-Novo estimator) and time, one revolution; the reference for
+# tcd2d_vtadapt_rotating_afc.dat with the same tolerances ("A"; "B" as there).
+[ ParMooN database: SUPG + dG(1), adaptive in space and time ]
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 6
+conforming_closure: true
+problem_type: 2
+example: 3
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 0.5625
+time_step_length: 0.0625
+adaptive_mesh: false
+adaptive_coarsening: true
+adaptive_tol1: 1.0e-3
+adaptive_tol2: 1.0e-4
+adaptive_max_cell_level: 8
+tcd_estimator_mu0: 0.0
+vtsupg_scheme: dg1
+vtsupg_adaptive_time: false
+vtsupg_tolt: 1.0e-3
+vtsupg_tau_max: 0.1
+outfile: run.out
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: eff_tau_supg_n8
+vtadapt_vtk_snapshots: 16
+vtsupg_check_time_error: true
+vtsupg_check_substeps: 20
+vtsupg_check_every: 9

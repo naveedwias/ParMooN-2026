@@ -1,0 +1,849 @@
+# current date and time: Thu Dec  3 05:30:59 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 47 parameters and 0 nested databases
+
+# The name of the database.
+[ db ]
+
+outfile: afcB_cons.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+conforming_closure: true
+example: 3
+vtadapt_discretisation: afc
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 6.283185307179586
+time_step_length: 0.02
+adaptive_mesh: true
+adaptive_coarsening: true
+adaptive_tol1: 0.003
+adaptive_tol2: 0.0003
+adaptive_max_cell_level: 7
+tcd_estimator_mu0: 0.0
+vtafc_scheme: dg1
+vtsupg_adaptive_time: true
+vtsupg_tolt: 0.003
+vtsupg_tau_max: 0.1
+adaptive_table_file: afcB_cons_table.txt
+vtsupg_nodal_output: afcB_cons.nodal
+vtafc_bounds_given: true
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0
+vtafc_stabilisation: bjk
+vtafc_limiting: spacetime
+vtafc_relax: smooth1
+vtafc_gamma_t: 4.0
+vtafc_mass: consistent
+vtafc_relax_space: smooth
+vtafc_solver: hybrid
+vtafc_newton_stall: 0
+vtafc_anderson_depth: 10
+vtafc_transfer: conservative
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Thu Dec  3 05:30:59 2026
+
+EXECUTED FILE: /home/user/build_sva/parMooN_tcd2d_vtsupg_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.5
+SDFEM_TYPE: 0
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies.h
+VariationalAFC: 1089 vertices (961 free), 3136 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0132672 s, runner 2.7967e-05 s
+Estimator type = 5
+VariationalAFC: 2011 vertices (1883 free), 5902 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0372861 s, runner 3.5684e-05 s
+initial mesh adaptation, step 0: eta = 2.87552, cells 2048 -> 3892
+Estimator type = 5
+VariationalAFC: 3359 vertices (3231 free), 9946 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0848349 s, runner 5.9069e-05 s
+initial mesh adaptation, step 1: eta = 2.63697, cells 3892 -> 6588
+Estimator type = 5
+VariationalAFC: 3163 vertices (3035 free), 9358 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0545354 s, runner 4.2779e-05 s
+initial mesh adaptation, step 2: eta = 2.63143, cells 6588 -> 6196
+Estimator type = 5
+initial mesh adaptation, step 3: eta = 2.63143, cells 6196 -> 6196
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.472423 0.848356 value: 0.966742
+VariationalAFC: 3325 vertices (3197 free), 9844 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0501068 s, runner 6.4857e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.46461 0.84789 value: 0.946668
+VariationalAFC: 3422 vertices (3294 free), 10135 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0542951 s, runner 4.3512e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.453916 0.846124 value: 0.963857
+VariationalAFC: 3520 vertices (3392 free), 10429 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0445132 s, runner 4.3069e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.844541 value: 0.919014
+VariationalAFC: 3618 vertices (3490 free), 10723 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0504757 s, runner 4.4146e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.435126 0.842959 value: 0.9443
+VariationalAFC: 3746 vertices (3618 free), 11107 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.046013 s, runner 5.7553e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.424479 0.841146 value: 0.920378
+VariationalAFC: 3926 vertices (3798 free), 11647 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0521786 s, runner 4.365e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.458333 0.596354 value: 0.922547
+VariationalAFC: 4044 vertices (3916 free), 12001 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.066291 s, runner 8.2707e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.454708 0.594541 value: 0.952649
+VariationalAFC: 4208 vertices (4080 free), 12493 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0736986 s, runner 5.223e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.451542 0.592959 value: 0.944572
+VariationalAFC: 4342 vertices (4214 free), 12895 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0710213 s, runner 5.7971e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.447917 0.591146 value: 0.904417
+VariationalAFC: 4385 vertices (4257 free), 13024 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0638377 s, runner 5.2689e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444846 0.58961 value: 0.898538
+VariationalAFC: 4527 vertices (4399 free), 13450 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0768633 s, runner 5.4212e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.354167 0.817708 value: 0.909424
+VariationalAFC: 4604 vertices (4476 free), 13681 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0818727 s, runner 5.7519e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.438291 0.585146 value: 0.922043
+VariationalAFC: 4622 vertices (4494 free), 13735 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0791634 s, runner 5.6349e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.433827 0.581798 value: 0.936472
+VariationalAFC: 4738 vertices (4610 free), 14083 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0950684 s, runner 4.6559e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.430479 0.579708 value: 0.906758
+VariationalAFC: 4797 vertices (4669 free), 14260 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0956392 s, runner 5.3695e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428105 0.577334 value: 0.911505
+VariationalAFC: 4835 vertices (4707 free), 14374 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0776803 s, runner 5.7321e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.426015 0.573985 value: 0.947553
+VariationalAFC: 4877 vertices (4749 free), 14500 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.157274 s, runner 5.7832e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.423458 0.571104 value: 0.950898
+VariationalAFC: 4838 vertices (4710 free), 14383 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0852518 s, runner 5.5418e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.272646 0.766416 value: 0.901183
+VariationalAFC: 4898 vertices (4770 free), 14563 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.102502 s, runner 6.3111e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.415645 0.563291 value: 0.89804
+VariationalAFC: 4919 vertices (4791 free), 14626 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0995084 s, runner 6.7791e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.414854 0.561709 value: 0.934114
+VariationalAFC: 4946 vertices (4818 free), 14707 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.112602 s, runner 8.7292e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.241396 0.735166 value: 0.887141
+VariationalAFC: 4929 vertices (4801 free), 14656 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0883141 s, runner 6.0716e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.409923 0.554221 value: 0.884616
+VariationalAFC: 4950 vertices (4822 free), 14719 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0913225 s, runner 5.7619e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.407041 0.548458 value: 0.952439
+VariationalAFC: 4975 vertices (4847 free), 14794 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0920188 s, runner 5.546e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.545292 value: 0.951375
+VariationalAFC: 5020 vertices (4892 free), 14929 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.139134 s, runner 5.9871e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.403646 0.541667 value: 0.892848
+VariationalAFC: 5011 vertices (4883 free), 14902 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.105103 s, runner 0.0001018 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.401042 0.536458 value: 0.878753
+VariationalAFC: 5018 vertices (4890 free), 14923 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.118162 s, runner 6.9525e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.40002 0.532041 value: 0.912181
+VariationalAFC: 5105 vertices (4977 free), 15184 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0954624 s, runner 6.1155e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.398904 0.527577 value: 0.947106
+VariationalAFC: 5118 vertices (4990 free), 15223 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.170942 s, runner 6.4011e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397646 0.521855 value: 0.919828
+VariationalAFC: 5095 vertices (4967 free), 15154 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.111317 s, runner 6.0241e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.168202 0.613048 value: 0.870651
+VariationalAFC: 5081 vertices (4953 free), 15112 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.214315 s, runner 9.5669e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.163596 0.597423 value: 0.884014
+VariationalAFC: 5154 vertices (5026 free), 15331 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0896686 s, runner 5.5105e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.508279 value: 0.851273
+VariationalAFC: 5160 vertices (5032 free), 15349 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0986569 s, runner 0.000100054 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.155459 0.563291 value: 0.882954
+VariationalAFC: 5148 vertices (5020 free), 15313 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0990981 s, runner 6.5495e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.49586 value: 0.838344
+VariationalAFC: 5147 vertices (5019 free), 15310 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0991007 s, runner 6.1712e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.151042 0.528646 value: 0.863873
+VariationalAFC: 5189 vertices (5061 free), 15436 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.179638 s, runner 5.2704e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.484842 value: 0.832146
+VariationalAFC: 5192 vertices (5064 free), 15445 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.111807 s, runner 6.8054e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.15002 0.492979 value: 0.867889
+VariationalAFC: 5190 vertices (5062 free), 15439 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.126099 s, runner 6.2149e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397646 0.47498 value: 0.868541
+VariationalAFC: 5172 vertices (5044 free), 15385 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.106197 s, runner 7.1476e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.470333 value: 0.890712
+VariationalAFC: 5133 vertices (5005 free), 15268 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0937853 s, runner 5.852e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.155459 0.435917 value: 0.876774
+VariationalAFC: 5196 vertices (5068 free), 15457 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0993145 s, runner 6.7813e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.158854 0.419271 value: 0.862523
+VariationalAFC: 5177 vertices (5049 free), 15400 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0932475 s, runner 8.1039e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.453916 value: 0.905625
+VariationalAFC: 5185 vertices (5057 free), 15424 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0781215 s, runner 5.843e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.170292 0.382021 value: 0.858851
+VariationalAFC: 5171 vertices (5043 free), 15382 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.109666 s, runner 6.4352e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.176015 0.367654 value: 0.843642
+VariationalAFC: 5190 vertices (5062 free), 15439 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0828461 s, runner 5.4112e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.414854 0.439083 value: 0.890205
+VariationalAFC: 5225 vertices (5097 free), 15544 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.106619 s, runner 5.7339e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.196104 0.327334 value: 0.862441
+VariationalAFC: 5192 vertices (5064 free), 15445 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0970743 s, runner 5.8542e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.422666 0.428896 value: 0.890391
+VariationalAFC: 5238 vertices (5110 free), 15583 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.108815 s, runner 8.4183e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.427083 0.424479 value: 0.857384
+VariationalAFC: 5247 vertices (5119 free), 15610 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.10231 s, runner 5.3552e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.430479 0.421084 value: 0.894662
+VariationalAFC: 5203 vertices (5075 free), 15478 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0976118 s, runner 9.8812e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.242654 0.261952 value: 0.861212
+VariationalAFC: 5274 vertices (5146 free), 15691 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.106165 s, runner 9.3133e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.441173 0.413596 value: 0.91129
+VariationalAFC: 5248 vertices (5120 free), 15613 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.100865 s, runner 6.2891e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.445779 0.41039 value: 0.882589
+VariationalAFC: 5230 vertices (5102 free), 15559 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.106866 s, runner 0.000105476 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.451542 0.405459 value: 0.862971
+VariationalAFC: 5213 vertices (5085 free), 15508 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.107467 s, runner 5.951e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.30836 0.207265 value: 0.858055
+VariationalAFC: 5286 vertices (5158 free), 15727 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.100775 s, runner 6.733e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.465077 0.398904 value: 0.849031
+VariationalAFC: 5259 vertices (5131 free), 15646 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0831965 s, runner 5.5321e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.469541 0.40002 value: 0.919748
+VariationalAFC: 5245 vertices (5117 free), 15604 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0992803 s, runner 6.5766e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.47498 0.397646 value: 0.905235
+VariationalAFC: 5261 vertices (5133 free), 15652 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.111696 s, runner 5.8564e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.385417 0.169271 value: 0.862648
+VariationalAFC: 5254 vertices (5126 free), 15631 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.101057 s, runner 6.0761e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.16248 value: 0.875591
+VariationalAFC: 5274 vertices (5146 free), 15691 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.113437 s, runner 6.079e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.494792 0.395833 value: 0.897186
+VariationalAFC: 5260 vertices (5132 free), 15649 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.109504 s, runner 6.2894e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.503673 0.394765 value: 0.890193
+VariationalAFC: 5223 vertices (5095 free), 15538 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.159781 s, runner 8.748e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.508279 0.394765 value: 0.865246
+VariationalAFC: 5205 vertices (5077 free), 15484 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.115318 s, runner 6.4781e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.492979 0.15002 value: 0.854843
+VariationalAFC: 5235 vertices (5107 free), 15574 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.102566 s, runner 5.6346e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.521855 0.397646 value: 0.912761
+VariationalAFC: 5255 vertices (5127 free), 15634 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.101061 s, runner 0.000112528 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.530459 0.399229 value: 0.865172
+VariationalAFC: 5273 vertices (5145 free), 15688 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0866526 s, runner 7.7629e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.563291 0.155459 value: 0.868932
+VariationalAFC: 5270 vertices (5142 free), 15679 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.111492 s, runner 0.000109697 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.541667 0.403646 value: 0.886146
+VariationalAFC: 5310 vertices (5182 free), 15799 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0905686 s, runner 4.958e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.548458 0.407041 value: 0.894397
+VariationalAFC: 5371 vertices (5243 free), 15982 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.20914 s, runner 8.9805e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.630208 0.174479 value: 0.87356
+VariationalAFC: 5338 vertices (5210 free), 15883 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.103519 s, runner 7.5066e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.561709 0.414854 value: 0.864747
+VariationalAFC: 5393 vertices (5265 free), 16048 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.108753 s, runner 7.5483e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.566173 0.418202 value: 0.892787
+VariationalAFC: 5336 vertices (5208 free), 15877 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.102999 s, runner 6.6269e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.571104 0.423458 value: 0.905096
+VariationalAFC: 5427 vertices (5299 free), 16150 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.108026 s, runner 6.0342e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.577334 0.428105 value: 0.876058
+VariationalAFC: 5389 vertices (5261 free), 16036 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.106401 s, runner 6.0387e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.581798 0.433827 value: 0.883406
+VariationalAFC: 5392 vertices (5264 free), 16045 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.105224 s, runner 6.0863e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.586729 0.439083 value: 0.871966
+VariationalAFC: 5404 vertices (5276 free), 16081 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0899734 s, runner 9.5217e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.766416 0.272646 value: 0.878201
+VariationalAFC: 5347 vertices (5219 free), 15910 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.104915 s, runner 7.0676e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.592959 0.451542 value: 0.919475
+VariationalAFC: 5416 vertices (5288 free), 16117 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.10702 s, runner 6.4251e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.596354 0.458333 value: 0.891155
+VariationalAFC: 5389 vertices (5261 free), 16036 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.11434 s, runner 7.2141e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.807292 0.333333 value: 0.869787
+VariationalAFC: 5398 vertices (5270 free), 16063 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.159615 s, runner 8.8648e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.601096 0.472423 value: 0.91399
+VariationalAFC: 5367 vertices (5239 free), 15970 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.105779 s, runner 7.778e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.828592 0.37914 value: 0.882401
+VariationalAFC: 5360 vertices (5232 free), 15949 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.202354 s, runner 9.6245e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.836404 0.402577 value: 0.883632
+VariationalAFC: 5429 vertices (5301 free), 16156 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0896287 s, runner 7.4599e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.842959 0.428105 value: 0.8892
+VariationalAFC: 5395 vertices (5267 free), 16054 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0860073 s, runner 6.4361e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.83961 0.413596 value: 0.868363
+VariationalAFC: 5334 vertices (5206 free), 15871 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.10271 s, runner 6.2962e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.848958 0.479167 value: 0.877766
+VariationalAFC: 5359 vertices (5231 free), 15946 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.103296 s, runner 8.1954e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84789 0.461404 value: 0.867468
+VariationalAFC: 5346 vertices (5218 free), 15907 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.103727 s, runner 6.56e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84998 0.491396 value: 0.876491
+VariationalAFC: 5351 vertices (5223 free), 15922 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0924087 s, runner 6.3425e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.845333 0.555479 value: 0.879894
+VariationalAFC: 5404 vertices (5276 free), 16081 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.105569 s, runner 6.3845e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.840077 0.581798 value: 0.8726
+VariationalAFC: 5330 vertices (5202 free), 15859 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0844853 s, runner 9.2812e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.592959 0.547666 value: 0.925605
+VariationalAFC: 5363 vertices (5235 free), 15958 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.131253 s, runner 7.6217e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.823985 0.632346 value: 0.885932
+VariationalAFC: 5432 vertices (5304 free), 16165 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.110349 s, runner 7.2652e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.828592 0.621327 value: 0.893184
+VariationalAFC: 5444 vertices (5316 free), 16201 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.107794 s, runner 7.6249e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.819521 0.641416 value: 0.889882
+VariationalAFC: 5429 vertices (5301 free), 16156 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0961855 s, runner 6.7258e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.78539 0.703592 value: 0.893076
+VariationalAFC: 5485 vertices (5357 free), 16324 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.102919 s, runner 7.9314e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.794271 0.690104 value: 0.883292
+VariationalAFC: 5420 vertices (5292 free), 16129 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.116768 s, runner 5.788e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.561709 0.584355 value: 0.888191
+VariationalAFC: 5482 vertices (5354 free), 16315 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.100821 s, runner 6.993e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.759395 0.735166 value: 0.880547
+VariationalAFC: 5424 vertices (5296 free), 16141 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.116626 s, runner 6.9249e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.741721 0.753673 value: 0.895673
+VariationalAFC: 5439 vertices (5311 free), 16186 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.113947 s, runner 7.0851e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.717959 0.774229 value: 0.894696
+VariationalAFC: 5455 vertices (5327 free), 16234 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.132169 s, runner 6.8452e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.698985 0.788596 value: 0.895034
+VariationalAFC: 5503 vertices (5375 free), 16378 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.113579 s, runner 6.7338e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.639834 0.821104 value: 0.888997
+VariationalAFC: 5450 vertices (5322 free), 16219 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.240592 s, runner 0.000107651 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.516416 0.603145 value: 0.896909
+VariationalAFC: 5502 vertices (5374 free), 16375 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.0967444 s, runner 7.0685e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.582265 0.83961 value: 0.887452
+VariationalAFC: 5520 vertices (5392 free), 16429 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.112146 s, runner 7.1551e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.555479 0.845333 value: 0.894174
+VariationalAFC: 5559 vertices (5431 free), 16546 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.130258 s, runner 7.8039e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.56873 0.842959 value: 0.890163
+VariationalAFC: 5485 vertices (5357 free), 16324 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.110122 s, runner 6.682e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.499209 0.84998 value: 0.89972
+VariationalAFC: 5480 vertices (5352 free), 16309 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.10881 s, runner 6.2314e-05 s
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.479167 0.848958 value: 0.897283
+VariationalAFC: 5409 vertices (5281 free), 16096 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    setup: system 0.122568 s, runner 6.6232e-05 s
+  AFC: bounds [0, 1], overshoot 4.34364e-12, undershoot 1.3173e-09 (all slabs, all time nodes)
+  AFC: Newton iterations 20159 (Jacobians 0, max 272 per slab), fixed-point steps 0, not converged slabs 0, residual max 9.96945e-11
+  AFC: transfers 108 (conservative), mass change -5.01264e-07 in total, largest relative 9.0398e-07
+  AFC profile [s]: setup 11.6117, estimator 2.91654, slabs 77.5717, jacobian 0 (0), symbolic 1.21367 (216), numeric 7.79249 (216), solve 18.6885 (20482), residual 31.1667 (20159), transfer 4.99642
+VariationalAdaptiveTimeLoop: 108 accepted and 0 rejected steps, 10688 cells at the end
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.479167 0.848958 value: 0.897283
+VariationalAFC (adaptive) result at t = 6.283185307 (dG(1))
+  L2      : 0.08644003798
+  H1-semi : 4.957617285
+  d_h     : 0.01879856232
+  min u   : 0   max u: 0.9989575554   integral: 0.0943795472
+  steps 108 accepted, 0 rejected; cells 10688, dofs 5409; sum of dofs over the steps 548833
+  solve time 102.414 s
+--- TIME: time for entire ParMooN program: 98.0996, 102.467 s (CPU time, wall time)
+##### Summary of issued warnings #####
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 

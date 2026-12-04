@@ -1,0 +1,15 @@
+name=nu1e-3_supg_shishkin_N16
+nu=1e-3
+method=supg
+mesh=shishkin
+N=16
+refinement_n_initial_steps=3
+shishkin_tau=0.005545177444479563
+host=vm
+cpu=Intel(R) Xeon(R) Processor @ 2.10GHz
+nproc=1
+date=2026-11-29T17:19:47+00:00
+exit_code=0
+wall_total_s=0.11284041404724121
+commit=2ac5731 Oseen SUPG: optional Peclet-switched delta_K (supg_delta_type peclet)
+condor_job=

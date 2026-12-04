@@ -1,0 +1,24 @@
+[ db ]
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+problem_type: 2
+output_compute_errors: true
+output_write_vtk: false
+time_start: 0.0
+time_end: 6.283185307179586
+example: 3
+vtafc_scheme: dg1
+vtafc_bounds_given: true
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0
+vtafc_verbose_steps: 0
+vtafc_stabilisation: smuas
+vtafc_limiting: spacetime
+vtafc_relax: smooth1
+vtafc_gamma_t: 4.0
+vtafc_mass: consistent
+vtafc_relax_space: smooth
+refinement_n_initial_steps: 7
+time_step_length: 0.031415926535897934
+outfile: smuas_s2mr_128.out
+vtafc_nodal_output: smuas_s2mr_128.nodal

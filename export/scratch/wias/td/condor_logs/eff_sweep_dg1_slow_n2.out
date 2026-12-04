@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Thu Dec  3 10:06:29 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/td
+Arguments: eff/eff_sweep_dg1_slow_n2 ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_time_error=true vtsupg_check_every=9 vtsupg_check_substeps=20
+VariationalSUPG result at t = 0.525 (dG(1))
+  L2      : 0.2260934537
+  min u   : -0.3888805087   max u: 1.324150392   integral: 0.0950312572
+  steps 9 accepted, 0 rejected; cells 4096, dofs 16641; sum of dofs over the steps 149769
+  solve time 106.098 s
+Finished: Thu Dec  3 10:08:15 UTC 2026, exit status 0, wall time 106.277308726 s

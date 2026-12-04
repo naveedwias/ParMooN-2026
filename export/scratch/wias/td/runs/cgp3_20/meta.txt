@@ -1,0 +1,8 @@
+name cgp3_20
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 1b99d01 Time step controllers PC11 and PID of Ahmed & John (2015) for the variational adaptive loop
+start 2026-12-03T09:17:55+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 adaptive_mesh=false adaptive_initial_mesh=false vtsupg_adaptive_time=false time_start=1.0 time_end=1.4 vtadapt_vtk=false vtsupg_scheme=cgp3 time_step_length=0.02
+wall .891050244
+status 0

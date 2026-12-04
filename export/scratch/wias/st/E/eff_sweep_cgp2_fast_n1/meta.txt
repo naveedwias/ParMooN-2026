@@ -1,0 +1,8 @@
+name eff_sweep_cgp2_fast_n1
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 
+start 2026-12-03T22:03:46+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.002 time_start=1.14 time_end=1.162 vtsupg_check_time_error=true vtsupg_check_every=11 vtsupg_check_substeps=20
+wall 193.834331999
+status 0

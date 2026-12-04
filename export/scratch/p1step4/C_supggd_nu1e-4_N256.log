@@ -1,0 +1,37 @@
+INFO (read_parameters): Parameter database (old) read with 9 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for UnitSquare and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Shishkin mesh: tau = 0.00110904, N = 256, h_fine = 8.66434e-06, h_coarse = 0.00780384
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 0.0001
+Example: pilot_outflow_P1.h (DFG pilot study, problem P1), nu = 0.0001
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       65536
+ > h(min, max)        :  0.00390626          0.00872689
+ > dof velocity       :      526338
+ > dof velocity active:      522242
+ > dof pressure       :       66049
+ > dof total          :      592387
+--- TIME: time for setting up spaces, matrices, linear assemble: 1.83743, 1.86769 s (CPU time, wall time)
+--- TIME: time for solving procedure: 174.388, 183.465 s (CPU time, wall time)
+u0 min -1.57048216753  max 1.57048216753
+u1 min -0.998976962471  max 0
+p min -1.00010553408  max 1.00010554599
+Maximal pointwise error appeared in: 0.58919 0.0292969 value: 8.96021e-07
+Maximal pointwise error appeared in: 0.9999 0.49956 value: 0.000519869
+Maximal pointwise error appeared in: 0.999998 0.999175 value: 6.41713e-05
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 5.0470900108598e-06
+ > L2(div(u)): 8.608689761933e-06
+ > H1-semi(u): 0.068840104018492
+ > L2(p)     : 4.8300931985674e-07
+ > H1-semi(p): 0.025832826118158
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+--- TIME: time for complete NSE2D_ParMooN program: 178.268, 187.495 s (CPU time, wall time)
+--- TIME: time for entire ParMooN program: 178.312, 187.544 s (CPU time, wall time)

@@ -1,0 +1,61 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Maximal pointwise error appeared in: 0.64992 0.746835 value: 0.797763
+Maximal pointwise error appeared in: 0.409415 0.63133 value: 0.796943
+Maximal pointwise error appeared in: 0.409415 0.63133 value: 0.796284
+Maximal pointwise error appeared in: 0.409415 0.63133 value: 0.794914
+Maximal pointwise error appeared in: 0.409415 0.63133 value: 0.791972
+Maximal pointwise error appeared in: 0.409415 0.63133 value: 0.785287
+Maximal pointwise error appeared in: 0.496835 0.89992 value: 0.777962
+Maximal pointwise error appeared in: 0.409415 0.63133 value: 0.724887
+Maximal pointwise error appeared in: 0.466884 0.608442 value: 0.771256
+Maximal pointwise error appeared in: 0.466884 0.608442 value: 0.853335
+Maximal pointwise error appeared in: 0.458333 0.604167 value: 0.827602
+Maximal pointwise error appeared in: 0.454058 0.595616 value: 0.907628
+Maximal pointwise error appeared in: 0.44383 0.596915 value: 0.82273
+Maximal pointwise error appeared in: 0.440665 0.590585 value: 0.891592
+Maximal pointwise error appeared in: 0.440665 0.590585 value: 0.880264
+Maximal pointwise error appeared in: 0.33742 0.809335 value: 0.850005
+Maximal pointwise error appeared in: 0.33742 0.809335 value: 0.844801
+Maximal pointwise error appeared in: 0.270833 0.760417 value: 0.851895
+Maximal pointwise error appeared in: 0.229167 0.708333 value: 0.855993
+Maximal pointwise error appeared in: 0.190665 0.653085 value: 0.871713
+Maximal pointwise error appeared in: 0.202192 0.610308 value: 0.875095
+Maximal pointwise error appeared in: 0.16258 0.534415 value: 0.897007
+Maximal pointwise error appeared in: 0.185634 0.452192 value: 0.904244
+Maximal pointwise error appeared in: 0.215585 0.378165 value: 0.907283
+Maximal pointwise error appeared in: 0.253165 0.309335 value: 0.914205
+Maximal pointwise error appeared in: 0.345616 0.297808 value: 0.922047
+Maximal pointwise error appeared in: 0.409415 0.25633 value: 0.936998
+Maximal pointwise error appeared in: 0.485308 0.251866 value: 0.940288
+Maximal pointwise error appeared in: 0.565665 0.246835 value: 0.952639
+Maximal pointwise error appeared in: 0.641558 0.283116 value: 0.955883
+Maximal pointwise error appeared in: 0.704058 0.345616 value: 0.957064
+Maximal pointwise error appeared in: 0.748134 0.420942 value: 0.956597
+Maximal pointwise error appeared in: 0.751866 0.516558 value: 0.961933
+Maximal pointwise error appeared in: 0.72508 0.596915 value: 0.96906
+Maximal pointwise error appeared in: 0.68117 0.684335 value: 0.976953
+Maximal pointwise error appeared in: 0.596915 0.72508 value: 0.978269
+Maximal pointwise error appeared in: 0.503165 0.746835 value: 0.979492
+Maximal pointwise error appeared in: 0.420942 0.748134 value: 0.975246
+Maximal pointwise error appeared in: 0.340585 0.690665 value: 0.980154
+Maximal pointwise error appeared in: 0.284415 0.63133 value: 0.977786
+Maximal pointwise error appeared in: 0.25633 0.565665 value: 0.978811
+Maximal pointwise error appeared in: 0.253165 0.528085 value: 0.978739
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.980307
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.980046
+VariationalAdaptiveTimeLoop: 44 accepted and 0 rejected steps, 2048 cells at the end
+Maximal pointwise error appeared in: 0.253165 0.496835 value: 0.980046
+VariationalSUPG result at t = 1.6 (dG(2))
+  L2      : 0.1499075693
+  H1-semi : 2.378141008
+  SUPG    : 0.1091485004
+  min u   : -0.05183011794   max u: 0.9842354238   integral: 0.09511664751
+  steps 44 accepted, 0 rejected; cells 2048, dofs 1089; sum of dofs over the steps 47916
+  solve time 3.61963 s
+Maximal pointwise error appeared in: 0.221915 0.653085 value: 0.0104364
+  reference difference L2 0.002772211978 SUPG 0.004730487244
+--- TIME: time for entire ParMooN program: 2.65467, 3.72391 s (CPU time, wall time)

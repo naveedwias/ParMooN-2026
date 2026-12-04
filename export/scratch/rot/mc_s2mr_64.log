@@ -1,0 +1,17 @@
+INFO (read_parameters): Parameter database (old) read with 0 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies.h
+VariationalAFC: 4225 vertices (3969 free), 12416 edges, scheme dG(1), stabilisation mc, limiting spacetime
+Maximal pointwise error appeared in: 0.476096 0.602029 value: 0.832885
+VariationalAFC result at t = 6.283185307
+  L2      : 0.1030212736
+  H1-semi : 3.718287665
+  max(vtx): 0.7438027111
+  d_h     : 0.03705487466
+  min u   : -1.301538078e-09   max u: 0.9712455377
+  bounds [0, 1]  overshoot 0  undershoot 1.70718e-07  (at t_n: 0, 1.23732e-07)
+  steps 100  Newton iterations 2820 (max 45)  fixed-point steps 3  Anderson 0/0  not converged 0  residual max 9.97513e-11  FD colours 38
+  solve time 179.201 s
+--- TIME: time for entire ParMooN program: 177.673, 179.298 s (CPU time, wall time)

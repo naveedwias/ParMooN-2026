@@ -1,0 +1,43 @@
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: JohnMaubachTobiska1997inst.h (hump changing its height), eps = 1e-20, layer width parameter 0.0001
+INTERNAL_QUAD_RULE set to 99
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 5.14358e-07
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 1.54261e-06
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 3.59723e-06
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 7.69901e-06
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 1.58728e-05
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 3.21016e-05
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 6.40888e-05
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 0.000126216
+Maximal pointwise error appeared in: 0.344539 0.344144 value: 0.000243351
+Maximal pointwise error appeared in: 0.699867 0.66873 value: 0.000484086
+Maximal pointwise error appeared in: 0.699867 0.66873 value: 0.000969614
+Maximal pointwise error appeared in: 0.699867 0.66873 value: 0.00194099
+Maximal pointwise error appeared in: 0.66873 0.699867 value: 0.00385851
+Maximal pointwise error appeared in: 0.300133 0.33127 value: 0.00813655
+Maximal pointwise error appeared in: 0.300133 0.33127 value: 0.017071
+Maximal pointwise error appeared in: 0.300133 0.33127 value: 0.0294448
+Maximal pointwise error appeared in: 0.300133 0.33127 value: 0.043695
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.0590878
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.0765907
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.0951135
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.113994
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.13233
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.148992
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.163661
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.17556
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.182642
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.183236
+VariationalAdaptiveTimeLoop: 27 accepted and 0 rejected steps, 2048 cells at the end
+Maximal pointwise error appeared in: 0.710482 0.616281 value: 0.183236
+VariationalSUPG result at t = 0.5 (cGP(2))
+  L2      : 0.01775419773
+  H1-semi : 2.362722986
+  SUPG    : 0.4016613648
+  min u   : -0.02335205006   max u: 0.9816519517   integral: 0.1722340109
+  steps 27 accepted, 0 rejected; cells 2048, dofs 1089; sum of dofs over the steps 29403
+  solve time 5.23825 s
+--- TIME: time for entire ParMooN program: 4.01692, 5.41209 s (CPU time, wall time)

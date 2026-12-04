@@ -1,0 +1,15 @@
+name=nu1_gal_shishkin_N8
+nu=1
+method=gal
+mesh=shishkin
+N=8
+refinement_n_initial_steps=2
+shishkin_tau=0.5
+host=vm
+cpu=Intel(R) Xeon(R) Processor @ 2.10GHz
+nproc=1
+date=2026-11-29T17:19:48+00:00
+exit_code=0
+wall_total_s=0.05951690673828125
+commit=2ac5731 Oseen SUPG: optional Peclet-switched delta_K (supg_delta_type peclet)
+condor_job=

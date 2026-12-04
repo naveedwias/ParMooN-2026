@@ -1,0 +1,21 @@
+[ ParMooN database ]
+outfile: rot_s2r_smuas.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 4
+problem_type: 2
+output_compute_errors: true
+output_write_vtk: false
+time_start: 0.0
+time_end: 6.283185307179586
+time_step_length: 0.25132741228718347
+vtafc_scheme: dg1
+vtafc_stabilisation: smuas
+vtafc_nodal_output: rot_s2r_smuas.nodal
+example: 3
+vtafc_limiting: spacetime
+vtafc_relax: smooth1
+vtafc_gamma_t: 4.0
+vtafc_bounds_given: true
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0

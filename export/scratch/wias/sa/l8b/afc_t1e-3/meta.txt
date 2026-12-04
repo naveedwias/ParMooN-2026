@@ -1,0 +1,8 @@
+name afc_t1e-3
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 
+start 2026-12-04T10:12:35+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtadapt_rotating_afc.dat example=20 time_end=6.164546203 adaptive_max_cell_level=8 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 vtsupg_tolt=1.0e-3 adaptive_tol1=3e-3 adaptive_tol2=3e-4 vtafc_scheme=dg1 vtafc_f_zero=true
+wall 2029.452250775
+status 0

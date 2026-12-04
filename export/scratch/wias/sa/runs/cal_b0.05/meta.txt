@@ -1,0 +1,8 @@
+name cal_b0.05
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 73a6f43 README_vtadapt: recommendations (speed exponent 0.5, controllers, TOLT ranges, schemes), next steps with ratings, differences to Ahmed & John
+start 2026-12-03T20:00:44+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=1.4 vtsupg_tolt=1.0e-3 adaptive_max_cell_level=7 adaptive_marking=bulk adaptive_bulk_tol=0.05
+wall 65.000247649
+status 0

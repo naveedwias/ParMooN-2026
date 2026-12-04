@@ -1,0 +1,2230 @@
+# current date and time: Thu Dec  3 20:00:44 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 40 parameters and 0 nested databases
+
+# The name of the database.
+[ ParMooN database: SUPG + dG(1), adaptive in space and time ]
+
+outfile: run.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+conforming_closure: true
+example: 20
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 1.4
+time_step_length: 0.02
+adaptive_mesh: true
+adaptive_coarsening: true
+adaptive_tol1: 0.001
+adaptive_tol2: 0.0001
+adaptive_max_cell_level: 7
+tcd_estimator_mu0: 0.0
+vtsupg_scheme: dg1
+vtsupg_adaptive_time: true
+vtsupg_tolt: 0.001
+vtsupg_tau_max: 0.1
+adaptive_table_file: table.txt
+vtsupg_nodal_output: final.nodal
+vtadapt_vtk: false
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_name: cal_b0.05
+vtadapt_vtk_snapshots: 16
+adaptive_marking: bulk
+adaptive_bulk_tol: 0.05
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Thu Dec  3 20:00:44 2026
+
+EXECUTED FILE: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/sa/parMooN_tcd2d_vtsupg_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.5
+SDFEM_TYPE: 0
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: Rotating_Bodies_Variable_Speed.h (Ahmed & John 2015, Example 1)
+Estimator type = 5
+Maximal pointwise error appeared in: 0.541667 0.802083 value: 1
+  bulk marking t 0 eta 3.9381 |||u_h||| 0.437176 ratio 9.00804 refine 38 coarsen 0
+initial mesh adaptation, step 0: eta = 3.9381, cells 2048 -> 2236
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.541667 0.802083 value: 1
+  bulk marking t 0 eta 3.41607 |||u_h||| 0.442176 ratio 7.72559 refine 62 coarsen 0
+initial mesh adaptation, step 1: eta = 3.41607, cells 2236 -> 2542
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.505208 0.885417 value: 1
+  bulk marking t 0 eta 3.53138 |||u_h||| 0.450525 ratio 7.83837 refine 86 coarsen 0
+initial mesh adaptation, step 2: eta = 3.53138, cells 2542 -> 3004
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.505208 0.885417 value: 1
+  bulk marking t 0 eta 3.86849 |||u_h||| 0.440976 ratio 8.77256 refine 89 coarsen 0
+initial mesh adaptation, step 3: eta = 3.86849, cells 3004 -> 3544
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.505208 0.885417 value: 1
+  bulk marking t 0 eta 3.36118 |||u_h||| 0.437245 ratio 7.68718 refine 38 coarsen 0
+initial mesh adaptation, step 4: eta = 3.36118, cells 3544 -> 3858
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.507812 0.885417 value: 1
+  bulk marking t 0 eta 3.63434 |||u_h||| 0.441307 ratio 8.2354 refine 4 coarsen 0
+initial mesh adaptation, step 5: eta = 3.63434, cells 3858 -> 3890
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.507812 0.885417 value: 1
+  bulk marking t 0 eta 3.60289 |||u_h||| 0.440124 ratio 8.18608 refine 1 coarsen 0
+initial mesh adaptation, step 6: eta = 3.60289, cells 3890 -> 3898
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.476096 0.847423 value: 0.940163
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.639834 0.735166 value: 1.16395
+  bulk marking t 0.00591072 eta 1.82758 |||u_h||| 0.372753 ratio 4.90293 refine 21 coarsen 2241
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.475771 0.602354 value: 0.919696
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.600771 0.649229 value: 1.18838
+  bulk marking t 0.011042 eta 1.31957 |||u_h||| 0.337752 ratio 3.90693 refine 5 coarsen 2176
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.471354 0.848958 value: 0.961544
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.608584 0.826542 value: 1.14255
+  bulk marking t 0.0210699 eta 1.00564 |||u_h||| 0.311086 ratio 3.23269 refine 1 coarsen 2057
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.47289 0.602029 value: 0.888358
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.632021 0.742979 value: 1.16175
+  bulk marking t 0.0339425 eta 0.848885 |||u_h||| 0.289414 ratio 2.93312 refine 8 coarsen 2063
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.472423 0.601096 value: 0.917767
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.605235 0.676015 value: 1.1267
+  bulk marking t 0.0484164 eta 0.734461 |||u_h||| 0.2724 ratio 2.69626 refine 7 coarsen 2080
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.469541 0.600771 value: 0.854984
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.460146 0.610166 value: 1.16388
+  bulk marking t 0.0646419 eta 0.635872 |||u_h||| 0.258589 ratio 2.45901 refine 14 coarsen 2071
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452658 0.847423 value: 0.89724
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.460146 0.610166 value: 1.17702
+  bulk marking t 0.082636 eta 0.556466 |||u_h||| 0.246288 ratio 2.25941 refine 23 coarsen 2121
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.467959 0.59998 value: 0.915522
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.457265 0.609842 value: 1.14478
+  bulk marking t 0.102708 eta 0.489957 |||u_h||| 0.233722 ratio 2.09632 refine 12 coarsen 2177
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.513021 0.604167 value: 0.790728
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452334 0.610166 value: 1.17413
+  bulk marking t 0.125091 eta 0.446012 |||u_h||| 0.221923 ratio 2.00976 refine 18 coarsen 2176
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.436709 0.844541 value: 0.849065
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452334 0.610166 value: 1.1954
+  bulk marking t 0.149763 eta 0.400859 |||u_h||| 0.210794 ratio 1.90166 refine 19 coarsen 2165
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.463542 0.598958 value: 0.867724
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452334 0.610166 value: 1.17308
+  bulk marking t 0.176561 eta 0.359382 |||u_h||| 0.201373 ratio 1.78466 refine 19 coarsen 2153
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.461404 0.59789 value: 0.866624
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.446895 0.610166 value: 1.16668
+  bulk marking t 0.205378 eta 0.327376 |||u_h||| 0.193346 ratio 1.69322 refine 15 coarsen 2143
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.457265 0.597423 value: 0.833329
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.610166 value: 1.18122
+  bulk marking t 0.236473 eta 0.307678 |||u_h||| 0.186568 ratio 1.64914 refine 19 coarsen 2188
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.458333 0.596354 value: 0.897119
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.610166 value: 1.15929
+  bulk marking t 0.269737 eta 0.29575 |||u_h||| 0.181048 ratio 1.63354 refine 13 coarsen 2215
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.407041 0.83752 value: 0.84585
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.438291 0.608584 value: 1.13428
+  bulk marking t 0.304839 eta 0.28213 |||u_h||| 0.176748 ratio 1.59623 refine 25 coarsen 2214
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.454708 0.594541 value: 0.906337
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.438291 0.608584 value: 1.13841
+  bulk marking t 0.341346 eta 0.266674 |||u_h||| 0.172449 ratio 1.5464 refine 12 coarsen 2305
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452334 0.594541 value: 0.848513
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.436709 0.602354 value: 1.1294
+  bulk marking t 0.378784 eta 0.259082 |||u_h||| 0.170009 ratio 1.52393 refine 14 coarsen 2342
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.451542 0.592959 value: 0.889163
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.436709 0.602354 value: 1.11453
+  bulk marking t 0.417445 eta 0.251519 |||u_h||| 0.168596 ratio 1.49184 refine 19 coarsen 2316
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.447917 0.591146 value: 0.856916
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.430479 0.603145 value: 1.12824
+  bulk marking t 0.456039 eta 0.246181 |||u_h||| 0.16765 ratio 1.46842 refine 13 coarsen 2321
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.445779 0.590077 value: 0.844941
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428896 0.602354 value: 1.13629
+  bulk marking t 0.494275 eta 0.248758 |||u_h||| 0.168462 ratio 1.47665 refine 17 coarsen 2320
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.445779 0.590077 value: 0.8556
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.53748 0.671084 value: 1.12129
+  bulk marking t 0.531949 eta 0.248149 |||u_h||| 0.170063 ratio 1.45916 refine 17 coarsen 2329
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.442708 0.588542 value: 0.838302
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.530459 0.670292 value: 1.11432
+  bulk marking t 0.568024 eta 0.244887 |||u_h||| 0.172696 ratio 1.41802 refine 16 coarsen 2292
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.44164 0.58961 value: 0.806043
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.529667 0.671084 value: 1.12226
+  bulk marking t 0.60262 eta 0.250163 |||u_h||| 0.176106 ratio 1.42052 refine 14 coarsen 2335
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.439083 0.586729 value: 0.814095
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.524229 0.673458 value: 1.11791
+  bulk marking t 0.635608 eta 0.252989 |||u_h||| 0.180253 ratio 1.40352 refine 21 coarsen 2378
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.438291 0.585146 value: 0.839419
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.522971 0.675548 value: 1.1223
+  bulk marking t 0.666493 eta 0.253439 |||u_h||| 0.184617 ratio 1.37278 refine 24 coarsen 2384
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.436709 0.584355 value: 0.839208
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.516416 0.673458 value: 1.12066
+  bulk marking t 0.695412 eta 0.256672 |||u_h||| 0.189776 ratio 1.3525 refine 18 coarsen 2390
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.433827 0.581798 value: 0.843681
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.515158 0.675548 value: 1.12394
+  bulk marking t 0.722464 eta 0.259155 |||u_h||| 0.195536 ratio 1.32536 refine 10 coarsen 2410
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.322917 0.802083 value: 0.805356
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.508604 0.673458 value: 1.12255
+  bulk marking t 0.747549 eta 0.269463 |||u_h||| 0.2024 ratio 1.33134 refine 18 coarsen 2426
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.43127 0.578916 value: 0.855689
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.507021 0.678105 value: 1.12572
+  bulk marking t 0.770932 eta 0.278431 |||u_h||| 0.209659 ratio 1.32802 refine 16 coarsen 2391
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428105 0.577334 value: 0.81082
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.500791 0.673458 value: 1.12334
+  bulk marking t 0.792531 eta 0.281019 |||u_h||| 0.216716 ratio 1.29672 refine 16 coarsen 2381
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428105 0.577334 value: 0.830599
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.499209 0.678105 value: 1.12523
+  bulk marking t 0.812479 eta 0.287519 |||u_h||| 0.224222 ratio 1.2823 refine 13 coarsen 2398
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.425548 0.574452 value: 0.839924
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.492979 0.673458 value: 1.12313
+  bulk marking t 0.831042 eta 0.297118 |||u_h||| 0.231372 ratio 1.28415 refine 14 coarsen 2375
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.422666 0.571895 value: 0.8127
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.491396 0.678105 value: 1.1228
+  bulk marking t 0.848235 eta 0.309506 |||u_h||| 0.239647 ratio 1.29151 refine 23 coarsen 2406
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.423458 0.571104 value: 0.863659
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.469541 0.634395 value: 1.12358
+  bulk marking t 0.864173 eta 0.310258 |||u_h||| 0.248703 ratio 1.2475 refine 7 coarsen 2407
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.420292 0.569521 value: 0.809329
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.467167 0.632021 value: 1.11869
+  bulk marking t 0.878909 eta 0.315083 |||u_h||| 0.257612 ratio 1.22309 refine 11 coarsen 2404
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.417735 0.56664 value: 0.805102
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.461729 0.626583 value: 1.12429
+  bulk marking t 0.892641 eta 0.326572 |||u_h||| 0.266221 ratio 1.22669 refine 14 coarsen 2433
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.418202 0.566173 value: 0.848454
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.460146 0.63123 value: 1.12525
+  bulk marking t 0.905443 eta 0.341945 |||u_h||| 0.275702 ratio 1.24027 refine 12 coarsen 2412
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.415645 0.563291 value: 0.816765
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.468283 0.667735 value: 1.1197
+  bulk marking t 0.917347 eta 0.353098 |||u_h||| 0.285272 ratio 1.23776 refine 10 coarsen 2432
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.415645 0.563291 value: 0.838345
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.453916 0.626583 value: 1.127
+  bulk marking t 0.92842 eta 0.372548 |||u_h||| 0.296041 ratio 1.25844 refine 11 coarsen 2405
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.413271 0.560917 value: 0.822285
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452334 0.63123 value: 1.1239
+  bulk marking t 0.938802 eta 0.390947 |||u_h||| 0.307701 ratio 1.27054 refine 9 coarsen 2432
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.411458 0.557292 value: 0.818309
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.446104 0.626583 value: 1.12195
+  bulk marking t 0.948512 eta 0.395954 |||u_h||| 0.316209 ratio 1.25219 refine 17 coarsen 2365
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.411458 0.557292 value: 0.839548
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.625791 value: 1.12736
+  bulk marking t 0.957563 eta 0.379621 |||u_h||| 0.324204 ratio 1.17093 refine 18 coarsen 2332
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.41039 0.555154 value: 0.832052
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.63123 value: 1.11647
+  bulk marking t 0.966044 eta 0.391929 |||u_h||| 0.33321 ratio 1.17622 refine 13 coarsen 2385
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.408854 0.552083 value: 0.861832
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.437967 0.621327 value: 1.12625
+  bulk marking t 0.974108 eta 0.401897 |||u_h||| 0.343645 ratio 1.16951 refine 7 coarsen 2434
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.406717 0.551015 value: 0.843084
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.436709 0.623417 value: 1.12465
+  bulk marking t 0.981658 eta 0.414493 |||u_h||| 0.353836 ratio 1.17143 refine 9 coarsen 2459
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.407041 0.548458 value: 0.908716
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.430479 0.61877 value: 1.11908
+  bulk marking t 0.988766 eta 0.417188 |||u_h||| 0.363884 ratio 1.14649 refine 11 coarsen 2409
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.545292 value: 0.89792
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.429221 0.62086 value: 1.12775
+  bulk marking t 0.995463 eta 0.431892 |||u_h||| 0.374201 ratio 1.15417 refine 11 coarsen 2416
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.402577 0.542735 value: 0.807944
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428896 0.617979 value: 1.11601
+  bulk marking t 1.00181 eta 0.442581 |||u_h||| 0.384035 ratio 1.15245 refine 8 coarsen 2418
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.403646 0.541667 value: 0.866559
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.422342 0.613515 value: 1.12341
+  bulk marking t 1.0078 eta 0.449547 |||u_h||| 0.394213 ratio 1.14037 refine 7 coarsen 2417
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.40211 0.538596 value: 0.83398
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.421408 0.613048 value: 1.1265
+  bulk marking t 1.01347 eta 0.465022 |||u_h||| 0.404886 ratio 1.14852 refine 9 coarsen 2397
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.401042 0.536458 value: 0.84032
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.414529 0.613515 value: 1.11422
+  bulk marking t 1.01887 eta 0.474526 |||u_h||| 0.41519 ratio 1.14291 refine 7 coarsen 2332
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.532833 value: 0.821422
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.413596 0.613048 value: 1.12628
+  bulk marking t 1.02397 eta 0.486068 |||u_h||| 0.4256 ratio 1.14208 refine 18 coarsen 2341
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.530459 value: 0.847395
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.413271 0.610166 value: 1.12067
+  bulk marking t 1.02883 eta 0.494574 |||u_h||| 0.435933 ratio 1.13452 refine 7 coarsen 2345
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397971 0.52711 value: 0.838749
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.407041 0.608584 value: 1.12066
+  bulk marking t 1.03346 eta 0.513214 |||u_h||| 0.446676 ratio 1.14896 refine 7 coarsen 2365
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397971 0.52711 value: 0.863954
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405783 0.605235 value: 1.12712
+  bulk marking t 1.03787 eta 0.523835 |||u_h||| 0.457093 ratio 1.14601 refine 14 coarsen 2343
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397646 0.524229 value: 0.864313
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.602354 value: 1.11661
+  bulk marking t 1.04207 eta 0.529408 |||u_h||| 0.467291 ratio 1.13293 refine 9 coarsen 2288
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.395833 0.518229 value: 0.793274
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.600771 value: 1.12297
+  bulk marking t 1.04609 eta 0.544402 |||u_h||| 0.47747 ratio 1.14018 refine 8 coarsen 2279
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.395833 0.518229 value: 0.815106
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397971 0.597423 value: 1.12597
+  bulk marking t 1.04993 eta 0.565593 |||u_h||| 0.488194 ratio 1.15854 refine 16 coarsen 2331
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.516092 value: 0.790717
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.352354 0.507021 value: 1.11777
+  bulk marking t 1.05361 eta 0.564896 |||u_h||| 0.49796 ratio 1.13442 refine 11 coarsen 2314
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.411458 0.557292 value: 0.789891
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.389834 0.594541 value: 1.1244
+  bulk marking t 1.05712 eta 0.578293 |||u_h||| 0.508342 ratio 1.13761 refine 12 coarsen 2342
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.395833 0.510417 value: 0.848372
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.389834 0.586729 value: 1.12537
+  bulk marking t 1.0605 eta 0.58879 |||u_h||| 0.518586 ratio 1.13538 refine 14 coarsen 2312
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.508279 value: 0.824872
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.383604 0.592959 value: 1.1175
+  bulk marking t 1.06374 eta 0.585317 |||u_h||| 0.52704 ratio 1.11057 refine 6 coarsen 2314
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.503673 value: 0.804339
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.382021 0.586729 value: 1.12427
+  bulk marking t 1.06685 eta 0.609198 |||u_h||| 0.537758 ratio 1.13285 refine 14 coarsen 2341
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.500467 value: 0.810666
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.382021 0.578916 value: 1.12514
+  bulk marking t 1.06986 eta 0.61659 |||u_h||| 0.548111 ratio 1.12494 refine 11 coarsen 2338
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.545292 value: 0.852218
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.382021 0.578916 value: 1.11836
+  bulk marking t 1.07272 eta 0.615716 |||u_h||| 0.557925 ratio 1.10358 refine 14 coarsen 2317
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.403646 0.541667 value: 0.822495
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.374209 0.578916 value: 1.12261
+  bulk marking t 1.07549 eta 0.624231 |||u_h||| 0.567921 ratio 1.09915 refine 8 coarsen 2332
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.492654 value: 0.803923
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.374209 0.571104 value: 1.12428
+  bulk marking t 1.07817 eta 0.643287 |||u_h||| 0.577983 ratio 1.11299 refine 12 coarsen 2322
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.401042 0.536458 value: 0.796337
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.374533 0.566173 value: 1.11933
+  bulk marking t 1.08075 eta 0.640597 |||u_h||| 0.588148 ratio 1.08918 refine 20 coarsen 2278
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.395833 0.486979 value: 0.81338
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.367979 0.569521 value: 1.11967
+  bulk marking t 1.08323 eta 0.63803 |||u_h||| 0.598314 ratio 1.06638 refine 16 coarsen 2255
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.40002 0.532041 value: 0.80936
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.366396 0.563291 value: 1.12202
+  bulk marking t 1.08563 eta 0.649418 |||u_h||| 0.608447 ratio 1.06734 refine 13 coarsen 2285
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.530459 value: 0.798846
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.366721 0.55836 value: 1.11902
+  bulk marking t 1.08795 eta 0.662903 |||u_h||| 0.61869 ratio 1.07146 refine 18 coarsen 2335
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397971 0.52711 value: 0.799203
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.366396 0.555479 value: 1.12105
+  bulk marking t 1.09019 eta 0.653525 |||u_h||| 0.627466 ratio 1.04153 refine 13 coarsen 2290
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397646 0.524229 value: 0.807359
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.360166 0.553896 value: 1.11835
+  bulk marking t 1.09236 eta 0.665535 |||u_h||| 0.635788 ratio 1.04679 refine 14 coarsen 2352
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397971 0.472423 value: 0.792812
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.358584 0.547666 value: 1.11637
+  bulk marking t 1.09446 eta 0.661085 |||u_h||| 0.645691 ratio 1.02384 refine 11 coarsen 2314
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.470333 value: 0.804149
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.358584 0.547666 value: 1.11735
+  bulk marking t 1.09649 eta 0.676152 |||u_h||| 0.656018 ratio 1.03069 refine 18 coarsen 2341
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.467959 value: 0.795838
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.358584 0.539854 value: 1.11941
+  bulk marking t 1.09846 eta 0.672713 |||u_h||| 0.665257 ratio 1.01121 refine 8 coarsen 2324
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.511485 value: 0.792313
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.352354 0.538271 value: 1.1141
+  bulk marking t 1.10037 eta 0.683053 |||u_h||| 0.675293 ratio 1.01149 refine 17 coarsen 2325
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.508279 value: 0.789514
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.358584 0.532041 value: 1.11443
+  bulk marking t 1.10222 eta 0.683507 |||u_h||| 0.684787 ratio 0.998131 refine 17 coarsen 2297
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.508279 value: 0.781024
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.352354 0.530459 value: 1.11591
+  bulk marking t 1.10402 eta 0.692263 |||u_h||| 0.694657 ratio 0.996554 refine 19 coarsen 2317
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.503673 value: 0.804746
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.350771 0.524229 value: 1.11457
+  bulk marking t 1.10577 eta 0.69248 |||u_h||| 0.704019 ratio 0.98361 refine 11 coarsen 2307
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.453916 value: 0.80178
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.34998 0.522646 value: 1.11235
+  bulk marking t 1.10746 eta 0.706257 |||u_h||| 0.713903 ratio 0.989291 refine 17 coarsen 2312
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.407041 0.452334 value: 0.822403
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.350771 0.516416 value: 1.11514
+  bulk marking t 1.10911 eta 0.704516 |||u_h||| 0.723239 ratio 0.974111 refine 14 coarsen 2291
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.49586 value: 0.798369
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.344541 0.514834 value: 1.11226
+  bulk marking t 1.11071 eta 0.710466 |||u_h||| 0.732654 ratio 0.969716 refine 19 coarsen 2317
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.492654 value: 0.786789
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.350771 0.508604 value: 1.11214
+  bulk marking t 1.11227 eta 0.72076 |||u_h||| 0.74186 ratio 0.971559 refine 9 coarsen 2357
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.395833 0.486979 value: 0.822237
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.38123 0.405459 value: 1.11249
+  bulk marking t 1.11379 eta 0.741484 |||u_h||| 0.752134 ratio 0.985841 refine 15 coarsen 2357
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.394765 0.488048 value: 0.773424
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.347423 0.499533 value: 1.11231
+  bulk marking t 1.11527 eta 0.760821 |||u_h||| 0.761268 ratio 0.999414 refine 17 coarsen 2338
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.414854 0.439083 value: 0.793113
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.389042 0.397646 value: 1.11378
+  bulk marking t 1.11671 eta 0.765189 |||u_h||| 0.771259 ratio 0.992129 refine 18 coarsen 2339
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.395833 0.479167 value: 0.775804
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.344541 0.491396 value: 1.11213
+  bulk marking t 1.11812 eta 0.765212 |||u_h||| 0.780121 ratio 0.980889 refine 13 coarsen 2341
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397646 0.47498 value: 0.818467
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.392208 0.391416 value: 1.11332
+  bulk marking t 1.11949 eta 0.778956 |||u_h||| 0.789523 ratio 0.986616 refine 19 coarsen 2362
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.398904 0.47289 value: 0.834238
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397646 0.389042 value: 1.11671
+  bulk marking t 1.12083 eta 0.779446 |||u_h||| 0.797504 ratio 0.977356 refine 7 coarsen 2306
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.40002 0.469541 value: 0.828183
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.40211 0.386952 value: 1.11506
+  bulk marking t 1.12213 eta 0.805664 |||u_h||| 0.806987 ratio 0.99836 refine 22 coarsen 2355
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.399229 0.467959 value: 0.790624
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.383604 value: 1.11706
+  bulk marking t 1.12341 eta 0.808238 |||u_h||| 0.815838 ratio 0.990685 refine 15 coarsen 2337
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.426015 0.425548 value: 0.784587
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.407041 0.382021 value: 1.11608
+  bulk marking t 1.12466 eta 0.818452 |||u_h||| 0.826271 ratio 0.990537 refine 24 coarsen 2326
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.402577 0.461404 value: 0.816339
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.413271 0.38123 value: 1.11853
+  bulk marking t 1.12588 eta 0.821583 |||u_h||| 0.83658 ratio 0.982074 refine 16 coarsen 2378
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.430479 0.421084 value: 0.795606
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.413271 0.373417 value: 1.11965
+  bulk marking t 1.12707 eta 0.823722 |||u_h||| 0.848127 ratio 0.971225 refine 19 coarsen 2318
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.210146 0.303105 value: 0.800347
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.420292 0.374209 value: 1.11938
+  bulk marking t 1.12824 eta 0.824847 |||u_h||| 0.857002 ratio 0.962479 refine 14 coarsen 2298
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.453916 value: 0.809644
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.421084 0.367979 value: 1.11927
+  bulk marking t 1.12939 eta 0.845021 |||u_h||| 0.863166 ratio 0.978978 refine 14 coarsen 2342
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.406717 0.449452 value: 0.792773
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.423458 0.367979 value: 1.11719
+  bulk marking t 1.13051 eta 0.86041 |||u_h||| 0.868604 ratio 0.990566 refine 12 coarsen 2328
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.441173 0.413596 value: 0.798541
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428896 0.365605 value: 1.12267
+  bulk marking t 1.13161 eta 0.871613 |||u_h||| 0.876046 ratio 0.99494 refine 23 coarsen 2347
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.409923 0.444846 value: 0.784587
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.433827 0.363048 value: 1.1193
+  bulk marking t 1.13269 eta 0.863559 |||u_h||| 0.885563 ratio 0.975153 refine 17 coarsen 2324
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.242654 0.261952 value: 0.808626
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.436709 0.360166 value: 1.12165
+  bulk marking t 1.13375 eta 0.859267 |||u_h||| 0.895872 ratio 0.959141 refine 22 coarsen 2234
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.250467 0.25414 value: 0.799256
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.44373 0.358584 value: 1.11824
+  bulk marking t 1.13479 eta 0.862105 |||u_h||| 0.903507 ratio 0.954175 refine 14 coarsen 2235
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.257021 0.248417 value: 0.805052
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.357792 value: 1.12311
+  bulk marking t 1.13581 eta 0.872721 |||u_h||| 0.909559 ratio 0.9595 refine 21 coarsen 2278
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.264834 0.240605 value: 0.807267
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452334 0.357792 value: 1.1201
+  bulk marking t 1.13681 eta 0.871233 |||u_h||| 0.915514 ratio 0.951632 refine 20 coarsen 2249
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.419271 0.432292 value: 0.795846
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.453916 0.353145 value: 1.12231
+  bulk marking t 1.1378 eta 0.872789 |||u_h||| 0.921286 ratio 0.947359 refine 25 coarsen 2239
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.280459 0.227354 value: 0.81418
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.460146 0.352354 value: 1.12072
+  bulk marking t 1.13877 eta 0.863083 |||u_h||| 0.92757 ratio 0.930478 refine 23 coarsen 2255
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.424479 0.427083 value: 0.804796
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.461729 0.350771 value: 1.12268
+  bulk marking t 1.13972 eta 0.856358 |||u_h||| 0.934346 ratio 0.916532 refine 17 coarsen 2194
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.297342 0.215077 value: 0.813398
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.467959 0.34998 value: 1.12347
+  bulk marking t 1.14066 eta 0.87303 |||u_h||| 0.942457 ratio 0.926333 refine 27 coarsen 2241
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428896 0.422666 value: 0.808235
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.469541 0.345333 value: 1.12088
+  bulk marking t 1.14159 eta 0.852091 |||u_h||| 0.9474 ratio 0.899399 refine 19 coarsen 2206
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.430479 0.421084 value: 0.802622
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.476096 0.347423 value: 1.12296
+  bulk marking t 1.14249 eta 0.862349 |||u_h||| 0.954185 ratio 0.903754 refine 23 coarsen 2214
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.324452 0.198985 value: 0.791648
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.478145 0.344541 value: 1.11779
+  bulk marking t 1.14339 eta 0.850859 |||u_h||| 0.96022 ratio 0.886108 refine 20 coarsen 2209
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.335471 0.191173 value: 0.793716
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.485166 0.342959 value: 1.12201
+  bulk marking t 1.14428 eta 0.849989 |||u_h||| 0.966736 ratio 0.879236 refine 27 coarsen 2213
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.439083 0.414854 value: 0.810923
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.491396 0.344541 value: 1.12041
+  bulk marking t 1.14515 eta 0.847607 |||u_h||| 0.972726 ratio 0.871373 refine 24 coarsen 2211
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.441173 0.413596 value: 0.809299
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.492979 0.342959 value: 1.12116
+  bulk marking t 1.14601 eta 0.845896 |||u_h||| 0.978307 ratio 0.864653 refine 21 coarsen 2178
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.363048 0.179221 value: 0.791168
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.499209 0.342167 value: 1.12222
+  bulk marking t 1.14686 eta 0.84415 |||u_h||| 0.983965 ratio 0.857907 refine 17 coarsen 2181
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.372396 0.174479 value: 0.808032
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.50623 0.342959 value: 1.11671
+  bulk marking t 1.1477 eta 0.850326 |||u_h||| 0.989732 ratio 0.859148 refine 28 coarsen 2210
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.382021 0.170292 value: 0.819309
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.508604 0.342959 value: 1.12227
+  bulk marking t 1.14852 eta 0.844393 |||u_h||| 0.996147 ratio 0.847659 refine 20 coarsen 2204
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452334 0.407041 value: 0.804397
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.514834 0.342167 value: 1.12062
+  bulk marking t 1.14934 eta 0.851166 |||u_h||| 1.00148 ratio 0.849908 refine 29 coarsen 2189
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.40211 0.163596 value: 0.827123
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.516416 0.342959 value: 1.11952
+  bulk marking t 1.15015 eta 0.851588 |||u_h||| 1.00548 ratio 0.84695 refine 14 coarsen 2236
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.414529 0.16039 value: 0.806729
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.524229 0.342959 value: 1.12173
+  bulk marking t 1.15095 eta 0.859271 |||u_h||| 1.01047 ratio 0.850366 refine 16 coarsen 2272
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.461404 0.402577 value: 0.791778
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.530459 0.344541 value: 1.11855
+  bulk marking t 1.15174 eta 0.865404 |||u_h||| 1.01569 ratio 0.852032 refine 31 coarsen 2282
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.433827 0.156717 value: 0.815844
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.531717 0.34789 value: 1.12143
+  bulk marking t 1.15252 eta 0.863418 |||u_h||| 1.0199 ratio 0.846574 refine 13 coarsen 2268
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.154667 value: 0.815024
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.538596 0.347423 value: 1.12161
+  bulk marking t 1.1533 eta 0.893398 |||u_h||| 1.02566 ratio 0.871049 refine 28 coarsen 2312
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.457265 0.15211 value: 0.805278
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.539854 0.350771 value: 1.1188
+  bulk marking t 1.15407 eta 0.870627 |||u_h||| 1.0283 ratio 0.846667 refine 10 coarsen 2283
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.466146 0.151042 value: 0.827472
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.547666 0.350771 value: 1.12317
+  bulk marking t 1.15483 eta 0.894941 |||u_h||| 1.03327 ratio 0.866128 refine 27 coarsen 2284
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.477029 0.152577 value: 0.792897
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.554221 0.347423 value: 1.12064
+  bulk marking t 1.15558 eta 0.887353 |||u_h||| 1.03618 ratio 0.856367 refine 21 coarsen 2266
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.489583 0.151042 value: 0.7903
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.555479 0.350771 value: 1.12125
+  bulk marking t 1.15633 eta 0.912693 |||u_h||| 1.04073 ratio 0.876976 refine 24 coarsen 2281
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.543202 0.15211 value: 0.805953
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.563291 0.350771 value: 1.12267
+  bulk marking t 1.15707 eta 0.892995 |||u_h||| 1.04388 ratio 0.855457 refine 11 coarsen 2209
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.532041 0.40002 value: 0.803327
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.569521 0.352354 value: 1.11982
+  bulk marking t 1.15781 eta 0.911207 |||u_h||| 1.04907 ratio 0.868585 refine 24 coarsen 2233
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.520833 0.151042 value: 0.814523
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.571104 0.358584 value: 1.12405
+  bulk marking t 1.15854 eta 0.907206 |||u_h||| 1.05174 ratio 0.862577 refine 21 coarsen 2264
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.538596 0.40211 value: 0.796733
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.577334 0.360166 value: 1.12195
+  bulk marking t 1.15927 eta 0.91275 |||u_h||| 1.05488 ratio 0.865267 refine 20 coarsen 2244
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.543202 0.15211 value: 0.825815
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.578916 0.366396 value: 1.12235
+  bulk marking t 1.15999 eta 0.911736 |||u_h||| 1.05797 ratio 0.861781 refine 21 coarsen 2219
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.545292 0.405459 value: 0.799496
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.586404 0.363515 value: 1.12273
+  bulk marking t 1.16071 eta 0.917913 |||u_h||| 1.06077 ratio 0.865324 refine 13 coarsen 2264
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.566173 0.155783 value: 0.824354
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.58961 0.366721 value: 1.11995
+  bulk marking t 1.16142 eta 0.929159 |||u_h||| 1.06502 ratio 0.872433 refine 23 coarsen 2288
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.552083 0.408854 value: 0.791076
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.594541 0.366396 value: 1.12288
+  bulk marking t 1.16213 eta 0.920183 |||u_h||| 1.06843 ratio 0.861248 refine 18 coarsen 2278
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.588542 0.161458 value: 0.80686
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.600771 0.367979 value: 1.12135
+  bulk marking t 1.16284 eta 0.914134 |||u_h||| 1.07241 ratio 0.852415 refine 17 coarsen 2230
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.59789 0.164529 value: 0.81635
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.602354 0.374209 value: 1.12426
+  bulk marking t 1.16354 eta 0.911658 |||u_h||| 1.07402 ratio 0.848828 refine 11 coarsen 2273
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.608908 0.167735 value: 0.813148
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.608584 0.375791 value: 1.12276
+  bulk marking t 1.16424 eta 0.92789 |||u_h||| 1.07535 ratio 0.86287 refine 27 coarsen 2297
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.62086 0.171408 value: 0.815821
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.610166 0.382021 value: 1.12509
+  bulk marking t 1.16494 eta 0.918111 |||u_h||| 1.07413 ratio 0.854745 refine 13 coarsen 2313
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.632346 0.175548 value: 0.808968
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.616396 0.383604 value: 1.12349
+  bulk marking t 1.16563 eta 0.923631 |||u_h||| 1.07573 ratio 0.858609 refine 21 coarsen 2287
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.642208 0.180479 value: 0.80598
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.617979 0.389834 value: 1.12546
+  bulk marking t 1.16632 eta 0.91215 |||u_h||| 1.07863 ratio 0.845657 refine 26 coarsen 2272
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.651042 0.184896 value: 0.813102
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.624209 0.391416 value: 1.12362
+  bulk marking t 1.16701 eta 0.897383 |||u_h||| 1.08106 ratio 0.830095 refine 31 coarsen 2233
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.661458 0.190104 value: 0.81224
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.625791 0.397646 value: 1.12539
+  bulk marking t 1.1677 eta 0.889299 |||u_h||| 1.08324 ratio 0.820958 refine 16 coarsen 2271
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.673458 0.196104 value: 0.806111
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.625791 0.405459 value: 1.1233
+  bulk marking t 1.16838 eta 0.884815 |||u_h||| 1.08483 ratio 0.81563 refine 28 coarsen 2263
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.682292 0.200521 value: 0.829378
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.633604 0.405459 value: 1.12487
+  bulk marking t 1.16907 eta 0.870322 |||u_h||| 1.0852 ratio 0.80199 refine 13 coarsen 2238
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.727354 0.233584 value: 0.803177
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.633604 0.413271 value: 1.12375
+  bulk marking t 1.16975 eta 0.871011 |||u_h||| 1.08559 ratio 0.802339 refine 27 coarsen 2226
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.702658 0.21461 value: 0.806271
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.639834 0.414854 value: 1.12391
+  bulk marking t 1.17043 eta 0.861809 |||u_h||| 1.0852 ratio 0.794145 refine 20 coarsen 2213
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.584355 0.436709 value: 0.804695
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.641416 0.421084 value: 1.12388
+  bulk marking t 1.17111 eta 0.862069 |||u_h||| 1.08392 ratio 0.795328 refine 25 coarsen 2235
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.720333 0.227354 value: 0.831755
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.647646 0.422666 value: 1.1227
+  bulk marking t 1.17179 eta 0.864735 |||u_h||| 1.08276 ratio 0.798637 refine 22 coarsen 2239
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.588542 0.442708 value: 0.804853
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.649229 0.428896 value: 1.12322
+  bulk marking t 1.17247 eta 0.857371 |||u_h||| 1.08123 ratio 0.79296 refine 12 coarsen 2176
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.590077 0.445779 value: 0.808838
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.649229 0.436709 value: 1.12137
+  bulk marking t 1.17315 eta 0.861918 |||u_h||| 1.08023 ratio 0.797903 refine 22 coarsen 2210
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.747396 0.252604 value: 0.807466
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.655459 0.438291 value: 1.12192
+  bulk marking t 1.17383 eta 0.868284 |||u_h||| 1.08004 ratio 0.803934 refine 22 coarsen 2189
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.755208 0.260417 value: 0.816316
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.652577 0.445779 value: 1.12169
+  bulk marking t 1.17451 eta 0.857015 |||u_h||| 1.07995 ratio 0.793567 refine 17 coarsen 2172
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.763021 0.268229 value: 0.830718
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.585471 0.355235 value: 1.12072
+  bulk marking t 1.17519 eta 0.870565 |||u_h||| 1.08053 ratio 0.805684 refine 25 coarsen 2209
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.596354 0.458333 value: 0.816603
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.66039 0.453592 value: 1.12119
+  bulk marking t 1.17587 eta 0.853845 |||u_h||| 1.07956 ratio 0.790918 refine 30 coarsen 2195
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.59789 0.461404 value: 0.812674
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.66039 0.461404 value: 1.12138
+  bulk marking t 1.17654 eta 0.862912 |||u_h||| 1.07845 ratio 0.800145 refine 16 coarsen 2239
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.784923 0.296408 value: 0.825708
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.600771 0.360166 value: 1.12048
+  bulk marking t 1.17723 eta 0.860329 |||u_h||| 1.07645 ratio 0.799227 refine 14 coarsen 2208
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.814083 0.344541 value: 0.812809
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.663271 0.469541 value: 1.11962
+  bulk marking t 1.17791 eta 0.866531 |||u_h||| 1.07369 ratio 0.807059 refine 19 coarsen 2251
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.601096 0.472423 value: 0.821736
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.663271 0.477354 value: 1.12132
+  bulk marking t 1.17859 eta 0.879751 |||u_h||| 1.07211 ratio 0.82058 refine 30 coarsen 2240
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.803896 0.326542 value: 0.823367
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.664854 0.483584 value: 1.12074
+  bulk marking t 1.17928 eta 0.863457 |||u_h||| 1.06797 ratio 0.8085 refine 22 coarsen 2304
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.809896 0.338542 value: 0.807128
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.617654 0.37914 value: 1.12126
+  bulk marking t 1.17997 eta 0.863319 |||u_h||| 1.06598 ratio 0.809885 refine 13 coarsen 2311
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.815104 0.348958 value: 0.810183
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.624533 0.378673 value: 1.12039
+  bulk marking t 1.18066 eta 0.868766 |||u_h||| 1.06412 ratio 0.816414 refine 18 coarsen 2303
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.821104 0.360958 value: 0.807696
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.625467 0.386952 value: 1.12135
+  bulk marking t 1.18135 eta 0.860278 |||u_h||| 1.06128 ratio 0.810602 refine 22 coarsen 2231
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.825521 0.369792 value: 0.835978
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.633279 0.386952 value: 1.12068
+  bulk marking t 1.18204 eta 0.868572 |||u_h||| 1.05797 ratio 0.82098 refine 35 coarsen 2268
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.828916 0.382021 value: 0.811856
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.633604 0.397646 value: 1.12192
+  bulk marking t 1.18274 eta 0.852088 |||u_h||| 1.05455 ratio 0.80801 refine 22 coarsen 2307
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.833333 0.393229 value: 0.825324
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.639834 0.399229 value: 1.12145
+  bulk marking t 1.18344 eta 0.848072 |||u_h||| 1.05083 ratio 0.807048 refine 17 coarsen 2321
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.836729 0.405459 value: 0.814834
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.641416 0.405459 value: 1.1228
+  bulk marking t 1.18415 eta 0.849113 |||u_h||| 1.04814 ratio 0.810111 refine 17 coarsen 2277
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.840077 0.417735 value: 0.819837
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.647646 0.407041 value: 1.12191
+  bulk marking t 1.18486 eta 0.840557 |||u_h||| 1.04407 ratio 0.805077 refine 28 coarsen 2307
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.842959 0.428105 value: 0.835741
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.649229 0.413271 value: 1.12315
+  bulk marking t 1.18557 eta 0.828585 |||u_h||| 1.04072 ratio 0.796162 refine 11 coarsen 2292
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84998 0.483584 value: 0.80969
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.649229 0.421084 value: 1.12255
+  bulk marking t 1.18629 eta 0.840736 |||u_h||| 1.03739 ratio 0.810437 refine 22 coarsen 2325
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.847423 0.452658 value: 0.835394
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.655459 0.422666 value: 1.12233
+  bulk marking t 1.18702 eta 0.830445 |||u_h||| 1.03438 ratio 0.802845 refine 25 coarsen 2228
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84789 0.46461 value: 0.830246
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.657041 0.428896 value: 1.12279
+  bulk marking t 1.18774 eta 0.82222 |||u_h||| 1.03104 ratio 0.79747 refine 22 coarsen 2232
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.602354 0.522646 value: 0.817799
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.657041 0.436709 value: 1.122
+  bulk marking t 1.18848 eta 0.813076 |||u_h||| 1.02866 ratio 0.790421 refine 15 coarsen 2217
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84998 0.491396 value: 0.819596
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.663271 0.438291 value: 1.12128
+  bulk marking t 1.18921 eta 0.81862 |||u_h||| 1.02591 ratio 0.797942 refine 22 coarsen 2241
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.847423 0.546408 value: 0.820188
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.664854 0.444521 value: 1.12155
+  bulk marking t 1.18996 eta 0.802766 |||u_h||| 1.02203 ratio 0.785461 refine 34 coarsen 2191
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84998 0.514834 value: 0.833824
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.664854 0.452334 value: 1.12154
+  bulk marking t 1.19071 eta 0.796674 |||u_h||| 1.01606 ratio 0.784083 refine 22 coarsen 2218
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84789 0.52711 value: 0.816981
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.664854 0.460146 value: 1.12038
+  bulk marking t 1.19147 eta 0.790017 |||u_h||| 1.00911 ratio 0.782889 refine 21 coarsen 2239
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.84789 0.539529 value: 0.831122
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.671084 0.461729 value: 1.12004
+  bulk marking t 1.19223 eta 0.789353 |||u_h||| 1.00227 ratio 0.787569 refine 21 coarsen 2247
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.846354 0.552083 value: 0.835432
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.671084 0.469541 value: 1.12048
+  bulk marking t 1.193 eta 0.784938 |||u_h||| 0.997511 ratio 0.786897 refine 24 coarsen 2248
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.844541 0.564083 value: 0.842405
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.672666 0.475771 value: 1.12041
+  bulk marking t 1.19378 eta 0.784764 |||u_h||| 0.993322 ratio 0.790039 refine 25 coarsen 2275
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.829708 0.617979 value: 0.807875
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.672666 0.483584 value: 1.11953
+  bulk marking t 1.19457 eta 0.776308 |||u_h||| 0.989258 ratio 0.784738 refine 35 coarsen 2247
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.58961 0.554221 value: 0.809674
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.632021 0.607792 value: 1.11813
+  bulk marking t 1.19536 eta 0.757396 |||u_h||| 0.982586 ratio 0.770819 refine 19 coarsen 2247
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.835146 0.59998 value: 0.839182
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.626583 0.610166 value: 1.12005
+  bulk marking t 1.19617 eta 0.756948 |||u_h||| 0.975792 ratio 0.775727 refine 30 coarsen 2292
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.830729 0.614583 value: 0.824376
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.626583 0.617979 value: 1.11952
+  bulk marking t 1.19698 eta 0.751013 |||u_h||| 0.967932 ratio 0.775894 refine 23 coarsen 2337
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.826542 0.624209 value: 0.829924
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.61877 0.617979 value: 1.12006
+  bulk marking t 1.19781 eta 0.758519 |||u_h||| 0.961431 ratio 0.788948 refine 24 coarsen 2307
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.821104 0.639834 value: 0.818167
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.615605 0.624209 value: 1.12005
+  bulk marking t 1.19864 eta 0.743784 |||u_h||| 0.9549 ratio 0.778913 refine 24 coarsen 2285
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.81664 0.648904 value: 0.82754
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.610166 0.626583 value: 1.12045
+  bulk marking t 1.19948 eta 0.746242 |||u_h||| 0.949004 ratio 0.786343 refine 29 coarsen 2349
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.812033 0.659923 value: 0.849107
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.607792 0.632021 value: 1.11967
+  bulk marking t 1.20034 eta 0.745615 |||u_h||| 0.943662 ratio 0.79013 refine 28 coarsen 2320
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.805479 0.671084 value: 0.837963
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.602354 0.634395 value: 1.11981
+  bulk marking t 1.20121 eta 0.741734 |||u_h||| 0.937135 ratio 0.791491 refine 28 coarsen 2339
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.798458 0.680479 value: 0.823805
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.594541 0.639834 value: 1.11924
+  bulk marking t 1.20209 eta 0.729661 |||u_h||| 0.928775 ratio 0.785617 refine 17 coarsen 2359
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.793202 0.691173 value: 0.847825
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.592959 0.646855 value: 1.11998
+  bulk marking t 1.20298 eta 0.725239 |||u_h||| 0.922125 ratio 0.786487 refine 26 coarsen 2289
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.78539 0.703592 value: 0.842633
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.586729 0.647646 value: 1.12079
+  bulk marking t 1.20388 eta 0.715783 |||u_h||| 0.9127 ratio 0.784248 refine 25 coarsen 2310
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.777577 0.711404 value: 0.831741
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.579708 0.649229 value: 1.12103
+  bulk marking t 1.2048 eta 0.707579 |||u_h||| 0.903341 ratio 0.783291 refine 23 coarsen 2292
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.769765 0.722423 value: 0.836411
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.577334 0.654667 value: 1.1214
+  bulk marking t 1.20574 eta 0.703715 |||u_h||| 0.895024 ratio 0.786252 refine 25 coarsen 2288
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.761485 0.730702 value: 0.831297
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.571104 0.657833 value: 1.12233
+  bulk marking t 1.20669 eta 0.691956 |||u_h||| 0.887708 ratio 0.779487 refine 15 coarsen 2283
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.753673 0.741721 value: 0.850677
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.563291 0.657833 value: 1.12247
+  bulk marking t 1.20766 eta 0.691804 |||u_h||| 0.880392 ratio 0.785792 refine 23 coarsen 2307
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.74377 0.750791 value: 0.837476
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.55836 0.66039 value: 1.12071
+  bulk marking t 1.20865 eta 0.679669 |||u_h||| 0.873409 ratio 0.778179 refine 25 coarsen 2273
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.735166 0.759395 value: 0.84788
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.553896 0.66248 value: 1.12184
+  bulk marking t 1.20965 eta 0.67079 |||u_h||| 0.866683 ratio 0.773974 refine 34 coarsen 2252
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.723958 0.768229 value: 0.828562
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.547666 0.665645 value: 1.12294
+  bulk marking t 1.21067 eta 0.656483 |||u_h||| 0.859102 ratio 0.76415 refine 22 coarsen 2245
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.716146 0.776042 value: 0.854619
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.539854 0.665645 value: 1.12258
+  bulk marking t 1.21172 eta 0.647735 |||u_h||| 0.851376 ratio 0.76081 refine 31 coarsen 2268
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.704708 0.782041 value: 0.828569
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.532041 0.665645 value: 1.11997
+  bulk marking t 1.21278 eta 0.63059 |||u_h||| 0.842861 ratio 0.748154 refine 25 coarsen 2241
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.694521 0.789854 value: 0.838737
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.530459 0.670292 value: 1.12127
+  bulk marking t 1.21387 eta 0.625557 |||u_h||| 0.833358 ratio 0.750646 refine 26 coarsen 2205
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.683827 0.797342 value: 0.841776
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.522646 0.670292 value: 1.12193
+  bulk marking t 1.21498 eta 0.617473 |||u_h||| 0.823821 ratio 0.749523 refine 29 coarsen 2235
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.672666 0.803896 value: 0.842297
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.516416 0.673458 value: 1.12223
+  bulk marking t 1.21612 eta 0.606378 |||u_h||| 0.814072 ratio 0.74487 refine 30 coarsen 2259
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.623417 0.827334 value: 0.812535
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.508604 0.673458 value: 1.12086
+  bulk marking t 1.21728 eta 0.586424 |||u_h||| 0.802972 ratio 0.730317 refine 28 coarsen 2337
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.648904 0.81664 value: 0.838489
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.624209 0.63123 value: 1.11943
+  bulk marking t 1.21847 eta 0.577096 |||u_h||| 0.793006 ratio 0.727732 refine 28 coarsen 2300
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.59789 0.836404 value: 0.828825
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.61877 0.633604 value: 1.12031
+  bulk marking t 1.21969 eta 0.566885 |||u_h||| 0.782474 ratio 0.724478 refine 22 coarsen 2341
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.623417 0.827334 value: 0.826474
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.491721 0.675548 value: 1.12155
+  bulk marking t 1.22094 eta 0.558542 |||u_h||| 0.773093 ratio 0.722477 refine 36 coarsen 2322
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.614583 0.830729 value: 0.846368
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.484842 0.676015 value: 1.1214
+  bulk marking t 1.22223 eta 0.545002 |||u_h||| 0.761956 ratio 0.715267 refine 21 coarsen 2327
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.602354 0.835146 value: 0.854461
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.477029 0.676015 value: 1.12059
+  bulk marking t 1.22355 eta 0.539663 |||u_h||| 0.750855 ratio 0.718732 refine 26 coarsen 2315
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.546408 0.847423 value: 0.834913
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.600771 0.654667 value: 1.11944
+  bulk marking t 1.2249 eta 0.53818 |||u_h||| 0.738522 ratio 0.728726 refine 28 coarsen 2329
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.533854 0.848958 value: 0.838107
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.592959 0.654667 value: 1.12007
+  bulk marking t 1.2263 eta 0.530589 |||u_h||| 0.727985 ratio 0.728847 refine 28 coarsen 2273
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.564083 0.844541 value: 0.849362
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.586729 0.657833 value: 1.12045
+  bulk marking t 1.22773 eta 0.522875 |||u_h||| 0.716386 ratio 0.729879 refine 24 coarsen 2322
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.552083 0.846354 value: 0.850767
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.452658 0.667735 value: 1.12087
+  bulk marking t 1.22921 eta 0.512903 |||u_h||| 0.706558 ratio 0.725917 refine 39 coarsen 2273
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.538596 0.847423 value: 0.841697
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.445779 0.668202 value: 1.12046
+  bulk marking t 1.23074 eta 0.498702 |||u_h||| 0.695346 ratio 0.717199 refine 27 coarsen 2311
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.526042 0.848958 value: 0.847003
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.569521 0.670292 value: 1.11958
+  bulk marking t 1.23231 eta 0.489105 |||u_h||| 0.684861 ratio 0.714167 refine 31 coarsen 2310
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.471354 0.848958 value: 0.823659
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.563291 0.671084 value: 1.11994
+  bulk marking t 1.23394 eta 0.482384 |||u_h||| 0.672627 ratio 0.717164 refine 34 coarsen 2398
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.499209 0.84998 value: 0.844956
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428896 0.657041 value: 1.12024
+  bulk marking t 1.23562 eta 0.477513 |||u_h||| 0.661056 ratio 0.722349 refine 38 coarsen 2360
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.486979 0.848958 value: 0.839971
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.421084 0.657041 value: 1.12049
+  bulk marking t 1.23737 eta 0.465668 |||u_h||| 0.649749 ratio 0.716689 refine 20 coarsen 2260
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.471354 0.848958 value: 0.836953
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.546084 0.678105 value: 1.12017
+  bulk marking t 1.23917 eta 0.463338 |||u_h||| 0.63734 ratio 0.726986 refine 37 coarsen 2350
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.460471 0.847423 value: 0.843024
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.538271 0.678105 value: 1.12078
+  bulk marking t 1.24105 eta 0.449612 |||u_h||| 0.625274 ratio 0.719063 refine 30 coarsen 2311
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.446104 0.845333 value: 0.833829
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.532041 0.68127 value: 1.12125
+  bulk marking t 1.243 eta 0.440662 |||u_h||| 0.612726 ratio 0.719183 refine 40 coarsen 2330
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.433827 0.844217 value: 0.853835
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.524229 0.68127 value: 1.12169
+  bulk marking t 1.24502 eta 0.430214 |||u_h||| 0.600769 ratio 0.716106 refine 30 coarsen 2317
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.37914 0.828592 value: 0.839759
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.516416 0.68127 value: 1.12167
+  bulk marking t 1.24713 eta 0.420449 |||u_h||| 0.588168 ratio 0.714846 refine 17 coarsen 2270
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.366721 0.823985 value: 0.842541
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.508604 0.68127 value: 1.12107
+  bulk marking t 1.24933 eta 0.412162 |||u_h||| 0.576701 ratio 0.714689 refine 38 coarsen 2254
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.393229 0.833333 value: 0.833565
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.382021 0.633604 value: 1.12069
+  bulk marking t 1.25163 eta 0.402078 |||u_h||| 0.564602 ratio 0.712143 refine 30 coarsen 2277
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.383604 0.829708 value: 0.844053
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.499209 0.685917 value: 1.12009
+  bulk marking t 1.25402 eta 0.390036 |||u_h||| 0.552198 ratio 0.706332 refine 40 coarsen 2250
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.369792 0.825521 value: 0.849391
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.491396 0.685917 value: 1.12107
+  bulk marking t 1.25653 eta 0.376402 |||u_h||| 0.540336 ratio 0.696607 refine 28 coarsen 2260
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.319846 0.800548 value: 0.842767
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.483908 0.68336 value: 1.12209
+  bulk marking t 1.25917 eta 0.368408 |||u_h||| 0.527169 ratio 0.698842 refine 44 coarsen 2309
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.30836 0.793202 value: 0.846606
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.476096 0.68336 value: 1.12254
+  bulk marking t 1.26193 eta 0.354655 |||u_h||| 0.512792 ratio 0.691617 refine 34 coarsen 2309
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.335471 0.80836 value: 0.843656
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.469217 0.683827 value: 1.1225
+  bulk marking t 1.26483 eta 0.345957 |||u_h||| 0.498707 ratio 0.693709 refine 31 coarsen 2338
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.322917 0.802083 value: 0.849512
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.461404 0.683827 value: 1.12227
+  bulk marking t 1.26789 eta 0.333989 |||u_h||| 0.485162 ratio 0.688407 refine 39 coarsen 2291
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.311709 0.795292 value: 0.851494
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.453916 0.678896 value: 1.1217
+  bulk marking t 1.27112 eta 0.322406 |||u_h||| 0.470552 ratio 0.685166 refine 42 coarsen 2313
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.299479 0.786458 value: 0.837127
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.446104 0.678896 value: 1.12085
+  bulk marking t 1.27453 eta 0.312475 |||u_h||| 0.456455 ratio 0.68457 refine 33 coarsen 2367
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.289854 0.780459 value: 0.855988
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.444521 0.672666 value: 1.12022
+  bulk marking t 1.27814 eta 0.300253 |||u_h||| 0.442688 ratio 0.678251 refine 33 coarsen 2313
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.27711 0.769765 value: 0.836311
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.436709 0.672666 value: 1.12171
+  bulk marking t 1.28197 eta 0.289219 |||u_h||| 0.428696 ratio 0.674647 refine 35 coarsen 2370
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.268229 0.763021 value: 0.852667
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.428896 0.672666 value: 1.12217
+  bulk marking t 1.28604 eta 0.281074 |||u_h||| 0.415064 ratio 0.677183 refine 31 coarsen 2342
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.230235 0.72289 value: 0.838501
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.421408 0.667735 value: 1.12226
+  bulk marking t 1.29038 eta 0.27108 |||u_h||| 0.40262 ratio 0.67329 refine 37 coarsen 2358
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.250791 0.74377 value: 0.835056
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.414529 0.668202 value: 1.12187
+  bulk marking t 1.29501 eta 0.266461 |||u_h||| 0.388154 ratio 0.686481 refine 34 coarsen 2448
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.241396 0.735166 value: 0.848573
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.407041 0.663271 value: 1.12163
+  bulk marking t 1.29997 eta 0.253914 |||u_h||| 0.374875 ratio 0.677331 refine 43 coarsen 2372
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.230235 0.72289 value: 0.840815
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.405459 0.657041 value: 1.12118
+  bulk marking t 1.30529 eta 0.24687 |||u_h||| 0.360914 ratio 0.684013 refine 27 coarsen 2414
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.22289 0.71461 value: 0.858206
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.397971 0.65211 value: 1.12158
+  bulk marking t 1.31102 eta 0.23581 |||u_h||| 0.348063 ratio 0.677494 refine 18 coarsen 2367
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.215077 0.703592 value: 0.852224
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.390158 0.65211 value: 1.12179
+  bulk marking t 1.3172 eta 0.231932 |||u_h||| 0.334155 ratio 0.694086 refine 28 coarsen 2432
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.206798 0.69164 value: 0.850986
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.383604 0.647646 value: 1.12211
+  bulk marking t 1.32391 eta 0.223748 |||u_h||| 0.321208 ratio 0.696585 refine 28 coarsen 2394
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.199452 0.680154 value: 0.848362
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.382021 0.641416 value: 1.12135
+  bulk marking t 1.33118 eta 0.215674 |||u_h||| 0.30774 ratio 0.700833 refine 42 coarsen 2367
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.174479 0.630208 value: 0.853129
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.374533 0.636485 value: 1.1214
+  bulk marking t 1.33911 eta 0.204622 |||u_h||| 0.294344 ratio 0.69518 refine 20 coarsen 2277
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.186709 0.657041 value: 0.850541
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.366396 0.633604 value: 1.12221
+  bulk marking t 1.34778 eta 0.197842 |||u_h||| 0.28066 ratio 0.704918 refine 30 coarsen 2373
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.182292 0.645833 value: 0.849992
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.366396 0.625791 value: 1.12196
+  bulk marking t 1.35732 eta 0.18861 |||u_h||| 0.267478 ratio 0.705144 refine 32 coarsen 2353
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.176015 0.633279 value: 0.853336
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.358584 0.625791 value: 1.12101
+  bulk marking t 1.36783 eta 0.180248 |||u_h||| 0.254139 ratio 0.709251 refine 28 coarsen 2362
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.171408 0.62086 value: 0.852328
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.350771 0.617979 value: 1.12181
+  bulk marking t 1.37947 eta 0.169846 |||u_h||| 0.240817 ratio 0.705289 refine 30 coarsen 2324
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.155783 0.566173 value: 0.85554
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.350771 0.610166 value: 1.1225
+  bulk marking t 1.39243 eta 0.164157 |||u_h||| 0.227583 ratio 0.721305 refine 32 coarsen 2434
+Estimator type = 5
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.164854 0.600771 value: 0.848753
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.342959 0.610166 value: 1.12169
+  bulk marking t 1.4 eta 0.155016 |||u_h||| 0.220668 ratio 0.702484 refine 24 coarsen 2252
+VariationalAdaptiveTimeLoop: 252 accepted and 2 rejected steps, 8176 cells at the end
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.164854 0.600771 value: 0.848753
+VariationalSUPG result at t = 1.4 (dG(1))
+  L2      : 0.08627129152
+  H1-semi : 4.756606575
+  SUPG    : 0.2209472574
+  min u   : -0.04381765893   max u: 1.123544331   integral: 0.09536690897
+  steps 252 accepted, 2 rejected; cells 8176, dofs 4153; sum of dofs over the steps 888226
+  solve time 64.8233 s
+--- TIME: time for entire ParMooN program: 62.9158, 64.9764 s (CPU time, wall time)
+##### Summary of issued warnings #####
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 

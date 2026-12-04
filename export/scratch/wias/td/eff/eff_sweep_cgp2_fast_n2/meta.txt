@@ -1,0 +1,8 @@
+name eff_sweep_cgp2_fast_n2
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 883b6e3 Effectivity jobs of the time indicator for Example 1 (tau sweeps at the speed peak and in the slow phase, adaptive runs) and their figures
+start 2026-12-03T10:00:40+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.001 time_start=1.14 time_end=1.161 vtsupg_check_time_error=true vtsupg_check_every=21 vtsupg_check_substeps=20
+wall 112.492996977
+status 0

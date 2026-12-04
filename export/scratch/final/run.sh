@@ -1,0 +1,2 @@
+cd /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/final
+for v in a b; do (s=$SECONDS; timeout 7000 python3 /home/user/parmoon-2026/scripts/transient_study.py --program tnse --exe /home/user/build/parMooN_tnse2d_adaptive_spg_SEQUENTIAL --base /home/user/parmoon-2026/data/input_files/tnse2d_adaptive_spg_layer_switch_$v.dat --name final_$v > study_$v.log 2>&1; echo "$v exit $? $((SECONDS-s)) s") & done; wait

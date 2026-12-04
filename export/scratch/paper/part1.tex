@@ -1,0 +1,559 @@
+% Sections 2--6 of: An adaptive SUPG/PSPG/grad-div method for the time-dependent
+% incompressible Navier--Stokes equations (working draft, Nov 2026).
+% Abstract and Introduction intentionally omitted.
+% Combined version: the corrected manuscript (version 6), updated to the method as
+% implemented in ParMooN, and the numerical results of the layer-switch study.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\graphicspath{{figures/}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bu}{\bm{u}}\newcommand{\bv}{\bm{v}}\newcommand{\bb}{\bm{b}}
+\newcommand{\bU}{\bm{U}}\renewcommand{\bf}{\bm{f}}\newcommand{\bg}{\bm{g}}
+\newcommand{\bn}{\bm{n}}\newcommand{\br}{\bm{r}}\newcommand{\be}{\bm{e}}
+\newcommand{\bw}{\bm{w}}\newcommand{\bd}{\bm{d}}\newcommand{\bE}{\bm{E}}
+\newcommand{\bF}{\bm{F}}\newcommand{\bV}{\bm{V}}\newcommand{\bI}{\bm{I}}
+\newcommand{\bud}{\dot{\bU}}
+\newcommand{\tu}{\tilde{\bu}}\newcommand{\tp}{\tilde p}
+\newcommand{\Th}{\mathcal{T}_h}\newcommand{\Fh}{\mathcal{F}_h}
+\newcommand{\spg}{\mathrm{spg}}\newcommand{\dive}{\nabla\cdot}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\dt}{\Delta t}
+\newcommand{\TOL}{\mathrm{TOL}}
+\begin{document}
+\setcounter{section}{1}% the draft contains Sections 2--6
+
+\section{The problem, its spatial discretization, and the time stepping}
+\label{sec:problem}
+
+\subsection{The time-dependent Navier--Stokes equations}
+
+Let $\Omega\subset\mathbb{R}^d$, $d\in\{2,3\}$, be a polygonal (polyhedral)
+domain with Lipschitz boundary $\partial\Omega=\Gamma_D\cup\Gamma_N$,
+$\Gamma_D\cap\Gamma_N=\emptyset$, $\operatorname{meas}_{d-1}\Gamma_D>0$, and let
+$T>0$. We consider the incompressible Navier--Stokes equations in
+dimensionless form. We seek $\bu\colon(0,T]\times\Omega\to\mathbb{R}^d$ and
+$p\colon(0,T]\times\Omega\to\mathbb{R}$ such that
+\begin{equation}\label{eq:nse}
+\begin{aligned}
+\partial_t\bu-\nu\Delta\bu+(\bu\cdot\nabla)\bu+\nabla p&=\bf &&\text{in }(0,T]\times\Omega,\\
+\dive\bu&=0&&\text{in }(0,T]\times\Omega,\\
+\bu&=\bm 0&&\text{on }(0,T]\times\Gamma_D,\\
+(\nu\nabla\bu-p\mathbb{I})\bn&=\bg&&\text{on }(0,T]\times\Gamma_N,\\
+\bu(0,\cdot)&=\bu_0&&\text{in }\Omega,
+\end{aligned}
+\end{equation}
+with $0<\nu\ll1$, $\bf\in C([0,T];\bm L^2(\Omega))$, $\bg\in C([0,T];\bm L^2(\Gamma_N))$
+and $\bu_0\in\bm L^2(\Omega)$ with $\dive\bu_0=0$. Continuity in time is needed,
+since the scheme evaluates $\bf$ and $\bg$ at the discrete times. The notation for Lebesgue and
+Sobolev spaces, for the spaces $\bV$, $Q$, $\tilde{\bV}$, $\tilde Q$, for the
+triangulations $\Th$, the facets $\Fh$, $\Fh^{\mathrm{in}}$, the jumps
+$[|\cdot|]_F$, the finite element spaces $\bV_h\subset\bV$, $Q_h\subset Q$ of
+polynomial degrees $k\ge1$ and $l\ge1$, the interpolation operators
+$\bI_h^{\bV}$, $I_h^Q$ with property \eqref{eq:interp}, and the local trace
+inequality is taken over from \cite[Section~2]{AAJ27}. As in
+\cite[Section~3]{AAJ27}, only continuous pressure spaces are considered. Hence
+the jump stabilization and the jump term in the norm are absent. We
+recall the interpolation estimate
+\begin{equation}\label{eq:interp}
+|\bv-\bI_h^{\bV}\bv|_{\bm H^s(K)}\le C h_K^{t-s}|\bv|_{\bm H^t(\omega_K)},\qquad s\in\{0,1\},\ \max\{1,s\}\le t\le k+1,
+\end{equation}
+where $\omega_K$ is the patch of mesh cells sharing a vertex with $K$ and $\bI_h^{\bV}$ is a
+quasi-interpolant of Scott--Zhang type that preserves $\bV_h$. For $t=1$, which is used in the
+proof of Theorem~\ref{thm:upper}, an estimate with $|\bv|_{\bm H^t(K)}$ on the right-hand side
+does not hold for interpolants onto continuous finite element spaces. We also use
+the inverse inequality $\norm{\Delta\bv_h}_{L^2(K)}\le C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\bv_h}_{L^2(K)}$ for all $\bv_h\in\bV_h$.
+
+\subsection{The SUPG/PSPG/grad-div forms for a given convection field}
+
+The convection field of the linearized problems will always be a
+discrete velocity. For $\bb\in\bm L^\infty(\Omega)$ with
+$\bb|_K\in\bm W^{1,\infty}(K)$ for all $K\in\Th$, and $\bF\in\bm L^2(\Omega)$,
+$\bg\in\bm L^2(\Gamma_N)$, we define on $(\tilde{\bV}\times\tilde Q)^2$
+\begin{equation}\label{eq:Aspg}
+\begin{aligned}
+A^{\bb}((\bu,p),(\bv,q))&=\nu(\nabla\bu,\nabla\bv)+((\bb\cdot\nabla)\bu,\bv)-(\dive\bv,p)+(\dive\bu,q)
++\sum_{K\in\Th}\mu_K(\dive\bu,\dive\bv)_K\\
+&\quad+\sum_{K\in\Th}\delta_K\bigl(-\nu\Delta\bu+(\bb\cdot\nabla)\bu+\nabla p,\,(\bb\cdot\nabla)\bv+\nabla q\bigr)_K,
+\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:Lspg}
+L^{\bb}_{\bF,\bg}((\bv,q))=(\bF,\bv)+(\bg,\bv)_{\Gamma_N}+\sum_{K\in\Th}\delta_K\bigl(\bF,(\bb\cdot\nabla)\bv+\nabla q\bigr)_K ,
+\end{equation}
+with the grad-div parameter $\mu_K\ge0$ and the SUPG parameter $\delta_K>0$.
+These are the forms (7)--(8) of \cite{AAJ27} with $\sigma\equiv0$. Remark~\ref{rem:sigma}
+explains why we take $\sigma\equiv0$, although a reaction term proportional to
+$1/\dt$ is at hand.
+
+\subsection{Semidiscretization in space}
+
+The SUPG/PSPG/grad-div semidiscretization of \eqref{eq:nse} seeks
+$(\bu_h,p_h)\colon(0,T]\to\bV_h\times Q_h$ such that $\bu_h(0)=\bu_{0,h}$ and
+\begin{equation}\label{eq:semi}
+(\partial_t\bu_h,\bv_h)+\sum_{K\in\Th}\delta_K\bigl(\partial_t\bu_h,(\bu_h\cdot\nabla)\bv_h+\nabla q_h\bigr)_K
++A^{\bu_h}((\bu_h,p_h),(\bv_h,q_h))=L^{\bu_h}_{\bf,\bg}((\bv_h,q_h))
+\end{equation}
+for all $(\bv_h,q_h)\in\bV_h\times Q_h$. The time derivative enters the
+residual of the SUPG/PSPG term, as it must for a consistent method. This is
+the analog of the term $(\partial_t u_h,\bb\cdot\nabla v_h)_h$ in
+\cite[Eq.~(4)]{FGJN14}. Note that \eqref{eq:semi} is a differential-algebraic
+system, since $p_h$ does not appear under the time derivative.
+
+\begin{remark}[Origin and role of the time derivative in the SUPG/PSPG term]\label{rem:dtsupg}
+The SUPG/PSPG term tests the strong residual of the momentum equation,
+$\partial_t\bu_h-\nu\Delta\bu_h+(\bu_h\cdot\nabla)\bu_h+\nabla p_h-\bf$, with $(\bu_h\cdot\nabla)\bv_h+\nabla q_h$. The
+time derivative belongs to this residual. Without it the method would be inconsistent. The
+smooth solution would no longer satisfy \eqref{eq:semi}, and the consistency error
+$\sum_K\delta_K(\partial_t\bu,(\bu\cdot\nabla)\bv_h+\nabla q_h)_K$ would only be $\mathcal O(\delta^{1/2})$ in the norm \eqref{eq:norm}.
+
+In \cite{FGJN14}, this term has two roles. First, it makes the reformulation exact. In
+\cite[Eq.~(4)]{FGJN14} it appears on the right-hand side as $(f-\partial_tu_h,\bb\cdot\nabla v_h)_h$. So
+$f-\partial_tu_h$ is the datum of both the Galerkin part and the SUPG part. Hence the
+evolutionary SUPG solution is exactly the SUPG solution of the steady problem
+\cite[Eq.~(6)]{FGJN14}, and the steady estimator \cite{JN13} applies with Galerkin orthogonality. Without
+the term, $u_h$ would solve a steady problem with datum $f-\partial_tu_h$ in the Galerkin part and $f$
+in the SUPG part, which is not a SUPG discretization of any steady problem. Second, in the one-dimensional
+justification of neglecting $u-\tilde u$, the term produces the contribution $-\delta(\partial_te_h,\partial_xv_h)$ in
+the error equation of \cite[Lemma~2]{FGJN14}, which is treated as in \cite[Lemma~5.1]{JN11}. It also
+produces the contribution $\delta\norm{\partial_tu-\partial_tu_h}_0^2$ in \cite[Eq.~(26)]{FGJN14}. Bounding the latter requires
+$\norm{\partial_t(u-u_h)}_0=\mathcal O(h^2)$, \cite[Eq.~(27)]{FGJN14}. This bound is obtained by
+regarding $\partial_tu_h$ as the SUPG approximation of $\partial_tu$, using
+$\partial_t(\Pi_hu)=\Pi_h(\partial_tu)$ for the SUPG projection $\Pi_h$. The identity holds because $\bb$,
+$c$, and $\delta_K$ do not depend on $t$ and the mesh is fixed.
+
+For \eqref{eq:nse}, the first role carries over. In \eqref{eq:TR}, the discrete time derivative
+$\bud^{n+1}$ enters the Galerkin part and the SUPG/PSPG part through the same datum
+$\bF^{n+1}=\bf^{n+1}-\bud^{n+1}$, which is why Lemma~\ref{lem:exact} holds exactly. Three
+differences appear.
+(i) The term is nonlinear. Its test function depends on $\bu_h$, so the ``mass matrix'' of
+\eqref{eq:semi}, $(\bw_h,\bv_h)+\sum_K\delta_K(\bw_h,(\bu_h\cdot\nabla)\bv_h)_K$, is nonsymmetric and
+solution dependent.
+(ii) Through the PSPG part, $\sum_K\delta_K(\partial_t\bu_h,\nabla q_h)_K$, the time derivative enters the discrete
+continuity equation. Hence $\partial_t\bu_h$ is not discretely divergence-free, and the pressure is
+determined by a Schur complement that contains the time-derivative contribution. For the Stokes case,
+$\bb=\bm0$, $\mu_K=0$, and constant $\delta$, eliminating $\partial_t\bu_h$ gives the operator
+$\delta((I-\Pi_h^{L^2})\nabla p_h,\nabla q_h)$, with $\Pi_h^{L^2}$ the $\bm L^2$ projection onto $\bV_h$.
+This semidiscrete pressure operator is not uniformly coercive in $h$ \cite{BGL07}. As a consequence,
+the fully discrete method with residual-based pressure stabilization requires a lower bound of the
+form $\dt\ge\alpha\delta$, with $\delta\sim h^2$ for the PSPG part, to be stable \cite{BGL07}. We
+impose this bound in Section~\ref{sec:algo}.
+(iii) The commutation $\partial_t(\Pi_h\bu)=\Pi_h(\partial_t\bu)$ fails, since the convection field
+$\bu_h(t)$ depends on time. Differentiating \eqref{eq:semi} in time
+produces the additional terms $\sum_K\delta_K(\partial_t\bu_h,(\partial_t\bu_h\cdot\nabla)\bv_h)_K$
+and $((\partial_t\bu_h\cdot\nabla)\bu_h,\bv_h)$. So the argument for
+\cite[Eq.~(27)]{FGJN14} does not carry over, see Section~\ref{sec:neglected}.
+The a posteriori estimate of Theorem~\ref{thm:upper} uses none of these properties. It uses only the
+exactness of Lemma~\ref{lem:exact}, in which the time derivative is part of the data.
+\end{remark}
+
+\begin{remark}[Stabilization parameters]\label{rem:param}
+We use the parameters of the numerical studies of \cite[Section~4]{AAJ27},
+\begin{equation}\label{eq:params}
+(\delta_K,\mu_K)=\begin{cases}(\delta_0h_K^2,\ \mu_0)&\text{inf-sup stable pairs},\\
+(\delta_0h_K,\ \mu_0h_K)&\text{equal order pairs, }\nu<h_K,\\
+(\delta_0h_K^2,\ \mu_0h_K)&\text{equal order pairs, }\nu\ge h_K,\end{cases}
+\end{equation}
+with $\delta_0=\mu_0=\frac12$ and $h_K$ the diameter of $K$. The parameters depend on the mesh and on $\nu$,
+but not on the discrete velocity. On a fixed mesh they do not change in time, and they are recomputed after
+every mesh change. The analysis below requires in addition
+\begin{equation}\label{eq:deltacond}
+\delta_K\le\frac{h_K^2}{8C_{\mathrm{inv}}^2\nu}\qquad\forall K\in\Th ,
+\end{equation}
+see Lemma~\ref{lem:prelim}. For $\delta_K=\delta_0h_K^2$, condition \eqref{eq:deltacond} holds if
+$\nu\le(8C_{\mathrm{inv}}^2\delta_0)^{-1}$, independently of the mesh. For $\delta_K=\delta_0h_K$, it
+holds if $\nu\le h_K(8C_{\mathrm{inv}}^2\delta_0)^{-1}$. The computations do not check
+\eqref{eq:deltacond}, since $C_{\mathrm{inv}}$ is not computed.
+In contrast to the case $\sigma>0$, there is no coupling between $\delta_K$
+and $\dt_n$ in the analysis below. For $\dt\ll h$, the a priori analysis of
+the fully discrete SUPG method requires a coupling of $\delta_K$ and $\dt$, see the
+conditions in \cite[Section~5]{JN11}. On the other hand, \cite{BGS04} showed that the
+fully discrete SUPG method for transient advection--diffusion problems is not destabilized for small time steps.
+For the PSPG part, the situation is different. In \cite{BGL07}, the authors showed for the transient Stokes problem
+that residual-based pressure stabilization with implicit time stepping is stable only for
+$\dt\ge\alpha\delta$, see Remark~\ref{rem:dtsupg}(ii). These results
+concern the stability and the a priori error of the fully discrete method,
+not the a posteriori estimate. They are therefore not discussed further.
+\end{remark}
+
+\subsection{The fully discrete scheme}
+
+Let $0=t_0<t_1<\dots<t_N=T$, $\dt_n=t_{n+1}-t_n$, and write
+$\bf^{n+1}=\bf(t_{n+1})$, $\bg^{n+1}=\bg(t_{n+1})$. We use the variable step
+trapezoidal rule in the form of \cite{GGS08}, as in \cite[Section~3.3]{FGJN14}.
+In this form, an approximation $\bud^{n}\in\bV_h$ of $\partial_t\bu_h(t_n)$ is
+carried along with $\bU^n\approx\bu_h(t_n)$. Given $(\bU^n,\bud^n)$, the trapezoidal step
+to $t_{n+1}$ consists of two parts. First, we seek
+$(\bU^{n+1},P^{n+1})\in\bV_h\times Q_h$ such that
+\begin{equation}\label{eq:TR}
+\begin{aligned}
+&\frac{2}{\dt_n}\Bigl[(\bU^{n+1},\bv_h)+\sum_{K\in\Th}\delta_K\bigl(\bU^{n+1},(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h\bigr)_K\Bigr]
++A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))\\
+&\qquad=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h))
++\Bigl(\tfrac{2}{\dt_n}\bU^n+\bud^n,\bv_h\Bigr)+\sum_{K\in\Th}\delta_K\Bigl(\tfrac{2}{\dt_n}\bU^n+\bud^n,(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h\Bigr)_K
+\end{aligned}
+\end{equation}
+for all $(\bv_h,q_h)\in\bV_h\times Q_h$. Second, we set
+\begin{equation}\label{eq:udot}
+\bud^{n+1}:=\frac{2}{\dt_n}\bigl(\bU^{n+1}-\bU^n\bigr)-\bud^n .
+\end{equation}
+The backward Euler step needs only $\bU^n$. It seeks $(\bU^{n+1},P^{n+1})\in\bV_h\times Q_h$ with
+\begin{equation}\label{eq:BE}
+\begin{aligned}
+&\frac{1}{\dt_n}\Bigl[(\bU^{n+1}-\bU^n,\bv_h)+\sum_{K\in\Th}\delta_K\bigl(\bU^{n+1}-\bU^n,(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h\bigr)_K\Bigr]\\
+&\qquad+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h))
+\end{aligned}
+\end{equation}
+for all $(\bv_h,q_h)\in\bV_h\times Q_h$, and sets $\bud^{n+1}:=(\bU^{n+1}-\bU^n)/\dt_n$.
+The first step and the first step after every mesh change are backward Euler steps.
+All other steps are trapezoidal steps. Remarks~\ref{rem:first} and~\ref{rem:transfer} give the reasons.
+The nonlinear problems \eqref{eq:TR} and \eqref{eq:BE} are solved by a Picard iteration that starts from the
+AB2 predictor of Section~\ref{sec:algo}. In each iteration, the convection field in the convective term
+and in the SUPG/PSPG test function is the current iterate. The stabilization parameters
+\eqref{eq:params} do not depend on the iterate. The initial velocity $\bU^0$ is the $\bm L^2$
+projection of $\bu_0$. An interpolant would require additional smoothness of $\bu_0$.
+The step size control is described in Section~\ref{sec:algo}.
+
+\begin{lemma}[Interpretation as trapezoidal rule]\label{lem:TR}
+Let the mesh be fixed. For $\bv_h\in\bV_h$ and $t\in[0,T]$, let $\Phi(t,\bv_h)\in\bV_h$ be the velocity
+component $\bw_h$ of the solution $(\bw_h,r_h)$ of \eqref{eq:semi} at time $t$ with $\bu_h(t)=\bv_h$ and
+$\partial_t\bu_h(t)=\bw_h$. We assume that this linear problem is uniquely solvable. This
+requires that $(\bw_h,\bz_h)+\sum_K\delta_K(\bw_h,(\bv_h\cdot\nabla)\bz_h)_K$ is nonsingular on $\bV_h$ (e.g., if
+$\delta_K\norm{\bv_h}_{L^\infty(K)}h_K^{-1}$ is small enough), and that the resulting pressure Schur
+complement is nonsingular. The latter is the semidiscrete pressure operator of
+Remark~\ref{rem:dtsupg}(ii). It is not uniformly coercive in $h$ \cite{BGL07}, so this
+linear problem may be ill-conditioned. Then every trapezoidal step \eqref{eq:TR}--\eqref{eq:udot} and every
+backward Euler step \eqref{eq:BE} gives $\bud^{n+1}=\Phi(t_{n+1},\bU^{n+1})$. If, in addition,
+$\bud^n=\Phi(t_n,\bU^n)$, then the trapezoidal step satisfies
+\[
+\bU^{n+1}=\bU^n+\frac{\dt_n}{2}\bigl(\Phi(t_n,\bU^n)+\Phi(t_{n+1},\bU^{n+1})\bigr).
+\]
+Hence, on a fixed mesh, all trapezoidal steps after a backward Euler step are steps of the trapezoidal
+rule for the ODE $\partial_t\bu_h=\Phi(t,\bu_h)$, which is equivalent to \eqref{eq:semi}.
+\end{lemma}
+\begin{proof}
+Insert \eqref{eq:udot} into the semidiscrete equation at $t_{n+1}$. All terms
+containing $\bud^{n+1}$ are then expressed through $\bU^{n+1}$, $\bU^n$, and
+$\bud^n$, and one obtains \eqref{eq:TR}. Hence $(\bud^{n+1},P^{n+1})$ solves \eqref{eq:semi} at
+$t_{n+1}$ with $\bu_h(t_{n+1})=\bU^{n+1}$, i.e.,
+$\bud^{n+1}=\Phi(t_{n+1},\bU^{n+1})$, whatever $\bud^n$ is. The same argument with
+$\bud^{n+1}=(\bU^{n+1}-\bU^n)/\dt_n$ applies to \eqref{eq:BE}. The identity
+$\bU^{n+1}=\bU^n+\frac{\dt_n}{2}(\bud^n+\bud^{n+1})$ is \eqref{eq:udot}
+rearranged, and inserting $\bud^n=\Phi(t_n,\bU^n)$ gives the claim.
+\end{proof}
+
+Since the parameters \eqref{eq:params} do not depend on the velocity, they do not lag behind
+the solution. The trapezoidal steps therefore keep second order on a fixed mesh. Each backward Euler step
+has a local error of order $\dt_n^2$ instead of $\dt_n^3$.
+
+\begin{remark}[The first step]\label{rem:first}
+A trapezoidal first step needs $\bud^0$. The natural choice is the solution $(\bud^0,P^0)$ of
+\eqref{eq:semi} at $t=0$ with $\bu_h(0)=\bU^0$. The $\bm L^2$ projection $\bU^0$ is not consistent
+with the discrete constraint of the PSPG method, and the trapezoidal rule carries its stiff part on
+without damping. In our computations, this start led to a pressure error of order one that did not
+decrease under mesh refinement. We observed it for the smooth solution of
+\cite[(35)--(36)]{AAJ27} multiplied by $1+\frac12\sin(\pi t)$ (velocity) and $1+\frac12\cos(\pi t)$
+(pressure), with $\nu=10^{-2}$, $\bm P_2/P_1$ on uniform meshes with $h=1/16,1/32,1/64$, and $\dt=10^{-3}$.
+At $t=0.006$, the $L^2$ error of the pressure was $0.51$, $1.43$, and $1.35$. With a backward Euler
+first step, it was $7.2\cdot10^{-2}$, $1.7\cdot10^{-2}$, and $3.4\cdot10^{-3}$. The backward Euler step
+needs no $\bud^0$ and damps the stiff part of $\bU^0$, in the spirit of the smoothing steps of Rannacher.
+\end{remark}
+
+\section{The a posteriori error estimator}
+\label{sec:estimator}
+
+\subsection{The auxiliary steady Navier--Stokes problem and the splitting of the error}\label{sec:aux}
+
+The idea of \cite{FGJN14} is to regard the fully discrete solution at
+$t_{n+1}$ as the stabilized solution of a steady-state problem with data
+depending on the computed solution. In \cite{FGJN14}, this steady problem differs from the
+evolutionary one only in that $\partial_tu$ is replaced by $\partial_tu_h$ \cite[Section~3.2]{FGJN14}. For
+\eqref{eq:nse}, the problem with this property is the steady Navier--Stokes problem with the
+nonlinear convective term $(\tu\cdot\nabla)\tu$, not an Oseen problem with the frozen field
+$\bU^{n+1}$. The Oseen problem of \cite{AAJ27} enters only as the linearization used in the
+analysis, see Lemma~\ref{lem:exact} and Remark~\ref{rem:oseen}. We define
+\begin{equation}\label{eq:data}
+\bb^{n+1}:=\bU^{n+1},\qquad \bF^{n+1}:=\bf^{n+1}-\bud^{n+1}\in\bm L^2(\Omega),
+\end{equation}
+and consider the auxiliary steady Navier--Stokes problem. We seek $(\tu,\tp)\in\bV\times Q$ with
+\begin{equation}\label{eq:aux}
+\begin{aligned}
+-\nu\Delta\tu+(\tu\cdot\nabla)\tu+\nabla\tp&=\bF^{n+1}&&\text{in }\Omega,\\
+\dive\tu&=0&&\text{in }\Omega,\\
+\tu&=\bm0&&\text{on }\Gamma_D,\\
+(\nu\nabla\tu-\tp\mathbb{I})\bn&=\bg^{n+1}&&\text{on }\Gamma_N .
+\end{aligned}
+\end{equation}
+The vector $\bb^{n+1}$ does not appear in \eqref{eq:aux}. It is the convection field of the
+discretization (Lemma~\ref{lem:exact}) and of the form $A^{\bb^{n+1}}$ and the norm
+\eqref{eq:norm} used in the analysis. Two features distinguish this form from the setting of \cite{AAJ27}.
+The convection field $\bb^{n+1}$ is a continuous piecewise polynomial, hence
+in $\bm W^{1,\infty}(\Omega)$, but it is not divergence-free. Its normal
+component on $\Gamma_N$ has no sign. We shall use the following condition
+on the computed velocity.
+\begin{itemize}
+\item[(A1)] $\bU^{n+1}\cdot\bn\ge0$ on $\Gamma_N$ (no discrete backflow).
+\end{itemize}
+Condition (A1) is void if $\Gamma_N=\emptyset$ and can be checked a
+posteriori. By integration by parts, it gives for all $\bv\in\bV$
+\begin{equation}\label{eq:skew}
+((\bb^{n+1}\cdot\nabla)\bv,\bv)=\frac12\int_{\Gamma_N}(\bb^{n+1}\cdot\bn)|\bv|^2\,ds-\frac12\bigl((\dive\bU^{n+1})\bv,\bv\bigr)
+\ \ge\ -\frac12\bigl|\bigl((\dive\bU^{n+1})\bv,\bv\bigr)\bigr| .
+\end{equation}
+The last term is the price of the discrete convection field. It is handled by
+Hypothesis~\ref{hyp:all}(H0) below, see also Remark~\ref{rem:divfree}.
+
+If $\Gamma_D=\partial\Omega$, a weak solution of \eqref{eq:aux} exists for every
+$\bF^{n+1}\in\bm L^2(\Omega)$ by the Leray--Schauder argument. It is unique if
+$C_S^2\norm{\bF^{n+1}}_{\bV'}<\nu^2$, where $C_S$ is the constant in $\norm{\bv}_{L^4(\Omega)}\le C_S\norm{\nabla\bv}$, $\bv\in\bV$.
+If $\Gamma_N\neq\emptyset$, the do-nothing condition gives no energy estimate (possible backflow), and
+existence is known only for small data. We therefore assume that a solution exists. If several exist, we
+fix one that satisfies (H6) below. If $\Gamma_D=\partial\Omega$, (H6) implies that it is the only weak solution.
+Indeed, for a second solution $\bu_2$ and $\bw=\tu-\bu_2$, one has $\nu\norm{\nabla\bw}^2=-((\bw\cdot\nabla)\tu,\bw)\le C_S^2\norm{\nabla\tu}\norm{\nabla\bw}^2$. The coercivity of the continuous problem is never
+used in the estimates below. As in \cite{AAJ27}, we assume that $(\tu,\tp)\in\tilde{\bV}\times\tilde Q$.
+This holds on convex domains with $\Gamma_D=\partial\Omega$ (in $d=2$, and in $d=3$ for convex polyhedra),
+since $\bF^{n+1}\in\bm L^2(\Omega)$ and $(\tu\cdot\nabla)\tu\in\bm L^{3/2}$ is improved to $\bm L^2$ by a bootstrap argument.
+
+\begin{lemma}[Exactness of the auxiliary problem]\label{lem:exact}
+Let $(\bU^{n+1},P^{n+1})$ be the solution of \eqref{eq:TR}, and let
+$\bud^{n+1}$ be given by \eqref{eq:udot}. Then $(\bU^{n+1},P^{n+1})$ is the
+SUPG/PSPG/grad-div solution of the auxiliary steady Navier--Stokes problem \eqref{eq:aux}, with
+the convection field and the SUPG/PSPG test function evaluated at the discrete solution itself (the
+converged Picard iterate), i.e.,
+\begin{equation}\label{eq:disc-aux}
+A^{\bb^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}((\bv_h,q_h))\qquad\forall(\bv_h,q_h)\in\bV_h\times Q_h ,
+\end{equation}
+with $\bb^{n+1}=\bU^{n+1}$. Equivalently, it is the SUPG/PSPG/grad-div solution of the Oseen problem with
+the frozen field $\bb^{n+1}$ and datum $\bF^{n+1}$. The same holds for the backward Euler step \eqref{eq:BE}
+with $\bud^{n+1}=(\bU^{n+1}-\bU^n)/\dt_n$. Let $(\tu,\tp)\in\tilde{\bV}\times\tilde Q$ solve \eqref{eq:aux},
+and set $\be=(\be_{\bu},e_p)=(\tu-\bU^{n+1},\tp-P^{n+1})$ and
+\begin{equation}\label{eq:Psi}
+\Psi(\bv,q):=((\be_{\bu}\cdot\nabla)\tu,\bv)+\sum_K\delta_K\bigl((\be_{\bu}\cdot\nabla)\tu,(\bb^{n+1}\cdot\nabla)\bv+\nabla q\bigr)_K .
+\end{equation}
+Then, instead of the Galerkin orthogonality of the Oseen case,
+\begin{equation}\label{eq:GO}
+A^{\bb^{n+1}}(\be,(\bv_h,q_h))=-\Psi(\bv_h,q_h)\qquad\forall(\bv_h,q_h)\in\bV_h\times Q_h
+\end{equation}
+holds.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:udot}, $\frac{2}{\dt_n}\bU^{n+1}-\frac{2}{\dt_n}\bU^n-\bud^n=\bud^{n+1}$.
+Moving the terms with $\bU^n$ and $\bud^n$ in \eqref{eq:TR} to the left-hand
+side and using this identity gives
+$(\bud^{n+1},\bv_h)+\sum_K\delta_K(\bud^{n+1},(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h)_K+A^{\bb^{n+1}}(\cdots)=L^{\bb^{n+1}}_{\bf^{n+1},\bg^{n+1}}(\cdots)$.
+This is \eqref{eq:disc-aux} by the definition \eqref{eq:Lspg} of the linear
+form with $\bF^{n+1}=\bf^{n+1}-\bud^{n+1}$. For \eqref{eq:BE}, the same identity holds by the definition of
+$\bud^{n+1}$. Since $A^{\bb^{n+1}}((\bv,q),\cdot)$ with $\bb^{n+1}=\bv=\bU^{n+1}$ is the
+SUPG/PSPG/grad-div form of the steady Navier--Stokes operator evaluated at the discrete solution,
+\eqref{eq:disc-aux} is the discrete steady Navier--Stokes problem. For \eqref{eq:GO}, write
+$(\tu\cdot\nabla)\tu=(\bb^{n+1}\cdot\nabla)\tu+(\be_{\bu}\cdot\nabla)\tu$. Then $(\tu,\tp)$ solves the Oseen problem with
+field $\bb^{n+1}$ and datum $\bm G:=\bF^{n+1}-(\be_{\bu}\cdot\nabla)\tu\in\bm L^2(\Omega)$. The consistency of the
+SUPG/PSPG/grad-div method for this Oseen problem, see \cite[Section~3]{AAJ27}, does not use $\dive\bb=0$. It
+gives $A^{\bb^{n+1}}((\tu,\tp),(\bv_h,q_h))=L^{\bb^{n+1}}_{\bm G,\bg^{n+1}}((\bv_h,q_h))$. Subtracting \eqref{eq:disc-aux} and using
+$L^{\bb^{n+1}}_{\bm G,\bg^{n+1}}-L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}=-\Psi$ (the Neumann data cancel) gives \eqref{eq:GO}.
+\end{proof}
+
+Denote the errors at $t_{n+1}$ by $\bE^{n+1}=\bu(t_{n+1})-\bU^{n+1}$ and
+$E_p^{n+1}=p(t_{n+1})-P^{n+1}$, and split
+\begin{equation}\label{eq:split}
+(\bE^{n+1},E_p^{n+1})=\bigl(\bu(t_{n+1})-\tu,\,p(t_{n+1})-\tp\bigr)+\bigl(\tu-\bU^{n+1},\,\tp-P^{n+1}\bigr)=:(\bd,\pi)+(\be_{\bu},e_p).
+\end{equation}
+Exactly as in \cite[Eq.~(7)]{FGJN14}, the estimator below is an estimator for
+the second part, $(\be_{\bu},e_p)$, which is the error of a stabilized
+discretization of a steady Navier--Stokes problem. The first part is discussed in
+Section~\ref{sec:neglected}.
+
+\begin{remark}[On the choice $\sigma\equiv0$]\label{rem:sigma}
+Eq.~\eqref{eq:udot} suggests to move $\frac{2}{\dt_n}\bU^{n+1}$ to the
+operator and to consider the auxiliary problem with a reaction term with
+$\sigma=2/\dt_n$ and data $\bf^{n+1}+\frac{2}{\dt_n}\bU^n+\bud^n$. The
+discrete solution is the same, but the continuous solution is not. That
+problem is a singularly perturbed reaction--diffusion problem whose solution
+tends to the divergence-free (Leray) projection $\mathbb{P}\bU^n$ of the discrete function $\bU^n$ as $\dt_n\to0$ with $h$ fixed.
+It does not tend to $\bU^n$ itself, since $\dive\tu=0$ is enforced for every $\dt_n$. Its discretization error
+thus tends to $\mathbb{P}\bU^n-\bU^n$, a quantity that only measures the
+discrete divergence of $\bU^n$. The true error
+$\bE^{n+1}$, however, tends to the semidiscrete error $\bu-\bu_h$. The corresponding
+estimator, whose weights $\min\{C\dt_n,Ch_K^2/\nu,C\delta_K\}$ vanish with
+$\dt_n$ since the analysis would require $\delta_K\lesssim\dt_n$, would
+estimate the wrong quantity. With $\sigma\equiv0$, \eqref{eq:aux} tends,
+as $\dt_n\to0$, to the problem of \cite{FGJN14} with right-hand side
+$\bf-\partial_t\bu_h$. This is the problem whose discretization error is
+the spatial error.
+\end{remark}
+
+\subsection{Norm, residuals, and the preliminary estimate}
+
+For the Oseen linearization of \eqref{eq:aux} with the field $\bb^{n+1}$ (proof of Lemma~\ref{lem:exact}), the natural norm of
+\cite[Eq.~(9)]{AAJ27} reduces to
+\begin{equation}\label{eq:norm}
+\norm{(\bv,q)}_{\spg}=\Bigl(\nu\norm{\nabla\bv}_{\bm L^2(\Omega)}^2+\sum_{K\in\Th}\mu_K\norm{\dive\bv}_{L^2(K)}^2+\sum_{K\in\Th}\delta_K\norm{(\bb^{n+1}\cdot\nabla)\bv+\nabla q}_{\bm L^2(K)}^2\Bigr)^{1/2}.
+\end{equation}
+It depends on $n$ through $\bb^{n+1}$ and, after a mesh change, through the parameters. It is a norm if
+$\Gamma_N=\emptyset$ (then $Q=L^2_0(\Omega)$). If $\Gamma_N\neq\emptyset$, it controls the
+pressure only through $\nabla q$ and is a seminorm, which vanishes on $(\bm0,c)$, $c\in\mathbb{R}$. The mesh cell
+and facet residuals of $(\bU^{n+1},P^{n+1})$ with respect to \eqref{eq:aux}
+are
+\begin{align}
+\br_K&=\bigl(\bf^{n+1}-\bud^{n+1}+\nu\Delta\bU^{n+1}-(\bU^{n+1}\cdot\nabla)\bU^{n+1}-\nabla P^{n+1}\bigr)\big|_K,\label{eq:rK}\\
+\br_F&=\begin{cases}[|(-\nu\nabla\bU^{n+1}+P^{n+1}\mathbb{I})|]_F\bn_F,&F\in\Fh^{\mathrm{in}},\\
+\bg^{n+1}-(\nu\nabla\bU^{n+1}-P^{n+1}\mathbb{I})\bn_F,&F\subset\Gamma_N,\\ \bm0,&F\subset\Gamma_D.\end{cases}\label{eq:rF}
+\end{align}
+The residual \eqref{eq:rK} is the steady Navier--Stokes residual (40) of
+\cite{AAJ27} with the discrete time derivative added, in the
+same way as the residual (9) of \cite{FGJN14} contains $\partial_tu_h$.
+Remark~2 of \cite{AAJ27} on the polynomial approximation of the data applies
+to $\bf^{n+1}$ and $\bg^{n+1}$. The discrete time derivative needs no
+approximation.
+
+\begin{lemma}[Preliminary estimate]\label{lem:prelim}
+Let (A1) and \eqref{eq:deltacond} hold, let
+$(\tu,\tp)\in\bm H^2(\Omega)\times H^1(\Omega)$ be the solution of
+\eqref{eq:aux}, and let $(\bU^{n+1},P^{n+1})$ be the solution of
+\eqref{eq:TR}. Then, with $\be=(\be_{\bu},e_p)$ from \eqref{eq:split},
+\begin{equation}\label{eq:prelim}
+\begin{aligned}
+\norm{\be}_{\spg}^2&\le 2A^{\bb^{n+1}}(\be,\be)+\bigl|\bigl((\dive\bU^{n+1})\be_{\bu},\be_{\bu}\bigr)\bigr|\\
+&\quad+4\sum_{K\in\Th}\delta_KC_{\mathrm{inv}}^2\nu^2h_K^{-2}\norm{\nabla(\tu-\bI_h^{\bV}\tu)}_{L^2(K)}^2
++4\sum_{K\in\Th}\delta_K\nu^2\norm{\Delta(\tu-\bI_h^{\bV}\tu)}_{L^2(K)}^2 .
+\end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $\be_{\bu}=\bv$ and $e_p=q$ in \eqref{eq:Aspg}, the pressure terms
+cancel. With $\bw:=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$ we get
+\[
+A^{\bb^{n+1}}(\be,\be)=\nu\norm{\nabla\be_{\bu}}^2+((\bb^{n+1}\cdot\nabla)\be_{\bu},\be_{\bu})+\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2+\sum_K\delta_K\norm{\bw}_K^2-\sum_K\delta_K\nu(\Delta\be_{\bu},\bw)_K .
+\]
+The convective term is bounded from below by \eqref{eq:skew}. For the last
+term, we write $\Delta\be_{\bu}=\Delta(\tu-\bI_h^{\bV}\tu)+\Delta(\bI_h^{\bV}\tu-\bU^{n+1})$
+and apply the inverse inequality to the discrete part, together with
+$\norm{\nabla(\bI_h^{\bV}\tu-\bU^{n+1})}_K\le\norm{\nabla(\tu-\bI_h^{\bV}\tu)}_K+\norm{\nabla\be_{\bu}}_K$.
+Young's inequality in the form $ab\le2a^2+b^2/8$ applied to each of the three
+resulting products yields
+\[
+\sum_K\delta_K\nu|(\Delta\be_{\bu},\bw)_K|\le\frac38\sum_K\delta_K\norm{\bw}_K^2
++2\sum_K\delta_K\nu^2C_{\mathrm{inv}}^2h_K^{-2}\norm{\nabla\be_{\bu}}_K^2
++2\sum_K\delta_K\nu^2\bigl(C_{\mathrm{inv}}^2h_K^{-2}\norm{\nabla(\tu-\bI_h^{\bV}\tu)}_K^2+\norm{\Delta(\tu-\bI_h^{\bV}\tu)}_K^2\bigr).
+\]
+By \eqref{eq:deltacond}, the second term is bounded by $\frac\nu4\norm{\nabla\be_{\bu}}^2$. Collecting terms,
+\[
+A^{\bb^{n+1}}(\be,\be)\ge\frac34\nu\norm{\nabla\be_{\bu}}^2+\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2+\frac58\sum_K\delta_K\norm{\bw}_K^2
+-\frac12\bigl|((\dive\bU^{n+1})\be_{\bu},\be_{\bu})\bigr|-2(\cdots)-2(\cdots).
+\]
+All three coefficients $\frac34$, $1$, $\frac58$ are at least $\frac12$. Multiplying by $2$ gives \eqref{eq:prelim}.
+\end{proof}
+
+With the definition of $\Theta_h$ in Theorem~\ref{thm:upper}, the last two terms
+of \eqref{eq:prelim} equal $\frac14\Theta_h^2$.
+
+The identity \eqref{eq:GO}, the weak form of
+the Oseen problem with datum $\bm G$ of the proof of Lemma~\ref{lem:exact}, and integration by parts give
+the identity (20) of \cite{AAJ27}
+with $\sigma=0$ and the additional term $-\Psi$. For all $(\bv,q)\in\bV\times(Q\cap H^1(\Omega))$,
+\begin{equation}\label{eq:resid-id}
+\begin{aligned}
+A^{\bb^{n+1}}(\be,(\bv,q))&=\sum_K(\br_K,\bv-\bI_h^{\bV}\bv)_K-(\dive\bU^{n+1},q-I_h^Qq)+\sum_{F\in\Fh}(\br_F,\bv-\bI_h^{\bV}\bv)_F\\
+&\quad+\sum_K\delta_K\bigl(\br_K,(\bb^{n+1}\cdot\nabla)(\bv-\bI_h^{\bV}\bv)+\nabla(q-I_h^Qq)\bigr)_K
+-\sum_K\mu_K\bigl(\dive\bU^{n+1},\dive(\bv-\bI_h^{\bV}\bv)\bigr)_K \;-\;\Psi(\bv,q) .
+\end{aligned}
+\end{equation}
+Its derivation uses only that $(\tu,\tp)$ solves \eqref{eq:aux}, not
+$\dive\bb^{n+1}=0$. The residuals \eqref{eq:rK}--\eqref{eq:rF} are those of the steady Navier--Stokes
+problem. They coincide with the Oseen residuals because $\bb^{n+1}=\bU^{n+1}$. The term $\Psi$ appears because the
+Oseen datum $\bm G$ contains the unknown $\tu$, while the residuals contain only $\bF^{n+1}$. The restriction $q\in H^1(\Omega)$ is needed because the SUPG/PSPG term contains
+$\nabla(q-I_h^Qq)$. It is harmless below, where $q=e_p=\tp-P^{n+1}\in H^1(\Omega)$, since
+$\tp\in H^1(\Omega)$ (Lemma~\ref{lem:prelim}) and $P^{n+1}$ is continuous for the pairs considered.
+
+\subsection{Hypotheses}
+
+The hypotheses are those of \cite[Hypothesis~1]{AAJ27}, formulated for the
+auxiliary problem. They are supplemented by a hypothesis that controls the
+divergence of the discrete convection field, (H0), and by a small-data condition for the
+nonlinear term, (H6).
+
+\begin{hypothesis}\label{hyp:all}
+Let $(\tu,\tp)$ be the solution of \eqref{eq:aux} fixed in Section~\ref{sec:aux}, assumed to be
+sufficiently smooth, and let $(\bU^{n+1},P^{n+1})$ be the solution of
+\eqref{eq:TR}. Write $\be=(\be_{\bu},e_p)$ as in \eqref{eq:split}. Assume
+\begin{align}
+&\text{(H0)}&&\bigl|\bigl((\dive\bU^{n+1})\be_{\bu},\be_{\bu}\bigr)\bigr|\le\tfrac12\norm{\be}_{\spg}^2,\label{eq:H0}\\
+&\text{(H1)}&&\textstyle\sum_K\delta_K^{-1}\norm{\tu-\bI_h^{\bV}\tu}_{L^2(K)}^2\le2\norm{\be}_{\spg}^2,\label{eq:H1}\\
+&\text{(H2)}&&\textstyle\sum_K\delta_K^{\alpha}\norm{\nabla(\tu-\bI_h^{\bV}\tu)}_{L^2(K)}^2\le2\norm{\be}_{\spg}^2,\qquad\alpha\text{ as in \cite[Eq.~(23)]{AAJ27}},\label{eq:H2}\\
+&\text{(H3)}&&\textstyle\sum_{F}\norm{\bU^{n+1}}_{L^\infty(F)}^2\norm{\tu-\bI_h^{\bV}\tu}_{L^2(F)}^2\le2\norm{\be}_{\spg}^2,\label{eq:H3}\\
+&\text{(H4)}&&\textstyle\sum_K\delta_K\norm{(\bU^{n+1}\cdot\nabla)(\tu-\bI_h^{\bV}\tu)+\nabla(\tp-I_h^Q\tp)}_{L^2(K)}^2\le2\norm{\be}_{\spg}^2,\label{eq:H4}\\
+&\text{(H5)}&&\norm{\tp-I_h^Q\tp}_{L^2(\Omega)}\le2\norm{\tu-\bI_h^{\bV}\tu}_{L^2(\Omega)}\ \text{(equal order)},\quad
+\norm{\tp-I_h^Q\tp}_{L^2(\Omega)}\le2h^{-1}\norm{\tu-\bI_h^{\bV}\tu}_{L^2(\Omega)}\ \text{(inf-sup stable)}.\label{eq:H5}
+\end{align}
+Here and in $\eta_{\mathrm{div}}$ below, $h:=\max_{K\in\Th}h_K$. Finally, assume $|\Gamma_D|>0$ and
+\begin{equation}\label{eq:H6}
+\text{(H6)}\qquad\kappa:=\frac{C_S^2\norm{\nabla\tu}_{L^2(\Omega)}}{\nu}+C_S\Bigl(\frac{\max_K\delta_K}{\nu}\Bigr)^{1/2}\norm{\nabla\tu}_{L^4(\Omega)}<\frac18.
+\end{equation}
+Here $C_S$ is the Sobolev constant of Section~\ref{sec:aux}, and $\bV'$ denotes the dual of $\bV$ with respect to $\norm{\nabla\cdot}$.
+\end{hypothesis}
+
+The choice $h=\max_Kh_K$ is the one of the implementation. With $h=\min_Kh_K$, the factor $h^{-2}$ in
+$\eta_{\mathrm{div}}$ would be set by the smallest cell of a locally refined mesh. On such meshes, the
+inf-sup variant of (H5) with $h=\max_Kh_K$ is a stronger requirement than with $h=\min_Kh_K$.
+
+Hypothesis (H6) is a strengthened form of the classical small-data condition for the steady
+Navier--Stokes equations. Its first part is at most $\frac18$, against the uniqueness threshold $1$. Its
+second part comes from the SUPG/PSPG part of $\Psi$. It is needed only for the nonlinear term $\Psi$. Neither
+part is computable, since both contain $\tu$. If $\Gamma_D=\partial\Omega$, testing \eqref{eq:aux} with $\tu$ gives
+$\norm{\nabla\tu}\le\nu^{-1}\norm{\bF^{n+1}}_{\bV'}$. So the first part is bounded by the computable quantity
+$C_S^2\norm{\bF^{n+1}}_{\bV'}/\nu^2$. By \eqref{eq:deltacond}, the second part is bounded by
+$C_S\max_Kh_K\norm{\nabla\tu}_{L^4}/(\sqrt8\,C_{\mathrm{inv}}\nu)$. Unlike (H0)--(H5), (H6) is not an
+asymptotic statement in $h$, and it is not robust. For $\nu\to0$ with $\norm{\nabla\tu}=\mathcal O(1)$, it fails.
+This is the price for an auxiliary problem with the same nonlinearity as \eqref{eq:nse}. No
+$\nu$-robust a posteriori estimate for the steady Navier--Stokes equations in the norm \eqref{eq:norm} is
+known to us. If (H6) is dropped, the proof below still applies to the frozen Oseen problem, see Remark~\ref{rem:oseen}.
+The threshold $\frac18$ is the one for which the absorption in the proof works. The constant in \eqref{eq:upper}
+blows up as $\kappa\to\frac18$.
+
+The discussion of (H1)--(H5) in \cite{AAJ27} carries over, with $\tu$ in the
+role of the Oseen solution. Concerning the regularity in that discussion, we
+note that $\bF^{n+1}\in\bm H^1(\Omega)$ at most (for $\bf^{n+1}\in\bm H^1(\Omega)$), since it contains the discrete
+function $\bud^{n+1}$. Hence $\tu\in\bm H^{k+1}(\Omega)$ cannot be
+expected from elliptic regularity for $k\ge3$. For $k=1$ and convex
+domains it holds. For $k=2$, the required $\bm H^3$ regularity needs more
+than convexity (e.g., a smooth boundary) and fails in general on polygonal domains
+because of corner singularities. The asymptotic comparison of both sides of (H1)--(H4) is
+therefore formal for higher order pairs, in the same way as in
+\cite{FGJN14}, where the right-hand side $f-\partial_tu_h$ has the same
+regularity.
+
+Hypothesis (H0) is new. By the inverse inequality on $\Th$ and the
+convergence orders of Remark~1 in \cite{AAJ27}, $\norm{\dive\bU^{n+1}}_{L^\infty(\Omega)}$
+is, for a smooth divergence-free $\tu$, of order $h^{k-d/2}$. The
+left-hand side of (H0) is in addition multiplied by $\norm{\be_{\bu}}_{L^2}^2$.
+So, in the convection-dominated regime, the left-hand side of (H0) is
+formally of order $h^{k-d/2}\cdot h^{2r}$ against $h^{2r}$ on the
+right-hand side, where $r=k+\frac12$ for equal order pairs and $r=k$ for inf-sup stable pairs
+(Remark~1 of \cite{AAJ27}). For $k>d/2$, i.e., for $k\ge2$ in both $d=2$ and $d=3$,
+(H0) is asymptotically satisfied with any constant. For the lowest order case $k=1$,
+it is a genuine hypothesis of the same kind as (H1)--(H5). The grad-div
+term, which penalizes $\dive\bU^{n+1}$, supports (H0) in practice.
+
+\begin{remark}[Divergence-free convection field]\label{rem:divfree}
+Hypothesis (H0) is void if the convection field in \eqref{eq:TR} (in the
+convective term and in the SUPG/PSPG test function) is replaced by a
+divergence-free reconstruction $\bb^{n+1}=\Pi_{\mathrm{div}}\bU^{n+1}$, for
+instance the $\bm L^2$ projection onto the divergence-free subspace of a
+Raviart--Thomas space of the same order. The fully discrete scheme then
+changes, and the reconstruction requires the solution of a mixed Darcy-type
+problem in each time step. The upper bound analysis below uses $\bb^{n+1}$
+only through $\norm{\bb^{n+1}}_{L^\infty(F)}$ and $(\bb^{n+1}\cdot\nabla)\bv\in\bm L^2(K)$.
+So $\bb^{n+1}\in\bm H(\dive,\Omega)\cap\bm L^\infty(\Omega)$ is
+sufficient. Only the local lower bounds in \cite[Appendix~A]{AAJ27} require
+$\bb^{n+1}|_K\in\bm W^{1,\infty}(K)$, which holds for piecewise polynomials.
+We do not pursue this variant here, since the numerical studies of
+\cite[Section~5]{AAJ27} use the discrete velocity itself.
+\end{remark}

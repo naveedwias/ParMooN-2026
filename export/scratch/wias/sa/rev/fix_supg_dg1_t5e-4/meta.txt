@@ -1,0 +1,8 @@
+name fix_supg_dg1_t5e-4
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 
+start 2026-12-04T13:20:09+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtadapt_rotating_supg.dat example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtadapt_vtk=true vtadapt_vtk_snapshots=16 vtsupg_tolt=5.0e-4 vtsupg_scheme=dg1
+wall 1300.664058187
+status 0

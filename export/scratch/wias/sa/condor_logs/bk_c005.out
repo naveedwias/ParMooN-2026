@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Thu Dec  3 20:02:13 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/sa
+Arguments: runs/bk_c005 supg example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_max_cell_level=7 adaptive_marking=bulk adaptive_bulk_coarsen_theta=0.005
+VariationalSUPG result at t = 6.164546203 (dG(1))
+  L2      : 0.106809044
+  min u   : -0.03920274422   max u: 1.048752418   integral: 0.09578707159
+  steps 780 accepted, 2 rejected; cells 12272, dofs 6204; sum of dofs over the steps 3.75068e+06
+  solve time 295.416 s
+Finished: Thu Dec  3 20:07:09 UTC 2026, exit status 0, wall time 295.700178819 s

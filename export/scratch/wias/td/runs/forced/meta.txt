@@ -1,0 +1,8 @@
+name forced
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+commit 1b99d01 Time step controllers PC11 and PID of Ahmed & John (2015) for the variational adaptive loop
+start 2026-12-03T09:17:05+00:00
+arguments ../ParMooN-2026/data/input_files/tcd2d_vtadapt_rotating_supg.dat time_end=1.5 vtsupg_time_dependent_coefficients=true adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+wall 7.686795442
+status 0

@@ -1,0 +1,8 @@
+name adaptive20_5e-3
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.10GHz
+commit 
+start 2026-12-03T21:13:00+00:00
+arguments /home/user/parmoon-sva/data/input_files/tcd2d_vtsupg_space_study.dat adaptive_tol1=5e-3 adaptive_tol2=0.0005 adaptive_mesh_every=20
+wall 104.830341147
+status 0

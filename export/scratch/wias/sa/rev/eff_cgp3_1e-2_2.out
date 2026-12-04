@@ -1,0 +1,10 @@
+Starting job on vm
+Date: Fri Dec  4 14:17:57 UTC 2026
+Directory: /tmp/claude-0/-home-user/bd079bf7-2c06-5996-8203-48f28b5d789d/scratchpad/wias/sa
+Arguments: rev/eff_cgp3_1e-2_2 supg example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp3 vtsupg_tolt=1e-2 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=2
+VariationalSUPG result at t = 6.164546203 (cGP(3))
+  L2      : 0.1595530561
+  min u   : -0.1234294999   max u: 0.9411197342   integral: 0.09494686
+  steps 93 accepted, 0 rejected; cells 8192, dofs 4225; sum of dofs over the steps 392925
+  solve time 1107.93 s
+Finished: Fri Dec  4 14:36:26 UTC 2026, exit status 0, wall time 1108.035574329 s

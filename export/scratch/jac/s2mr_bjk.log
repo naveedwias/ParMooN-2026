@@ -1,0 +1,125 @@
+INFO (read_parameters): Parameter database (old) read with 0 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: translating_gaussian.h, eps = 0.0001, sigma = 0.1
+VariationalAFC: 81 vertices (49 free), 208 edges, scheme dG(1), stabilisation bjk, limiting spacetime
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.826351
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0232582
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.964618
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.164863
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.35108
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.248041
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.341759
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.340172
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.450665
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.3621
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.814773
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813883
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813576
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813634
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813613
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813619
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813612
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813605
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813605
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813605
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813605
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.813605
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.66617
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.142322
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.000751853
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.08903
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0862674
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.886927
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.797468
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.776735
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.261901
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.294077
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.39372
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.320695
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.322844
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.320691
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.80175
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.323009
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.322853
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.322801
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.31907
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.192912
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.830066
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.767643
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.545362
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.505734
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.634621
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.598988
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.530388
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.476838
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.496014
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.766966
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.477895
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.771066
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.495327
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.498399
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.98075
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00132274
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0278899
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00222532
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00344877
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0026507
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00632988
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00767327
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00704341
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00660374
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00701576
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00790451
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00676698
+    Jacobian check: max |J_exact - J_fd| / max |J| = 1.11111
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00142148
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00225336
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.513442
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0166518
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.602629
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.237666
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.253802
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.228372
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.213233
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00510984
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.253252
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.281293
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.263732
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.694777
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.656566
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.124838
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.530014
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.000947814
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00108822
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.00161176
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.115559
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.000394972
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0658489
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.817201
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.89415
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.835257
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.840252
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0279707
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.624969
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.115203
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.363427
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.122695
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111781
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.823864
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.806868
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.773025
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.754677
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.737334
+Maximal pointwise error appeared in: 0.691232 0.507464 value: 0.743552
+VariationalAFC result at t = 0.4
+  L2      : 0.08811508102
+  H1-semi : 1.591007074
+  max(vtx): 0.5442603607
+  d_h     : 0.01466737913
+  min u   : 2.298378691e-32   max u: 0.2373931624
+  bounds [2.74879e-43, 0.606531]  overshoot 0  undershoot 0  (at t_n: 0, 0)
+  steps 7  Newton iterations 108 (max 22)  fixed-point steps 0  Anderson 0/0  not converged 0  residual max 7.18279e-11  FD colours 24
+  solve time 0.149388 s
+--- TIME: time for entire ParMooN program: 0.176186, 0.180574 s (CPU time, wall time)

@@ -1,0 +1,190 @@
+# current date and time: Wed Dec  2 17:02:56 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 27 parameters and 0 nested databases
+
+# The name of the database.
+[ db ]
+
+outfile: g.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+example: 17
+diffusion_coefficient: 0.001
+translating_sigma: 0.1
+space_discretization_type: supg
+ANSATZ_ORDER: 1
+SDFEM_TYPE: 0
+DELTA0: 0.5
+DELTA1: 0.0
+output_compute_errors: true
+time_start: 0.0
+time_end: 0.2
+time_step_length: 0.0125
+adaptive_mesh: false
+vtsupg_adaptive_time: false
+vtsupg_scheme: cgp3
+vtsupg_check_time_error: true
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Wed Dec  2 17:02:56 2026
+
+EXECUTED FILE: /home/user/build_sva/parMooN_tcd2d_vtsupg_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 1
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 0.5
+SDFEM_TYPE: 0
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 0
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: translating_gaussian.h, eps = 0.001, sigma = 0.1
+  slab (0, 0.0125]: eta_t = 1.73314e-07 local rms error u_h = 2.44375e-07 Pi u = 6.39983e-09 effectivity 0.709214
+Maximal pointwise error appeared in: 0.327192 0.297808 value: 0.0472827
+  slab (0.0125, 0.025]: eta_t = 1.66617e-07 local rms error u_h = 2.349e-07 Pi u = 5.96895e-09 effectivity 0.70931
+Maximal pointwise error appeared in: 0.327192 0.297808 value: 0.0503367
+  slab (0.025, 0.0375]: eta_t = 1.60506e-07 local rms error u_h = 2.26251e-07 Pi u = 5.63567e-09 effectivity 0.709417
+Maximal pointwise error appeared in: 0.329058 0.327192 value: 0.0535865
+  slab (0.0375, 0.05]: eta_t = 1.54872e-07 local rms error u_h = 2.18279e-07 Pi u = 5.3411e-09 effectivity 0.709512
+Maximal pointwise error appeared in: 0.329058 0.327192 value: 0.0547587
+  slab (0.05, 0.0625]: eta_t = 1.49649e-07 local rms error u_h = 2.10893e-07 Pi u = 5.07694e-09 effectivity 0.709599
+Maximal pointwise error appeared in: 0.358442 0.329058 value: 0.0584697
+  slab (0.0625, 0.075]: eta_t = 1.44788e-07 local rms error u_h = 2.0402e-07 Pi u = 4.8379e-09 effectivity 0.709677
+Maximal pointwise error appeared in: 0.358442 0.329058 value: 0.0590655
+  slab (0.075, 0.0875]: eta_t = 1.40246e-07 local rms error u_h = 1.97599e-07 Pi u = 4.62011e-09 effectivity 0.70975
+Maximal pointwise error appeared in: 0.389692 0.329058 value: 0.0602239
+  slab (0.0875, 0.1]: eta_t = 1.35988e-07 local rms error u_h = 1.91582e-07 Pi u = 4.42055e-09 effectivity 0.709816
+Maximal pointwise error appeared in: 0.391558 0.358442 value: 0.0631522
+  slab (0.1, 0.1125]: eta_t = 1.31985e-07 local rms error u_h = 1.85926e-07 Pi u = 4.23683e-09 effectivity 0.709878
+Maximal pointwise error appeared in: 0.391558 0.358442 value: 0.0655434
+  slab (0.1125, 0.125]: eta_t = 1.28212e-07 local rms error u_h = 1.80597e-07 Pi u = 4.067e-09 effectivity 0.709936
+Maximal pointwise error appeared in: 0.420942 0.360308 value: 0.0673753
+  slab (0.125, 0.1375]: eta_t = 1.24649e-07 local rms error u_h = 1.75564e-07 Pi u = 3.90943e-09 effectivity 0.70999
+Maximal pointwise error appeared in: 0.420942 0.360308 value: 0.0689173
+  slab (0.1375, 0.15]: eta_t = 1.21275e-07 local rms error u_h = 1.70801e-07 Pi u = 3.76277e-09 effectivity 0.71004
+Maximal pointwise error appeared in: 0.452192 0.360308 value: 0.0680406
+  slab (0.15, 0.1625]: eta_t = 1.18076e-07 local rms error u_h = 1.66284e-07 Pi u = 3.62586e-09 effectivity 0.710088
+Maximal pointwise error appeared in: 0.454058 0.389692 value: 0.0707498
+  slab (0.1625, 0.175]: eta_t = 1.15037e-07 local rms error u_h = 1.61993e-07 Pi u = 3.49772e-09 effectivity 0.710133
+Maximal pointwise error appeared in: 0.454058 0.389692 value: 0.0739052
+  slab (0.175, 0.1875]: eta_t = 1.12145e-07 local rms error u_h = 1.57911e-07 Pi u = 3.37751e-09 effectivity 0.710176
+Maximal pointwise error appeared in: 0.483442 0.391558 value: 0.0744085
+  slab (0.1875, 0.2]: eta_t = 1.09389e-07 local rms error u_h = 1.54022e-07 Pi u = 3.26448e-09 effectivity 0.710216
+Maximal pointwise error appeared in: 0.483442 0.391558 value: 0.0765744
+VariationalAdaptiveTimeLoop: 16 accepted and 0 rejected steps, 2048 cells at the end
+Maximal pointwise error appeared in: 0.483442 0.391558 value: 0.0765744
+VariationalSUPG result at t = 0.2 (cGP(3))
+  L2      : 0.006873898929
+  H1-semi : 0.3382866634
+  SUPG    : 0.03969519834
+  min u   : -0.001224547435   max u: 0.8857328153   integral: 0.03141626101
+  steps 16 accepted, 0 rejected; cells 2048, dofs 1089; sum of dofs over the steps 17424
+  solve time 2.18714 s
+--- TIME: time for entire ParMooN program: 2.10824, 2.21623 s (CPU time, wall time)

@@ -1,0 +1,197 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: TNSE_layer_switch.h, variant a (layers move from x = 1, y = 1 to x = 0, y = 0)
+  lambda = 0.5/sqrt(nu) = 50, mu = 0.75/sqrt(nu) = 75, A_2 = 0.666667
+  NSE1 switched off on [0.3, 0.5], NSE2 switched on on [0.5, 0.7]
+TR-AB2: adaptive, TOLT = 1e-05, averaging after 10 steps (periodic)
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :         512
+ > h(min, max)        :   0.0883883          0.0883883
+ > dof velocity       :        2178
+ > dof velocity active:        1922
+ > dof pressure       :         289
+ > dof total          :        2467
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+Quadrature formula for triangles is Degree9Tria
+L2 projection of u_0, component 0: 32 CG iterations
+L2 projection of u_0, component 1: 32 CG iterations
+Maximal pointwise error appeared in: 0.902318 0.992136 value: 10.5064
+Maximal pointwise error appeared in: 0.992136 0.902318 value: 10.5064
+Maximal pointwise error appeared in: 0.99367 0.987339 value: 4.29756
+initial mesh adaptation, step 0: eta = 499.927, cells = 512, dofs = 2467, marked 512
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        2048
+ > h(min, max)        :   0.0441942          0.0441942
+ > dof velocity       :        8450
+ > dof velocity active:        7938
+ > dof pressure       :        1089
+ > dof total          :        9539
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+L2 projection of u_0, component 0: 30 CG iterations
+L2 projection of u_0, component 1: 30 CG iterations
+Maximal pointwise error appeared in: 0.912131 0.994119 value: 3.99251
+Maximal pointwise error appeared in: 0.994119 0.912131 value: 3.99251
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 4.36673
+initial mesh adaptation, step 1: eta = 254.347, cells = 2048, dofs = 9539, marked 1292
+WARNING (AdaptiveTimeLoop): initial mesh adaptation stopped after 1 steps with 1292 cells still marked (adaptive_initial_max_steps)
+INFO (PS): Generating postscript file mesh_t0.000.ps
+mesh written to vtk/tnse_layer_switch_a_mesh_t0.000.vtk
+u0 min -20.4645242624  max 1.35434406772
+u1 min -1.35434406772  max 20.4645242624
+p min 0  max 0
+Maximal pointwise error appeared in: 0.912131 0.994119 value: 3.99251
+Maximal pointwise error appeared in: 0.994119 0.912131 value: 3.99251
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 4.36673
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 0.3150443710019
+ > L2(div(u)): 10.916148079433
+ > H1-semi(u): 79.374252973001
+ > L2(p)     : 1.2197531876059
+ > H1-semi(p): 4.517744892934
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+INFO (Example_NSE2D): No post processing done for the current example.
+TR-AB2: t = 0.000488281 (step 1, backward Euler, next dt = 0.000488281)
+Maximal pointwise error appeared in: 0.943381 0.994119 value: 4.33168
+Maximal pointwise error appeared in: 0.994119 0.943381 value: 4.47775
+Maximal pointwise error appeared in: 0.998134 0.983442 value: 20.8786
+estimator: eta = 204.119, error = 6.77751, effectivity = 30.1172, cells = 2048
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        3868
+ > h(min, max)        :   0.0220971          0.0441942
+ > dof velocity       :       15954
+ > dof velocity active:       14994
+ > dof pressure       :        2055
+ > dof total          :       18009
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+adaptive: 507 marked, 0 parents derefined, new mesh has 3868 cells
+TR-AB2: t = 0.000976563 (step 2, backward Euler, next dt = 0.000488281)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.927083 0.994792 value: 4.26913
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.994792 0.942708 value: 4.55971
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.998417 0.985958 value: 27.6324
+estimator: eta = 45.6391, error = 2.07621, effectivity = 21.9819, cells = 3868
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        6254
+ > h(min, max)        :   0.0110485          0.0883883
+ > dof velocity       :       25646
+ > dof velocity active:       24390
+ > dof pressure       :        3285
+ > dof total          :       28931
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+adaptive: 1001 marked, 296 parents derefined, new mesh has 6254 cells
+TR-AB2: t = 0.00146484 (step 3, backward Euler, next dt = 0.000488281)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.911458 0.994792 value: 4.23303
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.994209 0.9456 value: 4.62927
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.999209 0.992979 value: 21.1798
+estimator: eta = 10.6078, error = 0.949856, effectivity = 11.1678, cells = 6254
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       10679
+ > h(min, max)        :  0.00552427          0.0883883
+ > dof velocity       :       43588
+ > dof velocity active:       41848
+ > dof pressure       :        5558
+ > dof total          :       49146
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+adaptive: 1310 marked, 69 parents derefined, new mesh has 10679 cells
+TR-AB2: t = 0.00195313 (step 4, backward Euler, next dt = 0.000488281)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.901609 0.994623 value: 4.20937
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.994181 0.945393 value: 4.74363
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.994257 0.992421 value: 19.2217
+estimator: eta = 3.03503, error = 0.798885, effectivity = 3.79908, cells = 10679
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       12828
+ > h(min, max)        :  0.00276214          0.0883883
+ > dof velocity       :       52254
+ > dof velocity active:       50374
+ > dof pressure       :        6650
+ > dof total          :       58904
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+adaptive: 545 marked, 23 parents derefined, new mesh has 12828 cells
+TR-AB2: t = 0.002 (step 5, backward Euler, next dt = 4.6875e-05)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.901609 0.994623 value: 4.20835
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.994213 0.945818 value: 4.7538
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+Maximal pointwise error appeared in: 0.994338 0.99199 value: 19.0173
+estimator: eta = 1.43396, error = 0.778825, effectivity = 1.84119, cells = 12828
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :       12846
+ > h(min, max)        :  0.00276214          0.0883883
+ > dof velocity       :       52330
+ > dof velocity active:       50442
+ > dof pressure       :        6660
+ > dof total          :       58990
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+adaptive: 3 marked, 18 parents derefined, new mesh has 12846 cells
+TR-AB2: 5 accepted and 0 rejected steps (5 backward Euler)
+
+# time  dt  cells  dofs  eta  error  effectivity  n_marked_refine  n_marked_coarsen  L2(u)  H1(u)  L2(div_u)  L2(p)  E_kin  E_kin_exact  enstrophy  enstrophy_exact  L2(omega)  omega_min  omega_max  omega_min_exact  omega_max_exact  centroid_x  centroid_y  centroid_err  eta_res  eta_div  eta_F  eta_delta  eta_mu  err_grad  err_div  err_supg
+4.882813e-04 4.882813e-04 2048 9539 2.041194e+02 6.777507e+00 30.1172 507 0 3.203109e-01 7.879814e+01 8.239186e+00 6.713680e+00 2.318048e+00 2.390175e+00 1.107043e+04 1.342230e+04 7.837009e+01 -2.228263e+03 1.650787e+03 -4.007910e+03 7.461562e+02 8.436147e-01 8.434197e-01 2.789210e-03 7.780387e+01 1.473870e+02 3.785852e-01 5.501565e+01 1.042184e+02 7.880200e-01 5.825984e+00 3.372171e+00
+9.765625e-04 4.882813e-04 3868 18009 4.563915e+01 2.076213e+00 21.9819 1001 1379 3.183180e-01 7.776042e+01 1.833602e+00 1.554393e+00 2.315339e+00 2.390175e+00 1.100370e+04 1.342230e+04 7.773883e+01 -2.207754e+03 1.578830e+03 -4.051443e+03 7.467525e+02 8.437392e-01 8.434994e-01 2.651653e-03 1.768231e+01 3.280046e+01 3.604212e-01 1.250328e+01 2.319343e+01 7.776045e-01 1.296552e+00 1.423006e+00
+1.464844e-03 4.882813e-04 6254 28931 1.060780e+01 9.498556e-01 11.1678 1310 418 3.178331e-01 7.698142e+01 4.192387e-01 5.519616e-01 2.314072e+00 2.390175e+00 1.095334e+04 1.342230e+04 7.698028e+01 -2.223657e+03 1.577789e+03 -4.066071e+03 7.468615e+02 8.437107e-01 8.432956e-01 2.827407e-03 4.324967e+00 7.499569e+00 3.196524e-01 3.058214e+00 5.302996e+00 7.698142e-01 2.964465e-01 4.708835e-01
+1.953125e-03 4.882813e-04 10679 49146 3.035027e+00 7.988847e-01 3.7991 545 325 3.178781e-01 7.594358e+01 1.122793e-01 5.852211e-01 2.312794e+00 2.390175e+00 1.089195e+04 1.342230e+04 7.594349e+01 -2.281983e+03 1.596493e+03 -4.073133e+03 7.469316e+02 8.437423e-01 8.430019e-01 3.042268e-03 1.434473e+00 2.008514e+00 2.713455e-01 1.014326e+00 1.420234e+00 7.594358e-01 7.939347e-02 2.348846e-01
+2.000000e-03 4.687500e-05 12828 58904 1.433963e+00 7.788251e-01 1.8412 3 381 3.179692e-01 7.585748e+01 4.803443e-02 5.892077e-01 2.312697e+00 2.390175e+00 1.088726e+04 1.342230e+04 7.585747e+01 -2.295132e+03 1.591363e+03 -4.074310e+03 7.469345e+02 8.437443e-01 8.429696e-01 3.067589e-03 7.652554e-01 8.592660e-01 2.651788e-01 5.411173e-01 6.075928e-01 7.585748e-01 3.396547e-02 1.731447e-01
+
+--- TIME: time for entire ParMooN program: 44.8186, 46.6836 s (CPU time, wall time)
+##### Summary of issued warnings #####
+WARNING (AdaptiveTimeLoop): initial mesh adaptation stopped after 1 steps with 1292 cells still marked (adaptive_initial_max_steps)
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+WARNING (Computation of DG error does not work for adaptive grids yet.): 
+[Inferior 1 (process 472) exited normally]
+No stack.

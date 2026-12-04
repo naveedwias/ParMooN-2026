@@ -1,0 +1,198 @@
+# current date and time: Wed Dec  2 12:04:47 2026
+# ParMooN git revision: unknown
+# ParMooN git branch  : unknown
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 44 parameters and 0 nested databases
+
+# The name of the database.
+[ ParMooN database for TCD2D, variational time AFC ]
+
+outfile: tcd2d_vtafc.out
+problem_type: 2
+output_write_ps: false
+verbosity: 1
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 3
+example: 14
+diffusion_coefficient: 0.0001
+translating_sigma: 0.1
+flat_top_power: 2.0
+output_compute_errors: true
+output_write_vtk: false
+time_start: 0.0
+time_end: 0.4
+time_step_length: 0.0625
+vtafc_scheme: dg1
+vtafc_stabilisation: muas
+vtafc_limiting: space
+vtafc_mass: lumped
+vtafc_gamma_t: 1.0
+vtafc_limit_time: true
+vtafc_time_theta: pair
+vtafc_reg: 0.0
+vtafc_relax: none
+vtafc_relax_space: none
+vtafc_omega: 1.0
+vtafc_indicator: reflect+lsq
+vtafc_flat: range
+vtafc_floor_c: 0.0
+vtafc_floor_s: 1.5
+vtafc_high: galerkin
+vtafc_limit: true
+vtafc_bounds_given: false
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0
+vtafc_f_zero: true
+vtafc_solver: newton
+vtafc_newton_tol: 1.000000000000000e-10
+vtafc_newton_maxiter: 50
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Wed Dec  2 12:04:47 2026
+
+EXECUTED FILE: /home/user/build_afc/parMooN_tcd2d_vtafc_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 2
+VELOCITY_SPACE: 22
+PRESSURE_SPACE: -4711
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 1
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 1
+SDFEM_TYPE: 2
+DELTA1: 1
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: translating_gaussian.h, eps = 0.0001, sigma = 0.1
+VariationalAFC: 81 vertices (49 free), 208 edges, scheme dG(1), stabilisation muas, limiting space
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.110933  at (65, 65): exact 0.0195437, fd 0.0234437
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.07815  at (91, 92): exact -0.00586875, fd -0.00312129
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111353  at (94, 89): exact -0.00586875, fd -0.00195398
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111352  at (94, 89): exact -0.00586875, fd -0.00195404
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111361  at (94, 89): exact -0.00586875, fd -0.00195373
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111352  at (45, 40): exact -0.00586875, fd -0.00195405
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111352  at (45, 40): exact -0.00586875, fd -0.00195405
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111335  at (94, 89): exact -0.00586875, fd -0.00195463
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111328  at (45, 40): exact -0.00586875, fd -0.00195489
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111328  at (45, 40): exact -0.00586875, fd -0.00195489
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111316  at (94, 89): exact -0.00586875, fd -0.00195529
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111312  at (45, 40): exact -0.00586875, fd -0.00195543
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111312  at (45, 40): exact -0.00586875, fd -0.00195543
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111307  at (94, 89): exact -0.00586875, fd -0.00195561
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111307  at (94, 89): exact -0.00586875, fd -0.00195563
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111307  at (94, 89): exact -0.00586875, fd -0.00195563
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111307  at (94, 89): exact -0.00586875, fd -0.00195563
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111312  at (94, 89): exact -0.00586875, fd -0.00195545
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.111312  at (94, 89): exact -0.00586875, fd -0.00195545
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0445246  at (94, 89): exact -0.0023475, fd -0.000782181
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0445258  at (94, 89): exact -0.0023475, fd -0.000782139
+    Jacobian check: max |J_exact - J_fd| / max |J| = 0.0445258  at (94, 89): exact -0.0023475, fd -0.000782139
+Maximal pointwise error appeared in: 0.691232 0.507464 value: 0.780675
+VariationalAFC result at t = 0.4
+  L2      : 0.09380991671
+  H1-semi : 1.624738233
+  max(vtx): 0.588888738
+  d_h     : 0.205855667
+  min u   : 2.298378691e-32   max u: 0.2071654795
+  bounds [2.74879e-43, 0.606531]  overshoot 0  undershoot 8.10849e-05  (at t_n: 0, 0)
+  steps 7  Newton iterations 22 (max 4)  fixed-point steps 0  Anderson 0/0  not converged 0  residual max 8.97566e-11  FD colours 49
+  solve time 0.0250754 s
+--- TIME: time for entire ParMooN program: 0.051667, 0.0517001 s (CPU time, wall time)

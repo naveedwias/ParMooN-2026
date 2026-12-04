@@ -1,0 +1,241 @@
+# current date and time: Fri Nov 20 11:24:56 2026
+# ParMooN git revision: 52ed2ddd5d238a57742bde62673599f05740ab1c
+# ParMooN git branch  : adaptive-refactor
+# ParMooN, local changes: true
+# ParMooN build information: Release, SEQUENTIAL
+# hostname: vm
+# A ParMooN parameter database with 45 parameters and 0 nested databases
+
+# The name of the database.
+[ transient SUPG/PSPG/grad-div Navier-Stokes, Example 1 of the manuscript (smooth solution), uniform mesh, equidistant time step ]
+
+outfile: tnse2d_adaptive_spg_ex1.out
+problem_type: 5
+output_write_ps: false
+verbosity: 2
+script_mode: false
+write_snaps: false
+compute_POD_basis: false
+ROM_method: false
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 5
+conforming_closure: true
+example: 23
+output_write_vtk: false
+output_compute_errors: true
+output_basename: tnse_ex1
+space_discretization_type: supg_pspg_graddiv
+spg_delta0: 0.5
+spg_mu0: 0.5
+spg_estimator_sigma0: 0.0
+nonlinloop_maxit: 30
+nonlinloop_epsilon: 1.000000000000000e-10
+solver_type: direct
+direct_solver_type: umfpack
+VELOCITY_SPACE: 2
+PRESSURE_SPACE: 1
+reynolds_number: 100.0
+NSTYPE: 14
+LAPLACETYPE: 0
+NSE_NONLINEAR_FORM: 0
+time_start: 0.0
+time_end: 0.006
+time_step_length: 0.001
+trab2_adaptive: false
+trab2_tolt: 1.000000000000000e-05
+trab2_dt0: 0.0001
+trab2_dt_max: 0.02
+adaptive_mesh: false
+adaptive_output_time: 1.0
+tnse_write_table: tnse2d_adaptive_spg_ex1_table.txt
+output_directory: vtk
+trab2_averaging: periodic
+tnse_initial_value: consistent_projection
+tnse_dt_alpha: 0.5
+trab2_first_step: backward_euler
+>>> Start printing old database (ParamDB) <<<
+HOSTNAME: vm started on Fri Nov 20 11:24:56 2026
+
+EXECUTED FILE: /home/user/build/parMooN_tnse2d_adaptive_spg_SEQUENTIAL
+VERSION: 1
+MapperType: 1
+ANSATZ_ORDER: 2
+VELOCITY_SPACE: 2
+PRESSURE_SPACE: 1
+UPWIND_ORDER: 0
+UPWIND_FLUX_DAMP: 1
+UPWIND_APPLICATION: 0
+NSTYPE: 14
+SIGMA_PERM: 1
+LAPLACETYPE: 0
+USE_ISOPARAMETRIC: 1
+CELL_MEASURE: 0
+FACE_SIGMA: 1
+WEAK_BC_SIGMA: 1
+WEAK_BC: 0
+RE_NR: 1
+FLOW_PROBLEM_TYPE: 0
+PE_NR: 1
+DELTA0: 1
+SDFEM_TYPE: 2
+SUPG_DELTA_CELLWISE: 0
+DELTA1: 1
+CIP_TYPE: 0
+SOLD_TYPE: 0
+SOLD_PARAMETER_TYPE: 11
+SOLD_CONST: 1
+SOLD_POWER: 1
+SOLD_S: 1
+SOLD_U0: 1
+SOLD_PARAMETER_SCALING: 0
+SOLD_PARAMETER_SCALING_FACTOR: 1
+FILTER_WIDTH_CONSTANT: 2
+FILTER_WIDTH_POWER: 1
+GAUSSIAN_GAMMA: 6
+TURBULENT_VISCOSITY_TYPE: 1
+TURBULENT_VISCOSITY_TENSOR: 0
+TURBULENT_VISCOSITY_CONSTANT: 0.01
+TURBULENT_VISCOSITY_POWER: 1
+TURBULENT_VISCOSITY_SIGMA: 6
+ARTIFICIAL_VISCOSITY_CONSTANT: 1
+ARTIFICIAL_VISCOSITY_POWER: 1
+FRICTION_CONSTANT: 0
+FRICTION_POWER: 0
+FRICTION_TYPE: 0
+FRICTION_U0: 1
+PENETRATION_CONSTANT: 1e+12
+PENETRATION_POWER: -2
+DIV_DIV_STAB_TYPE: 0
+DIV_DIV_STAB_C1: 2
+DIV_DIV_STAB_C2: 1
+OSEEN_ZERO_ORDER_COEFF: 0
+LP_FULL_GRADIENT: 1
+LP_STREAMLINE: 0
+LP_DIVERGENCE: 0
+LP_PRESSURE: 0
+LP_COEFF_TYPE: 0
+LP_FULL_GRADIENT_COEFF: 1
+LP_STREAMLINE_COEFF: 1
+LP_PRESSURE_COEFF: 1
+LP_FULL_GRADIENT_EXPONENT: 1
+LP_STREAMLINE_EXPONENT: 1
+LP_PRESSURE_EXPONENT: 1
+LP_ORDER_DIFFERENCE: 1
+LP_FULL_GRADIENT_ORDER_DIFFERENCE: -123
+LP_STREAMLINE_ORDER_DIFFERENCE: -123
+LP_PRESSURE_ORDER_DIFFERENCE: -123
+P0: 0
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+P5: 0
+P6: 0
+P7: 0
+P8: 0
+P9: 0
+P10: 0
+P11: 0
+P12: 0
+P13: 0
+P14: 0
+P15: 0
+VORTICITY THICKNESS FOR MIXING LAYER (P8): 0
+VMS_ADAPT_LOWER: 0.25
+VMS_ADAPT_MIDDLE: 1
+VMS_ADAPT_UPPER: 3
+VMS_ADAPT_COMP: 1
+SUPERCONVERGENCE_ORDER: 0
+INPUT_QUAD_RULE: 0
+CURRENTTIME: 0
+CURRENTTIMESTEPLENGTH: 1
+TIMESTEPLENGTH: 1
+SCALE_DIVERGENCE_CONSTRAINT: -1
+THETA1: 1
+THETA2: 0
+THETA3: 0
+THETA4: 1
+TIME_DISC: 2
+RB_TYPE: 3
+RB_TYPE2: -1
+>>> End printing old database (ParamDB) <<<
+
+INFO (Domain): Trying to find a default geometry and mesh  for TwoTriangles and Default_UnitSquare
+INFO (Domain): Loading default domain description: Default_UnitSquare.
+Example: TNSE_AAJ_smooth.h (transient Example 1, steady part from Afzal-Ahmed-John 2026)
+TR-AB2: fixed step 0.001, averaging after 10 steps (periodic)
+velocity space         2
+pressure space         1
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+STATS (NavierStokes): Mesh data and problem size on finest grid
+ > N_Cells            :        2048
+ > h(min, max)        :   0.0441942          0.0441942
+ > dof velocity       :        8450
+ > dof velocity active:        7938
+ > dof pressure       :        1089
+ > dof total          :        9539
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+INFO (Pressure Projection): BlockFEMatrix identified as enclosed-flow saddle point matrix. Pressure projection enabled.
+Quadrature formula for triangles is Degree9Tria
+u0 min -2.97575589395  max 2.18466862647
+u1 min -3.61929535361  max 2.25255348919
+p min -4.39450906809  max 16.9352382006
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608274
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00559127
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.441629
+--------------------------------------------
+STATS (NavierStokes): Measured errors
+ > L2(u)     : 0.00092416621816608
+ > L2(div(u)): 0.045102904475123
+ > H1-semi(u): 0.12624207808696
+ > L2(p)     : 0.013873163915924
+ > H1-semi(p): 3.0209456589637
+ > L2(u)_boundary: 0
+ > L2(u.n)_boundary: 0
+--------------------------------------------
+INFO (Example_NSE2D): No post processing done for the current example.
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608274
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00559127
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.441629
+TR-AB2: t = 0.001 (step 1, backward Euler, next dt = 0.001)
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608457
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00558752
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.441417
+estimator: eta = 1.99329, error = 0.100515, effectivity = 19.8308, cells = 2048
+TR-AB2: t = 0.002 (step 2, |e| = 6.25567e-08, next dt = 0.001)
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608486
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00558533
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.441377
+estimator: eta = 1.99385, error = 0.100531, effectivity = 19.8332, cells = 2048
+TR-AB2: t = 0.003 (step 3, |e| = 5.66585e-08, next dt = 0.001)
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608456
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00558533
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.441398
+estimator: eta = 1.9944, error = 0.100547, effectivity = 19.8355, cells = 2048
+TR-AB2: t = 0.004 (step 4, |e| = 3.7099e-08, next dt = 0.001)
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608455
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00558662
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.441388
+estimator: eta = 1.99494, error = 0.100563, effectivity = 19.8377, cells = 2048
+TR-AB2: t = 0.005 (step 5, |e| = 3.23862e-08, next dt = 0.001)
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608432
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00558876
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.441384
+estimator: eta = 1.99548, error = 0.100579, effectivity = 19.84, cells = 2048
+TR-AB2: t = 0.006 (step 6, |e| = 2.70383e-08, next dt = 0.001)
+Maximal pointwise error appeared in: 0.984053 0.984697 value: 0.00608418
+Maximal pointwise error appeared in: 0.0104167 0.739583 value: 0.00559145
+Maximal pointwise error appeared in: 0.996835 0.99367 value: 0.44138
+estimator: eta = 1.99601, error = 0.100594, effectivity = 19.8423, cells = 2048
+TR-AB2: 6 accepted and 0 rejected steps (1 backward Euler)
+
+# time  dt  cells  dofs  eta  error  effectivity  n_marked_refine  n_marked_coarsen  L2(u)  H1(u)  L2(div_u)  L2(p)  E_kin  E_kin_exact  enstrophy  enstrophy_exact  L2(omega)  omega_min  omega_max  omega_min_exact  omega_max_exact  centroid_x  centroid_y  centroid_err  eta_res  eta_div  eta_F  eta_delta  eta_mu  err_grad  err_div  err_supg
+1.000000e-03 1.000000e-03 2048 9539 1.993289e+00 1.005147e-01 19.8308 0 0 9.242096e-04 1.263797e-01 4.516908e-02 1.389841e-02 1.120903e+00 1.121525e+00 9.466753e+01 9.473511e+01 1.180321e-01 -6.847834e+01 3.816999e+01 -6.915322e+01 3.802219e+01 3.249143e-01 6.009176e-01 1.548517e-04 1.336798e+00 8.080091e-01 4.067274e-02 1.195669e+00 3.193936e-01 1.263797e-02 3.193936e-02 9.446360e-02
+2.000000e-03 1.000000e-03 2048 9539 1.993852e+00 1.005312e-01 19.8332 0 0 9.242809e-04 1.265216e-01 4.523483e-02 1.389941e-02 1.124423e+00 1.125045e+00 9.496492e+01 9.503249e+01 1.181589e-01 -6.858747e+01 3.822985e+01 -6.926168e+01 3.808182e+01 3.249140e-01 6.009175e-01 1.545618e-04 1.336807e+00 8.091852e-01 4.072180e-02 1.195677e+00 3.198585e-01 1.265216e-02 3.198585e-02 9.446346e-02
+3.000000e-03 1.000000e-03 2048 9539 1.994402e+00 1.005472e-01 19.8355 0 0 9.244027e-04 1.266708e-01 4.529984e-02 1.389888e-02 1.127948e+00 1.128571e+00 9.526276e+01 9.533033e+01 1.182938e-01 -6.869639e+01 3.828970e+01 -6.937013e+01 3.814145e+01 3.249137e-01 6.009174e-01 1.542573e-04 1.336810e+00 8.103481e-01 4.077228e-02 1.195679e+00 3.203182e-01 1.266708e-02 3.203182e-02 9.446298e-02
+4.000000e-03 1.000000e-03 2048 9539 1.994944e+00 1.005630e-01 19.8377 0 0 9.245668e-04 1.268249e-01 4.536449e-02 1.389946e-02 1.131478e+00 1.132103e+00 9.556105e+01 9.562863e+01 1.184341e-01 -6.880516e+01 3.834955e+01 -6.947858e+01 3.820108e+01 3.249135e-01 6.009173e-01 1.539591e-04 1.336808e+00 8.115047e-01 4.082376e-02 1.195677e+00 3.207754e-01 1.268249e-02 3.207754e-02 9.446223e-02
+5.000000e-03 1.000000e-03 2048 9539 1.995480e+00 1.005786e-01 19.8400 0 0 9.247652e-04 1.269820e-01 4.542891e-02 1.389878e-02 1.135014e+00 1.135640e+00 9.585980e+01 9.592739e+01 1.185775e-01 -6.891380e+01 3.840939e+01 -6.958702e+01 3.826070e+01 3.249132e-01 6.009171e-01 1.536592e-04 1.336802e+00 8.126571e-01 4.087569e-02 1.195672e+00 3.212309e-01 1.269820e-02 3.212309e-02 9.446115e-02
+6.000000e-03 1.000000e-03 2048 9539 1.996010e+00 1.005938e-01 19.8423 0 0 9.249941e-04 1.271410e-01 4.549319e-02 1.389912e-02 1.138555e+00 1.139182e+00 9.615900e+01 9.622659e+01 1.187233e-01 -6.902235e+01 3.846922e+01 -6.969546e+01 3.832033e+01 3.249129e-01 6.009170e-01 1.533607e-04 1.336791e+00 8.138069e-01 4.092793e-02 1.195662e+00 3.216854e-01 1.271410e-02 3.216854e-02 9.445978e-02
+
+--- TIME: time for entire ParMooN program: 8.07196, 8.29215 s (CPU time, wall time)
