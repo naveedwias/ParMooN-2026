@@ -47,10 +47,12 @@ def main():
     ctrl = sys.argv[3] if len(sys.argv) > 3 else "pc11"
     refs = sorted(glob.glob(os.path.join(runs, "ref_*")))
     ref = None
+    ref_done = False
     for r in refs:
-        if os.path.exists(os.path.join(r, "done")):
+        if os.path.exists(os.path.join(r, "table.txt")):
             ref = load(r)[0]
-            ref_name = os.path.basename(r)
+            ref_done = os.path.exists(os.path.join(r, "done"))
+            ref_name = os.path.basename(r) + ("" if ref_done else f", up to t = {ref[-1, 0]:.2f}")
     fig_t, ax_t = plt.subplots(2, 2, figsize=(10, 6), sharex=True, layout="constrained")
     fig_o, ax_o = plt.subplots(2, 2, figsize=(10, 6), sharex=True, sharey=True,
                                layout="constrained")
@@ -66,6 +68,8 @@ def main():
             if not os.path.exists(os.path.join(run, "table.txt")):
                 continue
             t, steps, wall, git = load(run)
+            if t.shape[1] < 17:
+                continue   # just started, no accepted step yet
             done = os.path.exists(os.path.join(run, "done"))
             a_t.semilogy(t[:, 0], t[:, 1], "o-", ms=2.5, lw=0.9, color=COL[tol],
                          label=rf"TOL = {tol}")
@@ -73,7 +77,11 @@ def main():
                      label=rf"TOL = {tol}")
             dev = "--"
             if ref is not None:
-                dev = f"{np.max(np.abs(np.interp(t[:, 0], ref[:, 0], ref[:, 16]) - t[:, 16])):.2e}"
+                m = t[:, 0] <= ref[-1, 0] + 1e-12
+                if m.any():
+                    dev = f"{np.max(np.abs(np.interp(t[m, 0], ref[:, 0], ref[:, 16]) - t[m, 16])):.2e}"
+                    if not ref_done:
+                        dev += f" (t <= {ref[-1, 0]:.2f})"
             p = PAPER.get(ctrl, {}).get(tol, {}).get(s)
             md.append(f"| {SCHEMES[s]} | {tol} | {steps[0] if steps else len(t)}"
                       f"{'' if done else ' (running)'} | {steps[1] if steps else '--'} | "
@@ -89,7 +97,8 @@ def main():
         a.set_xlabel("t")
     for f, a in ((fig_t, ax_t), (fig_o, ax_o)):
         h, l = a[0, 0].get_legend_handles_labels()
-        f.legend(h, l, loc="outside lower center", ncol=len(l), frameon=False)
+        if l:
+            f.legend(h, l, loc="outside lower center", ncol=len(l), frameon=False)
     fig_t.savefig(f"{out}_{ctrl}_tau.png", dpi=200)
     fig_o.savefig(f"{out}_{ctrl}_outlet.png", dpi=200)
     open(f"{out}_{ctrl}.md", "w").write("\n".join(md) + "\n")
