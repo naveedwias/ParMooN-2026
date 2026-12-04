@@ -55,8 +55,10 @@ the remeshing transient that otherwise multiplies the number of time steps by up
 homogeneity of the limiters. On the rotating-bodies benchmark with variable speed of Ahmed and
 John (2015) the time step follows the speed as in that work; the time indicators are
 asymptotically exact; and AFC keeps the solution in $[0,1]$ up to $2\cdot 10^{-8}$ while SUPG
-overshoots by up to 24\,\%. At equal summed numbers of unknowns AFC is 5\,\% more accurate in
-$L^2$ at the final time.
+overshoots by up to 24\,\%. In a comparison at equal cost with dG(1) and dG(2), SUPG with dG(2)
+is the cheapest method down to its accuracy floor on the finest admissible level, and AFC is
+the only one of the two that reaches errors below that floor, at two to three times the wall
+time.
 \end{abstract}
 
 \draftnote{Status labels in the text: \textsf{[proved]} follows from the equations,
@@ -535,8 +537,9 @@ phases (\cref{fig:speed}), and at equal $L^2(T)$ it needs 15\,\% fewer unknowns 
 tolerances.\status{checked} $p=0.34$ is not better (within 1\,\%). Bulk (D\"orfler) marking~\cite{Doe96}
 works but has no mesh-size equilibrium: the number of cells grows by about 10\,\% per
 revolution.\status{checked} The adaptive meshes reach the error of the uniform mesh $h=1/128$ with
-3--4 times fewer summed unknowns; neither drives the error much below $0.105$, which is the
-saturation of $P_1$-SUPG at level 7.\status{checked}
+3--4 times fewer summed unknowns; neither drives the error much below $0.105$, the floor of
+$P_1$-SUPG with dG(1) and $\TOLT=10^{-3}$ at level 7. Part of this floor is time error: with dG(2)
+the floor is $0.102$ (\cref{sec:equalcost}).\status{checked}
 
 \subsection{SUPG versus AFC on the variable-speed rotating bodies}\label{sec:afc}
 Same settings as \cref{sec:speedresults}, $p=1/2$, $\TOL_2=\TOL_1/10$; AFC S2-MR with the
@@ -570,14 +573,83 @@ AFC & $3\cdot10^{-3}$ & 1037 (2) & 0.0872 & $-1.5\cdot10^{-8}/1.0000$ & $-0.15\,
 \end{table}
 
 AFC keeps $u_h$ in $[0,1]$ up to $2\cdot10^{-8}$ at every time node through all speed peaks; SUPG
-overshoots by up to 24\,\% and gains 1.6\,\% mass.\status{checked} At equal summed unknowns
-($3.0\cdot10^6$) AFC is 5\,\% more accurate in $L^2(T)$ (0.103 against 0.108) at 1.35 times the
-wall time; on the same finest level AFC reaches 0.087, below the SUPG saturation value
-0.105.\status{checked; one run per tolerance} AFC takes 23--32\,\% more time steps: its step is
+overshoots by up to 24\,\% and gains 1.6\,\% mass.\status{checked} Among the dG(1) runs, AFC
+is 5\,\% more accurate in $L^2(T)$ at equal summed unknowns ($3.0\cdot10^6$: 0.103 against
+0.108) at 1.35 times the wall time; \cref{sec:equalcost} shows that this advantage does not
+survive the comparison with SUPG and dG(2). AFC takes 23--32\,\% more time steps: its step is
 about 30\,\% smaller at all speeds, with the minima at the same places (\cref{fig:supgafc}). The
 cause, the size of the indicator for the nonlinear scheme or the nonlinearity of the limiter
 itself, is not known.\status{open} With constant speed, the corresponding runs
 give $L^2(T)$ 0.0887 (SUPG) and 0.0808 (AFC), 113 and 129 steps, 13~s and 79~s.\status{checked}
+
+\subsection{Equal cost with dG(1) and dG(2)}\label{sec:equalcost}
+The same settings ($\TOLT=10^{-3}$, $p=1/2$, $\TOL_2=\TOL_1/10$, level $\le7$), with $\TOL_1$
+varied for both stabilizations and both time schemes, one run per point.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/equal_cost.png}
+  \caption{Variable-speed rotating bodies, $P_1$, $\TOLT=10^{-3}$, level $\le7$: $L^2$ error at $T$
+  against the unknowns summed over the time steps (left) and against the wall time (right) for
+  SUPG and AFC S2-MR with dG(1) (solid) and dG(2) (dashed); $\TOL_1$ is varied along each curve.}
+  \label{fig:equalcost}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Equal-cost comparison; selected points of \cref{fig:equalcost}. $\min u_h$ is the
+minimum over all time nodes.}
+\label{tab:equalcost}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrrr}
+\toprule
+Method & $\TOL_1$ & steps (rej.) & $L^2(T)$ & $\min u_h$ / $\max u_h$ & unknowns summed & wall\\
+\midrule
+SUPG dG(1) & $3\cdot10^{-3}$ & 783 (2) & 0.1084 & $-0.176$ / $1.238$ & $2.96\cdot10^{6}$ & 194 s\\
+SUPG dG(1) & $7.5\cdot10^{-4}$ & 790 (2) & 0.1051 & $-0.176$ / $1.238$ & $5.18\cdot10^{6}$ & 326 s\\
+SUPG dG(2) & $3\cdot10^{-3}$ & 296 (1) & 0.1056 & $-0.180$ / $1.223$ & $1.14\cdot10^{6}$ & 113 s\\
+SUPG dG(2) & $1.5\cdot10^{-3}$ & 296 (1) & 0.1026 & $-0.180$ / $1.223$ & $1.62\cdot10^{6}$ & 176 s\\
+SUPG dG(2) & $3.75\cdot10^{-4}$ & 296 (1) & 0.1020 & $-0.180$ / $1.223$ & $2.18\cdot10^{6}$ & 217 s\\
+AFC dG(1) & $1.2\cdot10^{-2}$ & 961 (2) & 0.1026 & $-2.2\cdot10^{-8}$ / $1.0000$ & $3.00\cdot10^{6}$ & 263 s\\
+AFC dG(1) & $3\cdot10^{-3}$ & 1037 (2) & 0.0872 & $-1.5\cdot10^{-8}$ / $1.0000$ & $5.26\cdot10^{6}$ & 483 s\\
+AFC dG(2) & $1.2\cdot10^{-2}$ & 447 (0) & 0.1085 & $-1.1\cdot10^{-5}$ / $1.0000$ & $1.43\cdot10^{6}$ & 895 s\\
+AFC dG(2) & $6\cdot10^{-3}$ & 460 (0) & 0.0968 & $-5.9\cdot10^{-6}$ / $1.0000$ & $1.99\cdot10^{6}$ & 1511 s\\
+AFC dG(2) & $3\cdot10^{-3}$ & 454 (0) & 0.0933 & $-7.4\cdot10^{-7}$ / $1.0000$ & $2.41\cdot10^{6}$ & 2078 s\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\Cref{fig:equalcost} and \cref{tab:equalcost} give four findings, all from one run per
+point.\status{checked}
+\begin{enumerate}
+\item \emph{dG(2) pays off for SUPG.} It takes 296 steps instead of about 785 and reaches the same
+  error (0.1056 against 0.1055) with 3.7 times fewer summed unknowns, in 113~s instead of
+  302~s.
+\item \emph{SUPG has an accuracy floor on level 7.} With dG(2) the error stalls at 0.102 below
+  $\TOL_1=1.5\cdot10^{-3}$; with dG(1) it stalls at 0.105. The difference is the dG(1) time error
+  at $\TOLT=10^{-3}$, so the floor of 0.102 is spatial.
+\item \emph{Above that floor SUPG with dG(2) is the cheapest method,} per summed unknown and per wall time: at
+  $L^2(T)=0.1026$ it needs 176~s, AFC with dG(1) 263~s, and AFC with dG(2) about 1150~s
+  (interpolated). The 5\,\% advantage of AFC in \cref{sec:afc} holds only
+  against SUPG with dG(1).
+\item \emph{Below the floor only AFC works.} AFC with dG(1) reaches 0.091 and 0.087 at
+  383~s and 483~s, 11--15\,\% below the SUPG floor, at 2--2.7 times the wall time of the best
+  SUPG run. Under a fixed maximal level the lower spatial error of AFC, not its cost, decides.
+\end{enumerate}
+
+AFC with dG(2) halves the steps and the summed unknowns of AFC with dG(1), but it is 3.4--4.3
+times slower: each slab needs about 480 linear solves against about 85 for dG(1), and Newton
+steps with the exact Jacobian are triggered (950--2000 Jacobians per run against none).\status{checked}
+At the same $\TOL_1$ its $L^2(T)$ is also larger (0.093 against 0.087 at $3\cdot10^{-3}$), and its
+undershoot of up to $1.1\cdot10^{-5}$ is larger than the $2\cdot10^{-8}$ of dG(1).\status{checked}
+Plausible causes are the stopping tolerance of the nonlinear solver relative to the larger slab
+system, and stronger limiting of the three-stage time coupling; neither has been
+tested.\status{plausible, open} For AFC, dG(1) is the method of choice in this
+configuration.
+
+\begin{remark}
+The floor is a consequence of the fixed maximal level 7. With level 8 the SUPG floor is lower and
+the comparison below 0.102 may change; this has not been run.\status{open}
+\end{remark}
 
 % ===========================================================================
 \section{Conclusions and outlook}\label{sec:conclusions}
@@ -587,18 +659,20 @@ dominated by convection, provided four points are handled: consistent slab equat
 spatial tolerances scaled with the speed, a start value after a mesh change that is a discrete
 solution on the new mesh, and, for AFC with time-dependent convection, an operator that is
 consistent at the time nodes. The time indicators are asymptotically exact; the step follows
-the speed as in~\cite{AJ15}; AFC is bound-preserving and, on the variable-speed benchmark, more
-accurate per unknown than SUPG, at a higher cost per unknown.
+the speed as in~\cite{AJ15}. At equal cost, SUPG with dG(2) is the cheapest method down to the
+spatial floor of the finest admissible level, and AFC with dG(1) is the only method that goes
+below it, while keeping the solution in the physical range; AFC with dG(2) is not competitive
+with the present nonlinear solver.
 
-Open points: a fair cost comparison over several tolerances and time schemes; the reason for
+Open points: the comparison at level 8 and with repeated runs; the slow nonlinear convergence of
+AFC with dG(2); the reason for
 the smaller AFC steps; a refinement indicator designed for AFC; the error at the final time,
 where the accumulated indicator is far from sharp and a dual-weighted or global error estimate
 is the natural next step~\cite{BBBK,LV07,AMN11}; a non-separable or reactive time-dependent
 example; and three space dimensions.
 
-\draftnote{Missing before submission: (1) literature check of C2--C4; (2) SUPG versus AFC at
-equal cost with several tolerances and a second time scheme, and repetition with different
-$\TOLT$; (3) AFC in the time and space studies and AFC with the Ritz start value; (4) written
+\draftnote{Missing before submission: (1) literature check of C2--C4; (2) the equal-cost comparison
+at level 8, with cGP(2), and with repeated runs and different $\TOLT$; (3) AFC in the time and space studies and AFC with the Ritz start value; (4) written
 proofs of \cref{prop:homog} for each limiter; (5) exact marking rule written out.}
 
 % ===========================================================================

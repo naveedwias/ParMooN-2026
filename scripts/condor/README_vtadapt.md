@@ -345,6 +345,31 @@ is a relative error of 1e-20 (proved). Not for c != 0 or a non-separable b.
   speed maxima as for SUPG); the cause is not known (open).
 - Figure and table: `python3 ../ParMooN-2026/scripts/vtafc/ex20_afc_plots.py <supg run> <afc run> <outdir>`.
 
+#### Equal cost with dG(1) and dG(2) (`scripts/vtafc/run_equal_cost.sh`, `equal_cost_plots.py`)
+
+Same settings, TOL1 varied, one run per point (Dec 2026):
+
+| Method | TOL1 | steps (rejected) | L2(T) | min u / max u | sum of unknowns | wall |
+| --- | --- | --- | --- | --- | --- | --- |
+| SUPG dG(1) | 3e-3 / 2e-3 / 1.5e-3 / 7.5e-4 | 783-790 (2) | 0.1084 / 0.1062 / 0.1055 / 0.1051 | -0.176 / 1.238 | 2.96e6 / 3.54e6 / 4.19e6 / 5.18e6 | 194 / 247 / 302 / 326 s |
+| SUPG dG(2) | 6e-3 / 3e-3 / 1.5e-3 / 7.5e-4 / 3.75e-4 | 281-296 (1) | 0.1279 / 0.1056 / 0.1026 / 0.1020 / 0.1020 | -0.180 / 1.223 | 0.80e6 / 1.14e6 / 1.62e6 / 1.96e6 / 2.18e6 | 74 / 113 / 176 / 190 / 217 s |
+| AFC dG(1) | 1.2e-2 / 6e-3 / 3e-3 | 961-1037 (2) | 0.1026 / 0.0913 / 0.0872 | -2.2e-8 / 1 | 3.00e6 / 4.28e6 / 5.26e6 | 263 / 383 / 483 s |
+| AFC dG(2) | 1.2e-2 / 6e-3 / 3e-3 | 447-460 (0) | 0.1085 / 0.0968 / 0.0933 | -1.1e-5 / 1 | 1.43e6 / 1.99e6 / 2.41e6 | 895 / 1511 / 2078 s |
+
+- dG(2) pays off for SUPG: 296 steps instead of about 785, the same error (0.1056 vs 0.1055) with
+  3.7 times fewer summed unknowns in 113 s instead of 302 s (checked).
+- SUPG has a floor on level 7: 0.102 with dG(2), 0.105 with dG(1); the difference is the dG(1)
+  time error at TOLT 1e-3 (so the "SUPG saturates at 0.105" above is partly time error; checked).
+- Above the floor SUPG dG(2) is the cheapest (L2 0.1026: SUPG dG(2) 176 s, AFC dG(1) 263 s, AFC
+  dG(2) about 1150 s interpolated). The 5 % advantage of AFC at equal cost holds only against
+  SUPG dG(1).
+- Below the floor only AFC works: AFC dG(1) 0.091 / 0.087 at 383 / 483 s (checked). At level 8 the
+  SUPG floor moves; not run (open).
+- AFC dG(2) is not competitive: about 480 linear solves per slab against 85 for dG(1), 950-2000
+  Newton Jacobians per run (none for dG(1)), 3.4-4.3 times slower, a larger L2(T) at the same TOL1
+  (0.093 vs 0.087) and undershoots up to 1.1e-5 instead of 2e-8 (checked; cause open: nonlinear
+  stopping tolerance or limiting of the three-stage time coupling are plausible).
+
 ## Time and space studies, eps = 1e-20 (`scripts/vtafc/run_studies.sh`)
 
 Run locally from the build folder (4 jobs in parallel, about 30 min on the cloud workstation):
