@@ -1079,7 +1079,8 @@ These results change the conclusion of the level-7 comparison. The floor of SUPG
 $\delta_0=\frac12$ is not a floor of the method, since a smaller $\delta_0$ lowers it. In the $L^2$
 norm, SUPG with a tuned $\delta_0$ is at least as accurate as AFC and three to four times cheaper in
 wall time. The $L^2$ norm, however, rewards a small numerical diffusion and hardly penalizes
-oscillations of small support. The value of $\delta_0$ that minimizes the $L^2$ error produces the
+oscillations of small support. On a fixed mesh it is smallest close to the Galerkin method
+(\cref{tab:delta}). The value of $\delta_0$ that minimizes the $L^2$ error produces the
 largest over- and undershoots (\cref{sec:supgosc}). AFC is the only method that reaches this
 $L^2$ accuracy without spurious oscillations. After one revolution it is also the most accurate
 method in $L^2$ ($0.0493$ against $0.0528$).\status{checked} Its advantage per unknown of the mesh,
@@ -1154,8 +1155,11 @@ from $1.223$ on level 7 to $1.215$ on level 8.\status{checked}
 
 We study the influence of $\delta_0$ on a fixed uniform mesh with $h=1/128$, which separates it from
 the adaptivity. We use dG(2) with $\TOLT=10^{-3}$. \Cref{tab:delta} shows that the $L^2$ error
-decreases monotonically with $\delta_0$, from $0.1230$ for $\delta_0=2$ to $0.0799$ for
-$\delta_0=0.05$. The oscillations behave differently. Over the run and after the start-up
+decreases with $\delta_0$, from $0.1230$ for $\delta_0=2$ to $0.0755$ for $\delta_0=0.02$. Only
+for the Galerkin method, $\delta_0=0$, it increases again, to $0.0812$. The $L^2$-optimal parameter
+is thus close to the Galerkin method, whose solution oscillates between $-0.49$ and
+$1.64$.\status{checked} This shows that the $L^2$ error alone is not a suitable measure of quality for
+this problem. The oscillations behave differently. Over the run and after the start-up
 they are smallest for $\delta_0=0.25$ and $0.5$, and they grow both for smaller and for larger values.
 A small $\delta_0$ brings back the oscillations of the Galerkin method, and a large $\delta_0$ adds
 the dispersive time-derivative term $\delta_K(\partial_tu_h,\bb\cdot\nabla v_h)$ with a large
@@ -1169,6 +1173,8 @@ weight.\status{plausible} The same trend holds on adaptive meshes on level 7.\st
 \toprule
 $\delta_0$ & $L^2(T)$ & $\min/\max$ over run & $\min/\max$, $t>0.5$ & $\min/\max$ at $T$ & steps\\
 \midrule
+0 (Galerkin) & 0.0812 & $-0.488/1.640$ & $-0.481/1.640$ & $-0.357/1.390$ & 672\\
+0.02 & 0.0755 & $-0.381/1.393$ & $-0.345/1.300$ & $-0.166/1.225$ & 472\\
 0.05 & 0.0799 & $-0.310/1.345$ & $-0.253/1.243$ & $-0.101/1.162$ & 417\\
 0.1  & 0.0856 & $-0.237/1.294$ & $-0.192/1.185$ & $-0.071/1.145$ & 373\\
 0.25 & 0.0941 & $-0.146/1.247$ & $-0.146/1.141$ & $-0.056/1.127$ & 324\\
@@ -1179,7 +1185,7 @@ $\delta_0$ & $L^2(T)$ & $\min/\max$ over run & $\min/\max$, $t>0.5$ & $\min/\max
 \end{tabular}
 \end{table}
 
-There is thus no value of $\delta_0$ that is good for both measures. For the $L^2$ error a small
+There is thus no value of $\delta_0$ that is good for both measures. For the $L^2$ error a very small
 $\delta_0$ is best, and for the size of the oscillations $\delta_0\in[0.25,0.5]$. Our default
 $\delta_0=\frac12$ is a reasonable compromise, but not the $L^2$-optimal choice. To reduce the
 oscillations further, a nonlinear method is required. Spurious oscillations at layers diminishing
