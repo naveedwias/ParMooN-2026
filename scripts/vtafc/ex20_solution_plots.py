@@ -9,7 +9,7 @@ Writes into <outdir>
                     in red (> 1.01) and magenta (< -0.01)), and below the pointwise error u_h - u
   surfaces_T.png    u_h(T) as surfaces (over- and undershoots visible)
   snapshots.png     u_h at four times (one at the first maximum of the speed)
-  meshes.png        the adaptive meshes at the same times, cells coloured by refinement level
+  meshes.png        the adaptive meshes at the same times (edges only)
   cuts_T.png        u_h(T) along a line through the slotted cylinder and the cone and along a
                     line through the hump, against the exact solution
   solutions.md      min, max, L2 error (on a 1000 x 1000 grid) at the plotted times
@@ -153,12 +153,7 @@ def fig_snapshots(runs, times, out, rows):
                 a.set_title(f"t = {v['t']:.3f}\nmin {v['u'].min():.2g}, max {v['u'].max():.4g}",
                             fontsize=8)
             else:
-                lev = v["level"]
-                lo, hi = int(lev.min()), int(lev.max())
-                levels = (min(lo, levels[0]), max(hi, levels[1])) if levels else (lo, hi)
-                im = a.tripcolor(tri, facecolors=lev, cmap="Blues", vmin=3, vmax=8.5,
-                                 rasterized=True)
-                a.triplot(tri, lw=0.08, color=INK)
+                a.triplot(tri, lw=0.06, color=INK)
                 a.set_title(f"t = {v['t']:.3f}, {len(v['xy'])} vertices", fontsize=8)
             clean(a)
         ax[i, 0].set_ylabel(lab, fontsize=9)
@@ -167,9 +162,8 @@ def fig_snapshots(runs, times, out, rows):
         fig.colorbar(im, ax=ax, shrink=0.6, extend="both", label="$u_h$ (red above 1.01, magenta below -0.01)")
         fig.savefig(os.path.join(out, "snapshots.png"), dpi=200)
     else:
-        cb = fig.colorbar(im, ax=ax, shrink=0.6, label="refinement level")
-        cb.set_ticks(range(3, 9))
-        fig.savefig(os.path.join(out, "meshes.png"), dpi=200)
+        fig.savefig(os.path.join(out, "meshes.png"), dpi=450)
+        fig.savefig(os.path.join(out, "meshes.pdf"))   # vector: sharp at any zoom
     plt.close(fig)
 
 
