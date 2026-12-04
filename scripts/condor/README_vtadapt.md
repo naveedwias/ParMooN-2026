@@ -21,6 +21,7 @@ the step table, the final solution, the VTK files (mesh, solution, estimator) an
 | `vtsupg_ex1.sub` | Example 1 of Ahmed & John (2015): Table 1 runs, PID, 56 effectivity jobs, 12 reproduction jobs (section below) |
 | `vtsupg_ex20_space.sub` | spatial adaptivity on example 20: fixed meshes, tolerances, speed-scaled tolerances, bulk marking (9 runs) |
 | `vtadapt.dag` | DAGMan: the build, then all four submit files above |
+| `README_tcd3d.md` | the 3D inlet example (adaptive P2 tetrahedra with gmsh, fixed Q2 hexahedra): `build_tcd3d.sub`, `tcd3d_adaptive.sub`, `tcd3d_fixed_hex.sub`, `tcd3d.dag`, `run_tcd3d.sh`, `collect_tcd3d.sh` |
 | `run_vtadapt.sh` | job script: input file from a base file and `key=value` settings, runs the program, records host, CPU, commit, wall time |
 | `collect_vtadapt.sh` | draws the figures and tables (`scripts/vtafc/vtadapt_plots.py`) |
 | `scripts/vtafc/ex1_plots.py` | table and figures of Example 1 (time steps, effectivity) |

@@ -1,0 +1,22 @@
+# Build tcd3d_vtsupg (3D SUPG with cGP / dG, adaptive time steps, space-time adaptive on
+# tetrahedra with gmsh remeshing) as a Condor job; as build_vtadapt.sub, only the target differs.
+# From the build folder:
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/build_tcd3d.sub
+
+executable  = ../ParMooN-2026/scripts/condor/build_parmoon.sh
+arguments   = $(request_cpus) tcd3d_vtsupg
+environment = "PARMOON_DIR=../ParMooN-2026 CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
+
+request_cpus   = 8
+request_memory = 8GB
+getenv = True
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/build_tcd3d.out
+error  = condor_logs/build_tcd3d.err
+log    = condor_logs/build_tcd3d.log
+
+queue

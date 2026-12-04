@@ -1,0 +1,13 @@
+# Build tcd3d_vtsupg, then the adaptive runs (tcd3d_adaptive.sub) and the fixed hexahedral runs
+# (tcd3d_fixed_hex.sub). Submit from the build folder (activate the environment with gmsh first):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh
+#   condor_submit_dag ../ParMooN-2026/scripts/condor/tcd3d.dag
+#   condor_q -dag
+# When the runs have finished: bash ../ParMooN-2026/scripts/condor/collect_tcd3d.sh
+
+JOB build ../ParMooN-2026/scripts/condor/build_tcd3d.sub
+JOB adaptive ../ParMooN-2026/scripts/condor/tcd3d_adaptive.sub
+JOB hex ../ParMooN-2026/scripts/condor/tcd3d_fixed_hex.sub
+
+PARENT build CHILD adaptive hex
