@@ -467,8 +467,62 @@ adaptivity on example 20 (`vtsupg_ex20_space.sub`), remeshing without the transi
 | Damping of the Ritz start value by the spectrum instead of a fixed factor (e.g. sigma from the step of the first slab), and a mass-preserving variant for c = 0 | ritz also on rotating flows; the fixed damping 0.1 is tuned on one example | 4/10 | a day; example 20 has no transient, so the gain there is small |
 | AFC with time-dependent convection | assemble the AFC slab (matrices, limiter data) at every time node as for SUPG; needed for example 20 with AFC. Lowered from 6/10: on example 20 (b = s(t) b0, c = 0, f = 0, eps -> 0) the problem in the rotation angle theta = int s dt is the constant-speed rotating bodies (proved), and the AFC operator is homogeneous of degree 1 in b, K(s b0; u) = s K(b0; u) (the artificial diffusion and the limiter ratios scale with s; plausible for all six limiters, not checked one by one), so AFC on example 20 would mostly repeat the constant-speed AFC runs; the new part is only the step control | 4/10 | a few days (the limiter and the Jacobian use one matrix per slab); for separable b a per-node factor s(t_i) would do, about a day |
 | Bulk marking with a size control (theta_c from a controller on eta / \|\|\|u_h\|\|\|) | an equilibrium for the bulk mode | 3/10 | a day; the speed-scaled tolerances already do what is needed here, so not recommended |
-| Estimate of the error at T (dual-weighted, or the sum of r_n with the nodal superconvergence) | sum r_n overestimates the error at T by 1e3-6e4 (study A); a sharper bound would let TOLT be chosen from the accuracy needed at T | 5/10 | research, a week or more |
+| Estimate of the error at T by DWR with the final-time goal (u(T), psi), cGP(k) + SUPG | a sharp estimate of the error at T (sum r_n overestimates it by 1e3-6e4, study A); see the literature scan below. The "sum of r_n with the nodal superconvergence" is not a sound track and is dropped | 6/10 as research, 3/10 for the current studies | 2-4 weeks; first read the cited DWR papers in full (novelty unknown) |
+| Two-solution estimate of the error at T online (cGP(k) against cGP(k+1) on the same space-time grid) | the time error at T during the run; not needed now: the error at T is dominated by the spatial error in examples 20 and 11, and the offline version exists (`vtsupg_reference_nodal`, study A) | 3/10 (7/10 if a final state is the quantity of interest and time and space errors are comparable) | about 2 days, mostly storing and replaying the mesh sequence |
 | Time-dependent coefficients for the time-error check of AFC | the AFC reference uses the matrices of the slab | 3/10 | small, only after AFC supports example 20 |
+
+### Error at T: literature scan (Dec 2026)
+
+Question: an a posteriori estimate of the error at the final time, \|u_h(T) - u(T)\| or the time
+error at T, for cGP(k) / dG(k) with SUPG on convection-dominated problems. Limitation of the
+scan: arXiv and the authors' sites were not reachable from the session, so only abstracts and
+search excerpts were read; nothing below relies on a full text, and no novelty is claimed.
+
+Why the present indicator cannot be recalibrated for T: eta_t estimates the L2(I_n) error of
+the slab, O(tau^(k+1)); the nodal error is O(tau^(2k+1)) (dG(k)) and O(tau^(2k)) (cGP(k)) (proved,
+standard). The nodal superconvergence comes from duality: the slab residual is Galerkin
+orthogonal to polynomials and is seen at T only through a smooth backward dual solution
+(Eriksson, Johnson, Thomee 1985). Sum r_n also does not propagate the local errors. So its
+overestimate is not a constant factor but grows like tau^(-k) (plausible; consistent with the
+1e3-6e4 of study A). Any sharp estimate of e(T) uses the duality, explicitly (adjoint, DWR) or
+implicitly (a higher-order solution, a transport equation for the global error).
+
+| Approach | References | Estimates | Hypotheses | Mechanism | Convection dominance |
+| --- | --- | --- | --- | --- | --- |
+| nodal superconvergence | Eriksson, Johnson, Thomee, M2AN 19 (1985) | a priori nodal error O(k^(2q-1)), dG with degree q - 1 | parabolic, self-adjoint | dual problem + Galerkin orthogonality | no (a priori); the mechanism, not a tool |
+| DWR for a goal functional | Becker, Rannacher; Bruchhaeuser, Bause et al. (arXiv 1601.06544, 1812.06810, 2002.06855, 2407.13418, 2602.13843) | J(u) - J(u_h), (u(T), psi) possible | linear or linearised; backward dual solve | residual weighted with z - I z, z of higher order | reported to work for dG(r) + SUPG (excerpts: effectivity close to 1 in 2407.13418); final-time goal and cGP not confirmed |
+| DWR, final-time L2 goal | arXiv 2607.00686 (Navier-Stokes, 2026) | L2 error at T (excerpt) | not read | DWR | not read |
+| two solutions / tolerance proportionality, global error transport | Lang, Verwer, SISC 29 (2007); Debrabant, Lang, CMAME (2015) | global error at T | asymptotic regime, smooth | second solve, or linearised transport equation of the global error forward in time | plausibly robust (no ellipticity constants); the adjoint variant lost by storage |
+| reconstruction, a posteriori nodal superconvergence | Akrivis, Makridakis, Nochetto, Numer. Math. 118 (2011) (volume from memory) | guaranteed nodal bounds of optimal order | parabolic, coercive | time reconstruction + energy argument | no (plausible): constants from coercivity, not uniform in eps |
+| error profile, jump estimator | McLean, Mustapha, Numer. Algorithms (2022/23) | maximum error over each subinterval | dG, parabolic | leading term ~ right Radau polynomial | not an estimate at T |
+| present indicator | Ahmed, John, CMAME 285 (2015); post-processing of Matthies et al. (2011) | local slab error | smooth | post-processed solution of one order higher | robust locally, says nothing about T |
+
+Tracks (rating = benefit for cost; novelty separately):
+
+1. Two-solution estimate, e_k(T) ~ u_k(T) - u_{k+1}(T) on the same space-time grid (cGP(k+1),
+   dG(k+1)): asymptotically exact (plausible, nodal orders 2 higher), minimal hypotheses
+   (smoothness in time, asymptotic regime, no ellipticity), an estimate and not a bound; the
+   spatial error cancels only with the same mesh sequence. Novelty 1/10. Not needed for the
+   present studies (3/10): the error at T is dominated by the spatial error (example 20 below
+   TOLT 1e-3: L2 about 0.08-0.1 whatever the TOLT; study B uniform runs follow the spatial rates;
+   checked), the trajectory, not u(T), is the quantity of interest, for which eta_t is the right
+   indicator (effectivity 0.96-0.99), and the offline version is study A
+   (`vtsupg_reference_nodal`). Worth it (7/10) only when a final state is the quantity of
+   interest and time and space errors are comparable.
+2. DWR with the final-time goal for cGP(k) + SUPG: 6/10 as research, 2-4 weeks (storage of the
+   forward slabs across mesh changes, transfer of the dual). The dual is backward transport; on
+   example 20 a rotation without damping, stability factor O(1) (plausible). Novelty unknown:
+   dG(r) + SUPG + DWR is the Bruchhaeuser-Bause line; whether a final-time goal with cGP and
+   time-dependent convection is covered must be checked in the full texts first.
+3. Transport equation of the global error driven by nodal local errors (Lang-Verwer type):
+   5/10, about a week, forward only. dG(k) at the nodes is Radau IIA with k + 1 stages (constant
+   coefficients), so the Runge-Kutta theory applies; needs a nodal local error estimate of order
+   2k + 2, not the slab L2 error. Done for cGP / dG: unknown.
+4. Guaranteed bounds by reconstruction: 3/10 (not uniform in eps).
+5. Jump estimator: 2/10 (dG only, not at T).
+
+Recommendation: none of them for the present studies. For a research contribution, track 2,
+after the novelty check (arXiv must be reachable).
 
 ### Known differences to Ahmed & John (2015)
 
