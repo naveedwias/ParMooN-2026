@@ -59,8 +59,9 @@ in that work, and the time indicators are asymptotically exact. AFC keeps the so
 $[0,1]$ up to $2\cdot10^{-8}$, while SUPG overshoots by up to 24\,\%. In a comparison at equal
 cost, SUPG with dG(2) is the cheapest method down to its accuracy floor on the finest admissible
 level. AFC with dG(1) is the only method that reaches errors below this floor, at two to three
-times the wall time. This holds on refinement levels 7 and 8. Raising the level of SUPG is, however,
-at least as cheap as switching to AFC.
+times the wall time. This holds on refinement levels 7 and 8. Per wall time, raising the level of
+SUPG is at least as efficient as switching to AFC. Per unknown of the mesh, AFC is 14 to 15\,\% more
+accurate on both levels, so AFC is the better choice when memory limits the mesh.
 \end{abstract}
 
 \draftnote{Status labels in the text. \textsf{[proved]} follows from the equations,
@@ -982,9 +983,9 @@ best combinations, SUPG with dG(2) and AFC with dG(1), with the maximal level 8.
   \centering
   \includegraphics[width=\linewidth]{figures/equal_cost.png}
   \caption{Rotating bodies with variable speed, $P_1$, $\TOLT=10^{-3}$, level at most 7. $L^2$ error
-  at $T$ against the unknowns summed over the time steps (left) and against the wall time (right) for
-  SUPG and AFC S2-MR with dG(1) (solid) and dG(2) (dashed). Open markers and dotted lines, maximal
-level 8. $\TOL_1$ varies along each curve.}
+  at $T$ against the unknowns summed over the time steps (left), against the wall time
+  (middle) and against the mean number of unknowns of the mesh (right), for SUPG and AFC S2-MR with
+dG(1) (solid) and dG(2) (dashed). Open markers and dotted lines, maximal level 8. $\TOL_1$ varies along each curve.}
   \label{fig:equalcost}
 \end{figure}
 
@@ -1053,8 +1054,18 @@ maximal level of SUPG is therefore at least as efficient as switching to AFC, as
 is admissible.\status{checked, one run per point} Moreover, the AFC errors on level 8 hardly decrease
 with $\TOL_1$, from $0.0710$ to $0.0698$ for a fourfold smaller tolerance. AFC thus also reaches a
 floor. Whether this floor is the time error of dG(1) with $\TOLT=10^{-3}$ or a spatial floor, we have
-not tested.\status{open} The decisive advantage of AFC in this example is the physical range of the
-solution, not its accuracy per cost.
+not tested.\status{open}
+
+The three cost measures thus lead to different rankings, and we report all of them. Per wall time
+and per summed unknowns, SUPG with dG(2) is the most efficient method, provided that a finer level
+is admissible. Per unknown of the mesh, which measures the memory of a time step, AFC with dG(1) is
+more accurate on both levels (right panel of \cref{fig:equalcost}). On level 7, AFC reaches $0.0872$
+with $5076$ unknowns on average, while SUPG with dG(2) reaches $0.1026$ with $5473$. On level 8, the
+errors are $0.0710$ with $9904$ unknowns and $0.0825$ with $9499$ unknowns. At equal mesh size, AFC
+is therefore 14 to 15\,\% more accurate.\status{checked, one run per point} The finest admissible level
+is limited by memory in practice, in particular in three space dimensions. In this regime, AFC is the
+more accurate method, and its extra cost is computing time. Independently of the cost measure, only
+AFC keeps the solution in the physical range.
 
 % ===========================================================================
 \section{Summary and outlook}\label{sec:conclusions}
@@ -1075,8 +1086,9 @@ main findings from the numerical studies are the following.
   times faster on the hump.
 \item At equal cost, SUPG with dG(2) is the cheapest method down to the spatial floor of the finest
   admissible level. AFC with dG(1) is the only method that goes below it, on level 7 and on level 8,
-  and it keeps the solution in the physical range. Raising the level of SUPG is at least as cheap as
-  switching to AFC. AFC with dG(2) is not competitive with the present nonlinear solver.
+  and it keeps the solution in the physical range. Per wall time, raising the level of SUPG is at
+  least as efficient as switching to AFC. Per unknown of the mesh, AFC is 14 to 15\,\% more accurate,
+  which makes it the method of choice when memory limits the mesh. AFC with dG(2) is not competitive with the present nonlinear solver.
 \end{itemize}
 
 In future work, we plan to repeat the equal-cost comparison with several runs per point and with a

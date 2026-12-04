@@ -3,8 +3,8 @@
 
 Usage: python3 equal_cost_plots.py <runs dir> <outdir> <series spec> ...
   series spec: label:run1,run2,...   (run folders of run_vtadapt.sh inside <runs dir>)
-Writes <outdir>/equal_cost.png (L2(T) against the unknowns summed over the steps and against
-the wall time) and <outdir>/equal_cost.md (one row per run).
+Writes <outdir>/equal_cost.png (L2(T) against the unknowns summed over the steps, against
+the wall time and against the mean number of unknowns of the mesh) and <outdir>/equal_cost.md (one row per run).
 """
 import os
 import re
@@ -42,17 +42,18 @@ def main():
         rs = [load(os.path.join(rd, r)) | {"name": r} for r in runs.split(",")]
         rs.sort(key=lambda r: r["dofsteps"])
         series.append((label, rs))
-    fig, ax = plt.subplots(1, 2, figsize=(12, 4.6))
+    fig, ax = plt.subplots(1, 3, figsize=(17, 4.6))
     for label, rs in series:
         c = COL["AFC" if "AFC" in label else "SUPG"]
         l8 = "L8" in label
         ls = ":" if l8 else ("--" if "dG(2)" in label else "-")
         mk = "s" if "dG(2)" in label else "o"
-        for a, key in zip(ax, ["dofsteps", "wall"]):
+        for a, key in zip(ax, ["dofsteps", "wall", "mean"]):
             a.loglog([r[key] for r in rs], [r["L2"] for r in rs], ls, marker=mk, color=c,
                      lw=2, ms=8, label=label, mfc="white" if l8 else c, mew=2)
     ax[0].set_xlabel("unknowns summed over the time steps")
     ax[1].set_xlabel("wall time [s]")
+    ax[2].set_xlabel("mean number of unknowns of the mesh (memory)")
     for a in ax:
         a.set_ylabel(r"$\|u(T) - u_h(T)\|_{L^2}$")
         lo = min(r["L2"] for _, rs in series for r in rs)
