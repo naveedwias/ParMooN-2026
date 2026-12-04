@@ -23,6 +23,12 @@ def load(d):
     tab = np.atleast_2d(np.loadtxt(os.path.join(d, "table.txt")))
     s = open(os.path.join(d, "run.log")).read()
     r = {"tab": tab}
+    if "solve time" not in s:   # run not finished: from the table (rejections unknown)
+        last = tab[-1]
+        r.update(steps=len(tab), rejected=-1, cells=int(last[3]), dofs=int(last[4]),
+                 dofsteps=tab[:, 4].sum(), L2=last[6], min=last[9], max=last[10], int=last[11],
+                 wall=np.nan, partial=True)
+        return r
     m = re.search(r"steps (\d+) accepted, (\d+) rejected; cells (\d+), dofs (\d+); "
                   r"sum of dofs over the steps (\S+)", s)
     r.update(steps=int(m.group(1)), rejected=int(m.group(2)), cells=int(m.group(3)),
@@ -37,6 +43,17 @@ def load(d):
 def main():
     sd, ad, out = sys.argv[1:4]
     runs = [("SUPG", load(sd), C[0]), ("AFC S2-MR", load(ad), C[1])]
+    tcut = sys.argv[4] if len(sys.argv) > 4 else None   # optional: compare up to this time
+    if any(r.get("partial") for _, r, _ in runs):
+        tcut = min(r["tab"][-1, 0] for _, r, _ in runs)
+    if tcut is not None:
+        for _, r, _ in runs:
+            tab = r["tab"][r["tab"][:, 0] <= float(tcut) + 1e-12]
+            last = tab[-1]
+            r.update(tab=tab, steps=len(tab), dofs=int(last[4]), dofsteps=tab[:, 4].sum(),
+                     L2=last[6], min=last[9], max=last[10], int=last[11])
+            r["rejected"] = -1       # not in the table
+            r["wall"] = last[15]     # cumulative wall time of the loop at tcut
     T = max(r["tab"][-1, 0] for _, r, _ in runs)
     peaks = [3 * np.pi / 8 + k * np.pi / 2 for k in range(8) if 3 * np.pi / 8 + k * np.pi / 2 < T]
     fig, ax = plt.subplots(2, 2, figsize=(13, 8), sharex=True)
@@ -72,7 +89,8 @@ def main():
           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for name, r, _ in runs:
         t = r["tab"]
-        md.append(f"| {name} | {r['steps']} ({r['rejected']}) | {r['L2']:.4f} | "
+        rej = "?" if r["rejected"] < 0 else r["rejected"]
+        md.append(f"| {name} | {r['steps']} ({rej}) | {r['L2']:.4f} | "
                   f"{t[:, 9].min():.3g} / {t[:, 10].max():.4g} | {r['min']:.3g} / "
                   f"{r['max']:.4g} | {r['int']:.5f} | {r['dofs']} | {r['dofsteps']:.3g} | "
                   f"{r['wall']:.0f} |")
