@@ -363,8 +363,20 @@ Same settings, TOL1 varied, one run per point (Dec 2026):
 - Above the floor SUPG dG(2) is the cheapest (L2 0.1026: SUPG dG(2) 176 s, AFC dG(1) 263 s, AFC
   dG(2) about 1150 s interpolated). The 5 % advantage of AFC at equal cost holds only against
   SUPG dG(1).
-- Below the floor only AFC works: AFC dG(1) 0.091 / 0.087 at 383 / 483 s (checked). At level 8 the
-  SUPG floor moves; not run (open).
+- Below the floor only AFC works: AFC dG(1) 0.091 / 0.087 at 383 / 483 s (checked).
+- Level 8 (`adaptive_max_cell_level=8`, SUPG dG(2) and AFC dG(1), Dec 2026, one run per point):
+
+  | Method | TOL1 | steps (rej.) | L2(T) | min / max u | sum of unknowns | wall |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | SUPG dG(2) L8 | 1.5e-3 / 7.5e-4 / 3.75e-4 / 1.875e-4 | 409-419 (2) | 0.0825 / 0.0788 / 0.0783 / 0.0783 | -0.165 / 1.215 | 3.89e6 / 4.99e6 / 6.52e6 / 8.81e6 | 516 / 731 / 1000 / 1425 s |
+  | AFC dG(1) L8 | 3e-3 / 1.5e-3 / 7.5e-4 | 1370-1382 (3) | 0.0710 / 0.0701 / 0.0698 | -2.8e-8 / 1.0000 | 1.36e7 / 1.86e7 / 2.25e7 | 2173 / 3292 / 3969 s |
+
+  The SUPG floor drops from 0.102 to 0.0783. AFC is again 9-11 % below it, at 2.2-4 times the wall
+  time (checked). But SUPG on level 8 beats AFC on level 7 at equal wall time (0.0825 in 516 s
+  against 0.0872 in 483 s), so raising the level is at least as cheap as switching to AFC (checked,
+  one run per point). AFC also saturates on level 8 (0.0710 -> 0.0698 for TOL1 / 4); whether this is
+  the dG(1) time error at TOLT 1e-3 is open. Figure: `equal_cost_plots.py` with the extra series
+  "SUPG dG(2), L8:..." and "AFC S2-MR dG(1), L8:..." (labels with L8 are drawn dotted, open markers).
 - AFC dG(2) is not competitive: about 480 linear solves per slab against 85 for dG(1), 950-2000
   Newton Jacobians per run (none for dG(1)), 3.4-4.3 times slower, a larger L2(T) at the same TOL1
   (0.093 vs 0.087) and undershoots up to 1.1e-5 instead of 2e-8 (checked; cause open: nonlinear

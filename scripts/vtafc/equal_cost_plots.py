@@ -16,7 +16,8 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 import numpy as np
 
-# categorical slots of the reference palette; SUPG blue, AFC orange; dG(1) solid, dG(2) dashed
+# categorical slots of the reference palette; SUPG blue, AFC orange; dG(1) solid, dG(2) dashed;
+# a label containing "L8" (maximal level 8): dotted line, open markers
 COL = {"SUPG": "#257de0", "AFC": "#f47230"}
 
 
@@ -44,17 +45,21 @@ def main():
     fig, ax = plt.subplots(1, 2, figsize=(12, 4.6))
     for label, rs in series:
         c = COL["AFC" if "AFC" in label else "SUPG"]
-        ls = "--" if "dG(2)" in label else "-"
+        l8 = "L8" in label
+        ls = ":" if l8 else ("--" if "dG(2)" in label else "-")
         mk = "s" if "dG(2)" in label else "o"
         for a, key in zip(ax, ["dofsteps", "wall"]):
             a.loglog([r[key] for r in rs], [r["L2"] for r in rs], ls, marker=mk, color=c,
-                     lw=2, ms=8, label=label)
+                     lw=2, ms=8, label=label, mfc="white" if l8 else c, mew=2)
     ax[0].set_xlabel("unknowns summed over the time steps")
     ax[1].set_xlabel("wall time [s]")
     for a in ax:
         a.set_ylabel(r"$\|u(T) - u_h(T)\|_{L^2}$")
-        a.set_yticks([0.09, 0.10, 0.11, 0.12])
-        a.set_yticklabels(["0.09", "0.10", "0.11", "0.12"])
+        lo = min(r["L2"] for _, rs in series for r in rs)
+        hi = max(r["L2"] for _, rs in series for r in rs)
+        ticks = [t / 100 for t in range(int(lo * 100), int(hi * 100) + 2)]
+        a.set_yticks(ticks)
+        a.set_yticklabels([f"{t:.2f}" for t in ticks])
         a.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         a.grid(True, which="both", color="#e5e5e5", lw=0.5)
         a.legend(fontsize=9)

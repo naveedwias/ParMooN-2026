@@ -59,7 +59,8 @@ in that work, and the time indicators are asymptotically exact. AFC keeps the so
 $[0,1]$ up to $2\cdot10^{-8}$, while SUPG overshoots by up to 24\,\%. In a comparison at equal
 cost, SUPG with dG(2) is the cheapest method down to its accuracy floor on the finest admissible
 level. AFC with dG(1) is the only method that reaches errors below this floor, at two to three
-times the wall time.
+times the wall time. This holds on refinement levels 7 and 8. Raising the level of SUPG is, however,
+at least as cheap as switching to AFC.
 \end{abstract}
 
 \draftnote{Status labels in the text. \textsf{[proved]} follows from the equations,
@@ -974,14 +975,16 @@ and $0.0808$ for AFC, with 113 and 129 steps and 13~s and 79~s.\status{checked}
 
 \subsection{Equal cost with dG(1) and dG(2)}\label{sec:equalcost}
 We keep the settings ($\TOLT=10^{-3}$, $p=1/2$, $\TOL_2=\TOL_1/10$, level at most 7) and vary $\TOL_1$
-for both stabilizations and both time schemes, with one run per point.
+for both stabilizations and both time schemes, with one run per point. We then repeat the two
+best combinations, SUPG with dG(2) and AFC with dG(1), with the maximal level 8.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/equal_cost.png}
   \caption{Rotating bodies with variable speed, $P_1$, $\TOLT=10^{-3}$, level at most 7. $L^2$ error
   at $T$ against the unknowns summed over the time steps (left) and against the wall time (right) for
-  SUPG and AFC S2-MR with dG(1) (solid) and dG(2) (dashed). $\TOL_1$ varies along each curve.}
+  SUPG and AFC S2-MR with dG(1) (solid) and dG(2) (dashed). Open markers and dotted lines, maximal
+level 8. $\TOL_1$ varies along each curve.}
   \label{fig:equalcost}
 \end{figure}
 
@@ -1004,6 +1007,12 @@ AFC dG(1) & $3\cdot10^{-3}$ & 1037 (2) & 0.0872 & $-1.5\cdot10^{-8}$ / $1.0000$ 
 AFC dG(2) & $1.2\cdot10^{-2}$ & 447 (0) & 0.1085 & $-1.1\cdot10^{-5}$ / $1.0000$ & $1.43\cdot10^{6}$ & 895 s\\
 AFC dG(2) & $6\cdot10^{-3}$ & 460 (0) & 0.0968 & $-5.9\cdot10^{-6}$ / $1.0000$ & $1.99\cdot10^{6}$ & 1511 s\\
 AFC dG(2) & $3\cdot10^{-3}$ & 454 (0) & 0.0933 & $-7.4\cdot10^{-7}$ / $1.0000$ & $2.41\cdot10^{6}$ & 2078 s\\
+\midrule
+SUPG dG(2), L8 & $1.5\cdot10^{-3}$ & 409 (2) & 0.0825 & $-0.165$ / $1.215$ & $3.89\cdot10^{6}$ & 516 s\\
+SUPG dG(2), L8 & $3.75\cdot10^{-4}$ & 419 (2) & 0.0783 & $-0.165$ / $1.215$ & $6.52\cdot10^{6}$ & 1000 s\\
+SUPG dG(2), L8 & $1.875\cdot10^{-4}$ & 419 (2) & 0.0783 & $-0.165$ / $1.215$ & $8.81\cdot10^{6}$ & 1425 s\\
+AFC dG(1), L8 & $3\cdot10^{-3}$ & 1370 (3) & 0.0710 & $-2.8\cdot10^{-8}$ / $1.0000$ & $1.36\cdot10^{7}$ & 2173 s\\
+AFC dG(1), L8 & $7.5\cdot10^{-4}$ & 1382 (3) & 0.0698 & $-1.5\cdot10^{-8}$ / $1.0000$ & $2.25\cdot10^{7}$ & 3969 s\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -1031,10 +1040,21 @@ $2\cdot10^{-8}$ of dG(1).\status{checked} Plausible causes are the stopping tole
 solver for the larger slab system and a stronger limiting of the three-level time coupling. We have
 tested neither.\status{plausible, open} For AFC, dG(1) is the method of choice in this configuration.
 
-\begin{remark}
-The floor of SUPG is a consequence of the maximal level 7. With level 8 it is lower, and the
-comparison below $0.102$ may change.\status{open, runs in progress}
-\end{remark}
+The floor of SUPG is a consequence of the maximal level. With level 8, SUPG with dG(2) stalls at
+$0.0783$ below $\TOL_1=3.75\cdot10^{-4}$, that is, 23\,\% below the floor on level 7. AFC with dG(1)
+reaches $0.0710$ to $0.0698$, which is 9 to 11\,\% below this new floor, again at 2.2 to 4 times the
+wall time of the best SUPG run (2173~s against 1000~s). Its minimum stays at $-2.8\cdot10^{-8}$, and
+SUPG still overshoots by 22\,\%.\status{checked} The finding of the level-7 comparison thus
+persists. At each fixed level, only AFC goes below the floor of SUPG.
+
+The level-8 runs also show the limits of this statement. At about the same wall time, SUPG on level 8
+is more accurate than AFC on level 7 ($0.0825$ in 516~s against $0.0872$ in 483~s). Raising the
+maximal level of SUPG is therefore at least as efficient as switching to AFC, as long as a finer level
+is admissible.\status{checked, one run per point} Moreover, the AFC errors on level 8 hardly decrease
+with $\TOL_1$, from $0.0710$ to $0.0698$ for a fourfold smaller tolerance. AFC thus also reaches a
+floor. Whether this floor is the time error of dG(1) with $\TOLT=10^{-3}$ or a spatial floor, we have
+not tested.\status{open} The decisive advantage of AFC in this example is the physical range of the
+solution, not its accuracy per cost.
 
 % ===========================================================================
 \section{Summary and outlook}\label{sec:conclusions}
@@ -1054,20 +1074,21 @@ main findings from the numerical studies are the following.
 \item The damped Ritz start value removes the remeshing transient and makes adaptive runs 9 to 16
   times faster on the hump.
 \item At equal cost, SUPG with dG(2) is the cheapest method down to the spatial floor of the finest
-  admissible level. AFC with dG(1) is the only method that goes below it, and it keeps the solution
-  in the physical range. AFC with dG(2) is not competitive with the present nonlinear solver.
+  admissible level. AFC with dG(1) is the only method that goes below it, on level 7 and on level 8,
+  and it keeps the solution in the physical range. Raising the level of SUPG is at least as cheap as
+  switching to AFC. AFC with dG(2) is not competitive with the present nonlinear solver.
 \end{itemize}
 
-In future work, we plan to repeat the equal-cost comparison with a finer maximal level and with
-several runs per point, and to improve the nonlinear solver for AFC with dG(2). We also plan to design
+In future work, we plan to repeat the equal-cost comparison with several runs per point and with a
+smaller $\TOLT$ for AFC, which will show whether its floor on level 8 is temporal, and to improve the nonlinear solver for AFC with dG(2). We also plan to design
 a refinement indicator for AFC, to estimate the error at the final time by
 duality~\cite{BBBK,LV07,AMN11}, and to treat non-separable and reactive time-dependent problems and
 three space dimensions.
 
 \draftnote{Missing before submission. (1) Literature check of the contributions. (2) The equal-cost
-comparison at level 8 (running), with cGP(2), and with repeated runs and different $\TOLT$. (3) AFC in
-the time and space studies, and AFC with the Ritz start value. (4) Written proofs of \cref{prop:dmp}
-and of \cref{prop:homog} for each limiter. (5) The exact marking rule.}
+comparison with cGP(2), with repeated runs and with different $\TOLT$. (3) AFC in
+the time and space studies, and AFC with the Ritz start value. (4) Written proofs of \cref{prop:homog}
+for each limiter, and of (T1), (T2) for general $k$. (5) The exact marking rule.}
 
 % ===========================================================================
 \begin{thebibliography}{99}
