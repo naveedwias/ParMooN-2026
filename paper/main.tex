@@ -56,12 +56,12 @@ convection speed, a damped Ritz start value after a mesh change, and an exact tr
 separable time-dependent convection in AFC based on the homogeneity of the limiters. On the
 rotating bodies with variable speed of Ahmed and John (2015), the time step follows the speed as
 in that work, and the time indicators are asymptotically exact. AFC keeps the solution in
-$[0,1]$ up to $2\cdot10^{-8}$, while SUPG overshoots by up to 24\,\%. In a comparison at equal
-cost, SUPG with dG(2) is the cheapest method down to its accuracy floor on the finest admissible
-level. AFC with dG(1) is the only method that reaches errors below this floor, at two to three
-times the wall time. This holds on refinement levels 7 and 8. Per wall time, raising the level of
-SUPG is at least as efficient as switching to AFC. Per unknown of the mesh, AFC is 14 to 15\,\% more
-accurate on both levels, so AFC is the better choice when memory limits the mesh.
+$[0,1]$ up to $2\cdot10^{-8}$, while SUPG overshoots by up to 24\,\% during the start-up and by about 15\,\% afterwards. In a
+comparison at equal cost, the $L^2$ error of SUPG depends strongly on the stabilization parameter
+and decreases when the parameter is reduced.
+With a tuned parameter, SUPG reaches the $L^2$ accuracy of AFC three to four times faster, but its
+over- and undershoots grow to more than 20\,\%. AFC is the only method that reaches this accuracy
+with a solution in the physical range.
 \end{abstract}
 
 \draftnote{Status labels in the text. \textsf{[proved]} follows from the equations,
@@ -965,7 +965,8 @@ AFC & $3\cdot10^{-3}$ & 1037 (2) & 0.0872 & $-1.5\cdot10^{-8}/1.0000$ & $-0.15\,
 \end{table}
 
 AFC keeps $u_h$ in $[0,1]$ up to $2\cdot10^{-8}$ at every time node through all maxima of the speed.
-SUPG overshoots by up to 24\,\% and gains 1.6\,\% mass.\status{checked} Among the dG(1) runs, AFC is
+SUPG overshoots by up to 24\,\% during the start-up and by about 15\,\% afterwards
+(\cref{sec:solutions}), and it gains 1.6\,\% mass.\status{checked} Among the dG(1) runs, AFC is
 5\,\% more accurate in $L^2(T)$ at equal summed unknowns ($3.0\cdot10^6$, with $0.103$ against
 $0.108$) at 1.35 times the wall time. \Cref{sec:equalcost} shows that this advantage does not survive
 the comparison with SUPG and dG(2). AFC takes 23 to 32\,\% more time steps. Its step is about
@@ -1043,29 +1044,150 @@ tested neither.\status{plausible, open} For AFC, dG(1) is the method of choice i
 
 The floor of SUPG is a consequence of the maximal level. With level 8, SUPG with dG(2) stalls at
 $0.0783$ below $\TOL_1=3.75\cdot10^{-4}$, that is, 23\,\% below the floor on level 7. AFC with dG(1)
-reaches $0.0710$ to $0.0698$, which is 9 to 11\,\% below this new floor, again at 2.2 to 4 times the
-wall time of the best SUPG run (2173~s against 1000~s). Its minimum stays at $-2.8\cdot10^{-8}$, and
-SUPG still overshoots by 22\,\%.\status{checked} The finding of the level-7 comparison thus
-persists. At each fixed level, only AFC goes below the floor of SUPG.
+reaches $0.0710$ to $0.0698$, at 2.2 to 4 times the wall time of the best SUPG run. These AFC errors
+hardly decrease with $\TOL_1$. With $\TOLT=3\cdot10^{-4}$ instead of $10^{-3}$, AFC reaches $0.0661$ in
+3033~s with 3459 steps. Hence the floor of AFC on level 8 was partly time error.\status{checked}
 
-The level-8 runs also show the limits of this statement. At about the same wall time, SUPG on level 8
-is more accurate than AFC on level 7 ($0.0825$ in 516~s against $0.0872$ in 483~s). Raising the
-maximal level of SUPG is therefore at least as efficient as switching to AFC, as long as a finer level
-is admissible.\status{checked, one run per point} Moreover, the AFC errors on level 8 hardly decrease
-with $\TOL_1$, from $0.0710$ to $0.0698$ for a fourfold smaller tolerance. AFC thus also reaches a
-floor. Whether this floor is the time error of dG(1) with $\TOLT=10^{-3}$ or a spatial floor, we have
-not tested.\status{open}
+All runs so far use $\delta_0=\frac12$. \Cref{sec:supgosc} shows that the $L^2$ error of SUPG depends
+strongly on $\delta_0$ and decreases with $\delta_0$. On level 8 with $\TOL_1=3.75\cdot10^{-4}$, SUPG
+with dG(2) reaches $0.0718$ for $\delta_0=0.25$ and $0.0660$ for $\delta_0=0.1$, in 795~s and 783~s.
+With $\delta_0=0.1$ it thus attains the error of the best AFC run ($0.0661$) in a quarter of the wall
+time (\cref{tab:tuned}).\status{checked, one run per point} The price is larger oscillations. The
+undershoot grows to $-0.23$ over the run and is still $-0.10$ at $T$. AFC needs 21\,\% fewer
+unknowns per step for this error ($9703$ against $12298$) and keeps the solution in $[0,1]$.
 
-The three cost measures thus lead to different rankings, and we report all of them. Per wall time
-and per summed unknowns, SUPG with dG(2) is the most efficient method, provided that a finer level
-is admissible. Per unknown of the mesh, which measures the memory of a time step, AFC with dG(1) is
-more accurate on both levels (right panel of \cref{fig:equalcost}). On level 7, AFC reaches $0.0872$
-with $5076$ unknowns on average, while SUPG with dG(2) reaches $0.1026$ with $5473$. On level 8, the
-errors are $0.0710$ with $9904$ unknowns and $0.0825$ with $9499$ unknowns. At equal mesh size, AFC
-is therefore 14 to 15\,\% more accurate.\status{checked, one run per point} The finest admissible level
-is limited by memory in practice, in particular in three space dimensions. In this regime, AFC is the
-more accurate method, and its extra cost is computing time. Independently of the cost measure, only
-AFC keeps the solution in the physical range.
+\begin{table}[t]
+\centering
+\caption{Level 8, rotating bodies with variable speed. SUPG with dG(2) for three values of $\delta_0$
+and AFC S2-MR with dG(1). Error after one revolution ($t=1.2328$) and at $T$ (five revolutions),
+extrema over all time nodes, after the start-up ($t>0.5$) and at $T$, mean unknowns and wall time.}
+\label{tab:tuned}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrr}
+\toprule
+Method & $L^2$, one rev. & $L^2(T)$ & $\min/\max$ over run & $\min/\max$, $t>0.5$ & $\min/\max$ at $T$ & mean unknowns & wall\\
+\midrule
+SUPG, $\delta_0=0.5$ & 0.0604 & 0.0783 & $-0.165/1.215$ & $-0.150/1.147$ & $-0.060/1.146$ & 15560 & 1000 s\\
+SUPG, $\delta_0=0.25$ & 0.0567 & 0.0718 & $-0.172/1.224$ & $-0.170/1.171$ & $-0.065/1.144$ & 13553 & 795 s\\
+SUPG, $\delta_0=0.1$ & 0.0528 & 0.0660 & $-0.233/1.283$ & $-0.186/1.202$ & $-0.097/1.129$ & 12298 & 783 s\\
+AFC, $\TOLT=10^{-3}$ & 0.0522 & 0.0710 & $-3\cdot10^{-8}/1.000$ & $-3\cdot10^{-8}/1.000$ & $0/1.000$ & 9904 & 2029 s\\
+AFC, $\TOLT=3\cdot10^{-4}$ & 0.0493 & 0.0661 & $-5\cdot10^{-8}/1.000$ & $-5\cdot10^{-8}/1.000$ & $0/0.997$ & 9703 & 3033 s\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+These results change the conclusion of the level-7 comparison. The floor of SUPG at
+$\delta_0=\frac12$ is not a floor of the method, since a smaller $\delta_0$ lowers it. In the $L^2$
+norm, SUPG with a tuned $\delta_0$ is at least as accurate as AFC and three to four times cheaper in
+wall time. The $L^2$ norm, however, rewards a small numerical diffusion and hardly penalizes
+oscillations of small support. The value of $\delta_0$ that minimizes the $L^2$ error produces the
+largest over- and undershoots (\cref{sec:supgosc}). AFC is the only method that reaches this
+$L^2$ accuracy without spurious oscillations. After one revolution it is also the most accurate
+method in $L^2$ ($0.0493$ against $0.0528$).\status{checked} Its advantage per unknown of the mesh,
+which we observed against $\delta_0=\frac12$ (right panel of \cref{fig:equalcost}), is smaller against
+a tuned $\delta_0$ and not uniform. On level 8, AFC needs 21\,\% fewer unknowns for the same error.
+On level 7, SUPG with $\delta_0=0.1$ reaches $0.0869$ with 4138 unknowns on average, and AFC $0.0872$
+with 5076.\status{checked, one run per point} We therefore see the case for AFC in the physical
+admissibility of the solution, which matters whenever $u$ enters a nonlinear model or must stay in a
+physical range. In computing time per $L^2$ accuracy, a tuned SUPG method is cheaper in this example.
+
+\subsection{Solutions and adaptive meshes}\label{sec:solutions}
+\Cref{fig:solT,fig:snap,fig:meshes,fig:cuts} show SUPG with dG(2) and $\delta_0=\frac12$ and AFC S2-MR
+with dG(1) on level 8, with $\TOL_1=3.75\cdot10^{-4}$ and $3\cdot10^{-3}$, respectively, and
+$\TOLT=10^{-3}$. Values below $-0.01$ and above $1.01$ are marked in color.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex20_solutions_T.png}
+  \caption{Rotating bodies with variable speed, level 8, $t=T$ (five revolutions). Top, exact solution,
+  SUPG with dG(2) and AFC S2-MR with dG(1). Values above $1.01$ are red, values below $-0.01$
+  magenta. Bottom, the pointwise error $u_h-u$ at the vertices.}
+  \label{fig:solT}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex20_snapshots.png}
+  \caption{Solutions at $t=0$, at the first maximum of the speed ($t\approx1.16$), at $t\approx2$ and
+  at $T$, SUPG (top) and AFC (bottom), colors as in \cref{fig:solT}.}
+  \label{fig:snap}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex20_meshes.png}
+  \caption{Adaptive meshes at the times of \cref{fig:snap}, cells colored by refinement level, SUPG
+  (top) and AFC (bottom).}
+  \label{fig:meshes}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex20_cuts_T.png}
+  \caption{$u_h(T)$ along a line through the cone and along the slot of the cylinder (left) and along
+  a line through the hump (right), against the exact solution.}
+  \label{fig:cuts}
+\end{figure}
+
+The oscillations of SUPG are confined to the slotted cylinder (\cref{fig:solT,fig:snap}). There they
+form overshoots inside the body and undershoots in a ring around it. The cone and the hump are free
+of visible oscillations. The largest values occur during the start-up. Over the run, the extrema are
+$-0.165$ and $1.215$, and they are attained at $t\le0.07$, that is, after less than 2\,\% of the first
+revolution. For $t>0.5$ they stay at about $-0.15$ and $1.15$, and they do not grow over the five
+revolutions (\cref{tab:tuned}).\status{checked} The quoted overshoot of 24\,\% in \cref{sec:afc} is
+thus a start-up value. AFC shows no visible over- or undershoot at any time.
+
+The meshes differ in a characteristic way (\cref{fig:meshes}). SUPG refines the whole interior of
+the cylinder, since the residual of the oscillations is large there. AFC refines along the
+discontinuities and around the smooth bodies, and it needs 35\,\% fewer vertices at $T$ ($10465$
+against $16081$).\status{checked} The cuts in \cref{fig:cuts} show the price of the limiter. AFC
+clips the smooth extrema. The tip of the cone is $0.84$ instead of $0.89$ for SUPG, and the top of the
+hump is $0.42$ instead of $0.49$, with the exact values $1$ and $\frac12$.\status{checked} The relaxation
+of S2-MR thus does not fully remove the clipping on these meshes. The smaller $L^2$ error of AFC comes
+from the slotted cylinder, where SUPG oscillates and smears more.
+
+\subsection{Reducing the oscillations of SUPG}\label{sec:supgosc}
+SUPG is a linear scheme. By Godunov's theorem~\cite{God59}, a linear scheme that does not create new
+extrema is at most of first order. No choice of the stabilization parameter can therefore remove the
+oscillations. It can only change their amplitude. Refinement does not help either, since the
+amplitude does not decrease with $h$ at a discontinuity. Indeed, the maximum over the run changes only
+from $1.223$ on level 7 to $1.215$ on level 8.\status{checked}
+
+We study the influence of $\delta_0$ on a fixed uniform mesh with $h=1/128$, which separates it from
+the adaptivity. We use dG(2) with $\TOLT=10^{-3}$. \Cref{tab:delta} shows that the $L^2$ error
+decreases monotonically with $\delta_0$, from $0.1230$ for $\delta_0=2$ to $0.0799$ for
+$\delta_0=0.05$. The oscillations behave differently. Over the run and after the start-up
+they are smallest for $\delta_0=0.25$ and $0.5$, and they grow both for smaller and for larger values.
+A small $\delta_0$ brings back the oscillations of the Galerkin method, and a large $\delta_0$ adds
+the dispersive time-derivative term $\delta_K(\partial_tu_h,\bb\cdot\nabla v_h)$ with a large
+weight.\status{plausible} The same trend holds on adaptive meshes on level 7.\status{checked}
+
+\begin{table}[t]
+\centering
+\caption{Influence of $\delta_0$, SUPG with dG(2), fixed mesh $h=1/128$ (16641 unknowns), $\TOLT=10^{-3}$.}
+\label{tab:delta}
+\begin{tabular}{lrrrrr}
+\toprule
+$\delta_0$ & $L^2(T)$ & $\min/\max$ over run & $\min/\max$, $t>0.5$ & $\min/\max$ at $T$ & steps\\
+\midrule
+0.05 & 0.0799 & $-0.310/1.345$ & $-0.253/1.243$ & $-0.101/1.162$ & 417\\
+0.1  & 0.0856 & $-0.237/1.294$ & $-0.192/1.185$ & $-0.071/1.145$ & 373\\
+0.25 & 0.0941 & $-0.146/1.247$ & $-0.146/1.141$ & $-0.056/1.127$ & 324\\
+0.5  & 0.1019 & $-0.180/1.223$ & $-0.150/1.136$ & $-0.058/1.089$ & 296\\
+1    & 0.1116 & $-0.238/1.293$ & $-0.160/1.194$ & $-0.062/1.031$ & 278\\
+2    & 0.1230 & $-0.297/1.332$ & $-0.204/1.262$ & $-0.075/1.013$ & 275\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+There is thus no value of $\delta_0$ that is good for both measures. For the $L^2$ error a small
+$\delta_0$ is best, and for the size of the oscillations $\delta_0\in[0.25,0.5]$. Our default
+$\delta_0=\frac12$ is a reasonable compromise, but not the $L^2$-optimal choice. To reduce the
+oscillations further, a nonlinear method is required. Spurious oscillations at layers diminishing
+(SOLD) methods add a nonlinear crosswind diffusion to SUPG. They reduce the oscillations but do not
+remove them in general~\cite{JK07}. For time-dependent problems, the comparison
+in~\cite{JN12} found FEM-FCT schemes to give the best results among these approaches. The AFC
+scheme of this paper is of this kind. It removes the oscillations, and \cref{prop:dmp} guarantees the
+bounds for every time step.
 
 % ===========================================================================
 \section{Summary and outlook}\label{sec:conclusions}
@@ -1084,15 +1206,19 @@ main findings from the numerical studies are the following.
 \item Spatial tolerances scaled with $|\bb|^{1/2}$ keep the mesh flat and save 15\,\% of the unknowns.
 \item The damped Ritz start value removes the remeshing transient and makes adaptive runs 9 to 16
   times faster on the hump.
-\item At equal cost, SUPG with dG(2) is the cheapest method down to the spatial floor of the finest
-  admissible level. AFC with dG(1) is the only method that goes below it, on level 7 and on level 8,
-  and it keeps the solution in the physical range. Per wall time, raising the level of SUPG is at
-  least as efficient as switching to AFC. Per unknown of the mesh, AFC is 14 to 15\,\% more accurate,
-  which makes it the method of choice when memory limits the mesh. AFC with dG(2) is not competitive with the present nonlinear solver.
+\item The $L^2$ error of SUPG decreases with the stabilization parameter $\delta_0$, while the
+  oscillations are smallest for $\delta_0\in[0.25,0.5]$. No value removes them, as Godunov's theorem
+  predicts. The largest overshoots occur during the start-up, and afterwards they stay at about
+  15\,\% for $\delta_0=\frac12$.
+\item With a tuned $\delta_0$, SUPG with dG(2) reaches the $L^2$ accuracy of AFC with dG(1) three to
+  four times faster. AFC is the only method that reaches this accuracy without over- and undershoots.
+  It clips smooth extrema, and its advantage in $L^2$ comes from the discontinuous body. AFC with
+  dG(2) is not competitive with the present nonlinear solver.
 \end{itemize}
 
 In future work, we plan to repeat the equal-cost comparison with several runs per point and with a
-smaller $\TOLT$ for AFC, which will show whether its floor on level 8 is temporal, and to improve the nonlinear solver for AFC with dG(2). We also plan to design
+tuned $\delta_0$ on all levels, to reduce the clipping of smooth extrema by AFC, and to improve the
+nonlinear solver for AFC with dG(2). We also plan to design
 a refinement indicator for AFC, to estimate the error at the final time by
 duality~\cite{BBBK,LV07,AMN11}, and to treat non-separable and reactive time-dependent problems and
 three space dimensions.
@@ -1180,6 +1306,23 @@ D.~Kuzmin,
 Explicit and implicit FEM-FCT algorithms with flux linearization,
 J. Comput. Phys. 228 (2009) 2517--2534.
 \ifdraft\textsf{[checked]}\fi
+
+\bibitem{God59}
+S.K.~Godunov,
+A difference method for numerical calculation of discontinuous solutions of the equations of
+hydrodynamics,
+Mat. Sb. 47(89) (1959) 271--306.\status{to verify}
+
+\bibitem{JK07}
+V.~John, P.~Knobloch,
+On spurious oscillations at layers diminishing (SOLD) methods for convection--diffusion equations.
+Part I -- A review,
+Comput. Methods Appl. Mech. Engrg. 196 (2007) 2197--2215.\status{to verify}
+
+\bibitem{JN12}
+V.~John, J.~Novo,
+On (essentially) non-oscillatory discretizations of evolutionary convection--diffusion equations,
+J. Comput. Phys. 231 (2012) 1570--1586.\status{to verify}
 
 \bibitem{Zal79}
 S.T.~Zalesak,
