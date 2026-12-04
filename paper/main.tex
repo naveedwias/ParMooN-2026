@@ -773,11 +773,64 @@ $1.25\cdot10^{-4}$  & 0.98 & 0.99 & 0.96 & 0.98\\
 
 All four indicators are asymptotically exact (\cref{tab:eff}, \cref{fig:eff}).\status{checked} For
 large $\tau$ at the maximum of the speed, the post-processed solution is less accurate than $u_h$.
-The cGP indicators then overestimate the error by up to a factor of three, which is safe but gives
-smaller steps than needed. The dG indicators underestimate the error by at most a factor $1/0.63$. In
-the adaptive dG(1) run, the effectivity on the checked slabs lies in $[0.86,1.00]$, with median
-$0.92$.\status{checked} At $\tau=1.25\cdot10^{-4}$ the error converges with order $k+1$ and the error
-of $\Pi u_h$ with order $k+2$. Only dG(1) is still pre-asymptotic.\status{checked}
+The cGP indicators then overestimate the error by up to a factor of three, and the dG indicators
+underestimate it by at most a factor $1/0.63$. At $\tau=1.25\cdot10^{-4}$ the error converges with
+order $k+1$ and the error of $\Pi u_h$ with order $k+2$. Only dG(1) is still
+pre-asymptotic.\status{checked}
+
+A single slab and a single adaptive run do not show how the indicator behaves along a run. We
+therefore checked the effectivity on every second to every 30th slab of adaptive runs over the full
+interval $[0,T]$, for all four schemes and $\TOLT=10^{-2},10^{-3},10^{-4}$. These runs use $P_1$-SUPG on
+a fixed mesh with $h=1/64$ and the reference of \cref{sec:measures}. \Cref{fig:effull} and
+\cref{tab:effull} show the result.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/effectivity_full.png}
+  \caption{Effectivity $r_n/e_n$ on the checked slabs of adaptive runs over $[0,T]$, $P_1$-SUPG,
+  $h=1/64$, fixed mesh, for three tolerances. The dotted line is the speed $s(t)$ on a logarithmic
+  scale.}
+  \label{fig:effull}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Effectivity on the checked slabs of the runs of \cref{fig:effull}. Number of checked slabs,
+median and range over the run, and range on the slabs with speed $s>10$.}
+\label{tab:effull}
+\begin{tabular}{llrrrr}
+\toprule
+Scheme & $\TOLT$ & slabs & median & range & range, $s>10$\\
+\midrule
+dG(1)  & $10^{-2}$ & 68 & 0.88 & $[0.75,1.00]$ & $[0.82,0.91]$\\
+       & $10^{-3}$ & 69 & 0.98 & $[0.96,1.00]$ & $[0.98,0.98]$\\
+       & $10^{-4}$ & 59 & 1.00 & $[1.00,1.00]$ & $[1.00,1.00]$\\
+dG(2)  & $10^{-2}$ & 53 & 0.83 & $[0.70,0.99]$ & $[0.70,0.88]$\\
+       & $10^{-3}$ & 26 & 0.94 & $[0.93,0.99]$ & $[0.93,0.94]$\\
+       & $10^{-4}$ & 14 & 0.99 & $[0.98,0.99]$ & $[0.99,0.99]$\\
+cGP(2) & $10^{-2}$ & 57 & 0.61 & $[0.51,0.98]$ & $[0.57,0.62]$\\
+       & $10^{-3}$ & 28 & 0.83 & $[0.81,0.96]$ & $[0.82,0.85]$\\
+       & $10^{-4}$ & 15 & 0.95 & $[0.94,0.96]$ & $[0.95,0.96]$\\
+cGP(3) & $10^{-2}$ & 46 & 0.67 & $[0.41,0.99]$ & $[0.42,0.60]$\\
+       & $10^{-3}$ & 18 & 0.75 & $[0.72,0.99]$ & $[0.72,0.79]$\\
+       & $10^{-4}$ &  7 & 0.91 & $[0.90,0.92]$ & $[0.90,0.92]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On every checked slab of these runs the indicator is smaller than the error, so it underestimates
+the local time error systematically.\status{checked} The effectivity tends to one as $\TOLT$
+decreases, which confirms the asymptotic exactness along whole runs. For $\TOLT\le10^{-3}$ the true
+local error exceeds the indicator by at most 4\,\% for dG(1), 8\,\% for dG(2), 23\,\% for cGP(2) and
+39\,\% for cGP(3). For $\TOLT=10^{-2}$ the factor reaches $2.4$ for cGP(3). The underestimation is
+largest at the maxima of the speed, where $|\lambda|\tau$ is largest for the modes that carry the
+error, and the post-processed solution is least accurate.\status{plausible} Unlike the $Q_2$ sweep of
+\cref{tab:eff}, the cGP indicators underestimate here. The sign of the bias for large $\tau$ thus
+depends on the spatial discretization.\status{checked} For step control this means that $\TOLT$
+bounds the local error only up to these factors. The factor $\theta=0.8$ of \eqref{eq:pc11} only
+affects the proposed step, not the acceptance test $r_n\le\TOLT$. A tolerance in the asymptotic range,
+or an acceptance test with a safety factor below the smallest effectivity, removes the gap. We
+recommend dG(1) or dG(2) when the local error must be bounded reliably.
 
 \begin{remark}[Quadrature in effectivity checks]
 With three Gauss points in time instead of $k+2$, the measured effectivity of cGP(2), cGP(3) and
@@ -1423,8 +1476,10 @@ main findings from the numerical studies are the following.
 \begin{itemize}
 \item The slab equations need the start-value term $-\frac\tau2\beta_iAU^0$, and for SUPG with
   time-dependent convection the mass part must follow the quadrature.
-\item The time indicators of all four schemes are asymptotically exact, and the time step follows the
-  speed of the rotation as in~\cite{AJ15}.
+\item The time indicators of all four schemes are asymptotically exact along whole runs, and the time
+  step follows the speed of the rotation as in~\cite{AJ15}. For coarse tolerances they underestimate
+  the local error, by up to 8\,\% for the dG schemes and up to 39\,\% for the cGP schemes when
+  $\TOLT\le10^{-3}$.
 \item The error at the final time behaves like $\TOLT^{\,q/(k+1)}$ with the nodal order $q$, so
   $\TOLT$ is a local control parameter. Adaptive steps save a factor of about six against uniform
   steps for all four schemes.
