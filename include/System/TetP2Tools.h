@@ -71,6 +71,13 @@ class Locator
     std::vector<std::vector<int>> bucket;
     int index(const double* x, int* ijk) const;
 };
+/// errors of u_h against exact (values u, u_x, u_y, u_z) at the current time:
+/// {L2, |.|_1 (gradient of exact away from its jumps), SUPG norm
+///  (eps |e|_1^2 + c ||e||^2 + sum_K delta_K ||b . grad e||_K^2)^(1/2), streamline part
+///  (sum_K delta_K ||b . grad e||_K^2)^(1/2)}; 64 points per cell, 512 on cells where the exact
+/// solution is not constant at the 64 points and jumps (cut cells)
+std::array<double, 4> error_norms(const Mesh& m, const std::vector<double>& u,
+                                  DoubleFunct3D* exact, const CoeffFct3D& coeffs);
 } // namespace TetP2
 
 class TetSUPGEstimator : public ErrorEstimator<3>

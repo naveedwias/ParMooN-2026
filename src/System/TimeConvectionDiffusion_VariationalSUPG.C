@@ -706,9 +706,21 @@ std::array<double, 6> TimeConvectionDiffusion_VariationalSUPG::errors() const
     out[2] = err[2];
   }
 #else
-  // 3D: no error computation (the example of Ahmed & John (2015) has no exact solution); the
-  // L2 norm of u_h in the place of the L2 error
-  out[0] = u_fct->get_L2_norm();
+  // 3D: errors against the exact solution of the example on tetrahedral meshes (P1 / P2), by
+  // quadrature (TetP2::error_norms; exact solutions with jumps are resolved by a finer rule on
+  // the cut cells); otherwise the L2 norm of u_h in the place of the L2 error
+  bool tets = space->GetCollection()->GetCell(0)->GetN_Vertices() == 4;
+  if(tets && (bool)db["output_compute_errors"] && !example.get_exact().empty()
+     && example.get_exact(0) != nullptr)
+  {
+    auto en = TetP2::error_norms(tet_mesh(), u, example.get_exact(0), example.get_coeffs());
+    out[0] = en[0];
+    out[1] = en[1];
+    out[2] = en[2];
+    last_streamline_error = en[3];
+  }
+  else
+    out[0] = u_fct->get_L2_norm();
 #endif
   out[3] = *std::min_element(u.begin(), u.end());
   out[4] = *std::max_element(u.begin(), u.end());

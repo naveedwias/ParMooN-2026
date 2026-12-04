@@ -314,12 +314,12 @@ void TetSUPGEstimator::info()
 
 namespace
 {
-/// barycentric centroids of the 64 subtetrahedra of two red refinements (equal volumes)
-std::vector<std::array<double, 4>> subtet_centroids()
+/// barycentric centroids of the 8^levels subtetrahedra of red refinements (equal volumes)
+std::vector<std::array<double, 4>> subtet_centroids(int levels = 2)
 {
   using T = std::array<std::array<double, 4>, 4>;
   std::vector<T> tets = {T{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}}};
-  for(int level = 0; level < 2; ++level)
+  for(int level = 0; level < levels; ++level)
   {
     std::vector<T> next;
     for(const T& t : tets)
@@ -491,3 +491,72 @@ void TetSUPGEstimator::estimate(const TetP2::Mesh& m, const std::vector<double>&
 }
 
 #endif // __3D__
+
+#ifdef __3D__
+std::array<double, 4> TetP2::error_norms(const Mesh& m, const std::vector<double>& u,
+                                         DoubleFunct3D* exact, const CoeffFct3D& coeffs)
+{
+  static const std::vector<std::array<double, 4>> q64 = subtet_centroids(2), q512 =
+    subtet_centroids(3);
+  double l2 = 0.0, h1 = 0.0, sl = 0.0, rc = 0.0, epsw = 0.0;
+  std::vector<double> X(512), Y(512), Z(512), E(512 * 5), store(512 * 20);
+  std::vector<double*> cf(512);
+  for(int q = 0; q < 512; ++q)
+    cf[q] = &store[20 * q];
+  for(int c = 0; c < m.n_cells; ++c)
+  {
+    const std::vector<std::array<double, 4>>* qp = &q64;
+    for(int pass = 0; pass < 2; ++pass)
+    {
+      const int nq = qp->size();
+      for(int q = 0; q < nq; ++q)
+      {
+        X[q] = Y[q] = Z[q] = 0.0;
+        for(int v = 0; v < 4; ++v)
+        {
+          X[q] += (*qp)[q][v] * m.X[c][3 * v];
+          Y[q] += (*qp)[q][v] * m.X[c][3 * v + 1];
+          Z[q] += (*qp)[q][v] * m.X[c][3 * v + 2];
+        }
+        exact(X[q], Y[q], Z[q], &E[5 * q]);
+      }
+      bool cut = false;
+      for(int q = 1; q < nq && !cut; ++q)
+        cut = E[5 * q] != E[0] && (E[5 * q] == 0.0 || E[0] == 0.0);
+      if(pass == 0 && cut)
+      {
+        qp = &q512;
+        continue;
+      }
+      std::fill(store.begin(), store.begin() + 20 * nq, 0.0);
+      coeffs(nq, X.data(), Y.data(), Z.data(), nullptr, cf.data());
+      double cl2 = 0, ch1 = 0, csl = 0, crc = 0, linfb = 0, cmax = 0;
+      for(int q = 0; q < nq; ++q)
+      {
+        double g[3];
+        double uq = m.eval(c, (*qp)[q].data(), u.data(), g);
+        const double* e = &E[5 * q];
+        const double* k = cf[q];
+        double d0 = e[0] - uq, dx = e[1] - g[0], dy = e[2] - g[1], dz = e[3] - g[2];
+        cl2 += d0 * d0;
+        ch1 += dx * dx + dy * dy + dz * dz;
+        double bd = k[1] * dx + k[2] * dy + k[3] * dz;
+        csl += bd * bd;
+        crc += k[4] * d0 * d0;
+        linfb = std::max({linfb, std::abs(k[1]), std::abs(k[2]), std::abs(k[3])});
+        cmax = std::max(cmax, k[4]);
+      }
+      const double w = m.vol[c] / nq;
+      std::array<double, 3> b = {cf[nq - 1][1], cf[nq - 1][2], cf[nq - 1][3]};
+      double delta = Compute_SDFEM_delta<3>(m.h[c], cf[0][0], b, cmax, linfb);
+      l2 += w * cl2;
+      h1 += w * ch1;
+      sl += delta * w * csl;
+      rc += w * crc;
+      epsw += cf[0][0] * w * ch1;
+      break;
+    }
+  }
+  return {std::sqrt(l2), std::sqrt(h1), std::sqrt(epsw + rc + sl), std::sqrt(sl)};
+}
+#endif

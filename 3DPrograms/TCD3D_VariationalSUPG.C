@@ -62,8 +62,16 @@ int main(int argc, char* argv[])
   auto e = last->errors();
   Output::print(std::setprecision(10), "VariationalSUPG 3D result at t = ", last->get_time(),
                 " (", scheme.name(), ")");
-  Output::print(std::setprecision(10), "  L2 norm of u_h: ", e[0], "   min u: ", e[3],
-                "   max u: ", e[4]);
+  if(e[1] >= 0)
+  {
+    Output::print(std::setprecision(10), "  L2 error: ", e[0], "   H1-semi error: ", e[1],
+                  "   SUPG-norm error: ", e[2], "   streamline part: ",
+                  last->streamline_error());
+    Output::print(std::setprecision(10), "  min u: ", e[3], "   max u: ", e[4]);
+  }
+  else
+    Output::print(std::setprecision(10), "  L2 norm of u_h: ", e[0], "   min u: ", e[3],
+                  "   max u: ", e[4]);
   Output::print("  steps ", loop.accepted(), " accepted, ", loop.rejected(), " rejected; dofs ",
                 last->get_n_dofs(), "; GMRES iterations ", last->gmres_iterations());
   Output::print("  solve time ", wall, " s");

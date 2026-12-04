@@ -102,6 +102,7 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     void estimate(ErrorEstimator<VT_DIM>& estimator) override;
     /// u_h at the point x (FindGradient; NaN outside the domain)
     double point_value(const std::array<double, 3>& x) const override;
+    double streamline_error() const { return last_streamline_error; }
     void transfer_from(const AdaptiveVariationalSystem& old, double time) override;
     void write_samples(const std::string& file, int n) const override;
     /// number of slab solves / GMRES iterations of the iterative solver (vtsupg_solver gmres)
@@ -163,6 +164,8 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     std::map<long long, std::shared_ptr<VariationalSlab::Solver>> slab_lu;
     std::shared_ptr<VariationalSlab::Solver> mass_lu;
     bool iterative = false;   ///< vtsupg_solver gmres
+    /// 3D: (sum_K delta_K ||b . grad(u - u_h)||_K^2)^(1/2) of the last errors() call
+    mutable double last_streamline_error = -1.0;
 #ifdef __3D__
     /// 3D adaptivity (P1 / P2 on tetrahedra): geometry, dofs and a point locator, built lazily
     mutable std::unique_ptr<TetP2::Mesh> tmesh;
