@@ -6,7 +6,7 @@ Ahmed & John, CMAME 285 (2015), Example 1), from the VTK files of run_vtadapt.sh
 Usage: python3 ex20_solution_plots.py <outdir> <label>:<run folder> [<label>:<run folder> ...]
 Writes into <outdir>
   solutions_T.png   exact solution and u_h(T) of every run (colour scale [0, 1], values outside
-                    in red (> 1) and magenta (< 0)), and below the pointwise error u_h - u
+                    in red (> 1.01) and magenta (< -0.01)), and below the pointwise error u_h - u
   surfaces_T.png    u_h(T) as surfaces (over- and undershoots visible)
   snapshots.png     u_h at four times (one at the first maximum of the speed)
   meshes.png        the adaptive meshes at the same times, cells coloured by refinement level
@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vtadapt_plots import read_vtk, exact as exact_angle   # noqa: E402
 
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+EPS = 0.01   # values below -EPS or above 1 + EPS are coloured as under- and overshoots
 COL = ["#257de0", "#f47230", "#00b894", "#8e5bd9"]
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
                      "xtick.color": INK2, "ytick.color": INK2, "axes.titlecolor": INK})
@@ -97,13 +98,13 @@ def fig_solutions(runs, out):
     g = np.linspace(0, 1, 801)
     X, Y = np.meshgrid(g, g)
     cm = cmap01()
-    im = ax[0, 0].pcolormesh(X, Y, exact(X, Y, T), cmap=cm, vmin=0, vmax=1, shading="auto",
+    im = ax[0, 0].pcolormesh(X, Y, exact(X, Y, T), cmap=cm, vmin=-EPS, vmax=1 + EPS, shading="auto",
                              rasterized=True)
     ax[0, 0].set_title(f"exact, t = {T:.3f}", fontsize=9)
     emax = 0.5
     for j, (lab, v) in enumerate(vs, start=1):
         tri = tri_of(v)
-        ax[0, j].tripcolor(tri, v["u"], shading="gouraud", cmap=cm, vmin=0, vmax=1,
+        ax[0, j].tripcolor(tri, v["u"], shading="gouraud", cmap=cm, vmin=-EPS, vmax=1 + EPS,
                            rasterized=True)
         ax[0, j].set_title(f"{lab}\nmin {v['u'].min():.2g}, max {v['u'].max():.4g}", fontsize=9)
         e = v["u"] - exact(v["xy"][:, 0], v["xy"][:, 1], v["t"])
@@ -114,7 +115,7 @@ def fig_solutions(runs, out):
     for a in ax.flat:
         clean(a)
     fig.colorbar(im, ax=ax[0, :], shrink=0.8, extend="both",
-                 label="u (red above 1, magenta below 0)")
+                 label="u (red above 1.01, magenta below -0.01)")
     fig.colorbar(im2, ax=ax[1, 1:], shrink=0.8, extend="both", label="$u_h - u$")
     fig.savefig(os.path.join(out, "solutions_T.png"), dpi=200)
     plt.close(fig)
@@ -125,7 +126,7 @@ def fig_surfaces(runs, out):
     fig = plt.figure(figsize=(5.2 * len(vs), 4.4), layout="constrained")
     for j, (lab, v) in enumerate(vs):
         a = fig.add_subplot(1, len(vs), j + 1, projection="3d")
-        a.plot_trisurf(tri_of(v), v["u"], cmap=cmap01(), vmin=0, vmax=1, lw=0,
+        a.plot_trisurf(tri_of(v), v["u"], cmap=cmap01(), vmin=-EPS, vmax=1 + EPS, lw=0,
                        antialiased=False, rasterized=True)
         a.set_zlim(-0.25, 1.3)
         a.view_init(elev=22, azim=-60)
@@ -147,7 +148,7 @@ def fig_snapshots(runs, times, out, rows):
             tri = tri_of(v)
             a = ax[i, j]
             if rows == "u":
-                im = a.tripcolor(tri, v["u"], shading="gouraud", cmap=cmap01(), vmin=0, vmax=1,
+                im = a.tripcolor(tri, v["u"], shading="gouraud", cmap=cmap01(), vmin=-EPS, vmax=1 + EPS,
                                  rasterized=True)
                 a.set_title(f"t = {v['t']:.3f}\nmin {v['u'].min():.2g}, max {v['u'].max():.4g}",
                             fontsize=8)
@@ -163,7 +164,7 @@ def fig_snapshots(runs, times, out, rows):
         ax[i, 0].set_ylabel(lab, fontsize=9)
         ax[i, 0].yaxis.label.set_visible(True)
     if rows == "u":
-        fig.colorbar(im, ax=ax, shrink=0.6, extend="both", label="$u_h$ (red above 1, magenta below 0)")
+        fig.colorbar(im, ax=ax, shrink=0.6, extend="both", label="$u_h$ (red above 1.01, magenta below -0.01)")
         fig.savefig(os.path.join(out, "snapshots.png"), dpi=200)
     else:
         cb = fig.colorbar(im, ax=ax, shrink=0.6, label="refinement level")
@@ -183,7 +184,7 @@ def fig_cuts(runs, out):
         for a, (X, Y) in zip(ax, lines):
             a.plot(s, f(X, Y), color=COL[k], lw=1.4, label=lab)
     s, lines = cuts(T)
-    for a, (X, Y), name in zip(ax, lines, ["slotted cylinder (left) and cone (right)", "hump"]):
+    for a, (X, Y), name in zip(ax, lines, ["cone (left) and slotted cylinder along its slot (right)", "hump"]):
         a.plot(s, exact(X, Y, T), color=INK, lw=0.9, ls="--", label="exact")
         a.axhline(0, color=INK2, lw=0.5); a.axhline(1, color=INK2, lw=0.5)
         a.set_xlabel(f"position along the line through the centre, {name}")
