@@ -195,3 +195,30 @@ Observations (rotating bodies, checked for these runs only):
   transfer 45 s, setup 30 s, estimator 23 s. Still about 4x adaptive SUPG (adA 140 s).
   Tried without gain: Jacobian reuse (`vtafc_jacobian_reuse`), the frozen matrix as Anderson
   preconditioner (`vtafc_anderson_matrix frozen`, -4 %), extrapolated initial guess.
+
+## 3D inlet example: space-time adaptivity (P2 tetrahedra, gmsh remeshing)
+
+Example 0 of `Example_TimeCD3D` (inlet at x = 0, outlet at x = 1, b = (1, -1/4, -1/8),
+eps = 1e-6, reaction tube, T = 3). Errors are measured against the solution of the reduced
+problem (eps = 0), `u0 = exp(-x) u_in(t - x)` inside the plume swept from the inlet along b
+(see `concentrationOfSpecies_3d.h`): L2 and the streamline part of the SUPG norm are meaningful,
+the eps |.|_1 part uses the gradient of u0 away from its jump; u0 differs from the eps = 1e-6
+solution by about 1e-2 in L2 (layer of width sqrt(eps x)), so errors below that are not resolved.
+
+ParMooN cannot refine 3D meshes adaptively (hanging nodes on hexahedra fail in FEMapper, the
+conforming closure on tetrahedra from the second step on), so `VariationalAdaptiveTimeLoop`
+regenerates the mesh with gmsh (`gmsh_remesh.py`) from the SUPG-norm estimator
+(`TetSUPGEstimator`, `TetP2Tools.h`) and interpolates u_h by point location.
+
+Server runs (needs `pip install gmsh` and libGLU / libXft / libXcursor / libXinerama):
+
+    PARMOON_EXE=<build>/parMooN_tcd3d_vtsupg_SEQUENTIAL scripts/vtafc/run_ex3d_adaptive.sh <work dir> <jobs>
+    PARMOON_EXE=<build>/parMooN_tcd3d_vtsupg_SEQUENTIAL scripts/vtafc/run_ex3d_fixed_hex.sh <work dir> <jobs>
+
+The first runs dG(1), dG(2), cGP(2), cGP(3) adaptive (bulk theta 0.7, stop at
+eta / |||u_h||| < 2.3, remeshing every 2 steps, h in [1/64, 1/8]) and on uniform gmsh meshes
+h = 1/16, 1/32, and writes `summary.md`, `plot_<scheme>.png`, `mesh_<scheme>.png`. The second
+runs Q2 on the hexahedral cube h = 1/32 with PC11 / PID, tau_max 0.1, TOL 1e-3, 5e-4, 1e-4 and a
+reference cGP(3), tau = 0.01 (3-5 GB per run); plot with
+`TOLS="1e-3 5e-4 1e-4" python3 scripts/vtafc/aj2015_ex2_plots.py <work dir> <out> pc11`.
+Slices of snapshots: `ex3d_slices.py`, mesh cuts: `ex3d_mesh_slices.py`.

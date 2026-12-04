@@ -21,8 +21,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 SCHEMES = {"dg1": "dG(1)", "dg2": "dG(2)", "cgp2": "cGP(2)", "cgp3": "cGP(3)"}
-TOLS = ["5e-3", "1e-3", "5e-4"]
-COL = {"5e-3": "#257de0", "1e-3": "#f47230", "5e-4": "#00b894"}
+# tolerances of the run folders (environment TOLS overrides, e.g. TOLS="1e-3 5e-4 1e-4")
+TOLS = os.environ.get("TOLS", "5e-3 1e-3 5e-4").split()
+_PAL = ["#257de0", "#f47230", "#00b894", "#6a4ce2", "#d63f7a"]
+COL = {t: _PAL[i % len(_PAL)] for i, t in enumerate(TOLS)}
 plt.rcParams.update({"font.size": 9})
 
 

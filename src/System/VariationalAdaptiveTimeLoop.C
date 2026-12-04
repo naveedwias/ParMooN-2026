@@ -587,14 +587,12 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh_3d(bool initial, int& n_marked, int
       order[c] = c;
     std::sort(order.begin(), order.end(), [&](int a, int b) { return e2[a] > e2[b]; });
     bool do_refine = true;
-    if(bulk_tol > 0.0)
+    double norm = system->estimator_norm();
+    if(norm > 0.0)
     {
-      double norm = system->estimator_norm();
-      if(norm > 0.0)
-      {
-        bulk_ratio = std::sqrt(total) / norm;
+      bulk_ratio = std::sqrt(total) / norm;
+      if(bulk_tol > 0.0)
         do_refine = bulk_ratio > bulk_tol;
-      }
     }
     if(do_refine)
     {
@@ -645,6 +643,9 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh_3d(bool initial, int& n_marked, int
       }
     }
   }
+  if(bulk)
+    Output::print("  bulk marking (3D) t ", system->get_time(), " eta / |||u_h||| ", bulk_ratio,
+                  " refine ", n_marked, " coarsen ", n_coarsen);
   if(n_marked == 0 && n_coarsen < coarsen_fraction * n_cells)
     return false;
   // size field: target per cell, minimum over the cells at each vertex

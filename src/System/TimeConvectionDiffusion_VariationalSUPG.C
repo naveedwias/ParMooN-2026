@@ -752,7 +752,13 @@ void zero_function(double, double, double* values)
 double TimeConvectionDiffusion_VariationalSUPG::estimator_norm() const
 {
 #ifdef __3D__
-  return -1.0;
+  // SUPG norm of u_h on tetrahedral meshes (the errors against the zero function)
+  if(space->GetCollection()->GetCell(0)->GetN_Vertices() != 4)
+    return -1.0;
+  TDatabase::TimeDB->CURRENTTIME = t;
+  auto zero = [](double, double, double, double* v) { v[0] = v[1] = v[2] = v[3] = v[4] = 0.0; };
+  static DoubleFunct3D* zf = zero;
+  return TetP2::error_norms(tet_mesh(), u, zf, example.get_coeffs())[2];
 #else
   // the SUPG part of conv_diff_l2_h1_linf_error with the exact solution 0
   TDatabase::TimeDB->CURRENTTIME = t;
