@@ -41,6 +41,62 @@ transient mode, error columns, output).
 * Restart of cGP: the first slab after the initialisation and after every change of the mesh
   is a dG(k) slab (`vtnse_cgp_restart: dg`); see below.
 
+* Linear solver of the slab system (`vtnse_slab_solver: fgmres`, default): FGMRES
+  (right preconditioning) with a block preconditioner built once and reused over Picard
+  iterations and slabs (`SlabKrylov`, see "Slab solver" below); `direct`: UMFPACK on the
+  coupled q-level system in every Picard iteration.
+
+## Slab solver
+
+With M and S frozen (node q, one Picard iterate) the slab matrix is
+`D (x) M' + h I (x) S_u + h E (x) S_p`, `D = alpha[1..q][1..q]`, `M'` the mass matrix with
+its velocity columns, `S_u`, `S_p` the velocity / pressure columns of S, `E = I` (dG) and
+`E_ij = delta_ij + betaF_i psi_j(-1)` (cGP: the extrapolated pressure of the node t_n).
+With `P~ = (E (x) I) P` it is `D (x) M' + I (x) h S`, and `D = V Lambda V^{-1}` decouples it
+into q single-level problems `(lambda_l M' + h S) y_l = (V^{-1} r)_l` (the device of Butcher
+1976 for implicit Runge-Kutta methods). The eigenvalues of D come in complex pairs
+`a +- ib` (dG(1): 1 +- 0.707i; cGP(3): 1.61 +- 2.39i, 2.39 +- 0.78i); a pair is solved by
+the PRESB preconditioner of the real form `[[A, -B], [B, A]]`, `A = a M' + h S`, `B = b M'`,
+i.e. two solves with the one real matrix `(a + b) M' + h S` (`vtnse_kron_complex: presb`,
+default), or by a complex LU (`complex`, exact for the frozen matrices). A complex LU of size
+Nn costs about as many flops as a real LU of size 2 Nn, so only the real variant saves
+work. Alternative `vtnse_slab_preconditioner: lu`: the LU of a whole slab matrix, frozen.
+Rebuilt on a new mesh or a new slab scheme (cGP restart), when the step differs from the
+step of the factorisation by more than `vtnse_refactor_tau_ratio` (1.5), or when FGMRES
+needed more than `vtnse_refactor_iterations` (25); FGMRES stops at
+`vtnse_krylov_reltol` (1e-3) times the Picard defect.
+
+* Example 28, tau = 0.0625, all six schemes, `vtnse_nonlin_tol: 1e-12`: velocity and
+  pressure errors at T as with the direct solver within the Picard tolerance (relative
+  difference of the velocity error <= 5e-7, cGP(3) 9e-6 at an error of 3e-9), the same
+  number of Picard iterations (+-1); 1 (dG) or 2 (cGP: restart slab) factorisations per run;
+  FGMRES iterations per Picard iteration: kron/presb 2.6-5.6, kron/complex 2.6-3.8,
+  lu 2.4-2.6.
+* Translating vortex, uniform mesh level 6 (37k unknowns per level), tau = 0.005, 10 steps
+  (wall times in s, one core):
+
+  | scheme | solver | total | factorisation | FGMRES iterations | assembly + slab matrix |
+  |---|---|---|---|---|---|
+  | dG(1)  | direct     | 334 | 269 (40 LU of 2 levels) | - | 46 |
+  | dG(1)  | kron/presb |  61 | 0.8 (1 LU of 1 level)   | 155 (3.9 per Picard) | 48 |
+  | dG(1)  | lu         |  68 | 7.1 (1 LU of 2 levels)  |  86 | 48 |
+  | cGP(2) | direct     | 340 | 245 (32 LU)             | - | 44 |
+  | cGP(2) | kron/presb |  94 | 2.4 (2 builds)          | 115 (3.6 per Picard) | 45 |
+  | cGP(2) | lu         | 119 | 29 (2 LU)               |  60 | 44 |
+
+  Same errors and Picard iterations in all variants. With the factorisation gone, assembly
+  of the node matrices and the slab matrix take ~80 % of a dG(1) run; the cGP runs spend
+  another ~40 s in the discrete time derivative at the end of every slab (time indicator).
+* Adaptive vortex, first steps on the initial mesh (10.8k cells, 48.7k unknowns per level):
+  peak memory dG(1) 1.1 GB (direct 1.5 GB), cGP(3) 1.6 GB (direct 3.5 GB); cGP(3) 2 slabs
+  102 s (direct 480 s).
+* Not proved: the PRESB bound (spectrum in [1/2, 1]) holds for symmetric positive
+  semi-definite A, B; here A is non-symmetric (convection, SUPG) and of saddle-point
+  type, so the iteration counts above are measured, not guaranteed. The kron
+  preconditioner is exact (up to PRESB) only for frozen M, S; at higher Reynolds numbers or
+  larger steps the change of S(U) over a slab raises the FGMRES iterations, which triggers a
+  rebuild (`vtnse_refactor_iterations`).
+
 ## Design decisions that were tested
 
 1. **cGP pressure rows.** Collocating the constraint/PSPG rows at the nodes (B U^i = 0,
@@ -131,13 +187,17 @@ t = 0.445, cGP(2) at t = 0.421 of 0.5); up to t ~ 0.35:
 
 `vtnse_scheme`, `vtnse_cgp_pressure_rows`, `vtnse_cgp_restart`, `vtnse_nonlin_tol`,
 `vtnse_nonlin_maxit`, `vtnse_check_global`, `vtnse_table_file`, `vtnse_nodal_output`,
-`vtnse_reference_nodal`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
+`vtnse_reference_nodal`, `vtnse_slab_solver`, `vtnse_slab_preconditioner`,
+`vtnse_kron_complex`, `vtnse_krylov_reltol`, `vtnse_krylov_restart`, `vtnse_krylov_maxit`,
+`vtnse_refactor_iterations`, `vtnse_refactor_tau_ratio`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
 loop and mesh parameters `vtsupg_*`, `adaptive_*` as for `tcd2d_vtsupg`.
 
 ## Limitations
 
-* 2D only, conforming triangular meshes; direct solver only (UMFPACK on the coupled slab
-  system); the cost per slab is high (about 10 s per Picard iteration for dG(1) with
-  ~70k unknowns per level); a block preconditioned Krylov solver would be the next step.
+* 2D only, conforming triangular meshes. The single-level problems of the slab
+  preconditioner are solved by UMFPACK; after the Krylov solver the cost is dominated by
+  the assembly of M(U^i), S(U^i) at every node in every Picard iteration and by building
+  the slab matrix (a matrix-free slab product and reuse of the node matrices are the next
+  steps), and for cGP by the discrete time derivative (a direct solve) per slab.
 * Picard iteration (no Newton).
 * The pressure error reported for cGP is that of the P_{k-1} pressure at t_{n+1}.

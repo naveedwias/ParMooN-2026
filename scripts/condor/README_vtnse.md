@@ -86,10 +86,12 @@ default `myenv`, is activated if `CONDA_SH` exists), not on the execute machines
 | run | peak memory | time |
 |---|---|---|
 | convergence job | < 0.1 GB | seconds to minutes |
-| vortex dG(1) | 1.5 GB | ~50 s per slab at 10.8k cells, less on the coarsened mesh |
-| vortex cGP(3) | 3.5 GB (restart slab dG(3), four levels) | ~4 min per slab at 10.8k cells |
+| vortex dG(1) | 1.1 GB (direct slab solver: 1.5 GB) | slab solves 3.6-5.5x faster than with the direct solver |
+| vortex cGP(3) | 1.6 GB (direct: 3.5 GB, restart slab dG(3), four levels) | 2 slabs at 10.8k cells: 102 s (direct: 480 s) |
 
-Requested: 1 GB (convergence), 6 GB (two levels), 10 GB (three levels), 16 GB (fine; not
-measured). `TIMEOUT` (in the submit files): 6 h per convergence job, 4 days per vortex run;
+Requested: 1 GB (convergence), 4 GB (two levels), 6 GB (three levels), 10 GB (fine; not
+measured). The default slab solver is FGMRES with the decoupled preconditioner; to run with
+UMFPACK on the coupled system add `vtnse_slab_solver=direct` to `args` (and raise the
+memory of the three-level and fine runs). `TIMEOUT` (in the submit files): 6 h per convergence job, 4 days per vortex run;
 a run stopped by it has status 124 in `meta.txt`, and its `columns.txt` holds all steps up
 to that time.

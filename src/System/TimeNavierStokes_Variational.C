@@ -93,7 +93,7 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "verification (example with exact solution, fixed steps): L2(0,T;L2) and max over the "
          "Gauss points of the L2 velocity error of u_h and of the post-processed Pi u inside "
          "every slab (k + 2 Gauss points), printed with the statistics");
-  db.add("vtnse_slab_solver", "direct",
+  db.add("vtnse_slab_solver", "fgmres",
          "linear solver of the slab system in every Picard iteration: direct (UMFPACK on the "
          "coupled q-level system) or fgmres (with vtnse_slab_preconditioner)",
          {"direct", "fgmres"});

@@ -39,7 +39,7 @@
 //
 // Nonlinear solver: Picard iteration on the whole slab (the convection field and the
 // SUPG weights of node i are the iterate U^i), all q levels coupled in one sparse system,
-// solved by UMFPACK (vtnse_slab_solver direct) or by FGMRES (vtnse_slab_solver fgmres)
+// solved by FGMRES (vtnse_slab_solver fgmres, default) or UMFPACK (direct), FGMRES
 // with a block preconditioner of SlabKrylov (vtnse_slab_preconditioner kron: the slab
 // matrix with frozen M, S decoupled into q single-level problems by the eigenvectors of
 // the time matrix; lu: the LU of a whole slab matrix), built from the matrices of one Picard

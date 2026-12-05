@@ -6,12 +6,12 @@
 #                                     spatial error dominates the base runs, so this shows
 #                                     whether cGP(2) keeps its ~4x larger steps when the
 #                                     velocity error is halved
-# Cost: ~10 s per Picard iteration for dG(1) / cGP(2) (two levels of ~70k unknowns each,
-# UMFPACK); a base run takes ~2-4 h, the three-level schemes (dG(2), cGP(3)) and the fine
-# runs longer (cGP(3): ~4 min per slab on the initial mesh). Memory (UMFPACK on the coupled
-# slab system), peak resident size measured on the initial mesh (10.8k cells, first steps):
-# dG(1) 1.5 GB, cGP(3) 3.5 GB (its restart slab is dG(3), four levels); the requests leave
-# a margin of ~3x, the fine runs (more cells) get 16 GB (not measured).
+# Slab solver: FGMRES with the decoupled (kron/PRESB) preconditioner (default; see
+# scripts/vtnse/README.md, "Slab solver"), 3.6-5.5x faster than UMFPACK on the coupled
+# system. Peak resident size measured on the initial mesh (10.8k cells, first steps):
+# dG(1) 1.1 GB, cGP(3) 1.6 GB (UMFPACK on the coupled system: 1.5 / 3.5 GB). The requests
+# leave a margin of ~3x and also cover vtnse_slab_solver=direct for the two-level schemes;
+# the fine runs (more cells) get 10 GB (not measured).
 #
 # Submit from the build folder, after the build (build_vtnse.sub, or vtnse.dag):
 #   mkdir -p condor_logs
@@ -35,11 +35,11 @@ error  = condor_logs/vtnse_vortex_$(name).err
 log    = condor_logs/vtnse_vortex_$(name).log
 
 queue name, scheme, mem, args from (
-  dg1,       dg1,  6GB,  vtadapt_vtk=true
-  cgp2,      cgp2, 6GB,  vtadapt_vtk=true
-  cgp1,      cgp1, 6GB,  vtadapt_vtk=true
-  dg2,       dg2,  10GB, vtadapt_vtk=true
-  cgp3,      cgp3, 10GB, vtadapt_vtk=true
-  dg1_fine,  dg1,  16GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
-  cgp2_fine, cgp2, 16GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
+  dg1,       dg1,  4GB,  vtadapt_vtk=true
+  cgp2,      cgp2, 4GB,  vtadapt_vtk=true
+  cgp1,      cgp1, 4GB,  vtadapt_vtk=true
+  dg2,       dg2,  6GB,  vtadapt_vtk=true
+  cgp3,      cgp3, 6GB,  vtadapt_vtk=true
+  dg1_fine,  dg1,  10GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
+  cgp2_fine, cgp2, 10GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
 )
