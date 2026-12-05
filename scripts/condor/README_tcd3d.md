@@ -85,3 +85,21 @@ the true local time error of cGP(2) is large and its indicator overestimates it 
 1.3-2.1), so the controller keeps tau near 0.025; dG(2) sees the same mismatch but its indicator
 stays below TOLT. With the Ritz start value the mismatch drops to 8 %, all schemes run at
 tau_max and the errors are unchanged. The step count is then set by tau_max = 0.1.
+
+## tau_max = 0.3 with the Ritz transfer (TOLT 1e-3, 1e-4)
+
+| TOLT | scheme | steps (rej.) | median tau | mean L2 | mean SUPG | SUPG(T) | median eff. (every 3rd slab) | wall (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1e-3 | dG(1) | 19 (0) | 0.197 | 0.0205 | 0.0361 | 0.0234 | 0.84 | 90 |
+| 1e-3 | dG(2) | 18 (0) | 0.192 | 0.0206 | 0.0363 | 0.0207 | 0.79 | 104 |
+| 1e-3 | cGP(2) | 18 (0) | 0.192 | 0.0206 | 0.0362 | 0.0206 | 0.68 | 99 |
+| 1e-3 | cGP(3) | 18 (0) | 0.192 | 0.0202 | 0.0357 | 0.0206 | 0.60 | 128 |
+| 1e-4 | dG(1) | 44 (2) | 0.069 | 0.0179 | 0.0304 | 0.0234 | 0.94 | 250 |
+| 1e-4 | dG(2) | 20 (0) | 0.162 | 0.0186 | 0.0324 | 0.0202 | 0.80 | 100 |
+| 1e-4 | cGP(2) | 26 (0) | 0.118 | 0.0181 | 0.0311 | 0.0206 | 0.68 | 145 |
+| 1e-4 | cGP(3) | 19 (0) | 0.186 | 0.0196 | 0.0343 | 0.0235 | 0.71 | 110 |
+
+With TOLT 1e-3 the step count is set by the start (doubling from tau = 1e-3) and tau_max; the
+time error becomes visible (mean SUPG 0.036 against 0.031 with tau_max = 0.1). With TOLT 1e-4 the
+schemes separate by order (44, 26, 20, 19 steps) at mean errors close to the tau_max = 0.1 runs.
+The effectivity samples are few (every third of 18-44 slabs).
