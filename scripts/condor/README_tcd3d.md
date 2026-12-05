@@ -55,15 +55,19 @@ streamline part of the SUPG norm. `snaps/`: u_h at the dofs (`u_NNNN.nodal`) and
 (`u_NNNN.samples`) at t = 0, 0.5, ..., 3 with `u.times` (time, files, mesh, cells, dofs).
 `meshes/`: the gmsh meshes (medit format). `meta.txt`: host, CPU, commit, wall time, status.
 
-## Settings of the adaptive runs and why
+## Settings of the adaptive runs and why (default: setting E2)
 
 Bulk marking with theta 0.7 (refine the cells with 70 % of sum eta_K^2), coarsening of the
-cells with the smallest 1 % of it, stop refining once eta / |||u_h||| < 2.3, remeshing every 2
-accepted steps, target edge lengths between 1/64 and 1/8, initial mesh uniform h = 1/16.
-Calibration with cGP(2), TOLT 1e-3: the ratio eta / |||u_h||| falls from about 4 to 2.2-2.3 once
-the mesh resolves the plume (about 25k dofs); without the stop the mesh keeps growing (41k dofs
-at T). Remeshing every 5 steps gave 105 accepted and 40 rejected steps against 104 and 0 every 2
-steps, at the same L2 error (0.0137), so every 2 steps is kept.
+cells with the smallest 1 % of it, no stop tolerance, remeshing after every accepted step,
+target edge lengths between 1/96 and 1/8, initial mesh uniform h = 1/16, Ritz-type start value
+after each remeshing, tau_max = 0.3, TOLT = 1e-3. The sections below give the reasons: the Ritz
+start value removes the small steps of cGP after remeshing; with steps up to 0.3 there are only
+18 steps, so remeshing every 2 steps limits the refinement to 9 adaptations and the stop tolerance
+and h_min hardly matter; adapting every step gives 19 % less L2 error at T than the earlier
+setting (remeshing every 2 steps, stop tolerance 2.3, h >= 1/64) and is better than the uniform
+mesh h = 1/32 with a third of its dofs. The earlier calibration (cGP(2), TOLT 1e-3, tau_max 0.1,
+interpolation): the ratio eta / |||u_h||| settles at 2.2-2.3 once the mesh resolves the plume;
+remeshing every 5 steps gave 105 accepted and 40 rejected steps against 104 and 0 every 2 steps.
 
 ## Transfer after remeshing: Ritz-type start value (default since the diagnostics below)
 

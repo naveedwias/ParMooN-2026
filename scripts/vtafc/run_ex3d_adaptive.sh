@@ -8,8 +8,8 @@
 #   PARMOON_EXE   the program (default: $PARMOON_SRC/build/parMooN_tcd3d_vtsupg_SEQUENTIAL)
 #   SCHEMES       default "dg1 dg2 cgp2 cgp3"
 #   CASES         default "adaptive uni16 uni32"
-#   BULK_TOL      adaptive_bulk_tol: stop refining when eta / |||u_h||| < BULK_TOL (default 2.3; the ratio settles at 2.2-2.3 once the mesh resolves the plume, cGP(2), TOLT 1e-3)
-#   EVERY         adaptive_mesh_every (default 2; 5 gives as many accepted and 40 rejected steps)
+#   BULK_TOL      adaptive_bulk_tol: stop refining when eta / |||u_h||| < BULK_TOL (default 0: no stop; setting E2)
+#   EVERY         adaptive_mesh_every (default 1: every accepted step; setting E2)
 #   TOLT          vtsupg_tolt (default 1e-3)
 # Needs python3 with gmsh, numpy, scipy, matplotlib (pip install gmsh; gmsh needs libGLU,
 # libXft, libXcursor, libXinerama, e.g. apt-get install libglu1-mesa libxft2 libxcursor1
@@ -23,8 +23,8 @@ SRC=${PARMOON_SRC:-$(cd "$(dirname "$0")/../.." && pwd)}
 EXE=${PARMOON_EXE:-$SRC/build/parMooN_tcd3d_vtsupg_SEQUENTIAL}
 SCHEMES=${SCHEMES:-"dg1 dg2 cgp2 cgp3"}
 CASES=${CASES:-"adaptive uni16 uni32"}
-BULK_TOL=${BULK_TOL:-2.3}
-EVERY=${EVERY:-2}
+BULK_TOL=${BULK_TOL:-0}
+EVERY=${EVERY:-1}
 TOLT=${TOLT:-1e-3}
 BASE=$SRC/data/input_files/tcd3d_vtsupg_inlet_adaptive.dat
 REMESH="python3 -I $SRC/scripts/vtafc/gmsh_remesh.py"

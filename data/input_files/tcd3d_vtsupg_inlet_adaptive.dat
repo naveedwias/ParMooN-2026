@@ -7,7 +7,9 @@
 #
 # P2 on tetrahedra (gmsh, scripts/vtafc/gmsh_remesh.py), SUPG with delta_K = 0.25 h_K,
 # cGP(k) / dG(k) in time with the PC11 controller, space-time adaptive: the mesh is regenerated
-# by gmsh every adaptive_mesh_every accepted steps from the SUPG-norm estimator (bulk marking).
+# by gmsh after every accepted step from the SUPG-norm estimator (bulk marking theta 0.7, no
+# stop tolerance, edge lengths in [1/96, 1/8]), Ritz-type start value after each remeshing,
+# tau_max 0.3 (the setting E2 of scripts/condor/README_tcd3d.md).
 # Used by scripts/vtafc/run_ex3d_adaptive.sh, which sets geo_file, the scheme, the remesh
 # command and adaptive_mesh for each case. Program: tcd3d_vtsupg.
 [ ParMooN database: 3D inlet example, space-time adaptive ]
@@ -36,7 +38,7 @@ vtsupg_adaptive_time: true
 vtsupg_controller: pc11
 vtsupg_tolt: 1.0e-3
 vtsupg_tau_min: 1.0e-8
-vtsupg_tau_max: 0.1
+vtsupg_tau_max: 0.3
 vtsupg_f_zero: true
 vtsupg_solver: gmres
 vtsupg_gmres_tol: 1e-10
@@ -54,9 +56,9 @@ adaptive_initial_mesh: false
 adaptive_marking: bulk
 adaptive_bulk_theta: 0.7
 adaptive_bulk_coarsen_theta: 0.01
-adaptive_bulk_tol: 2.3
-adaptive_mesh_every: 2
-adaptive3d_hmin: 0.015625
+adaptive_bulk_tol: 0.0
+adaptive_mesh_every: 1
+adaptive3d_hmin: 0.0104166667
 adaptive3d_hmax: 0.125
 adaptive3d_remesh_command: python3 -I gmsh_remesh.py
 adaptive3d_mesh_dir: meshes
