@@ -126,6 +126,30 @@ needed more than `vtnse_refactor_iterations` (25); FGMRES stops at
   every node in every Picard iteration is now ~55 % of a run; it is what the Picard
   iteration needs (the defect at the new iterate), so the next reductions are fewer
   nonlinear iterations (Newton, Anderson acceleration) or a cheaper assembly.
+* Stopping of the Picard iteration (`vtnse_nonlin_criterion: balanced`, default): the
+  absolute defect 1e-10 (Euclidean norm of the unscaled slab defect, not comparable
+  between meshes) is far below the time error the controller admits. The balanced
+  criterion stops when the estimated nonlinear error `rho/(1-rho) ||delta_m||` (L2 norm of
+  the velocity update, max over the levels; rho = ||delta_m|| / ||delta_{m-1}||, Banach's a
+  posteriori bound; the update alone after the first solve) is below
+  `vtnse_nonlin_kappa * TOLT` (0.01 TOLT); the defect remains a floor, and with fixed steps
+  (verification runs) the defect criterion is used unchanged (example 28 bitwise as
+  before). Measured on the vortex: the Picard iteration contracts by rho = 0.006-0.02 per
+  solve, so the update alone would overestimate the error ~100 times (first version: no
+  saving); on the logged slabs the estimate was 1-10 times the actual next update.
+  Adaptive vortex to t = 0.05 (TOLT = 1e-4), defect -> balanced:
+
+  | scheme | Picard solves | wall | final L2(u) | final L2(p) | mesh |
+  |---|---|---|---|---|---|
+  | dG(1)  | 54 -> 39 | 146 -> 132 s | equal to 2.5e-5 rel. | equal to 2.5e-5 rel. | identical |
+  | cGP(2) | 27 -> 20 | 134 -> 120 s | +0.03 % | +0.5 % | 4667 vs 4661 cells |
+
+  The criterion controls the velocity; the pressure (multiplier) moves somewhat more. Not
+  proved: the estimated rho is a heuristic (Banach's bound needs the true contraction
+  factor); the estimate never stops while no contraction is observed. The rest of the wall
+  time of these short runs is outside the slab solve (initial adaptation, estimator,
+  remeshing, time derivative after every mesh change). Anderson acceleration was not
+  implemented: with rho = 0.01-0.15 it has little to gain ; it becomes relevant if rho approaches 1 (higher Re, larger steps).
 * Not proved: the PRESB bound (spectrum in [1/2, 1]) holds for symmetric positive
   semi-definite A, B; here A is non-symmetric (convection, SUPG) and of saddle-point
   type, so the iteration counts above are measured, not guaranteed. The kron
@@ -225,13 +249,14 @@ t = 0.445, cGP(2) at t = 0.421 of 0.5); up to t ~ 0.35:
 `vtnse_nonlin_maxit`, `vtnse_check_global`, `vtnse_table_file`, `vtnse_nodal_output`,
 `vtnse_reference_nodal`, `vtnse_slab_solver`, `vtnse_slab_preconditioner`,
 `vtnse_kron_complex`, `vtnse_krylov_reltol`, `vtnse_krylov_restart`, `vtnse_krylov_maxit`,
-`vtnse_refactor_iterations`, `vtnse_refactor_tau_ratio`, `vtnse_derivative_reltol`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
+`vtnse_refactor_iterations`, `vtnse_refactor_tau_ratio`, `vtnse_derivative_reltol`,
+`vtnse_nonlin_criterion`, `vtnse_nonlin_kappa`, `vtnse_nonlin_update_tol`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
 loop and mesh parameters `vtsupg_*`, `adaptive_*` as for `tcd2d_vtsupg`.
 
 ## Limitations
 
 * 2D only, conforming triangular meshes. The single-level problems of the slab
-  preconditioner are solved by UMFPACK. The cost is now dominated by the assembly of
-  M(U^i), S(U^i) at every node in every Picard iteration (~55 %).
+  preconditioner are solved by UMFPACK. Within the slab solve the cost is dominated by the
+  assembly of M(U^i), S(U^i) at every node in every Picard iteration.
 * Picard iteration (no Newton).
 * The pressure error reported for cGP is that of the P_{k-1} pressure at t_{n+1}.

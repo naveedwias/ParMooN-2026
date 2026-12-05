@@ -59,8 +59,9 @@
 // of the last estimate (U^0 if none). Stopping: Euclidean norm of the slab defect (all
 // non-Dirichlet rows, scaled as above) below vtnse_nonlin_tol, or vtnse_nonlin_maxit;
 // with vtnse_nonlin_criterion balanced (default) also when the L2 norm of the velocity
-// update (max over the levels) is below vtnse_nonlin_kappa * TOLT (adaptive steps; the
-// nonlinear error is then about rho/(1-rho) times the update, rho the Picard contraction),
+// update (max over the levels) times rho/(1-rho) is below vtnse_nonlin_kappa * TOLT
+// (adaptive steps; Banach's a posteriori bound for the nonlinear error, rho estimated by the
+// ratio of the last two updates, the update alone after the first solve),
 // which balances the nonlinear error against the time error (cf. the a posteriori stopping
 // criteria of inexact Newton methods, Ern & Vohralik 2013).
 //
@@ -224,7 +225,7 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     /// the node at (x with the Dirichlet values of 'time', time): from the cache of the
     /// first and last node of the last slab if the velocity agrees bitwise, else assembled
     std::shared_ptr<const Node> get_node(const std::vector<double>& x, double time);
-    std::shared_ptr<const Node> cache_start, cache_end;
+    std::shared_ptr<const Node> cache_start, cache_end, cache_last;
     long n_nodes_assembled = 0, n_nodes_reused = 0;
     /// block -> CSR position maps of the combined matrices of S (NavierStokes<2>) and M
     struct Scatter

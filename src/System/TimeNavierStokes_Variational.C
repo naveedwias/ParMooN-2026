@@ -122,8 +122,10 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "Picard iteration of a slab: Euclidean norm of the slab defect", 0., 1.);
   db.add("vtnse_nonlin_criterion", "balanced",
          "stopping of the Picard iteration of a slab: defect (Euclidean norm of the slab "
-         "defect below vtnse_nonlin_tol) or balanced (also stop when the L2 norm of the "
-         "velocity update, max over the levels, is below vtnse_nonlin_kappa * TOL, TOL = "
+         "defect below vtnse_nonlin_tol) or balanced (also stop when the estimated "
+         "nonlinear error rho/(1-rho) |update| (L2 norm of the velocity update, max over the "
+         "levels; rho the ratio of the last two updates, after the first solve the update "
+         "alone) is below vtnse_nonlin_kappa * TOL, TOL = "
          "vtsupg_tolt with adaptive steps or vtnse_nonlin_update_tol if > 0; with fixed "
          "steps and no vtnse_nonlin_update_tol: defect)", {"defect", "balanced"});
   db.add("vtnse_nonlin_kappa", 0.01,
@@ -390,6 +392,11 @@ TimeNavierStokes_Variational::get_node(const std::vector<double>& x, double time
     n_nodes_reused++;
     return cache_start;
   }
+  if(same(cache_last))
+  {
+    n_nodes_reused++;
+    return cache_last;
+  }
   auto nd = std::make_shared<Node>();
   nd->time = time;
   nd->u = u;
@@ -478,6 +485,7 @@ TimeNavierStokes_Variational::get_node(const std::vector<double>& x, double time
   const double* L = ns.get_rhs().get_entries();
   nd->L.assign(L, L + Nn);
   n_nodes_assembled++;
+  cache_last = nd;   // e.g. the node of the time derivative at the end of a slab
   return nd;
 }
 
@@ -789,6 +797,7 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
   // cGP with collocated pressure rows: no term of the node t_n in the pressure rows
   const size_t rows0 = (sd.cgp && sd.collocate) ? nv : Nn;
   std::vector<double> x(NS), b(NS), Ax(NS), xold(update_tol > 0. ? NS : 0);
+  double du_prev = 0.0;   // L2 norm of the previous velocity update (balanced stopping)
   last_iterations = 0;
   double res = 0.0;
   // the assembled slab matrix (direct solver, preconditioner lu)
@@ -1003,9 +1012,11 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
       project_pressure(XS[i]);
     }
     last_iterations++;
-    // balanced stopping: the nonlinear error after this update is about rho/(1-rho) times
-    // the update (rho the contraction factor of the Picard iteration, 0.03-0.15 measured),
-    // i.e. at most the update for rho <= 1/2
+    // balanced stopping: for a contraction with factor rho the error of the iterate is at
+    // most rho/(1-rho) times the last update (Banach's a posteriori bound); rho is
+    // estimated by the ratio of the last two updates (measured 0.006-0.02 on the vortex,
+    // where the bound with the update alone is ~1/rho = 100 times too pessimistic); after
+    // the first solve, or if the ratio is not below 1, the update itself is used
     if(update_tol > 0.)
     {
       double du = 0.0;
@@ -1016,8 +1027,18 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
           diff[r] = XS[i][r] - xold[(size_t)(i - 1) * Nn + r];
         du = std::max(du, l2_velocity(diff.data()));
       }
-      Output::print<3>("  slab Picard ", it + 1, ": velocity update ", du);
-      if(du <= update_tol)
+      double est = du;
+      if(du_prev > 0.0 && du < du_prev)
+      {
+        const double rho = du / du_prev;
+        est = rho / (1.0 - rho) * du;
+      }
+      else if(du_prev > 0.0)
+        est = 1e300;   // no contraction observed: do not stop by the update
+      Output::print<3>("  slab Picard ", it + 1, ": velocity update ", du,
+                       ", estimated nonlinear error ", est);
+      du_prev = du;
+      if(est <= update_tol)
       {
         n_stop_update++;
         break;
