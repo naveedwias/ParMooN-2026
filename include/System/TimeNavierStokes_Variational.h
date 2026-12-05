@@ -57,7 +57,12 @@
 // TimeNavierStokesSPG::initial_time_derivative, the Galerkin divergence matrix built once
 // per mesh). Start: U^j = U^0 + tau (s_j + 1)/2 d(t_n) with the discrete time derivative d
 // of the last estimate (U^0 if none). Stopping: Euclidean norm of the slab defect (all
-// non-Dirichlet rows, scaled as above) below vtnse_nonlin_tol, or vtnse_nonlin_maxit.
+// non-Dirichlet rows, scaled as above) below vtnse_nonlin_tol, or vtnse_nonlin_maxit;
+// with vtnse_nonlin_criterion balanced (default) also when the L2 norm of the velocity
+// update (max over the levels) is below vtnse_nonlin_kappa * TOLT (adaptive steps; the
+// nonlinear error is then about rho/(1-rho) times the update, rho the Picard contraction),
+// which balances the nonlinear error against the time error (cf. the a posteriori stopping
+// criteria of inexact Newton methods, Ern & Vohralik 2013).
 //
 // Time error indicator (post-processing of Ahmed & Matthies, Sect. 5), velocity only:
 //   eta_t = tau/2 rms(zhat) ||a||_{L2(Omega)},
@@ -175,6 +180,9 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     double last_err_spg = -1.0;
     int last_iterations = 0;
     long n_slabs = 0, n_picard = 0, n_solves = 0, n_unconverged = 0;
+    /// balanced stopping (vtnse_nonlin_criterion): kappa TOL for the velocity update, 0: off
+    double update_tol = 0.0;
+    long n_stop_update = 0, n_stop_defect = 0;
     /// linear solver of the slab systems (vtnse_slab_solver, vtnse_slab_preconditioner, ...)
     bool krylov = false;
     std::string slab_prec, kron_pairs;

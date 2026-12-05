@@ -120,6 +120,17 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "trapezoidal rule) or none", {"dg", "none"});
   db.add("vtnse_nonlin_tol", 1e-10,
          "Picard iteration of a slab: Euclidean norm of the slab defect", 0., 1.);
+  db.add("vtnse_nonlin_criterion", "balanced",
+         "stopping of the Picard iteration of a slab: defect (Euclidean norm of the slab "
+         "defect below vtnse_nonlin_tol) or balanced (also stop when the L2 norm of the "
+         "velocity update, max over the levels, is below vtnse_nonlin_kappa * TOL, TOL = "
+         "vtsupg_tolt with adaptive steps or vtnse_nonlin_update_tol if > 0; with fixed "
+         "steps and no vtnse_nonlin_update_tol: defect)", {"defect", "balanced"});
+  db.add("vtnse_nonlin_kappa", 0.01,
+         "balanced: the nonlinear error of a slab is kept below kappa * TOL", 0., 1.);
+  db.add("vtnse_nonlin_update_tol", 0.0,
+         "balanced: TOL of the velocity update (L2); 0: vtsupg_tolt with adaptive time "
+         "steps", 0., 1e10);
   db.add("vtnse_nonlin_maxit", 30u, "Picard iteration of a slab: maximal iterations", 0u,
          10000u);
   db.add("tnse_initial_value", "l2_projection",
@@ -177,6 +188,17 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   cgp_collocate_p = db["vtnse_cgp_pressure_rows"].is("collocation");
   nonlin_tol = db["vtnse_nonlin_tol"];
   nonlin_maxit = (int)(size_t)db["vtnse_nonlin_maxit"];
+  if(db["vtnse_nonlin_criterion"].is("balanced"))
+  {
+    const double kappa = db["vtnse_nonlin_kappa"];
+    const double tol_u = db["vtnse_nonlin_update_tol"];
+    const bool adaptive_time = db.contains("vtsupg_adaptive_time")
+                               && (bool)db["vtsupg_adaptive_time"];
+    if(tol_u > 0.)
+      update_tol = kappa * tol_u;
+    else if(adaptive_time && db.contains("vtsupg_tolt"))
+      update_tol = kappa * (double)db["vtsupg_tolt"];
+  }
   X.assign(Nn, 0.0);
   d.assign(2 * n_u, 0.0);
   pi.assign(n_p, 0.0);
@@ -766,7 +788,7 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
   auto unit = [&](size_t r) { return is_dirichlet(r) || is_fixed(r); };
   // cGP with collocated pressure rows: no term of the node t_n in the pressure rows
   const size_t rows0 = (sd.cgp && sd.collocate) ? nv : Nn;
-  std::vector<double> x(NS), b(NS), Ax(NS);
+  std::vector<double> x(NS), b(NS), Ax(NS), xold(update_tol > 0. ? NS : 0);
   last_iterations = 0;
   double res = 0.0;
   // the assembled slab matrix (direct solver, preconditioner lu)
@@ -883,7 +905,10 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     tm_build += SpaceTimeAFC::wall_time() - tw;
     Output::print<3>("  slab Picard ", it, ": defect ", res);
     if(res < nonlin_tol)
+    {
+      n_stop_defect++;
       break;
+    }
     if(it >= nonlin_maxit)
     {
       n_unconverged++;
@@ -969,12 +994,35 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
       }
     }
     n_solves++;
+    if(update_tol > 0.)
+      for(int i = 1; i <= q; ++i)
+        std::copy(XS[i].begin(), XS[i].end(), xold.begin() + (size_t)(i - 1) * Nn);
     for(int i = 1; i <= q; ++i)
     {
       std::copy(x.begin() + (size_t)(i - 1) * Nn, x.begin() + (size_t)i * Nn, XS[i].begin());
       project_pressure(XS[i]);
     }
     last_iterations++;
+    // balanced stopping: the nonlinear error after this update is about rho/(1-rho) times
+    // the update (rho the contraction factor of the Picard iteration, 0.03-0.15 measured),
+    // i.e. at most the update for rho <= 1/2
+    if(update_tol > 0.)
+    {
+      double du = 0.0;
+      std::vector<double> diff(Nn, 0.0);
+      for(int i = 1; i <= q; ++i)
+      {
+        for(size_t r = 0; r < nv; ++r)
+          diff[r] = XS[i][r] - xold[(size_t)(i - 1) * Nn + r];
+        du = std::max(du, l2_velocity(diff.data()));
+      }
+      Output::print<3>("  slab Picard ", it + 1, ": velocity update ", du);
+      if(du <= update_tol)
+      {
+        n_stop_update++;
+        break;
+      }
+    }
   }
   // the first and the last node of the slab (U^q = X after accept, t + tau): next slab,
   // time derivative, estimator
@@ -1100,6 +1148,8 @@ void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& ol
     n_picard = o->n_picard;
     n_solves = o->n_solves;
     n_unconverged = o->n_unconverged;
+    n_stop_update = o->n_stop_update;
+    n_stop_defect = o->n_stop_defect;
     n_krylov = o->n_krylov;
     n_factor = o->n_factor;
     n_krylov_fail = o->n_krylov_fail;
@@ -1182,6 +1232,8 @@ void TimeNavierStokes_Variational::print_statistics() const
                 n_picard, " Picard iterations (", n_solves, " slab solves, ",
                 n_slabs > 0 ? (double)n_picard / n_slabs : 0.0, " per slab), ", n_unconverged,
                 " slabs without convergence");
+  Output::print("Picard stopping: ", n_stop_update, " slabs by the velocity update (<= ",
+                update_tol, "), ", n_stop_defect, " by the defect (< ", nonlin_tol, ")");
   Output::print("slab solver ", krylov ? "fgmres/" + slab_prec : std::string("direct"),
                 ": ", n_factor > 0 ? n_factor : n_solves, " factorisations",
                 krylov ? ", " + std::to_string(n_krylov) + " fgmres iterations ("
