@@ -147,3 +147,17 @@ time-averaged errors decrease like dofs^(-0.14) (about h^(0.43)), as expected fo
 with a jump. E3 has 38 % less time-averaged L2 error than the uniform h = 1/32 mesh with the same
 largest number of dofs and a sixth of the summed dofs; its wall time is larger (18 remeshings with
 gmsh and Ritz solves on meshes up to 170k dofs).
+
+## E2 setting for the four schemes (adapt every step, no stop, h_min 1/96, Ritz, tau_max 0.3, TOLT 1e-3)
+
+| scheme | steps | median tau | max dofs | sum of dofs | L2(T) | mean L2 | SUPG(T) | mean SUPG | effectivity median / min (all slabs but the first) | wall (s, check every slab) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dG(1) | 19 | 0.175 | 64519 | 5.58e5 | 0.0115 | 0.0154 | 0.0156 | 0.0265 | 0.93 / 0.73 | 875 |
+| dG(2) | 18 | 0.192 | 59083 | 4.74e5 | 0.0117 | 0.0159 | 0.0159 | 0.0277 | 0.77 / 0.56 | 842 |
+| cGP(2) | 18 | 0.192 | 60733 | 4.89e5 | 0.0115 | 0.0158 | 0.0157 | 0.0275 | 0.74 / 0.49 | 897 |
+| cGP(3) | 18 | 0.192 | 60733 | 4.85e5 | 0.0116 | 0.0158 | 0.0156 | 0.0272 | 0.56 / 0.39 | 1010 |
+
+The four schemes give the same errors within 3 %: on these meshes the error is spatial and
+TOLT 1e-3 with tau_max 0.3 is fine enough for all of them; the step counts are set by the start
+(tau doubling from 1e-3) and tau_max. The effectivity of the time indicator decreases with the
+order: dG(1) is nearly exact, cGP(3) underestimates the local time error by up to 1/0.39 = 2.6.
