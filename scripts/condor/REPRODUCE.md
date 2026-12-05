@@ -20,11 +20,18 @@ The fetch names the branch, so it also works in a clone made with `--single-bran
     mkdir -p condor_logs
     chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/vtafc/*.sh
 
-The 3D tetrahedral runs call gmsh through python at every mesh adaptation. On the execute
-machines: `pip install gmsh numpy` and the libraries libGLU, libXft, libXcursor, libXinerama
-(`apt-get install libglu1-mesa libxft2 libxcursor1 libxinerama1`). Activate that python
-environment before submitting (`getenv = True`), or set `CONDA_SH` / `CONDA_ENV`. A job stops at
-once with a message if gmsh cannot be imported. The figures need numpy, scipy, matplotlib.
+The 3D tetrahedral runs call gmsh through python at every mesh adaptation. The job uses the python
+in `PYTHON` (default `python3`); the submit files pass the environment of the submitting shell
+(`getenv = True`). Create an environment in the home folder, which the execute machines see:
+
+    python3 -m venv ~/venvs/gmsh && ~/venvs/gmsh/bin/pip install gmsh numpy
+
+and export it before every 3D submission: `export PYTHON=$HOME/venvs/gmsh/bin/python`. If the execute
+machines lack libGLU, libXft, libXcursor or libXinerama (import error in the job's .err file), use the
+conda-forge build, which brings these libraries:
+`conda create -y -p ~/envs/gmsh -c conda-forge python=3.11 gmsh python-gmsh numpy` and
+`PYTHON=$HOME/envs/gmsh/bin/python`. A job stops at once with a message if gmsh cannot be imported.
+The figures need numpy, scipy, matplotlib.
 
 ## 2. Run (two DAGs; each builds its program first)
 
