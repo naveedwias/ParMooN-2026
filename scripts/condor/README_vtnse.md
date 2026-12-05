@@ -108,9 +108,10 @@ default `myenv`, is activated if `CONDA_SH` exists), not on the execute machines
 | run | peak memory | time |
 |---|---|---|
 | convergence job | < 0.1 GB | seconds to minutes |
-| vortex dG(1) | 1.1 GB (direct slab solver: 1.5 GB) | up to t = 0.05: 132 s (defect criterion: 146 s); 10 steps on a level-6 mesh: 38 s (direct: 375 s) |
-| vortex cGP(2) | as dG(1) | up to t = 0.05: 120 s (defect criterion: 134 s); 10 steps on a level-6 mesh: 43 s (direct: 352 s) |
+| vortex dG(1) | 1.1 GB on the old 10.8k-cell initial mesh (direct slab solver: 1.5 GB) | up to t = 0.05: 49 s with the trial slab of the initial adaptation (initial mesh 3.6k cells; before: 132 s, defect criterion 146 s); 10 steps on a level-6 mesh: 38 s (direct: 375 s) |
+| vortex cGP(2) | as dG(1) | up to t = 0.05: 42 s (before: 120 s, defect criterion 134 s); 10 steps on a level-6 mesh: 43 s (direct: 352 s) |
 | vortex cGP(3) | 1.6 GB (direct: 3.5 GB, restart slab dG(3), four levels) | 2 slabs at 10.8k cells: 102 s (direct: 480 s) |
+| layer switch dG(1) / cGP(2) | not measured | [0, 1]: 3.6 / 3.4 min |
 
 Requested: 1 GB (convergence), 4 GB (two levels), 6 GB (three levels), 10 GB (fine; not
 measured).

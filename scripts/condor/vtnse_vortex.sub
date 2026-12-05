@@ -15,12 +15,13 @@
 # the decoupled (kron/PRESB) preconditioner, reused over Picard iterations and slabs;
 # node matrices scattered into a fixed pattern and reused, matrix-free slab product, time
 # derivative from the node matrices; Picard stopped when the estimated nonlinear error
-# rho/(1-rho)|velocity update| < 0.01 TOLT (vtnse_nonlin_criterion balanced). Measured
-# (Xeon 2.1 GHz, adaptive vortex up to t = 0.05): dG(1) 132 s, cGP(2) 120 s (with UMFPACK
-# on the coupled system ~10x more for the slab solves). Peak resident size on the initial
-# mesh (10.8k cells, first steps): dG(1) 1.1 GB, cGP(3) 1.6 GB (UMFPACK on the coupled
-# system: 1.5 / 3.5 GB); the requests leave a margin of ~3x, the fine runs (more cells)
-# get 10 GB (not measured). The output of every run (condor_logs/vtnse_vortex_<name>.out)
+# rho/(1-rho)|velocity update| < 0.01 TOLT (vtnse_nonlin_criterion balanced); initial mesh
+# adapted after a discarded trial slab (vtnse_initial_trial_step); cGP restarted with three
+# dG slabs after mesh changes (vtnse_cgp_restart_slabs). Measured (Xeon 2.1 GHz, adaptive
+# vortex up to t = 0.05): dG(1) 49 s, cGP(2) 42 s, initial mesh 3.6k cells (before the trial
+# slab: 132 s, 120 s, 10.8k cells). Peak resident size measured on the old 10.8k-cell
+# initial mesh: dG(1) 1.1 GB, cGP(3) 1.6 GB (UMFPACK on the coupled system: 1.5 / 3.5 GB),
+# an upper bound now; the fine runs get 10 GB (not measured). The output of every run (condor_logs/vtnse_vortex_<name>.out)
 # lists the slab solver, the Picard stopping and the reuse of the node matrices.
 #
 # Submit from the build folder, after the build (build_vtnse.sub, or vtnse.dag):
