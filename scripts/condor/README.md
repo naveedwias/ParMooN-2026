@@ -23,6 +23,11 @@ The rotating-bodies runs with space-time adaptive SUPG and AFC (Newton against A
 their own files (`build_vtadapt.sub`, `vtadapt.sub`, `vtadapt.dag`, `run_vtadapt.sh`,
 `collect_vtadapt.sh`), see `README_vtadapt.md`.
 
+The Navier-Stokes runs with cGP(k) / dG(k) in time (`tnse2d_vt`: temporal convergence on
+example 28, space-time adaptive translating vortex) have theirs too (`build_vtnse.sub`,
+`vtnse_conv.sub`, `vtnse_vortex.sub`, `vtnse.dag`, `run_vtnse.sh`, `collect_vtnse.sh`), see
+`README_vtnse.md`.
+
 Example 1 is `layer_switch_a` (example 36 of ParMooN, layers move to x = 0, y = 0), and
 Example 2 is `layer_switch_b` (example 37, layers move to x = 1, y = 0). The input files are
 `data/input_files/tnse2d_adaptive_spg_layer_switch_{a,b}.dat` with the final settings

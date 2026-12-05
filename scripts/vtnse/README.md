@@ -124,6 +124,8 @@ t = 0.445, cGP(2) at t = 0.421 of 0.5); up to t ~ 0.35:
 * `plot_time_convergence.py` — figure of that CSV.
 * `plot_adaptive.py` — step, cells, eta_t and errors over time of adaptive runs
   (`vtnse_table_file`).
+* `collect_condor.py` — tables and figures of the Condor runs (`scripts/condor/README_vtnse.md`:
+  `vtnse.dag`, `vtnse_conv.sub`, `vtnse_vortex.sub`, `collect_vtnse.sh`).
 
 ## Parameters (new)
 

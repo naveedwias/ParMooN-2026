@@ -1,0 +1,25 @@
+# Build tnse2d_vt (Navier-Stokes with cGP(k) / dG(k) in time, SUPG/PSPG/grad-div in space,
+# adaptive in space and time; scripts/vtnse/README.md) as a Condor job. As build.sub
+# (README.md, section Build), only the target differs. From the build folder:
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/build_vtnse.sub
+#   condor_wait condor_logs/build_vtnse.log
+#   tail condor_logs/build_vtnse.out      (the last line lists the program, "ok" or "MISSING")
+# The program needs UMFPACK (SuiteSparse), found by cmake as for tcd2d_vtafc.
+
+executable  = ../ParMooN-2026/scripts/condor/build_parmoon.sh
+arguments   = $(request_cpus) tnse2d_vt
+environment = "PARMOON_DIR=../ParMooN-2026 CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
+
+request_cpus   = 8
+request_memory = 8GB
+getenv = True
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/build_vtnse.out
+error  = condor_logs/build_vtnse.err
+log    = condor_logs/build_vtnse.log
+
+queue

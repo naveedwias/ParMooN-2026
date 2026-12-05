@@ -1,0 +1,45 @@
+# Space-time adaptive tnse2d_vt runs: translating vortex (example 32), nu = 1e-4, T = 0.5,
+# input data/input_files/tnse2d_vt_vortex.dat (TOLT = 1e-4 with PC11, TOL1 = 5e-3,
+# TOL2 = 2.5e-4, level <= 9; VTK snapshots at t = j T/5). One job per run (7 jobs):
+#   dg1, dg2, cgp1, cgp2, cgp3        the base settings, one per scheme
+#   dg1_fine, cgp2_fine               TOL1 = 2.5e-3, TOL2 = 1.25e-4, level <= 10: the
+#                                     spatial error dominates the base runs, so this shows
+#                                     whether cGP(2) keeps its ~4x larger steps when the
+#                                     velocity error is halved
+# Cost: ~10 s per Picard iteration for dG(1) / cGP(2) (two levels of ~70k unknowns each,
+# UMFPACK); a base run takes ~2-4 h, the three-level schemes (dG(2), cGP(3)) and the fine
+# runs longer (cGP(3): ~4 min per slab on the initial mesh). Memory (UMFPACK on the coupled
+# slab system), peak resident size measured on the initial mesh (10.8k cells, first steps):
+# dG(1) 1.5 GB, cGP(3) 3.5 GB (its restart slab is dG(3), four levels); the requests leave
+# a margin of ~3x, the fine runs (more cells) get 16 GB (not measured).
+#
+# Submit from the build folder, after the build (build_vtnse.sub, or vtnse.dag):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/run_vtnse.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/vtnse_vortex.sub
+# Output: condor_runs/vtnse_vortex/<name>/ (README_vtnse.md). Afterwards:
+#   bash ../ParMooN-2026/scripts/condor/collect_vtnse.sh
+# Wall times are compared only for runs on the same kind of machine (cpu in meta.txt).
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtnse.sh
+arguments   = "condor_runs/vtnse_vortex/$(name) vortex vtnse_scheme=$(scheme) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026 TIMEOUT=345600"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtnse_vortex_$(name).out
+error  = condor_logs/vtnse_vortex_$(name).err
+log    = condor_logs/vtnse_vortex_$(name).log
+
+queue name, scheme, mem, args from (
+  dg1,       dg1,  6GB,  vtadapt_vtk=true
+  cgp2,      cgp2, 6GB,  vtadapt_vtk=true
+  cgp1,      cgp1, 6GB,  vtadapt_vtk=true
+  dg2,       dg2,  10GB, vtadapt_vtk=true
+  cgp3,      cgp3, 10GB, vtadapt_vtk=true
+  dg1_fine,  dg1,  16GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
+  cgp2_fine, cgp2, 16GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
+)

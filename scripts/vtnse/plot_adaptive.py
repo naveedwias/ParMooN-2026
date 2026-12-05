@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
 args = sys.argv[1:]
 tolt = None
 if "--tolt" in args:
@@ -25,6 +25,7 @@ def read(path):
             head = l[1:].split()
         elif l.strip():
             data.append([float(v) for v in l.split()])
+    data = [r for i, r in enumerate(data) if i == 0 or r[0] != data[i - 1][0]]  # final row twice
     return {h: [r[i] for r in data] for i, h in enumerate(head)}
 
 panels = [("tau", r"step $\tau_n$", True), ("cells", "cells", False),
@@ -36,7 +37,7 @@ for ax, (key, title, log) in zip(axes.flat, panels):
     for k, (lab, d) in enumerate(tables):
         if key not in d:
             continue
-        ax.plot(d["t"], d[key], color=COLORS[k % 4], lw=2, label=lab)
+        ax.plot(d["t"], d[key], color=COLORS[k % 6], lw=2, label=lab)
         ax.annotate(lab, (d["t"][-1], d[key][-1]), xytext=(4, 0), textcoords="offset points",
                     va="center", fontsize=8, color="#333333")
     if key == "eta_t" and tolt:

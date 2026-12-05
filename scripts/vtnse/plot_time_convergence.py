@@ -4,7 +4,7 @@ run_time_convergence.py, run with vtnse_check_global=true): velocity error at T 
 L2(0,T;L2) error of u_h and of the post-processed Pi u, pressure error at T; one panel
 each, one line per scheme, expected orders in the legends.
 
-usage: plot_time_convergence.py <time_convergence.csv> <out.pdf|png>"""
+usage: plot_time_convergence.py <time_convergence.csv> <out.pdf|png> [--title TITLE]"""
 import csv, math, sys
 import matplotlib
 matplotlib.use("Agg")
@@ -34,6 +34,11 @@ PANELS = [("L2u", r"$\|u(T)-u_h(T)\|_{L^2}$ (node)"),
           ("L2L2_Pu", r"$\|u-\Pi u\|_{L^2(0,T;L^2)}$ (post-processed)"),
           ("L2p", r"$\|p(T)-p_h(T)\|_{L^2}$")]
 
+suptitle = ("tnse2d_vt, P2/P1 with SUPG/PSPG/grad-div, example 28 (no spatial error), T = 0.75")
+if "--title" in sys.argv:
+    i = sys.argv.index("--title")
+    suptitle = sys.argv[i + 1]
+    del sys.argv[i:i + 2]
 rows = list(csv.DictReader(open(sys.argv[1])))
 schemes = list(dict.fromkeys(r["scheme"] for r in rows))
 taus = sorted({float(r["tau"]) for r in rows})
@@ -57,6 +62,5 @@ for ax, (key, title) in zip(axes.flat, PANELS):
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     ax.legend(fontsize=7.5, frameon=False, loc="lower right")
-fig.suptitle("tnse2d_vt, P2/P1 with SUPG/PSPG/grad-div, example 28 (no spatial error), T = 0.75",
-             fontsize=11)
+fig.suptitle(suptitle, fontsize=11)
 fig.savefig(sys.argv[2], dpi=200)

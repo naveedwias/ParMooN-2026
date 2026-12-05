@@ -1,0 +1,97 @@
+# Temporal convergence of tnse2d_vt on example 28 (u in P2, p in P1: no spatial error),
+# fixed mesh (32 cells), fixed steps, T = 0.75; input data/input_files/tnse2d_vt_verify_time.dat.
+# One job per (series, scheme, tau); all with vtnse_check_global=true (L2(0,T;L2) errors of
+# u_h and of the post-processed Pi u) and vtnse_nonlin_tol=1e-13 (the cGP(3) errors reach
+# ~1e-11 at the smallest steps).
+#   pspg    SUPG/PSPG/grad-div as in the base file: dG(0..2), cGP(1..3),
+#           tau = 0.25 / 2^j, j = 0..5; dG(1) also j = 6, 7 (nodal rate -> 3?)
+#   nopspg  spg_delta0=0 (no SUPG/PSPG, grad-div kept): dG(1), dG(2), cGP(2), cGP(3),
+#           tau = 0.25 / 2^j, j = 0..5 -- tests how much of the missing nodal order of
+#           dG(2) / cGP(3) comes from PSPG (scripts/vtnse/README.md)
+# Every job takes seconds to a few minutes and < 1 GB.
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_vt_SEQUENTIAL, next to
+# ParMooN-2026), after the build (build_vtnse.sub, or vtnse.dag for everything):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/run_vtnse.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/vtnse_conv.sub
+# Output: condor_runs/vtnse_conv/<series>_<scheme>_<tau>/ (README_vtnse.md). Afterwards:
+#   bash ../ParMooN-2026/scripts/condor/collect_vtnse.sh
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtnse.sh
+arguments   = "condor_runs/vtnse_conv/$(series)_$(scheme)_$(tau) verify_time vtnse_scheme=$(scheme) time_step_length=$(tau) vtnse_check_global=true vtnse_nonlin_tol=1e-13 vtnse_nonlin_maxit=60 $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026 TIMEOUT=21600"
+
+request_cpus   = 1
+request_memory = 1GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtnse_conv_$(series)_$(scheme)_$(tau).out
+error  = condor_logs/vtnse_conv_$(series)_$(scheme)_$(tau).err
+log    = condor_logs/vtnse_conv.log
+
+queue series, scheme, tau, args from (
+  pspg,   dg0, 0.25, output_write_vtk=false
+  pspg,   dg0, 0.125, output_write_vtk=false
+  pspg,   dg0, 0.0625, output_write_vtk=false
+  pspg,   dg0, 0.03125, output_write_vtk=false
+  pspg,   dg0, 0.015625, output_write_vtk=false
+  pspg,   dg0, 0.0078125, output_write_vtk=false
+  pspg,   dg1, 0.25, output_write_vtk=false
+  pspg,   dg1, 0.125, output_write_vtk=false
+  pspg,   dg1, 0.0625, output_write_vtk=false
+  pspg,   dg1, 0.03125, output_write_vtk=false
+  pspg,   dg1, 0.015625, output_write_vtk=false
+  pspg,   dg1, 0.0078125, output_write_vtk=false
+  pspg,   dg2, 0.25, output_write_vtk=false
+  pspg,   dg2, 0.125, output_write_vtk=false
+  pspg,   dg2, 0.0625, output_write_vtk=false
+  pspg,   dg2, 0.03125, output_write_vtk=false
+  pspg,   dg2, 0.015625, output_write_vtk=false
+  pspg,   dg2, 0.0078125, output_write_vtk=false
+  pspg,   cgp1, 0.25, output_write_vtk=false
+  pspg,   cgp1, 0.125, output_write_vtk=false
+  pspg,   cgp1, 0.0625, output_write_vtk=false
+  pspg,   cgp1, 0.03125, output_write_vtk=false
+  pspg,   cgp1, 0.015625, output_write_vtk=false
+  pspg,   cgp1, 0.0078125, output_write_vtk=false
+  pspg,   cgp2, 0.25, output_write_vtk=false
+  pspg,   cgp2, 0.125, output_write_vtk=false
+  pspg,   cgp2, 0.0625, output_write_vtk=false
+  pspg,   cgp2, 0.03125, output_write_vtk=false
+  pspg,   cgp2, 0.015625, output_write_vtk=false
+  pspg,   cgp2, 0.0078125, output_write_vtk=false
+  pspg,   cgp3, 0.25, output_write_vtk=false
+  pspg,   cgp3, 0.125, output_write_vtk=false
+  pspg,   cgp3, 0.0625, output_write_vtk=false
+  pspg,   cgp3, 0.03125, output_write_vtk=false
+  pspg,   cgp3, 0.015625, output_write_vtk=false
+  pspg,   cgp3, 0.0078125, output_write_vtk=false
+  pspg,   dg1, 0.00390625, output_write_vtk=false
+  pspg,   dg1, 0.001953125, output_write_vtk=false
+  nopspg, dg1, 0.25, spg_delta0=0
+  nopspg, dg1, 0.125, spg_delta0=0
+  nopspg, dg1, 0.0625, spg_delta0=0
+  nopspg, dg1, 0.03125, spg_delta0=0
+  nopspg, dg1, 0.015625, spg_delta0=0
+  nopspg, dg1, 0.0078125, spg_delta0=0
+  nopspg, dg2, 0.25, spg_delta0=0
+  nopspg, dg2, 0.125, spg_delta0=0
+  nopspg, dg2, 0.0625, spg_delta0=0
+  nopspg, dg2, 0.03125, spg_delta0=0
+  nopspg, dg2, 0.015625, spg_delta0=0
+  nopspg, dg2, 0.0078125, spg_delta0=0
+  nopspg, cgp2, 0.25, spg_delta0=0
+  nopspg, cgp2, 0.125, spg_delta0=0
+  nopspg, cgp2, 0.0625, spg_delta0=0
+  nopspg, cgp2, 0.03125, spg_delta0=0
+  nopspg, cgp2, 0.015625, spg_delta0=0
+  nopspg, cgp2, 0.0078125, spg_delta0=0
+  nopspg, cgp3, 0.25, spg_delta0=0
+  nopspg, cgp3, 0.125, spg_delta0=0
+  nopspg, cgp3, 0.0625, spg_delta0=0
+  nopspg, cgp3, 0.03125, spg_delta0=0
+  nopspg, cgp3, 0.015625, spg_delta0=0
+  nopspg, cgp3, 0.0078125, spg_delta0=0
+)
