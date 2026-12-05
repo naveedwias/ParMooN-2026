@@ -233,6 +233,54 @@ t = 0.445, cGP(2) at t = 0.421 of 0.5); up to t ~ 0.35:
 * The error in the estimator norm (~4e-3) against eta_space (~7e-2): effectivity ~15-20,
   similar to the TR-AB2 runs of the estimator (all constants of the bound are 1).
 
+## Space-time adaptive example: boundary layers that move (examples 36, 37), nu = 1e-3
+
+`TNSE_layer_switch.h`: u = T_1(t) u_1 + T_2(t) u_2 with steady layer solutions u_1 (layers at
+x = 1, y = 1) and u_2 (example 36: x = 0, y = 0; example 37: x = 1, y = 0), C^2 time factors:
+T_1 = 1 -> 0 on [0.3, 0.5], T_2 = 0 -> A_2 on [0.5, 0.7]; u = 0 at t = 0.5. Inputs
+`data/input_files/tnse2d_vt_layer_switch_a.dat` (36) and `_b.dat` (37): T = 1, TOLT = 1e-4
+(PC11, tau <= 0.02), and TOL1 = 2.5e-2, TOL2 = 1.25e-3, level <= 9 as in the
+`tnse2d_adaptive_spg` inputs of the examples. Runs: `run_layer_switch.sh` (one machine) or
+`scripts/condor/vtnse_layer_switch.sub` (22 jobs: per example the five schemes, dG(1) and
+cGP(2) with TOLT = 1e-3, 1e-5, and with overlapping switches d = 0.4, c = 0.6).
+
+Full runs with the input files (one core, Xeon 2.1 GHz; checked):
+
+| run | wall | steps (in [0.3, 0.7]) | cells | L2(u)(0.3) | L2(u)(0.5) | L2(u)(1) | max L2(p) (t > 0.05) | L2(p)(1) | max eta_t | Picard solves |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 36 dG(1)  | 5.7 min | 160 (125) | 16.8k -> 520 -> 2474 | 3.3e-4 | 2.0e-4 | 4.7e-3 | 3.7e-3 | 2.3e-3 | 1.0e-4 | 363 |
+| 36 cGP(2) | 4.6 min |  67 (33)  | 16.8k -> 520 -> 2488 | 3.3e-4 | 1.5e-4 | 4.4e-3 | 5.8e-3 | 2.4e-3 | 9.4e-5 | 223 |
+| 37 dG(1)  | 5.7 min | 155 (119) | 16.8k -> 520 -> 2204 | 3.3e-4 | 2.0e-4 | 4.3e-3 | 2.1e-3 | 2.1e-3 | 9.7e-5 | 360 |
+| 37 cGP(2) | 4.5 min |  67 (32)  | 16.8k -> 526 -> 2265 | 3.3e-4 | 1.5e-4 | 4.2e-3 | 5.8e-3 | 1.9e-3 | 9.4e-5 | 222 |
+| TR-AB2, 36 (`documentation/LAYER_SWITCH_NOTES.md`, sec. 4, TOLT = 1e-5) | 12 min | 498 | 535-5459 | 5.0e-4 | 5.8e-4 | 3.9e-3 | 4.5e-3 | 1.8e-3 | - | - |
+
+* cGP(2) needs 2.4 times fewer steps than dG(1) (3.8 times fewer during the switch) at the
+  same velocity error; both need 3-7 times fewer steps than TR-AB2 at TOLT = 1e-5 for a
+  similar error (the time indicators differ, so this compares costs, not tolerances).
+* The mesh follows the solution: it is coarsened to ~520 cells (the initial mesh) while u
+  passes through zero at t = 0.5 and refined at the new layers afterwards.
+* **After the switch L2(u) is ~13 times the level before it** (4.4e-3 against 3.3e-4), in
+  both programs. It is spatial, not a time error (checked): eta_t <= 1e-4, and the same
+  steady solution started at t = 0.75 with a new initial adaptation gives L2(u) = 3.3e-4 on
+  9.8k cells at t = 1 (example 37: 4.1e-4 on 8.4k), against 2.5k cells with the mesh
+  history. Neither the hand-over through u = 0 nor the coarsening is the cause:
+  `layer_switch_d = 0.4, layer_switch_c = 0.6` (overlap) gives 4.6e-3 at t = 1, TOL2 = 2.5e-4
+  (5 times less coarsening) 4.2e-3 (both cGP(2), example 36). Candidate mechanisms (open):
+  (i) the dead band TOL2 < eta_K < TOL1: a mesh refined from coarse stops when all
+  eta_K < TOL1, the initial adaptation over-refines and then coarsens only to TOL2, so the
+  two equilibria differ by up to TOL1/TOL2 = 20 per cell; (ii) error made on the coarse
+  mesh of t ~ 0.5 is carried along and decays only on the viscous time scale, and the
+  residual estimator does not see it: started at t = 0.75 on the coarse level-4 mesh
+  without initial adaptation, L2(u) stays at ~0.1 although the mesh is refined to ~8k cells
+  (checked). The `fresh` and three-level runs of `vtnse_layer_switch.sub` give more data; a
+  run that refines with TOL1 decreased after t = 0.5 would separate (i) from (ii).
+* The pressure error of cGP(2) has spikes up to 5.8e-3 after mesh changes (as for the vortex
+  and for TR-AB2, `LAYER_SWITCH_NOTES.md`, sec. 5).
+* TOLT = 1e-5 (calibration on [0.28, 0.32]): after the first mesh changes, in the steady
+  phase, the steps fall to tau_min = 1e-5 and L2(p) spikes to 5e-2 (dG(1)) / 1.3e-2 (cGP(2));
+  the indicator reacts to the state interpolated to the new mesh, which does not satisfy the
+  discrete constraint there (plausible, the mechanism of `LAYER_SWITCH_NOTES.md`, 3.13).
+
 ## Files
 
 * `run_time_convergence.py` — runs a scheme/step study from a base input file
@@ -240,8 +288,12 @@ t = 0.445, cGP(2) at t = 0.421 of 0.5); up to t ~ 0.35:
 * `plot_time_convergence.py` — figure of that CSV.
 * `plot_adaptive.py` — step, cells, eta_t and errors over time of adaptive runs
   (`vtnse_table_file`).
+* `run_layer_switch.sh` — the runs of examples 36 / 37 on one machine (parts `schemes`,
+  `tolt`, `overlap`, `plots`; `EX=a|b`).
 * `collect_condor.py` — tables and figures of the Condor runs (`scripts/condor/README_vtnse.md`:
-  `vtnse.dag`, `vtnse_conv.sub`, `vtnse_vortex.sub`, `collect_vtnse.sh`).
+  `vtnse.dag`, `vtnse_conv.sub`, `vtnse_vortex.sub`, `vtnse_layer_switch.sub`,
+  `collect_vtnse.sh`); `--adaptive <folder>` summarises the runs of `run_layer_switch.sh`.
+* `plot_adaptive.py` options `--title`, `--mark t1,t2,...` (vertical lines at given times).
 
 ## Parameters (new)
 

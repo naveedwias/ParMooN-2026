@@ -1,0 +1,66 @@
+# Space-time adaptive tnse2d_vt runs of the layer-switch examples (TNSE_layer_switch.h),
+# nu = 1e-3, T = 1: layers at x = 1, y = 1 switched off on [0.3, 0.5], layers at other walls
+# switched on on [0.5, 0.7]:
+#   ex = a: example 36, new layers at x = 0, y = 0 (data/input_files/tnse2d_vt_layer_switch_a.dat)
+#   ex = b: example 37, new layers at x = 1, y = 0 (tnse2d_vt_layer_switch_b.dat)
+# Settings of the input files: TOLT = 1e-4 (PC11, tau <= 0.02), TOL1 = 2.5e-2, TOL2 = 1.25e-3,
+# level <= 9 (the spatial settings of tnse2d_adaptive_spg_layer_switch_<ex>.dat); VTK
+# snapshots at t = j/10. 12 jobs per example (24):
+#   schemes/<s>           s = dg1, cgp1, cgp2, dg2, cgp3 with the settings of the input file
+#   tolt/<s>_tolt<T>      s = dg1, cgp2, T = 1e-3, 1e-5: with schemes/<s> (T = 1e-4), is the
+#                         time error below the spatial error during the switch? (TOLT = 1e-5:
+#                         the steps fall to tau_min = 1e-5 after the first mesh changes, in the
+#                         steady phase, and grow again by doubling)
+#   overlap/<s>           s = dg1, cgp2 with layer_switch_d = 0.4, layer_switch_c = 0.6: both
+#                         layer systems on (0.4, 0.6), no hand-over through u = 0 at t = 0.5
+#   fresh/cgp2            start at t = 0.75 from the exact solution with a new initial mesh
+#                         adaptation: the error of the same steady solution on a mesh without
+#                         the history of the switch (reference for the level after the switch;
+#                         31.5k cells in the initial adaptation, hence 8 GB)
+# Same program defaults as vtnse_vortex.sub (FGMRES/kron slab solver, balanced Picard
+# stopping). Measured over [0, 1] (Xeon 2.1 GHz, one core): dG(1) 5.7 min (160 steps),
+# cGP(2) 4.6 min (67 steps); cells 16.8k after the initial adaptation, ~7.4k in the steady
+# phase, ~520 at t = 0.5, ~2.4k at t = 1. Memory not measured for these runs (vortex: two
+# levels 1.1 GB, cGP(3) 1.6 GB at 10.8k cells); requests as for the vortex. TIMEOUT 2 days.
+# Output: condor_runs/vtnse_layer_switch/<ex>/<study>/<run>/ (run_vtnse.sh); tables and
+# figures: collect_vtnse.sh (layer_switch_<ex>_summary.txt, layer_switch_<ex>_schemes.png,
+# _tolt.png, _overlap.png). The same runs on one machine: scripts/vtnse/run_layer_switch.sh.
+# Submit from the build folder (after build_vtnse.sub):
+#   condor_submit ../ParMooN-2026/scripts/condor/vtnse_layer_switch.sub
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtnse.sh
+arguments   = "condor_runs/vtnse_layer_switch/$(ex)/$(study)/$(run) layer_switch_$(ex) vtnse_scheme=$(scheme) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026 TIMEOUT=172800"
+request_cpus   = 1
+request_memory = $(mem)
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/vtnse_ls_$(ex)_$(study)_$(run).out
+error  = condor_logs/vtnse_ls_$(ex)_$(study)_$(run).err
+log    = condor_logs/vtnse_ls_$(ex)_$(study)_$(run).log
+
+queue ex, study, run, scheme, mem, args from (
+  a, schemes, dg1,           dg1,  4GB, vtadapt_vtk=true
+  a, schemes, cgp1,          cgp1, 4GB, vtadapt_vtk=true
+  a, schemes, cgp2,          cgp2, 4GB, vtadapt_vtk=true
+  a, schemes, dg2,           dg2,  6GB, vtadapt_vtk=true
+  a, schemes, cgp3,          cgp3, 6GB, vtadapt_vtk=true
+  a, tolt,    dg1_tolt1e-3,  dg1,  4GB, vtadapt_vtk=false vtsupg_tolt=1e-3
+  a, tolt,    dg1_tolt1e-5,  dg1,  4GB, vtadapt_vtk=false vtsupg_tolt=1e-5
+  a, tolt,    cgp2_tolt1e-3, cgp2, 4GB, vtadapt_vtk=false vtsupg_tolt=1e-3
+  a, tolt,    cgp2_tolt1e-5, cgp2, 4GB, vtadapt_vtk=false vtsupg_tolt=1e-5
+  a, overlap, dg1,           dg1,  4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
+  a, overlap, cgp2,          cgp2, 4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
+  a, fresh,   cgp2,          cgp2, 8GB, vtadapt_vtk=false time_start=0.75
+  b, schemes, dg1,           dg1,  4GB, vtadapt_vtk=true
+  b, schemes, cgp1,          cgp1, 4GB, vtadapt_vtk=true
+  b, schemes, cgp2,          cgp2, 4GB, vtadapt_vtk=true
+  b, schemes, dg2,           dg2,  6GB, vtadapt_vtk=true
+  b, schemes, cgp3,          cgp3, 6GB, vtadapt_vtk=true
+  b, tolt,    dg1_tolt1e-3,  dg1,  4GB, vtadapt_vtk=false vtsupg_tolt=1e-3
+  b, tolt,    dg1_tolt1e-5,  dg1,  4GB, vtadapt_vtk=false vtsupg_tolt=1e-5
+  b, tolt,    cgp2_tolt1e-3, cgp2, 4GB, vtadapt_vtk=false vtsupg_tolt=1e-3
+  b, tolt,    cgp2_tolt1e-5, cgp2, 4GB, vtadapt_vtk=false vtsupg_tolt=1e-5
+  b, overlap, dg1,           dg1,  4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
+  b, overlap, cgp2,          cgp2, 4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
+  b, fresh,   cgp2,          cgp2, 8GB, vtadapt_vtk=false time_start=0.75
+)

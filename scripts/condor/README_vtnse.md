@@ -19,7 +19,8 @@ condor_submit_dag ../ParMooN-2026/scripts/condor/vtnse.dag
 ```
 
 `vtnse.dag` builds `tnse2d_vt` (`build_vtnse.sub`), then submits the convergence study
-(`vtnse_conv.sub`, 62 short jobs) and the adaptive runs (`vtnse_vortex.sub`, 10 long jobs).
+(`vtnse_conv.sub`, 62 short jobs) and the adaptive runs (`vtnse_vortex.sub`, 10 long jobs;
+`vtnse_layer_switch.sub`, examples 36 / 37, 24 jobs of a few minutes to hours).
 The parts can also be submitted one by one with `condor_submit <file>.sub` (build first).
 
 ## Files
@@ -27,23 +28,25 @@ The parts can also be submitted one by one with `condor_submit <file>.sub` (buil
 | file | what |
 |---|---|
 | `build_vtnse.sub` | builds the target `tnse2d_vt` with `build_parmoon.sh` (8 cores) |
-| `run_vtnse.sh` | one run: `run_vtnse.sh <outdir> <base> [key=value ...]`, `<base>` = `verify_time`, `vortex` (`data/input_files/tnse2d_vt_<base>.dat`) or an input file |
+| `run_vtnse.sh` | one run: `run_vtnse.sh <outdir> <base> [key=value ...]`, `<base>` = `verify_time`, `vortex`, `layer_switch_a`, `layer_switch_b` (`data/input_files/tnse2d_vt_<base>.dat`) or an input file |
 | `vtnse_conv.sub` | example 28 (no spatial error), T = 0.75, fixed steps tau = 0.25 / 2^j; series `pspg` (dG(0..2), cGP(1..3), j = 0..5; dG(1) also j = 6, 7) and `nopspg` (`spg_delta0=0`; dG(1), dG(2), cGP(2), cGP(3)); `vtnse_check_global=true`, `vtnse_nonlin_tol=1e-13` |
 | `vtnse_vortex.sub` | translating vortex (example 32), nu = 1e-4, T = 0.5, adaptive in space and time; dG(1), cGP(1), cGP(2), dG(2), cGP(3) with the base tolerances, dG(1) and cGP(2) with halved spatial tolerances (`_fine`) |
-| `vtnse.dag` | build, then both studies |
+| `vtnse_layer_switch.sub` | boundary layers that move (examples 36: x = 1, y = 1 -> x = 0, y = 0, and 37: -> x = 1, y = 0), nu = 1e-3, T = 1, adaptive in space and time; per example the five schemes, dG(1) and cGP(2) with TOLT = 1e-3 and 1e-5, with overlapping switches (`layer_switch_d=0.4 layer_switch_c=0.6`), and cGP(2) started at t = 0.75 with a new initial mesh (`fresh`) |
+| `vtnse.dag` | build, then all three studies |
 | `collect_vtnse.sh` | tables and figures (calls `scripts/vtnse/collect_condor.py`) |
 
 ## Output
 
 One folder per run, `condor_runs/vtnse_conv/<series>_<scheme>_<tau>/` and
-`condor_runs/vtnse_vortex/<name>/`, with
+`condor_runs/vtnse_vortex/<name>/`, `condor_runs/vtnse_layer_switch/<a|b>/<study>/<run>/`, with
 
 * `input.dat` (the input of the run), `run.log` (the output of ParMooN; at the end
   `VariationalNSE result`, the Picard statistics and, with `vtnse_check_global`, the
   L2(0,T;L2) and maximum errors of `u_h` and of the post-processed `Pi u`),
 * `columns.txt` (one line per accepted step: t, tau, eta_t, cells, errors, estimator parts),
   `steps.txt` (table of the adaptive loop), `final.nodal` (x y u1 u2 0 at the final time),
-* `vtk/` (vortex runs: mesh, velocity, pressure, eta_K at t = j T / 5; ParaView: `<name>.pvd`),
+* `vtk/` (vortex runs: mesh, velocity, pressure, eta_K at t = j T / 5; layer switch: at
+  t = j / 10; ParaView: `<name>.pvd`),
 * `meta.txt` (host, CPU, commit, start, wall time, exit status; 124 = stopped by `TIMEOUT`).
 
 Logs of Condor: `condor_logs/vtnse_*`.
@@ -66,6 +69,9 @@ marked and have no rates):
 * `vortex_schemes.png` (the five schemes), `vortex_fine.png` (base vs. fine tolerances),
   `vortex_stopping.png` (balanced Picard stopping vs. defect, kappa = 0.01 vs. 0.001):
   step, cells, eta_t (with TOLT), L2 errors and the error in the estimator norm over time.
+* `layer_switch_<a|b>_summary.txt` (columns as for the vortex) and
+  `layer_switch_<a|b>_schemes.png`, `_tolt.png`, `_overlap.png` (dotted lines at the switch
+  times 0.3, 0.5, 0.7).
 
 Needs Python 3 with matplotlib on the submit machine (the conda environment `CONDA_ENV`,
 default `myenv`, is activated if `CONDA_SH` exists), not on the execute machines.
@@ -81,6 +87,16 @@ default `myenv`, is activated if `CONDA_SH` exists), not on the execute machines
 * vortex: complete runs to T = 0.5 (the runs in the session were stopped at t ~ 0.43),
   steps and cost of all five schemes for the same TOLT, and whether the step advantage of
   cGP(2) over dG(1) survives when the spatial error is halved.
+* layer switch (examples 36 / 37): how the five schemes follow a solution that is steady on
+  [0, 0.3] and [0.7, 1] and changes on [0.3, 0.7] (C^2 in time, the steps of the controller
+  have to shrink at the switches and grow again); whether the meshes are coarsened at the
+  old layers and refined at the new ones; whether TOLT = 1e-4 keeps the time error below the
+  spatial error during the switch (`tolt`), and the effect of a hand-over through u = 0 at
+  t = 0.5 against overlapping layer systems (`overlap`); whether the error after the switch
+  (13 times the level before it in the first runs, spatial, `scripts/vtnse/README.md`) also
+  appears for the three-level schemes, and its reference level without the mesh history
+  (`fresh`). The TR-AB2 counterpart:
+  `tnse2d_adaptive_spg` with `ls_*.sub` (`README.md`).
 * vortex `*_defect`, `cgp2_kappa1e-3`: whether the balanced Picard stopping (default) keeps
   the errors, steps and meshes of the defect criterion over the whole run, and what it saves.
   Up to t = 0.05 it saved 28 % of the solves (dG(1)) and 26 % (cGP(2)) with the same errors
@@ -107,6 +123,6 @@ matrix-free slab product; adaptive runs stop the Picard iteration by the balance
 set `vtnse_nonlin_criterion=defect` explicitly). The old behaviour: add
 `vtnse_slab_solver=direct` (UMFPACK on the coupled system; raise the memory of the
 three-level and fine runs) and/or `vtnse_nonlin_criterion=defect` to `args`. The log of
-every run lists the slab solver, the Picard stopping and the reuse of the node matrices. `TIMEOUT` (in the submit files): 6 h per convergence job, 4 days per vortex run;
+every run lists the slab solver, the Picard stopping and the reuse of the node matrices. `TIMEOUT` (in the submit files): 6 h per convergence job, 4 days per vortex run, 2 days per layer-switch run;
 a run stopped by it has status 124 in `meta.txt`, and its `columns.txt` holds all steps up
 to that time.

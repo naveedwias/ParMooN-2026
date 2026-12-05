@@ -3,7 +3,9 @@
 of cells, time indicator and L2 errors over time, one panel per quantity, one line per run.
 
 usage: plot_adaptive.py <out.pdf|png> <label>=<columns file> [<label>=<columns file> ...]
-       [--tolt TOLT]"""
+       [--tolt TOLT] [--title TEXT] [--mark t1,t2,...]
+--mark draws dotted vertical lines at these times (e.g. the switch times 0.3,0.5,0.7 of the
+layer-switch examples 36 / 37)."""
 import sys
 import matplotlib
 matplotlib.use("Agg")
@@ -15,6 +17,15 @@ tolt = None
 if "--tolt" in args:
     i = args.index("--tolt")
     tolt = float(args[i + 1])
+    del args[i:i + 2]
+title_all, marks = None, []
+if "--title" in args:
+    i = args.index("--title")
+    title_all = args[i + 1]
+    del args[i:i + 2]
+if "--mark" in args:
+    i = args.index("--mark")
+    marks = [float(v) for v in args[i + 1].split(",")]
     del args[i:i + 2]
 out, runs = args[0], [a.split("=", 1) for a in args[1:]]
 
@@ -44,6 +55,8 @@ for ax, (key, title, log) in zip(axes.flat, panels):
         ax.axhline(tolt, color="#9c9c9c", lw=1, ls="--")
         ax.annotate("TOLT", (0, tolt), xytext=(2, 3), textcoords="offset points", fontsize=8,
                     color="#555555")
+    for m in marks:
+        ax.axvline(m, color="#9c9c9c", lw=0.8, ls=":")
     if log:
         ax.set_yscale("log")
     ax.set_title(title, fontsize=10)
@@ -53,4 +66,6 @@ for ax, (key, title, log) in zip(axes.flat, panels):
 for ax in axes[1]:
     ax.set_xlabel("t")
 axes[0, 0].legend(frameon=False, fontsize=9)
+if title_all:
+    fig.suptitle(title_all, fontsize=11)
 fig.savefig(out, dpi=200)

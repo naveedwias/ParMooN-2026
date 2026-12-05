@@ -1,0 +1,69 @@
+[ Navier-Stokes with cGP(k) / dG(k) in time and SUPG/PSPG/grad-div in space (program tnse2d_vt), adaptive in space and time: boundary layers that move (example 36, TNSE_layer_switch.h, variant a): layers at x = 1, y = 1 switched off on [0.3, 0.5], layers at x = 0, y = 0 switched on on [0.5, 0.7]; nu = 1e-3 ]
+outfile: tnse2d_vt_layer_switch_a.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 4
+conforming_closure: true
+problem_type: 5
+example: 36
+verbosity: 1
+output_write_vtk: false
+output_compute_errors: false
+output_basename: tnse2d_vt_layer_switch_a
+space_discretization_type: supg_pspg_graddiv
+spg_delta0: 0.5
+spg_mu0: 0.5
+spg_estimator_sigma0: 0.0
+solver_type: direct
+direct_solver_type: umfpack
+VELOCITY_SPACE: 2
+PRESSURE_SPACE: 1
+# nu = 1e-3 as for tnse2d_adaptive_spg_layer_switch_a.dat: at nu = 1e-4 the steady layer
+# flow amplifies perturbations (growth rate about 10) and the errors measure that
+reynolds_number: 1.0e3
+NSTYPE: 14
+LAPLACETYPE: 0
+NSE_NONLINEAR_FORM: 0
+time_start: 0.0
+time_end: 1.0
+time_step_length: 1.0e-3
+vtnse_scheme: dg1
+vtnse_nonlin_tol: 1e-10
+vtnse_nonlin_maxit: 30
+tnse_initial_value: l2_projection
+# time adaptivity (post-processing indicator, RMS of the L2 error of u_h over a slab)
+vtsupg_adaptive_time: true
+vtsupg_tolt: 1.0e-4
+vtsupg_controller: pc11
+vtsupg_theta: 0.8
+vtsupg_tau_min: 1.0e-5
+vtsupg_tau_max: 0.02
+# space adaptivity (estimator of Afzal, Ahmed, John in transient mode); TOL1, TOL2 and the
+# maximal level of tnse2d_adaptive_spg_layer_switch_a.dat
+adaptive_mesh: true
+adaptive_marking: tolerance
+adaptive_tol1: 2.5e-2
+adaptive_tol2: 1.25e-3
+adaptive_max_cell_level: 9
+adaptive_initial_mesh: true
+adaptive_table_file: tnse2d_vt_layer_switch_a_steps.txt
+vtnse_table_file: tnse2d_vt_layer_switch_a_columns.txt
+# snapshots at t = j/10: 0.3, 0.5, 0.7 are the start and end of the switches
+vtadapt_vtk: true
+vtadapt_vtk_dir: vtk
+vtadapt_vtk_snapshots: 10
+output_directory: vtk
+# boundary layers that move (TNSE_layer_switch.h): NSE1 with lambda = kappa1/sqrt(nu) (layers
+# at x = 1, y = 1); NSE2 with mu = kappa2/sqrt(nu), layers at x = 0, y = 0; u = time1 NSE1 +
+# time2 NSE2 with C^2 steps: time1 = 1 on [0, c1], 0 after c; time2 = 0 before d,
+# A_2 = kappa1/kappa2 after d2. c = d: u = 0 at t = c (hand-over through zero); for an
+# overlap of both layer systems set e.g. layer_switch_d: 0.4 and layer_switch_c: 0.6.
+# nu = 1e-3: layer widths 1/lambda = 0.063, 1/mu = 0.042, peak velocities about 4.1 (NSE1)
+# and 4.9 (A_2 NSE2)
+layer_switch_kappa1: 0.5
+layer_switch_kappa2: 0.75
+layer_switch_scale_nse2: true
+layer_switch_c1: 0.3
+layer_switch_c: 0.5
+layer_switch_d: 0.5
+layer_switch_d2: 0.7
