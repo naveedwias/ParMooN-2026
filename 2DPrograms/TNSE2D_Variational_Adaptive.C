@@ -24,6 +24,7 @@
 #include "VariationalAdaptiveTimeLoop.h"
 
 #include <chrono>
+#include <fstream>
 #include <iomanip>
 
 int main(int argc, char* argv[])
@@ -31,6 +32,10 @@ int main(int argc, char* argv[])
   ParameterDatabase defaults("TNSE2D variational adaptive defaults");
   defaults.add("vtnse_table_file", "", "table with all columns per accepted step (empty: none)");
   defaults.add("vtnse_nodal_output", "", "file x y u1 u2 0 per velocity dof at the final time");
+  defaults.add("vtnse_reference_nodal", "",
+               "file of vtnse_nodal_output of a reference run on the same mesh (e.g. a small "
+               "step): prints the L2 norm of u_h - u_ref at the final time (the time error "
+               "without the spatial error)");
   defaults.merge(NavierStokes<2>::default_nse_database(), true);
   defaults.merge(NSE_SPG_ErrorEstimator::default_spg_estimator_database(), true);
   defaults.merge(TimeNavierStokes_Variational::default_database(), true);
@@ -88,6 +93,31 @@ int main(int argc, char* argv[])
                 sys.get_collection()->GetN_Cells(), ", dofs ", sys.get_n_dofs(),
                 "; sum of dofs over the steps ", loop.dof_steps());
   Output::print("  solve time ", wall, " s");
+  std::string ref = parmoon_db["vtnse_reference_nodal"];
+  if(!ref.empty())
+  {
+    auto* vt = dynamic_cast<TimeNavierStokes_Variational*>(&sys);
+    std::ifstream is(ref);
+    if(!is)
+      ErrThrow("cannot read ", ref);
+    std::vector<double> u1, u2;
+    double x, y, a, b, z;
+    while(is >> x >> y >> a >> b >> z)
+    {
+      u1.push_back(a);
+      u2.push_back(b);
+    }
+    const size_t n_u = u1.size();
+    std::vector<double> diff(vt->state());
+    if(diff.size() < 2 * n_u)
+      ErrThrow("vtnse_reference_nodal: the reference has more dofs than this run");
+    for(size_t i = 0; i < n_u; ++i)
+    {
+      diff[i] -= u1[i];
+      diff[n_u + i] -= u2[i];
+    }
+    Output::print(std::setprecision(10), "  reference difference L2(u) ", vt->l2_velocity(diff.data()));
+  }
   std::string nodal = parmoon_db["vtnse_nodal_output"];
   if(!nodal.empty())
     sys.write_nodal(nodal);

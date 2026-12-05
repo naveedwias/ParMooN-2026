@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Space-time adaptive runs of tnse2d_vt (vtnse_table_file of each run): step size, number
+of cells, time indicator and L2 errors over time, one panel per quantity, one line per run.
+
+usage: plot_adaptive.py <out.pdf|png> <label>=<columns file> [<label>=<columns file> ...]
+       [--tolt TOLT]"""
+import sys
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+args = sys.argv[1:]
+tolt = None
+if "--tolt" in args:
+    i = args.index("--tolt")
+    tolt = float(args[i + 1])
+    del args[i:i + 2]
+out, runs = args[0], [a.split("=", 1) for a in args[1:]]
+
+def read(path):
+    head, data = None, []
+    for l in open(path):
+        if l.startswith("#"):
+            head = l[1:].split()
+        elif l.strip():
+            data.append([float(v) for v in l.split()])
+    return {h: [r[i] for r in data] for i, h in enumerate(head)}
+
+panels = [("tau", r"step $\tau_n$", True), ("cells", "cells", False),
+          ("eta_t", r"time indicator $\eta_t$", True), ("L2(u)", r"$\|u-u_h\|_{L^2}$", True),
+          ("L2(p)", r"$\|p-p_h\|_{L^2}$", True), ("err_spg", "error in the estimator norm", True)]
+fig, axes = plt.subplots(2, 3, figsize=(12, 6.5), constrained_layout=True, sharex=True)
+tables = [(lab, read(p)) for lab, p in runs]
+for ax, (key, title, log) in zip(axes.flat, panels):
+    for k, (lab, d) in enumerate(tables):
+        if key not in d:
+            continue
+        ax.plot(d["t"], d[key], color=COLORS[k % 4], lw=2, label=lab)
+        ax.annotate(lab, (d["t"][-1], d[key][-1]), xytext=(4, 0), textcoords="offset points",
+                    va="center", fontsize=8, color="#333333")
+    if key == "eta_t" and tolt:
+        ax.axhline(tolt, color="#9c9c9c", lw=1, ls="--")
+        ax.annotate("TOLT", (0, tolt), xytext=(2, 3), textcoords="offset points", fontsize=8,
+                    color="#555555")
+    if log:
+        ax.set_yscale("log")
+    ax.set_title(title, fontsize=10)
+    ax.grid(True, color="#e6e6e6", lw=0.8)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+for ax in axes[1]:
+    ax.set_xlabel("t")
+axes[0, 0].legend(frameon=False, fontsize=9)
+fig.savefig(out, dpi=200)

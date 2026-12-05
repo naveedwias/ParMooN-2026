@@ -1,7 +1,9 @@
 #ifdef __2D__
 #include "TimeNavierStokes_Variational.h"
 
+#include "AuxParam2D.h"
 #include "BaseCell.h"
+#include "MainUtilities.h"
 #include "BaseFunctions.h"
 #include "Collection.h"
 #include "Database.h"
@@ -86,6 +88,10 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
   db.add("tnse_initial_value", "l2_projection",
          "initial velocity: l2_projection, consistent_projection or interpolation (see "
          "TimeNavierStokesSPG)", {"l2_projection", "consistent_projection", "interpolation"});
+  db.add("vtnse_check_global", false,
+         "verification (example with exact solution, fixed steps): L2(0,T;L2) and max over the "
+         "Gauss points of the L2 velocity error of u_h and of the post-processed Pi u inside "
+         "every slab (k + 2 Gauss points), printed with the statistics");
   db.add("tnse_dt_alpha", 0.0,
          "adaptive time steps: lower bound tau >= alpha min_K delta_K (PSPG); 0: off", 0.,
          1e10);
@@ -112,6 +118,7 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   d.assign(2 * n_u, 0.0);
   pi.assign(n_p, 0.0);
   t = db["time_start"];
+  check_global = db["vtnse_check_global"];
   restart_dg = sch.is_cgp() && db["vtnse_cgp_restart"].is("dg");
   if(restart_dg)
     dg_scheme.reset(new VariationalTimeScheme(false, sch.degree()));
@@ -149,6 +156,30 @@ double TimeNavierStokes_Variational::l2_velocity(const double* v) const
     s += n * n;
   }
   return std::sqrt(s);
+}
+
+double TimeNavierStokes_Variational::l2_velocity_error(const double* v, double time) const
+{
+  auto& ns = core->get_navier_stokes();
+  const Example_NSE2D& example = ns.get_example();
+  if(example.get_exact().size() < 2)
+    ErrThrow("vtnse_check_global needs an example with exact solution");
+  const double t_save = TDatabase::TimeDB->CURRENTTIME;
+  TDatabase::TimeDB->CURRENTTIME = time;
+  TAuxParam2D aux;
+  MultiIndex2D derivs[3] = {MultiIndex2D::D00, MultiIndex2D::D10, MultiIndex2D::D01};
+  const TFESpace2D* vspace = ns.get_velocity_space().get();
+  double s2 = 0.0;
+  for(int c = 0; c < 2; ++c)
+  {
+    TFEFunction2D f(ns.get_velocity_space(), "e", const_cast<double*>(v) + c * n_u);
+    double e[4] = {0., 0., 0., 0.};
+    f.GetErrors(example.get_exact(c), 3, derivs, 2, L2H1Errors, example.get_coeffs(), &aux, 1,
+                &vspace, e);
+    s2 += e[0] * e[0];
+  }
+  TDatabase::TimeDB->CURRENTTIME = t_save;
+  return std::sqrt(s2);
 }
 
 void TimeNavierStokes_Variational::initialize(double time)
@@ -344,7 +375,9 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
   }
   n_picard += last_iterations;
   n_slabs++;
-  // time indicator (velocity, free dofs)
+  // time indicator and post-processing (velocity, all dofs: with time-dependent Dirichlet
+  // data the boundary values of u_h have a time error of the same order, which Pi u removes;
+  // with a = 0 there Pi u keeps the order k + 1 of u_h on example 28)
   std::vector<double> a(2 * n_u, 0.0);
   if(sc.is_cgp())
   {
@@ -352,8 +385,6 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     time_derivative(XS[q], t + tau);
     for(size_t r = 0; r < 2 * n_u; ++r)
     {
-      if(is_dirichlet(r))
-        continue;
       double up = 0.0;
       for(int j = 0; j <= q; ++j)
         up += sc.basis_derivative(j, 1.0) * XS[j][r];
@@ -366,8 +397,6 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     const double z = h * sc.pp_value(-1.0);
     for(size_t r = 0; r < 2 * n_u; ++r)
     {
-      if(is_dirichlet(r))
-        continue;
       double uplus = 0.0;
       for(int j = 1; j <= q; ++j)
         uplus += sc.basis(j, -1.0) * XS[j][r];
@@ -375,6 +404,31 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     }
   }
   eta_t = h * l2_velocity(a.data()) * sc.pp_rms();
+  if(check_global)
+  {
+    // u_h(s) = sum_j phi_j(s) U^j, Pi u(s) = u_h(s) + tau/2 zhat(s) a
+    std::vector<double> sg, wg, uh(Nn), pu(Nn);
+    VariationalTimeScheme::gauss_legendre(sc.degree() + 2, sg, wg);
+    for(size_t g = 0; g < sg.size(); ++g)
+    {
+      std::fill(uh.begin(), uh.end(), 0.0);
+      for(int j = 0; j <= q; ++j)
+      {
+        const double phi = sc.basis(j, sg[g]);
+        for(size_t r = 0; r < 2 * n_u; ++r)
+          uh[r] += phi * XS[j][r];
+      }
+      const double zg = h * sc.pp_value(sg[g]);
+      for(size_t r = 0; r < 2 * n_u; ++r)
+        pu[r] = uh[r] + zg * a[r];
+      const double tg = t + h * (sg[g] + 1.0);
+      const double eu = l2_velocity_error(uh.data(), tg), ep = l2_velocity_error(pu.data(), tg);
+      gl_uh2 += h * wg[g] * eu * eu;
+      gl_pu2 += h * wg[g] * ep * ep;
+      gl_uh_max = std::max(gl_uh_max, eu);
+      gl_pu_max = std::max(gl_pu_max, ep);
+    }
+  }
   if(restart)
     Output::print<2>("  slab (", t, ", ", t + tau, "] with ", sc.name(), " (restart of ",
                      sch.name(), ")");
@@ -441,6 +495,10 @@ void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& ol
     n_unconverged = o->n_unconverged;
     tau_last = o->tau_last;
     last_err_spg = o->last_err_spg;
+    gl_uh2 = o->gl_uh2;
+    gl_pu2 = o->gl_pu2;
+    gl_uh_max = o->gl_uh_max;
+    gl_pu_max = o->gl_pu_max;
   }
 }
 
@@ -504,6 +562,10 @@ void TimeNavierStokes_Variational::print_statistics() const
                 n_picard, " Picard iterations (", n_solves, " slab solves, ",
                 n_slabs > 0 ? (double)n_picard / n_slabs : 0.0, " per slab), ", n_unconverged,
                 " slabs without convergence");
+  if(check_global)
+    Output::print(std::setprecision(10), "global velocity errors: L2L2(u_h) ", std::sqrt(gl_uh2),
+                  " L2L2(Pi_u) ", std::sqrt(gl_pu2), " Linf(u_h) ", gl_uh_max, " Linf(Pi_u) ",
+                  gl_pu_max);
 }
 
 double TimeNavierStokes_Variational::convection_max(double) const

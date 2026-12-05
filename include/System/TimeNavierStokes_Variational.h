@@ -128,6 +128,8 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
 
     /// L2 norm of the velocity part of a vector of length 2 n_u (+ n_p)
     double l2_velocity(const double* v) const;
+    /// L2 error of the velocity part of v at the given time (exact solution of the example)
+    double l2_velocity_error(const double* v, double time) const;
     /// current X = (U, P)
     const std::vector<double>& state() const { return X; }
 
@@ -156,6 +158,9 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     /// vtnse_cgp_restart dg: the next slab is a dG(k) slab (after initialize / apply_state)
     bool restart_dg = false, restart_pending = false;
     std::unique_ptr<VariationalTimeScheme> dg_scheme;
+    /// vtnse_check_global: sums / maxima over the Gauss points of the slabs
+    bool check_global = false;
+    double gl_uh2 = 0.0, gl_pu2 = 0.0, gl_uh_max = 0.0, gl_pu_max = 0.0;
 
     /// write X into the solution vector of NavierStokes<2>
     void to_ns(const std::vector<double>& x) const;

@@ -29,7 +29,10 @@ def run(binary, base, outdir, scheme, tau, extra):
     res = {}
     for key, pat in [("L2u", r"L2\(u\)\s*:\s*(\S+)"), ("H1u", r"H1\(u\)\s*:\s*(\S+)"),
                      ("L2p", r"L2\(p\)\s*:\s*(\S+)"), ("div", r"L2\(div u\)\s*:\s*(\S+)"),
-                     ("picard", r"(\d+) Picard iterations"), ("wall", r"solve time (\S+)")]:
+                     ("picard", r"(\d+) Picard iterations"),
+                     ("ref", r"reference difference L2\(u\) (\S+)"),
+                     ("L2L2_uh", r"L2L2\(u_h\) (\S+)"), ("L2L2_Pu", r"L2L2\(Pi_u\) (\S+)"),
+                     ("Linf_uh", r"Linf\(u_h\) (\S+)"), ("Linf_Pu", r"Linf\(Pi_u\) (\S+)"), ("wall", r"solve time (\S+)")]:
         m = re.search(pat, r.stdout)
         res[key] = float(m.group(1)) if m else float("nan")
     if r.returncode != 0:
@@ -52,11 +55,14 @@ def main():
         for tau in [float(t) for t in a.taus.split(",")]:
             r = run(os.path.abspath(a.binary), os.path.abspath(a.base), a.outdir, sc, tau, extra)
             rate = {k: (math.log2(prev[k] / r[k]) if prev and r[k] > 0 and prev[k] > 0 else float("nan"))
-                    for k in ("L2u", "H1u", "L2p")}
+                    for k in ("L2u", "H1u", "L2p", "L2L2_uh", "L2L2_Pu", "ref")}
             rows.append(dict(scheme=sc, tau=tau, **r, **{"rate_" + k: v for k, v in rate.items()}))
             print(f"{sc:5s} tau={tau:<8g} L2(u)={r['L2u']:.3e} ({rate['L2u']:5.2f})  "
                   f"H1(u)={r['H1u']:.3e} ({rate['H1u']:5.2f})  L2(p)={r['L2p']:.3e} "
-                  f"({rate['L2p']:5.2f})  div={r['div']:.2e}  picard={r['picard']:.0f}", flush=True)
+                  f"({rate['L2p']:5.2f})  L2L2(u_h)={r['L2L2_uh']:.3e} ({rate['L2L2_uh']:5.2f})  "
+                  f"L2L2(Pi u)={r['L2L2_Pu']:.3e} ({rate['L2L2_Pu']:5.2f})  "
+                  f"ref={r['ref']:.3e} ({rate['ref']:5.2f})  picard={r['picard']:.0f}",
+                  flush=True)
             prev = r
     with open(os.path.join(a.outdir, "time_convergence.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
