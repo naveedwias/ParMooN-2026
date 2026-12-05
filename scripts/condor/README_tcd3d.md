@@ -78,16 +78,17 @@ error checked on every slab with a cGP(3) reference):
 
 | run | steps | median tau | mismatch of the start value interp. / Ritz | median effectivity | mean L2 | mean SUPG |
 | --- | --- | --- | --- | --- | --- | --- |
-| cGP(2) interpolation | 104 (1 rej.) | 0.027 | 3.0 / - | 1.57 (1st slab), 1.34 | 0.0183 | 0.0317 |
+| cGP(2) interpolation | 104 (1 rej.) | 0.027 | 3.0 / - | 1.61 (1st slab), 1.41 | 0.0183 | 0.0317 |
 | cGP(2) Ritz | 36 | 0.1 (tau_max) | 5.4 / 0.079 | 0.64, 0.62 | 0.0181 | 0.0308 |
-| dG(2) interpolation | 39 | 0.088 | 5.9 / - | 0.76, 0.73 | 0.0183 | 0.0309 |
+| dG(2) interpolation | 39 | 0.088 | 5.9 / - | 0.67, 0.56 | 0.0183 | 0.0309 |
 | dG(2) Ritz | 36 | 0.1 (tau_max) | 6.3 / 0.080 | 0.69, 0.72 | 0.0179 | 0.0305 |
 | cGP(3) Ritz | 36 | 0.1 (tau_max) | 6.7 / 0.080 | 0.71, 0.65 | 0.0182 | 0.0310 |
 
 With interpolation the discrete time derivative of the start value is off by 300-600 % (median),
 the true local time error of cGP(2) is large and its indicator overestimates it (effectivity
-1.3-2.1), so the controller keeps tau near 0.025; dG(2) sees the same mismatch but its indicator
-stays below TOLT. With the Ritz start value the mismatch drops to 8 %, all schemes run at
+1.4-2.1), so the controller keeps tau near 0.025; dG(2) sees the same mismatch but its indicator
+stays below TOLT (it underestimates, effectivity 0.56-0.67; effectivities recomputed after a fix of the
+time matching in ex3d_ritz_diagnostics.py). With the Ritz start value the mismatch drops to 8 %, all schemes run at
 tau_max and the errors are unchanged. The step count is then set by tau_max = 0.1.
 
 ## tau_max = 0.3 with the Ritz transfer (TOLT 1e-3, 1e-4)
