@@ -16,6 +16,7 @@
 #include "NSE_local_assembling_routines.h"
 #include "QuadratureFormulaDatabase.h"
 #include "QuadFormula.h"
+#include "SlabKrylov.h"
 #include "Vertex.h"
 
 #include <algorithm>
@@ -92,6 +93,29 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "verification (example with exact solution, fixed steps): L2(0,T;L2) and max over the "
          "Gauss points of the L2 velocity error of u_h and of the post-processed Pi u inside "
          "every slab (k + 2 Gauss points), printed with the statistics");
+  db.add("vtnse_slab_solver", "direct",
+         "linear solver of the slab system in every Picard iteration: direct (UMFPACK on the "
+         "coupled q-level system) or fgmres (with vtnse_slab_preconditioner)",
+         {"direct", "fgmres"});
+  db.add("vtnse_slab_preconditioner", "kron",
+         "fgmres: kron (frozen M, S; decoupled by the eigenvectors of the time matrix into q "
+         "single-level problems, complex pairs see vtnse_kron_complex) or lu (LU of a whole "
+         "slab matrix); built once and reused (vtnse_refactor_*)", {"kron", "lu"});
+  db.add("vtnse_kron_complex", "presb",
+         "kron, complex pair of eigenvalues a +- ib: presb (PRESB preconditioner, one real LU "
+         "of (a + b) M + tau/2 S) or complex (complex LU of (a + ib) M + tau/2 S, exact for "
+         "the frozen matrices)", {"presb", "complex"});
+  db.add("vtnse_krylov_reltol", 1e-3,
+         "fgmres: stop when the residual is below this factor times the Picard defect "
+         "(or 0.1 vtnse_nonlin_tol)", 0., 1.);
+  db.add("vtnse_krylov_restart", 40u, "fgmres: restart length", 1u, 1000u);
+  db.add("vtnse_krylov_maxit", 200u, "fgmres: maximal iterations per solve", 1u, 100000u);
+  db.add("vtnse_refactor_iterations", 25u,
+         "fgmres: rebuild the preconditioner when the last solve needed more iterations",
+         1u, 100000u);
+  db.add("vtnse_refactor_tau_ratio", 1.5,
+         "fgmres: rebuild the preconditioner when the step differs from the step it was built "
+         "with by more than this factor", 1., 1e10);
   db.add("tnse_dt_alpha", 0.0,
          "adaptive time steps: lower bound tau >= alpha min_K delta_K (PSPG); 0: off", 0.,
          1e10);
@@ -122,6 +146,14 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   restart_dg = sch.is_cgp() && db["vtnse_cgp_restart"].is("dg");
   if(restart_dg)
     dg_scheme.reset(new VariationalTimeScheme(false, sch.degree()));
+  krylov = db["vtnse_slab_solver"].is("fgmres");
+  slab_prec = db["vtnse_slab_preconditioner"].get<std::string>();
+  kron_pairs = db["vtnse_kron_complex"].get<std::string>();
+  krylov_reltol = db["vtnse_krylov_reltol"];
+  krylov_restart = (int)(size_t)db["vtnse_krylov_restart"];
+  krylov_maxit = (int)(size_t)db["vtnse_krylov_maxit"];
+  refactor_its = (int)(size_t)db["vtnse_refactor_iterations"];
+  refactor_tau_ratio = db["vtnse_refactor_tau_ratio"];
 }
 
 TimeNavierStokes_Variational::~TimeNavierStokes_Variational() = default;
@@ -257,8 +289,10 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
   for(int j = 1; j <= q && have_d; ++j)
     for(size_t r = 0; r < 2 * n_u; ++r)
       XS[j][r] += (ti[j] - t) * d[r];
+  double tw = SpaceTimeAFC::wall_time();
   Node n0;
   node(X, t, n0);
+  tm_assemble += SpaceTimeAFC::wall_time() - tw;
   std::vector<Node> nd(q + 1);
   const size_t NS = (size_t)q * Nn;
   std::vector<double> x(NS), b(NS), Ax(NS);
@@ -266,6 +300,7 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
   double res = 0.0;
   for(int it = 0;; ++it)
   {
+    tw = SpaceTimeAFC::wall_time();
     for(int i = 1; i <= q; ++i)
     {
       node(XS[i], ti[i], nd[i]);
@@ -273,6 +308,8 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
         if(is_dirichlet(r))
           XS[i][r] = nd[i].g[r];
     }
+    tm_assemble += SpaceTimeAFC::wall_time() - tw;
+    tw = SpaceTimeAFC::wall_time();
     // slab matrix and right-hand side
     std::vector<int> rr, cc;
     std::vector<double> vv;
@@ -352,6 +389,7 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
         r2 += (b[R] - Ax[R]) * (b[R] - Ax[R]);
     }
     res = std::sqrt(r2);
+    tm_build += SpaceTimeAFC::wall_time() - tw;
     Output::print<3>("  slab Picard ", it, ": defect ", res);
     if(res < nonlin_tol)
       break;
@@ -362,9 +400,80 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
                    t + tau, "] did not converge, defect ", res);
       break;
     }
-    SpaceTimeAFC::SparseLU lu(A);
-    if(!lu.ok() || !lu.solve(b.data(), x.data()))
-      ErrThrow("TimeNavierStokes_Variational: the slab system could not be solved");
+    if(!krylov)
+    {
+      tw = SpaceTimeAFC::wall_time();
+      SpaceTimeAFC::SparseLU lu(A);
+      tm_factor += SpaceTimeAFC::wall_time() - tw;
+      tw = SpaceTimeAFC::wall_time();
+      if(!lu.ok() || !lu.solve(b.data(), x.data()))
+        ErrThrow("TimeNavierStokes_Variational: the slab system could not be solved");
+      tm_solve += SpaceTimeAFC::wall_time() - tw;
+    }
+    else
+    {
+      // preconditioner: built from the matrices of this iteration (node q for kron)
+      bool fresh = false;
+      auto build = [&]()
+      {
+        tw = SpaceTimeAFC::wall_time();
+        prec.reset();
+        if(slab_prec == "lu")
+          prec = SlabKrylov::make_lu(A);
+        else
+        {
+          std::vector<double> Dm(q * q), Em(q * q, 0.0);
+          for(int i = 1; i <= q; ++i)
+            for(int j = 1; j <= q; ++j)
+            {
+              Dm[(i - 1) * q + j - 1] = sc.alpha(i, j);
+              Em[(i - 1) * q + j - 1] = (i == j ? 1.0 : 0.0)
+                                        + (sc.is_cgp() ? sc.betaF(i) * psi_m1[j - 1] : 0.0);
+            }
+          std::vector<char> unit(Nn);
+          for(size_t r = 0; r < Nn; ++r)
+            unit[r] = is_dirichlet(r) || is_fixed(r);
+          prec = SlabKrylov::make_kron(q, Nn, 2 * n_u, Dm, Em, h, nd[q].M, nd[q].S, unit,
+                                       kron_pairs);
+        }
+        if(n_factor == 0)
+          Output::print<1>("slab preconditioner: ", prec->describe());
+        prec_scheme = &sc;
+        prec_tau = tau;
+        n_factor++;
+        fresh = true;
+        tm_factor += SpaceTimeAFC::wall_time() - tw;
+      };
+      if(!prec || prec_scheme != &sc || tau > refactor_tau_ratio * prec_tau
+         || prec_tau > refactor_tau_ratio * tau || last_krylov > refactor_its)
+        build();
+      const double tol = std::max(krylov_reltol * res, 0.1 * nonlin_tol);
+      for(int attempt = 0;; ++attempt)
+      {
+        tw = SpaceTimeAFC::wall_time();
+        double kres;
+        bool conv;
+        last_krylov = SlabKrylov::fgmres(
+          A, b, x, [&](const double* r, double* z) { prec->apply(r, z); }, tol,
+          krylov_restart, krylov_maxit, &kres, &conv);
+        n_krylov += last_krylov;
+        tm_solve += SpaceTimeAFC::wall_time() - tw;
+        Output::print<3>("    fgmres: ", last_krylov, " iterations, residual ", kres,
+                         fresh ? " (new preconditioner)" : "");
+        if(conv)
+          break;
+        if(fresh || attempt > 0)
+        {
+          n_krylov_fail++;
+          Output::warn("TimeNavierStokes_Variational", "fgmres did not reach ", tol,
+                       " (residual ", kres, ") with a new preconditioner");
+          break;
+        }
+        build();
+        for(int i = 1; i <= q; ++i)
+          std::copy(XS[i].begin(), XS[i].end(), x.begin() + (size_t)(i - 1) * Nn);
+      }
+    }
     n_solves++;
     for(int i = 1; i <= q; ++i)
     {
@@ -493,6 +602,13 @@ void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& ol
     n_picard = o->n_picard;
     n_solves = o->n_solves;
     n_unconverged = o->n_unconverged;
+    n_krylov = o->n_krylov;
+    n_factor = o->n_factor;
+    n_krylov_fail = o->n_krylov_fail;
+    tm_assemble = o->tm_assemble;
+    tm_build = o->tm_build;
+    tm_factor = o->tm_factor;
+    tm_solve = o->tm_solve;
     tau_last = o->tau_last;
     last_err_spg = o->last_err_spg;
     gl_uh2 = o->gl_uh2;
@@ -562,6 +678,13 @@ void TimeNavierStokes_Variational::print_statistics() const
                 n_picard, " Picard iterations (", n_solves, " slab solves, ",
                 n_slabs > 0 ? (double)n_picard / n_slabs : 0.0, " per slab), ", n_unconverged,
                 " slabs without convergence");
+  Output::print("slab solver ", krylov ? "fgmres/" + slab_prec : std::string("direct"),
+                ": ", n_factor > 0 ? n_factor : n_solves, " factorisations",
+                krylov ? ", " + std::to_string(n_krylov) + " fgmres iterations ("
+                           + std::to_string(n_krylov_fail) + " not converged)"
+                       : std::string(""),
+                "; wall time assembly ", tm_assemble, " s, slab matrix ", tm_build,
+                " s, factorisation ", tm_factor, " s, solves ", tm_solve, " s");
   if(check_global)
     Output::print(std::setprecision(10), "global velocity errors: L2L2(u_h) ", std::sqrt(gl_uh2),
                   " L2L2(Pi_u) ", std::sqrt(gl_pu2), " Linf(u_h) ", gl_uh_max, " Linf(Pi_u) ",

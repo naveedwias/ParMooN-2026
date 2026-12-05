@@ -39,7 +39,13 @@
 //
 // Nonlinear solver: Picard iteration on the whole slab (the convection field and the
 // SUPG weights of node i are the iterate U^i), all q levels coupled in one sparse system,
-// UMFPACK. Start: U^j = U^0 + tau (s_j + 1)/2 d(t_n) with the discrete time derivative d
+// solved by UMFPACK (vtnse_slab_solver direct) or by FGMRES (vtnse_slab_solver fgmres)
+// with a block preconditioner of SlabKrylov (vtnse_slab_preconditioner kron: the slab
+// matrix with frozen M, S decoupled into q single-level problems by the eigenvectors of
+// the time matrix; lu: the LU of a whole slab matrix), built from the matrices of one Picard
+// iteration and reused over iterations and slabs until the step changes by more than
+// vtnse_refactor_tau_ratio, FGMRES needs more than vtnse_refactor_iterations, or the
+// mesh or the scheme of the slab changes. Start: U^j = U^0 + tau (s_j + 1)/2 d(t_n) with the discrete time derivative d
 // of the last estimate (U^0 if none). Stopping: Euclidean norm of the slab defect (all
 // non-Dirichlet rows, scaled as above) below vtnse_nonlin_tol, or vtnse_nonlin_maxit.
 //
@@ -76,6 +82,11 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+namespace SlabKrylov
+{
+class Preconditioner;
+}
 
 class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
 {
@@ -154,6 +165,18 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     double last_err_spg = -1.0;
     int last_iterations = 0;
     long n_slabs = 0, n_picard = 0, n_solves = 0, n_unconverged = 0;
+    /// linear solver of the slab systems (vtnse_slab_solver, vtnse_slab_preconditioner, ...)
+    bool krylov = false;
+    std::string slab_prec, kron_pairs;
+    double krylov_reltol = 1e-3, refactor_tau_ratio = 1.5;
+    int krylov_restart = 40, krylov_maxit = 200, refactor_its = 25;
+    std::unique_ptr<SlabKrylov::Preconditioner> prec;
+    const VariationalTimeScheme* prec_scheme = nullptr;
+    double prec_tau = 0.0;
+    int last_krylov = 0;
+    long n_krylov = 0, n_factor = 0, n_krylov_fail = 0;
+    /// wall times (s): assembly of the node matrices, slab matrix, factorisations, solves
+    double tm_assemble = 0, tm_build = 0, tm_factor = 0, tm_solve = 0;
     mutable std::vector<double> u1_copy;
     /// vtnse_cgp_restart dg: the next slab is a dG(k) slab (after initialize / apply_state)
     bool restart_dg = false, restart_pending = false;
