@@ -100,7 +100,7 @@ transient mode, error columns, output).
 `data/input_files/tnse2d_vt_vortex.dat`: TOLT = 1e-4 (PC11), TOL1 = 5e-3, TOL2 = 2.5e-4,
 max level 9; figure `results/vortex_adaptive.png`, tables `results/vortex_*_columns.txt`
 (`plot_adaptive.py`). Both runs were stopped by a time limit of the session (dG(1) at
-t = 0.445, cGP(2) at t ~ 0.37 of 0.5); up to t ~ 0.35:
+t = 0.445, cGP(2) at t = 0.421 of 0.5); up to t ~ 0.35:
 
 | | accepted steps | mean tau | cells | max L2(u) | max L2(p) | max eta_t | Picard / slab |
 |---|---|---|---|---|---|---|---|
