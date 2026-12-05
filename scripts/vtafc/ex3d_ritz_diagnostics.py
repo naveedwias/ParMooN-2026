@@ -28,10 +28,12 @@ import matplotlib.pyplot as plt
 
 COL = ["#257de0", "#f47230", "#00b894", "#6a4ce2", "#d63f7a", "#8c8c8c"]
 plt.rcParams.update({"font.size": 9})
-CHK = re.compile(r"check slab \((\S+), (\S+)\] tau (\S+) eta_t (\S+) error (\S+) Pi_error (\S+) "
-                 r"effectivity (\S+)")
-TRF = re.compile(r"transfer t (\S+) dofs (\d+) \|d_tr\| (\S+) mismatch_interp (\S+) "
-                 r"mismatch_ritz (\S+)")
+# numbers only (gmsh may write into the middle of a line of the log)
+_F = r"([-+0-9.eE]+(?<![.eE+-])|nan|inf)"
+CHK = re.compile(r"check slab \(" + _F + r", " + _F + r"\] tau " + _F + r" eta_t " + _F + r" error "
+                 + _F + r" Pi_error " + _F + r" effectivity " + _F)
+TRF = re.compile(r"transfer t " + _F + r" dofs (\d+) \|d_tr\| " + _F + r" mismatch_interp " + _F
+                 + r" mismatch_ritz " + _F)
 
 
 def load(run):

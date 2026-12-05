@@ -166,3 +166,16 @@ The four schemes give the same errors within 3 %: on these meshes the error is s
 TOLT 1e-3 with tau_max 0.3 is fine enough for all of them; the step counts are set by the start
 (tau doubling from 1e-3) and tau_max. The effectivity of the time indicator decreases with the
 order: dG(1) is nearly exact, cGP(3) underestimates the local time error by up to 1/0.39 = 2.6.
+
+## Setting E2 with TOLT 1e-4 (order comparison) and the uniform meshes with tau_max 0.3
+
+| scheme | steps (rej.) | median tau | L2(T) | mean L2 | mean SUPG | effectivity median / min |
+| --- | --- | --- | --- | --- | --- | --- |
+| dG(1) | 44 (1) | 0.068 | 0.0114 | 0.0143 | 0.0241 | 0.96 / 0.77 |
+| dG(2) | 21 (0) | 0.146 | 0.0113 | 0.0145 | 0.0248 | 0.75 / 0.57 |
+| cGP(2) | 33 (0) | 0.097 | 0.0112 | 0.0143 | 0.0241 | 0.53 / 0.49 |
+| cGP(3) | 23 (0) | 0.155 | 0.0112 | 0.0145 | 0.0248 | 0.47 / 0.39 |
+
+Uniform meshes with tau_max 0.3, TOLT 1e-3 (run_ex3d_adaptive.sh with the E2 defaults, which also
+reproduced the adaptive E2 runs of dG(1) and dG(2)): h = 1/16 mean L2 0.0310-0.0311, mean SUPG
+0.047; h = 1/32 mean L2 0.0223, mean SUPG 0.0346-0.0347, sum of dofs 3.0-3.2e6, 619-670 s.
