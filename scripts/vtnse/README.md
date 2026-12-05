@@ -90,6 +90,42 @@ needed more than `vtnse_refactor_iterations` (25); FGMRES stops at
 * Adaptive vortex, first steps on the initial mesh (10.8k cells, 48.7k unknowns per level):
   peak memory dG(1) 1.1 GB (direct 1.5 GB), cGP(3) 1.6 GB (direct 3.5 GB); cGP(3) 2 slabs
   102 s (direct 480 s).
+* Reuse of the node matrices and matrix-free slab product (after the table above):
+  * the values of S(U^i), M(U^i) are scattered into a pattern built once per mesh from the
+    block structures, instead of building ParMooN's combined matrix and copying it at
+    every node (that took ~40 % of the assembly time). The combined matrix drops entries
+    that are exactly zero, so its structure is not fixed and is not used as the pattern;
+    the scattered values are checked against it once per mesh. Exact zeros are dropped per
+    node (the off-diagonal velocity blocks of the SUPG mass matrix are zero for every U),
+    and M keeps its velocity columns only;
+  * the first and the last node of a slab are kept and reused (node t_n of the next slab,
+    time derivative, estimator) when the velocity agrees bitwise;
+  * slab product, right-hand side and defect are matrix-free; the slab CSR is built only
+    for `vtnse_slab_solver: direct` and the preconditioner `lu`;
+  * the discrete time derivative (time indicator of cGP, estimator) uses the node matrices,
+    FGMRES with a frozen LU (`vtnse_derivative_reltol`, 1e-12), in all three variants of
+    `TimeNavierStokesSPG::initial_time_derivative` (enclosed with PSPG; without PSPG;
+    PSPG with outflow, with the Galerkin divergence matrix built once per mesh instead of a
+    new `NavierStokes<2>` per call). `VTNSE_CHECK_DERIVATIVE=1` compares every solve with
+    the old path: 1e-14 with a new LU, 1e-9..1e-11 with a reused one (example 28 with and
+    without PSPG, vortex with outflow).
+
+  Same vortex test, wall times in s:
+
+  | scheme | solver | total | assembly | slab matrix / rhs / defect | factorisation | solves | time derivative |
+  |---|---|---|---|---|---|---|---|
+  | dG(1)  | direct     | 375 | 22.6 | 13.7 | 317 | 14.5 | - |
+  | dG(1)  | kron/presb |  38 | 22.1 | 0.6  | 0.9 | 8.7  | - |
+  | cGP(2) | direct     | 352 | 19.5 | 12.2 | 266 | 12.1 | 35.2 (old path) |
+  | cGP(2) | kron/presb |  43 | 19.8 | 0.6  | 2.7 | 6.8  | 6.8 |
+
+  (before this change kron/presb took 61 s and 94 s). Errors as before within the Picard
+  tolerance; example 28: old and new code agree to <= 2.5e-6 relative at
+  `vtnse_nonlin_tol: 1e-13`; adaptive vortex, first 3 steps: the same meshes, errors equal
+  to 1.4e-6, 91 s instead of 144 s (old code, direct). The assembly of S(U^i), M(U^i) at
+  every node in every Picard iteration is now ~55 % of a run; it is what the Picard
+  iteration needs (the defect at the new iterate), so the next reductions are fewer
+  nonlinear iterations (Newton, Anderson acceleration) or a cheaper assembly.
 * Not proved: the PRESB bound (spectrum in [1/2, 1]) holds for symmetric positive
   semi-definite A, B; here A is non-symmetric (convection, SUPG) and of saddle-point
   type, so the iteration counts above are measured, not guaranteed. The kron
@@ -189,15 +225,13 @@ t = 0.445, cGP(2) at t = 0.421 of 0.5); up to t ~ 0.35:
 `vtnse_nonlin_maxit`, `vtnse_check_global`, `vtnse_table_file`, `vtnse_nodal_output`,
 `vtnse_reference_nodal`, `vtnse_slab_solver`, `vtnse_slab_preconditioner`,
 `vtnse_kron_complex`, `vtnse_krylov_reltol`, `vtnse_krylov_restart`, `vtnse_krylov_maxit`,
-`vtnse_refactor_iterations`, `vtnse_refactor_tau_ratio`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
+`vtnse_refactor_iterations`, `vtnse_refactor_tau_ratio`, `vtnse_derivative_reltol`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
 loop and mesh parameters `vtsupg_*`, `adaptive_*` as for `tcd2d_vtsupg`.
 
 ## Limitations
 
 * 2D only, conforming triangular meshes. The single-level problems of the slab
-  preconditioner are solved by UMFPACK; after the Krylov solver the cost is dominated by
-  the assembly of M(U^i), S(U^i) at every node in every Picard iteration and by building
-  the slab matrix (a matrix-free slab product and reuse of the node matrices are the next
-  steps), and for cGP by the discrete time derivative (a direct solve) per slab.
+  preconditioner are solved by UMFPACK. The cost is now dominated by the assembly of
+  M(U^i), S(U^i) at every node in every Picard iteration (~55 %).
 * Picard iteration (no Newton).
 * The pressure error reported for cGP is that of the P_{k-1} pressure at t_{n+1}.
