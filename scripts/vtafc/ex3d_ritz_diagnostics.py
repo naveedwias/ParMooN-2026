@@ -60,7 +60,7 @@ def main():
         tau = t[:, 1]
         t0 = T - tau
         rem = trf[:, 0] if len(trf) else np.array([])
-        first = np.array([np.any(np.abs(rem - s) < 1e-9) for s in t0])
+        first = np.array([np.any(np.abs(rem - s) < 1e-5 * max(1.0, abs(s))) for s in t0])
         ax[0, 0].semilogy(T, tau, "-", color=c, lw=1.0, label=lab)
         ax[0, 0].semilogy(T[first], tau[first], "o", color=c, ms=3)
         if len(trf):
@@ -69,9 +69,9 @@ def main():
                 ax[0, 1].semilogy(trf[:, 0], trf[:, 4], "s-", color=c, ms=3, lw=1.0)
         # effectivity of the accepted slabs (a check line of an accepted slab ends at a table time)
         if len(chk):
-            acc = np.array([np.any(np.abs(T - e) < 1e-9) for e in chk[:, 1]])
+            acc = np.array([np.any(np.abs(T - e) < 1e-5 * max(1.0, abs(e))) for e in chk[:, 1]])
             ck = chk[acc]
-            fst = np.array([np.any(np.abs(rem - s) < 1e-9) for s in ck[:, 0]])
+            fst = np.array([np.any(np.abs(rem - s) < 1e-5 * max(1.0, abs(s))) for s in ck[:, 0]])
             ax[1, 1].plot(ck[~fst, 1], ck[~fst, 6], "o", mfc="none", color=c, ms=3.5)
             ax[1, 1].plot(ck[fst, 1], ck[fst, 6], "o", color=c, ms=3.5, label=lab)
             # eta_t and the error, normalised by tau^(p) with the order of the run (median scale)

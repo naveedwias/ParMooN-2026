@@ -91,6 +91,18 @@ class VariationalAdaptiveTimeLoop
     std::string mesh_name() const;
     double hmin3d = 0.0, hmax3d = 1.0;
     int sample_n = 0;
+    /// 3D: a new domain and system on the given mesh file, u_h transferred (initial: u_0)
+    void switch_mesh_3d(const std::string& mesh_file, bool initial, double transfer_tau = -1.0);
+    /// adaptive3d_replay: the times to hit and the mesh to switch to after each ("-": none)
+    bool replay = false;
+    std::vector<double> replay_t;
+    std::vector<std::string> replay_mesh;
+    std::vector<double> replay_tau;
+    std::vector<char> replay_snap;
+    /// replay times are matched with this relative tolerance (the times of the table of the
+    /// replayed run are rounded); a step never ends closer than this before a replay time
+    static constexpr double replay_tol = 1e-6;    ///< 4th column "s": write a snapshot at this time   ///< step of the replayed run before the switch (-1: own)
+    std::string current_mesh;
     /// 3D: mark and regenerate the mesh with gmsh (scripts/vtafc/gmsh_remesh.py)
     bool adapt_mesh_3d(bool initial, int& n_marked, int& n_coarsen);
     ParameterDatabase db;

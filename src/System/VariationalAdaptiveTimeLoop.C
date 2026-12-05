@@ -75,6 +75,11 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
   db.add("adaptive3d_remesh_command", "python3 gmsh_remesh.py",
          "3D adaptivity: command that writes a mesh; called with <out.mesh> <hmax> <size file>");
   db.add("adaptive3d_mesh_dir", "meshes", "3D adaptivity: directory of the generated meshes");
+  db.add("adaptive3d_replay", "",
+         "3D: replay the mesh sequence of another run instead of adapting: a file with lines "
+         "'<time> <mesh file or -> [<step> [s]]' (e.g. the accepted step times of that run, the mesh it "
+         "switched to after the step, its step length (Ritz damping) and s for a snapshot); every listed time is hit exactly by the time steps and "
+         "the mesh is switched there (u_h transferred as in the adaptive run); empty: off");
   db.add("vtadapt_sample_n", 0u,
          "3D: with the snapshots, u_h on a regular grid of n^3 points (<name>_NNNN.samples; 0: none)",
          0u, 10000u);
@@ -128,6 +133,31 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   {
     probe = true;
     probe_x = {db["vtsupg_probe_x"], db["vtsupg_probe_y"], db["vtsupg_probe_z"]};
+  }
+  if(db.contains("adaptive3d_replay") && !db["adaptive3d_replay"].get<std::string>().empty())
+  {
+    std::ifstream rf(db["adaptive3d_replay"].get<std::string>());
+    if(!rf)
+      ErrThrow("adaptive3d_replay: cannot read ", db["adaptive3d_replay"].get<std::string>());
+    double rt;
+    std::string rm;
+    std::string line;
+    while(std::getline(rf, line))
+    {
+      std::istringstream ls(line);
+      double rtau = -1.0;
+      std::string flag;
+      if(!(ls >> rt >> rm))
+        continue;
+      ls >> rtau >> flag;
+      replay_snap.push_back(flag == "s");
+      replay_t.push_back(rt);
+      replay_mesh.push_back(rm);
+      replay_tau.push_back(rtau);
+    }
+    replay = true;
+    adaptive_mesh = false;   // no marking; the meshes come from the file
+    Output::print("adaptive3d_replay: ", replay_t.size(), " times");
   }
   double t0 = db["time_start"];
   system = factory(current_domain());
@@ -419,7 +449,7 @@ void VariationalAdaptiveTimeLoop::line(double t, double k, double eta_t, double 
                                        const std::array<double, 6>& e, int nm, int nc)
 {
   std::ostringstream os;
-  os << std::scientific << std::setprecision(6) << t << " " << k << " " << eta_t << " "
+  os << std::scientific << std::setprecision(10) << t << " " << std::setprecision(6) << k << " " << eta_t << " "
      << system->get_collection()->GetN_Cells() << " " << system->get_n_dofs() << " " << eta;
   for(double v : e)
     os << " " << v;
@@ -461,6 +491,13 @@ void VariationalAdaptiveTimeLoop::run()
   {
     double t = system->get_time();
     double k = std::min(tau, T - t);
+    if(replay)
+      for(double rt : replay_t)
+        if(rt > t + replay_tol * std::max(1.0, T))   // times within replay_tol count as reached
+        {
+          k = std::min(k, rt - t);
+          break;
+        }
     system->solve_slab(t, k);
     step_iterations += system->slab_iterations();
     double eta_t = system->time_indicator();
@@ -505,6 +542,14 @@ void VariationalAdaptiveTimeLoop::run()
       const double tn = system->get_time();
       bool due = tn >= vtk_next - 1e-10 * std::max(1.0, std::abs(T)) || tn >= T - 1e-12
                  || (vtk_every > 0 && n_accepted % vtk_every == 0);
+      if(replay)
+      {
+        // snapshots exactly at the flagged times of the replayed run
+        due = tn >= T - 1e-12;
+        for(size_t i = 0; i < replay_t.size(); ++i)
+          if(replay_snap[i] && std::abs(replay_t[i] - tn) < replay_tol * std::max(1.0, T))
+            due = true;
+      }
       if(due)
       {
         write_vtk(adaptive_mesh);
@@ -512,6 +557,17 @@ void VariationalAdaptiveTimeLoop::run()
           vtk_next += vtk_dt;
       }
     }
+#ifdef __3D__
+    if(replay)
+      for(size_t i = 0; i < replay_t.size(); ++i)
+        if(std::abs(replay_t[i] - system->get_time()) < replay_tol * std::max(1.0, T)
+           && replay_mesh[i] != "-" && system->get_time() < T - 1e-12)
+        {
+          system->estimate(estimator);   // the discrete derivative d for the transfer
+          n_remesh++;
+          switch_mesh_3d(replay_mesh[i], false, replay_tau[i]);
+        }
+#endif
     // no adaptation after the last step (the final state stays the one in the table)
     if(adaptive_mesh && n_accepted % mesh_every == 0 && system->get_time() < T - 1e-12)
     {
@@ -531,6 +587,8 @@ void VariationalAdaptiveTimeLoop::run()
 
 std::string VariationalAdaptiveTimeLoop::mesh_name() const
 {
+  if(!current_mesh.empty())
+    return current_mesh;
   if(n_remesh == 0)
     return db.contains("geo_file") ? db["geo_file"].get<std::string>() : std::string("initial");
   std::ostringstream os;
@@ -685,6 +743,18 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh_3d(bool initial, int& n_marked, int
   if(rc != 0)
     ErrThrow("3D adaptivity: the remesh command failed (", rc, "): ", cmd.str());
   std::remove(size_file.c_str());
+  switch_mesh_3d(mesh_file, initial);
+  double w1 = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+                .count();
+  Output::print<2>("adaptive (3D): ", n_marked, " refine, ", n_coarsen, " coarsen; new mesh ",
+                   mesh_file, ": ", system->get_collection()->GetN_Cells(), " cells, ",
+                   system->get_n_dofs(), " dofs (", w1 - w0, " s)");
+  return true;
+}
+
+void VariationalAdaptiveTimeLoop::switch_mesh_3d(const std::string& mesh_file, bool initial,
+                                                 double transfer_tau)
+{
   ParameterDatabase ddb = TDomain::default_domain_parameters();
   ddb.merge(db, false);
   ddb["geo_file"].set<std::string>(mesh_file, false);
@@ -699,17 +769,14 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh_3d(bool initial, int& n_marked, int
   else
   {
     new_system->copy_from(*system);
+    if(transfer_tau > 0.0)
+      new_system->set_transfer_step(transfer_tau);
     new_system->transfer_from(*system, t);
   }
   system = std::move(new_system);
   // the old domains are not referenced any more
   while(domains3d.size() > 1)
     domains3d.erase(domains3d.begin());
-  double w1 = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
-                .count();
-  Output::print<2>("adaptive (3D): ", n_marked, " refine, ", n_coarsen, " coarsen; new mesh ",
-                   mesh_file, ": ", system->get_collection()->GetN_Cells(), " cells, ",
-                   system->get_n_dofs(), " dofs (", w1 - w0, " s)");
-  return true;
+  current_mesh = mesh_file;
 }
 #endif

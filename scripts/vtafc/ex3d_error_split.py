@@ -38,7 +38,7 @@ def table(run):
 def checks(run, T):
     log = open(os.path.join(run, "run.log")).read()
     c = np.array([[float(v) for v in m.groups()] for m in CHK.finditer(log)]).reshape(-1, 7)
-    acc = np.array([np.any(np.abs(T - e) < 1e-9) for e in c[:, 1]]) if len(c) else np.array([], bool)
+    acc = np.array([np.any(np.abs(T - e) < 1e-5 * max(1.0, abs(e))) for e in c[:, 1]]) if len(c) else np.array([], bool)
     return c[acc]
 
 

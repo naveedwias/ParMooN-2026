@@ -70,6 +70,9 @@ class AdaptiveVariationalSystem
     /// Dirichlet values at time t re-imposed
     virtual void transfer_from(const AdaptiveVariationalSystem&, double)
     { throw std::runtime_error("transfer_from: not implemented for this system"); }
+    /// the step length that the next transfer_from uses (Ritz damping sigma = damping / tau);
+    /// adaptive3d_replay sets that of the replayed run
+    virtual void set_transfer_step(double) {}
     /// 3D: u_h on the regular grid of n^3 points of the unit cube, lines x y z u 0 (the format
     /// of write_nodal, read by scripts/vtafc/ex3d_slices.py)
     virtual void write_samples(const std::string&, int) const {}
