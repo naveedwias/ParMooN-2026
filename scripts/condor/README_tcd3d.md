@@ -128,3 +128,22 @@ smaller than needed for this mesh. The time indicator underestimates the local t
 up to 1/0.67 = 1.5 but every checked local error stays below TOLT. The global time error is of
 the size of one local error, not of their sum (damping by the reaction and the outflow). The
 spatial estimator overestimates the SUPG-norm error by a nearly constant factor 5-6.
+
+## Tighter spatial settings (dG(2), Ritz, tau_max 0.3, TOLT 1e-3)
+
+| run | adapt every | stop tol | h_min | theta | max dofs | sum of dofs | L2(T) | mean L2 | SUPG(T) | mean SUPG | wall (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| uniform h = 1/32 (tau_max 0.1) | - | - | - | - | 168916 | 6.08e6 | 0.0168 | 0.0220 | 0.0233 | 0.0344 | 756 |
+| S0 | 2 | 2.3 | 1/64 | 0.7 | 25971 | 2.52e5 | 0.0144 | 0.0206 | 0.0207 | 0.0364 | 41 |
+| S2 (= S3, no stop) | 2 | 1.8 | 1/96 | 0.7 | 33977 | 3.11e5 | 0.0136 | 0.0192 | 0.0196 | - | 59 |
+| E0 | 1 | 2.3 | 1/64 | 0.7 | 26838 | 2.75e5 | 0.0158 | 0.0185 | 0.0226 | 0.0318 | 85 |
+| E1 | 1 | 1.8 | 1/96 | 0.7 | 52863 | 4.24e5 | 0.0126 | 0.0161 | 0.0168 | 0.0277 | 213 |
+| E2 | 1 | none | 1/96 | 0.7 | 59083 | 4.74e5 | 0.0117 | 0.0159 | 0.0159 | 0.0277 | 262 |
+| E3 | 1 | none | 1/128 | 0.8 | 170274 | 9.76e5 | 0.0094 | 0.0137 | 0.0128 | 0.0238 | 1335 |
+
+With remeshing every 2 steps (18 steps at tau_max 0.3) the mesh is adapted only 9 times and the
+stop tolerance and h_min hardly matter; adapting every step lets it follow the estimator. The
+time-averaged errors decrease like dofs^(-0.14) (about h^(0.43)), as expected for a solution
+with a jump. E3 has 38 % less time-averaged L2 error than the uniform h = 1/32 mesh with the same
+largest number of dofs and a sixth of the summed dofs; its wall time is larger (18 remeshings with
+gmsh and Ritz solves on meshes up to 170k dofs).
