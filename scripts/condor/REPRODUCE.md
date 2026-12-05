@@ -9,7 +9,14 @@ section `draft_3d/section_3d.tex` (3D). Code: this repository, branch `supg-vari
 The build folder sits next to the repository, as in `README.md`:
 
     cd <build folder>            # holds the ParMooN build, next to ../ParMooN-2026
-    git -C ../ParMooN-2026 checkout supg-variational-adaptive && git -C ../ParMooN-2026 pull
+    git -C ../ParMooN-2026 fetch origin supg-variational-adaptive:supg-variational-adaptive
+    git -C ../ParMooN-2026 checkout supg-variational-adaptive
+    git -C ../ParMooN-2026 log --oneline -1     # the latest commit of the branch
+
+The fetch names the branch, so it also works in a clone made with `--single-branch`, where
+`git checkout supg-variational-adaptive` alone fails with "pathspec did not match". Later updates:
+`git -C ../ParMooN-2026 pull origin supg-variational-adaptive`.
+
     mkdir -p condor_logs
     chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/vtafc/*.sh
 
