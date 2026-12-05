@@ -77,7 +77,7 @@ def effectivity(root, out):
         print("\n".join(md))
     if sweep:
         phases = [p for p in ("fast", "slow") if any(k[1] == p for k in sweep)]
-        fig, ax = plt.subplots(2, len(phases), figsize=(5 * len(phases), 7), squeeze=False,
+        fig, ax = plt.subplots(3, len(phases), figsize=(5 * len(phases), 9.6), squeeze=False,
                                constrained_layout=True)
         for col, ph in enumerate(phases):
             for (sc, p), v in sorted(sweep.items()):
@@ -90,11 +90,18 @@ def effectivity(root, out):
                                   label=f"{NAME[sc]} eta_t")
                 ax[1, col].semilogx(v[:, 2], v[:, 6], color=COL[sc], marker="o", ms=3, lw=1.4,
                                     label=NAME[sc])
+                # the bound |I_eff - 1| <= e_Pi / e of the triangle inequality
+                ax[2, col].loglog(v[:, 2], v[:, 5] / v[:, 4], color=COL[sc], marker="o", ms=3,
+                                  lw=1.4, label=f"{NAME[sc]} e_Pi / e")
+                ax[2, col].loglog(v[:, 2], np.maximum(np.abs(v[:, 6] - 1.0), 1e-4), color=COL[sc],
+                                  marker="s", ms=3, lw=1, ls=":", label=f"{NAME[sc]} |I_eff - 1|")
             ax[0, col].set_title(("speed peak, t0 = 1.16" if ph == "fast" else "slow phase, t0 = 0.5"))
             ax[0, col].set_ylabel("RMS over the slab of the L2 error")
             ax[1, col].set_ylabel("effectivity eta_t / error")
             ax[1, col].axhline(1.0, color="#888888", lw=0.7)
             ax[1, col].set_ylim(0, max(1.5, ax[1, col].get_ylim()[1]))
+            ax[2, col].set_ylabel("e_Pi / e (solid), |I_eff - 1| (dotted)")
+            ax[2, col].legend(fontsize=6, loc="lower right", ncol=2)
             for a in ax[:, col]:
                 a.set_xlabel("tau")
                 a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
