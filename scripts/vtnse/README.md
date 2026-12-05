@@ -149,7 +149,7 @@ needed more than `vtnse_refactor_iterations` (25); FGMRES stops at
   factor); the estimate never stops while no contraction is observed. The rest of the wall
   time of these short runs is outside the slab solve (initial adaptation, estimator,
   remeshing, time derivative after every mesh change). Anderson acceleration was not
-  implemented: with rho = 0.01-0.15 it has little to gain ; it becomes relevant if rho approaches 1 (higher Re, larger steps).
+  implemented: with rho = 0.01-0.15 it has little to gain; it becomes relevant if rho approaches 1 (higher Re, larger steps).
 * Not proved: the PRESB bound (spectrum in [1/2, 1]) holds for symmetric positive
   semi-definite A, B; here A is non-symmetric (convection, SUPG) and of saddle-point
   type, so the iteration counts above are measured, not guaranteed. The kron
