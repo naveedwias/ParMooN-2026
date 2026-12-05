@@ -1,7 +1,7 @@
 #!/bin/bash
 # Description: Condor job for the 3D inlet example (example 0 of Example_TimeCD3D): one simulation
 #   of parMooN_tcd3d_vtsupg_SEQUENTIAL in its own folder (README_tcd3d.md).
-# Usage (arguments from tcd3d_adaptive.sub / tcd3d_fixed_hex.sub):
+# Usage (arguments from tcd3d_paper.sub, tcd3d_split_*.sub, tcd3d_fixed_hex.sub):
 #   run_tcd3d.sh <outdir> <base> [key=value ...]
 #   <base>  adaptive (data/input_files/tcd3d_vtsupg_inlet_adaptive.dat: P2 tetrahedra, gmsh) or
 #           hex (data/input_files/tcd3d_vtsupg_aj2015_ex2.dat: Q2 hexahedra, h = 1/32) or a file

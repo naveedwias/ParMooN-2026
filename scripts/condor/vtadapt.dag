@@ -5,12 +5,19 @@
 #   chmod +x ../ParMooN-2026/scripts/condor/*.sh
 #   condor_submit_dag ../ParMooN-2026/scripts/condor/vtadapt.dag
 #   condor_q -dag
-# When the runs have finished: bash ../ParMooN-2026/scripts/condor/collect_vtadapt.sh
+# When the runs have finished: bash ../ParMooN-2026/scripts/condor/collect_vtadapt_paper.sh
+# (all figures of the 2D part of the paper; collect_vtadapt.sh for the rotating-bodies set only).
+# Also: vtadapt_equal_cost.sub (equal cost, level 8), vtadapt_revision.sub (identical mesh,
+# staircase, level 8 with p = 0, effectivity over the full interval), vtadapt_studies.sub (time and
+# space studies A and B).
 
 JOB build ../ParMooN-2026/scripts/condor/build_vtadapt.sub
 JOB runs  ../ParMooN-2026/scripts/condor/vtadapt.sub
 JOB eff   ../ParMooN-2026/scripts/condor/vtadapt_eff.sub
 JOB ex1   ../ParMooN-2026/scripts/condor/vtsupg_ex1.sub
 JOB ex20s ../ParMooN-2026/scripts/condor/vtsupg_ex20_space.sub
+JOB eqcost ../ParMooN-2026/scripts/condor/vtadapt_equal_cost.sub
+JOB revision ../ParMooN-2026/scripts/condor/vtadapt_revision.sub
+JOB studies ../ParMooN-2026/scripts/condor/vtadapt_studies.sub
 
-PARENT build CHILD runs eff ex1 ex20s
+PARENT build CHILD runs eff ex1 ex20s eqcost revision studies

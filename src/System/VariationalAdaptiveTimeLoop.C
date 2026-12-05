@@ -194,9 +194,9 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
 void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
 {
 #ifdef __3D__
-  // 3D: no VTK writer; the nodal values x y z u m of every dof (write_nodal) in
-  // <dir>/<name>_NNNN.nodal and the times in <dir>/<name>.times
-  (void)with_eta;
+  // 3D: the nodal values x y z u m of every dof (write_nodal) in <dir>/<name>_NNNN.nodal, the
+  // times in <dir>/<name>.times, the VTK file <dir>/<name>_NNNN.vtk (mesh, u_h at the vertices,
+  // eta_K, mean edge length) and the collection <dir>/<name>.pvd
   std::ostringstream fn;
   fn << vtk_name << "_" << std::setw(4) << std::setfill('0') << vtk_count << ".nodal";
   std::string path = vtk_dir.empty() ? fn.str() : vtk_dir + "/" + fn.str();
@@ -205,6 +205,21 @@ void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
   {
     std::string sp = path.substr(0, path.size() - 6) + ".samples";
     system->write_samples(sp, sample_n);
+  }
+  {
+    // VTK file with the mesh, u_h at the vertices, eta_K (if evaluated) and the cell size
+    std::string vp = path.substr(0, path.size() - 6) + ".vtk";
+    std::vector<double> eta;
+    if(with_eta)
+    {
+      eta.resize(system->get_collection()->GetN_Cells());
+      for(size_t c = 0; c < eta.size(); ++c)
+        eta[c] = estimator.get_eta_K(c);
+    }
+    system->write_vtk_3d(vp, with_eta ? &eta : nullptr);
+    pvd << "    <DataSet timestep=\"" << std::setprecision(17) << system->get_time()
+        << "\" file=\"" << fn.str().substr(0, fn.str().size() - 6) + ".vtk" << "\"/>\n";
+    finish_pvd();
   }
   std::string tpath = (vtk_dir.empty() ? "" : vtk_dir + "/") + vtk_name + ".times";
   std::ofstream ts(tpath, vtk_count == 0 ? std::ios::trunc : std::ios::app);

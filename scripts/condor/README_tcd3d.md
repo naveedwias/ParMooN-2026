@@ -16,11 +16,13 @@ below that are not resolved.
 | File | Purpose |
 | --- | --- |
 | `build_tcd3d.sub` | builds `tcd3d_vtsupg` |
-| `tcd3d_adaptive.sub` | 16 jobs: dG(1), dG(2), cGP(2), cGP(3) adaptive and on uniform gmsh meshes h = 1/16, 1/32; cGP(2) with theta 0.5, without the stop tolerance, remeshing every 5 steps, TOLT 5e-4 |
+| `tcd3d_paper.sub` | 37 jobs: all runs of the 3D section except the error split and the hexahedra (tr_*, set_*, sch_*, uni16_*, uni32_*, tm_*) |
+| `tcd3d_split.dag`, `tcd3d_split_A.sub`, `tcd3d_split_BC.sub` | the error split: run A, the replay file (POST script `make_replay.py`), replays B, C, Avalid |
 | `tcd3d_fixed_hex.sub` | 25 jobs: Q2 hexahedra h = 1/32, four schemes, PC11 / PID, tau_max 0.1, TOLT 1e-3, 5e-4, 1e-4, and a reference cGP(3), tau = 0.01 |
-| `tcd3d.dag` | DAGMan: the build, then both submit files |
+| `tcd3d.dag` | DAGMan: the build, then `tcd3d_paper.sub`, `tcd3d_fixed_hex.sub` and `tcd3d_split.dag` |
 | `run_tcd3d.sh` | job script: input file from a base file (`adaptive`, `hex` or a file) and `key=value` settings; `mesh=<h>` makes the uniform gmsh mesh 1/<h>; records host, CPU, commit, wall time |
-| `collect_tcd3d.sh` | figures and tables into `tcd3d_figures/` |
+| `collect_tcd3d.sh` | figures and tables into `tcd3d_figures/` (the file names of `draft_3d/figures/`) |
+| `REPRODUCE.md` | what to run for every result of the paper (2D and 3D), where the data are, which script draws which figure |
 | `data/input_files/tcd3d_vtsupg_inlet_adaptive.dat` | base input file of the tetrahedral runs |
 | `data/input_files/tcd3d_vtsupg_aj2015_ex2.dat` | base input file of the hexahedral runs |
 

@@ -20,7 +20,8 @@ the step table, the final solution, the VTK files (mesh, solution, estimator) an
 | `vtadapt_eff.sub` | effectivity of the time indicator (22 runs, section below) |
 | `vtsupg_ex1.sub` | Example 1 of Ahmed & John (2015): Table 1 runs, PID, 56 effectivity jobs, 12 reproduction jobs (section below) |
 | `vtsupg_ex20_space.sub` | spatial adaptivity on example 20: fixed meshes, tolerances, speed-scaled tolerances, bulk marking (9 runs) |
-| `vtadapt.dag` | DAGMan: the build, then all four submit files above |
+| `vtadapt.dag` | DAGMan: the build, then all submit files of the 2D paper (also `vtadapt_equal_cost.sub`, `vtadapt_revision.sub`, `vtadapt_studies.sub`) |
+| `collect_vtadapt_paper.sh` | all figures and tables of the 2D part of the paper into `paper_figures/` (see `REPRODUCE.md`) |
 | `README_tcd3d.md` | the 3D inlet example (adaptive P2 tetrahedra with gmsh, fixed Q2 hexahedra): `build_tcd3d.sub`, `tcd3d_adaptive.sub`, `tcd3d_fixed_hex.sub`, `tcd3d.dag`, `run_tcd3d.sh`, `collect_tcd3d.sh` |
 | `run_vtadapt.sh` | job script: input file from a base file and `key=value` settings, runs the program, records host, CPU, commit, wall time |
 | `collect_vtadapt.sh` | draws the figures and tables (`scripts/vtafc/vtadapt_plots.py`) |

@@ -19,6 +19,8 @@
 #include "VariationalSlabSolver.h"
 
 #include <algorithm>
+#include <array>
+#include <map>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -1006,5 +1008,109 @@ void TimeConvectionDiffusion_VariationalSUPG::write_samples(const std::string& f
 #else
   (void)file;
   (void)n;
+#endif
+}
+
+void TimeConvectionDiffusion_VariationalSUPG::write_vtk_3d(const std::string& file,
+                                                         const std::vector<double>* eta) const
+{
+#ifdef __3D__
+  // u_h at the vertices: the dof at the position of each vertex (P1 / P2 on tetrahedra, Q1 / Q2
+  // on hexahedra have dofs at the vertices)
+  const TCollection* coll = space->GetCollection();
+  const int nc = coll->GetN_Cells();
+  auto key = [](double x, double y, double z)
+  {
+    auto r = [](double v) { return (long long)std::llround(v * 1e9); };
+    return std::array<long long, 3>{r(x), r(y), r(z)};
+  };
+  std::map<std::array<long long, 3>, int> dof_at;
+  for(int c = 0; c < nc; ++c)
+  {
+    const int* gd = space->GetGlobalDOF(c);
+    for(int l = 0; l < (int)space->get_n_local_dof(c); ++l)
+    {
+      double x, y, z;
+      space->GetDOFPosition(gd[l], x, y, z);
+      dof_at.emplace(key(x, y, z), gd[l]);
+    }
+  }
+  std::map<const TVertex*, int> vid;
+  std::vector<double> X;
+  std::vector<double> val;
+  std::vector<std::vector<int>> conn(nc);
+  std::vector<double> hmean(nc);
+  for(int c = 0; c < nc; ++c)
+  {
+    TBaseCell* cell = coll->GetCell(c);
+    const int nv = cell->GetN_Vertices();
+    std::vector<std::array<double, 3>> P(nv);
+    for(int v = 0; v < nv; ++v)
+    {
+      const TVertex* vx = cell->GetVertex(v);
+      vx->GetCoords(P[v][0], P[v][1], P[v][2]);
+      auto it = vid.find(vx);
+      if(it == vid.end())
+      {
+        it = vid.emplace(vx, (int)vid.size()).first;
+        X.insert(X.end(), {P[v][0], P[v][1], P[v][2]});
+        auto d = dof_at.find(key(P[v][0], P[v][1], P[v][2]));
+        val.push_back(d == dof_at.end() ? 0.0 : u[d->second]);
+      }
+      conn[c].push_back(it->second);
+    }
+    double s = 0.0;
+    int ne = 0;
+    for(int a = 0; a < nv; ++a)
+      for(int b = a + 1; b < nv; ++b)
+      {
+        double l = std::sqrt(std::pow(P[a][0] - P[b][0], 2) + std::pow(P[a][1] - P[b][1], 2)
+                             + std::pow(P[a][2] - P[b][2], 2));
+        if(nv == 8 && l > 1.01 * std::cbrt(cell->GetMeasure()) * 1.0)
+          continue;   // hexahedra: only the edges, not the face and space diagonals
+        s += l;
+        ne++;
+      }
+    hmean[c] = ne > 0 ? s / ne : 0.0;
+  }
+  std::ofstream os(file);
+  os << "# vtk DataFile Version 3.0\nu_h t = " << std::setprecision(17) << t << " dofs " << N
+     << "\nASCII\nDATASET UNSTRUCTURED_GRID\nFIELD FieldData 1\nTIME 1 1 double\n" << t
+     << "\n";
+  const int np = val.size();
+  os << "POINTS " << np << " double\n" << std::setprecision(10);
+  for(int i = 0; i < np; ++i)
+    os << X[3 * i] << " " << X[3 * i + 1] << " " << X[3 * i + 2] << "\n";
+  size_t total = 0;
+  for(auto& cc : conn)
+    total += cc.size() + 1;
+  os << "CELLS " << nc << " " << total << "\n";
+  for(auto& cc : conn)
+  {
+    os << cc.size();
+    for(int v : cc)
+      os << " " << v;
+    os << "\n";
+  }
+  os << "CELL_TYPES " << nc << "\n";
+  for(auto& cc : conn)
+    os << (cc.size() == 4 ? 10 : (cc.size() == 8 ? 12 : 7)) << "\n";
+  os << "CELL_DATA " << nc << "\nSCALARS h_mean double 1\nLOOKUP_TABLE default\n"
+     << std::setprecision(8);
+  for(double h : hmean)
+    os << h << "\n";
+  if(eta && (int)eta->size() == nc)
+  {
+    os << "SCALARS eta_K double 1\nLOOKUP_TABLE default\n";
+    for(double e : *eta)
+      os << e << "\n";
+  }
+  os << "POINT_DATA " << np << "\nSCALARS u double 1\nLOOKUP_TABLE default\n"
+     << std::setprecision(12);
+  for(double v : val)
+    os << v << "\n";
+#else
+  (void)file;
+  (void)eta;
 #endif
 }

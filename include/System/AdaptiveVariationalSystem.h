@@ -73,6 +73,9 @@ class AdaptiveVariationalSystem
     /// the step length that the next transfer_from uses (Ritz damping sigma = damping / tau);
     /// adaptive3d_replay sets that of the replayed run
     virtual void set_transfer_step(double) {}
+    /// 3D: legacy VTK file with the mesh (tetrahedra or hexahedra), u_h at the vertices and the
+    /// cell data eta_K (if given) and the mean edge length
+    virtual void write_vtk_3d(const std::string&, const std::vector<double>*) const {}
     /// 3D: u_h on the regular grid of n^3 points of the unit cube, lines x y z u 0 (the format
     /// of write_nodal, read by scripts/vtafc/ex3d_slices.py)
     virtual void write_samples(const std::string&, int) const {}

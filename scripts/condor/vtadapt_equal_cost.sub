@@ -1,0 +1,45 @@
+# Example 20 (rotating bodies with variable speed), SUPG against AFC S2-MR at equal cost with dG(1)
+# and dG(2), TOLT 1e-3, TOL2 = TOL1 / 10, speed exponent 0.5, level <= 7, and the level-8 series
+# (paper: sections "SUPG versus AFC on the rotating bodies with variable speed", "Equal cost with
+# dG(1) and dG(2)", "Speed-scaled tolerances" (level 8); README_vtadapt.md, "Equal cost").
+# 21 jobs; AFC dG(2) 15-35 min, AFC dG(1) level 8 up to 70 min, the rest 1-25 min. VTK files
+# (mesh, u_h, eta_K, level) at t = j T / 16 in <run>/vtk/.
+# Submit from the build folder:  condor_submit ../ParMooN-2026/scripts/condor/vtadapt_equal_cost.sub
+# Output: condor_runs/vtadapt_equal_cost/<name>/; figures: collect_vtadapt_paper.sh
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtadapt.sh
+arguments   = "condor_runs/vtadapt_equal_cost/$(name) $(base) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtadapt_eq_$(name).out
+error  = condor_logs/vtadapt_eq_$(name).err
+log    = condor_logs/vtadapt_eq_$(name).log
+
+queue name, mem, base, args from (
+  afc_dg1_1.2e-2, 4GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=1.2e-2 adaptive_tol2=0.0012000000000000001 vtafc_scheme=dg1 vtafc_f_zero=true
+  afc_dg2_1.2e-2, 4GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=1.2e-2 adaptive_tol2=0.0012000000000000001 vtafc_scheme=dg2 vtafc_f_zero=true
+  afc_dg1_6e-3, 4GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=6e-3 adaptive_tol2=0.0006000000000000001 vtafc_scheme=dg1 vtafc_f_zero=true
+  afc_dg2_6e-3, 4GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=6e-3 adaptive_tol2=0.0006000000000000001 vtafc_scheme=dg2 vtafc_f_zero=true
+  afc_dg1_3e-3, 4GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=3e-3 adaptive_tol2=0.00030000000000000003 vtafc_scheme=dg1 vtafc_f_zero=true
+  afc_dg2_3e-3, 4GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=3e-3 adaptive_tol2=0.00030000000000000003 vtafc_scheme=dg2 vtafc_f_zero=true
+  supg_dg1_3e-3, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=3e-3 adaptive_tol2=0.00030000000000000003 vtsupg_scheme=dg1
+  supg_dg1_1.5e-3, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=1.5e-3 adaptive_tol2=0.00015000000000000001 vtsupg_scheme=dg1
+  supg_dg1_7.5e-4, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=7.5e-4 adaptive_tol2=7.500000000000001e-05 vtsupg_scheme=dg1
+  supg_dg2_6e-3, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=6e-3 adaptive_tol2=0.0006000000000000001 vtsupg_scheme=dg2
+  supg_dg2_3e-3, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=3e-3 adaptive_tol2=0.00030000000000000003 vtsupg_scheme=dg2
+  supg_dg2_1.5e-3, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=1.5e-3 adaptive_tol2=0.00015000000000000001 vtsupg_scheme=dg2
+  supg_dg2_7.5e-4, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=7.5e-4 adaptive_tol2=7.500000000000001e-05 vtsupg_scheme=dg2
+  supg_dg2_3.75e-4, 4GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=7 adaptive_tol1=3.75e-4 adaptive_tol2=3.7500000000000003e-05 vtsupg_scheme=dg2
+  supg_dg2_L8_1.5e-3, 8GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=1.5e-3 adaptive_tol2=0.00015000000000000001 vtsupg_scheme=dg2
+  supg_dg2_L8_7.5e-4, 8GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=7.5e-4 adaptive_tol2=7.500000000000001e-05 vtsupg_scheme=dg2
+  supg_dg2_L8_3.75e-4, 8GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=3.75e-4 adaptive_tol2=3.7500000000000003e-05 vtsupg_scheme=dg2
+  supg_dg2_L8_1.875e-4, 8GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=1.875e-4 adaptive_tol2=1.8750000000000002e-05 vtsupg_scheme=dg2
+  afc_dg1_L8_3e-3, 8GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=3e-3 adaptive_tol2=0.00030000000000000003 vtafc_scheme=dg1 vtafc_f_zero=true
+  afc_dg1_L8_1.5e-3, 8GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=1.5e-3 adaptive_tol2=0.00015000000000000001 vtafc_scheme=dg1 vtafc_f_zero=true
+  afc_dg1_L8_7.5e-4, 8GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=7.5e-4 adaptive_tol2=7.500000000000001e-05 vtafc_scheme=dg1 vtafc_f_zero=true
+)

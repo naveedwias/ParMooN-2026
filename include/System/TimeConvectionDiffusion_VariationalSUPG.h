@@ -106,6 +106,7 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
     void transfer_from(const AdaptiveVariationalSystem& old, double time) override;
     void set_transfer_step(double tau) override { tau_last = tau; }
     void write_samples(const std::string& file, int n) const override;
+    void write_vtk_3d(const std::string& file, const std::vector<double>* eta) const override;
     /// number of slab solves / GMRES iterations of the iterative solver (vtsupg_solver gmres)
     long gmres_iterations() const { return n_gmres; }
 
