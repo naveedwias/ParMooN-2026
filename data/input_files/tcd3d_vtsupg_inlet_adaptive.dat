@@ -41,6 +41,8 @@ vtsupg_f_zero: true
 vtsupg_solver: gmres
 vtsupg_gmres_tol: 1e-10
 vtsupg_gmres_restart: 50
+vtsupg_transfer: ritz
+vtsupg_ritz_damping: 0.1
 vtsupg_probe: true
 vtsupg_probe_x: 1.0
 vtsupg_probe_y: 0.4375
