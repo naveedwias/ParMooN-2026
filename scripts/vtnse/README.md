@@ -98,8 +98,24 @@ transient mode, error columns, output).
 ## Space-time adaptive example: translating vortex (example 32), nu = 1e-4
 
 `data/input_files/tnse2d_vt_vortex.dat`: TOLT = 1e-4 (PC11), TOL1 = 5e-3, TOL2 = 2.5e-4,
-max level 9; figure `results/vortex_adaptive.png` from the column tables of the runs
-(`plot_adaptive.py`). Observations so far are in the session report.
+max level 9; figure `results/vortex_adaptive.png`, tables `results/vortex_*_columns.txt`
+(`plot_adaptive.py`). Both runs were stopped by a time limit of the session (dG(1) at
+t = 0.445, cGP(2) at t ~ 0.37 of 0.5); up to t ~ 0.35:
+
+| | accepted steps | mean tau | cells | max L2(u) | max L2(p) | max eta_t | Picard / slab |
+|---|---|---|---|---|---|---|---|
+| dG(1)  | 111 | 3.2e-3 | 10776 -> ~2840 | 5.6e-4 | 5.9e-4 | 7.3e-5 | 3.7 |
+| cGP(2) |  29 | 1.2e-2 | 10776 -> ~2800 | 6.2e-4 | 7.7e-4 | 6.9e-5 | 4.7 |
+
+* The controller keeps eta_t just below TOLT; cGP(2) takes ~4 times larger steps at
+  about the same velocity error (same mesh history, the spatial error dominates).
+* The mesh is coarsened from the 10.8k cells of the initial adaptation to ~2.8k cells that
+  follow the vortex; no rejected steps.
+* cGP(2) shows two pressure spikes (7e-4) in the first steps (t < 0.03), during the strong
+  coarsening, after mesh changes (restart slab dG(2) on the new mesh); afterwards the
+  pressure error is the same as for dG(1).
+* The error in the estimator norm (~4e-3) against eta_space (~7e-2): effectivity ~15-20,
+  similar to the TR-AB2 runs of the estimator (all constants of the bound are 1).
 
 ## Files
 
