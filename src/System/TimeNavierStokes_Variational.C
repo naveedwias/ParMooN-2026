@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <iomanip>
 #include <sstream>
 
@@ -37,6 +38,7 @@ class TimeNavierStokes_Variational::Core : public TimeNavierStokesSPG
     using TimeNavierStokesSPG::assemble_mass;
     using TimeNavierStokesSPG::set_dirichlet_values;
     using TimeNavierStokesSPG::initial_time_derivative;
+    using TimeNavierStokesSPG::set_dirichlet_time_derivative;
     BlockFEMatrix& mass() { return M; }
     BlockVector& derivative() { return ud; }
     const ParameterDatabase& get_db() const { return db; }
@@ -46,6 +48,40 @@ class TimeNavierStokes_Variational::Core : public TimeNavierStokesSPG
       has_est = false;
     }
     void clear_cache() { cached_columns.clear(); }
+    /// the divergence matrix of the Galerkin method (spg_delta0 = 0) on the same spaces, as
+    /// an Nn x Nn matrix with the blocks B1, B2 in the pressure rows (independent of U; as in
+    /// TimeNavierStokesSPG::initial_time_derivative)
+    Csr galerkin_divergence()
+    {
+      ParameterDatabase db0(db);
+      db0["spg_delta0"] = 0.;
+      NavierStokes<2> ns0(domain, db0, steady_example);
+      ns0.get_solution() = ns.get_solution();
+      ns0.assemble_linear_terms();
+      auto gb = ns0.get_matrix().get_blocks_uniquely();
+      const size_t nu = ns.get_velocity_space()->get_n_dof();
+      const size_t np = ns.get_pressure_space()->get_n_dof();
+      std::vector<int> rr, cc;
+      std::vector<double> vv;
+      for(size_t comp = 0; comp < 2; ++comp)
+      {
+        const auto& B = *gb[6 + comp];
+        if((size_t)B.get_n_rows() != np || (size_t)B.get_n_columns() != nu)
+          ErrThrow("galerkin_divergence: unexpected block size");
+        const int* rp = B.get_row_ptr();
+        const int* kc = B.get_vector_columns();
+        const double* v = B.GetEntries();
+        for(size_t r = 0; r < np; ++r)
+          for(int k = rp[r]; k < rp[r + 1]; ++k)
+          {
+            rr.push_back((int)(2 * nu + r));
+            cc.push_back((int)(comp * nu + kc[k]));
+            vv.push_back(v[k]);
+          }
+      }
+      const int n = (int)(2 * nu + np);
+      return Csr::from_triplets(n, n, rr, cc, vv);
+    }
     std::vector<std::pair<std::string, double>> columns() { return compute_error_columns(); }
 };
 
@@ -116,6 +152,9 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
   db.add("vtnse_refactor_tau_ratio", 1.5,
          "fgmres: rebuild the preconditioner when the step differs from the step it was built "
          "with by more than this factor", 1., 1e10);
+  db.add("vtnse_derivative_reltol", 1e-12,
+         "fgmres: discrete time derivative (time indicator of cGP, estimator), relative "
+         "residual of its FGMRES solve (frozen LU of [M_uu B^T; M_pu C])", 0., 1.);
   db.add("tnse_dt_alpha", 0.0,
          "adaptive time steps: lower bound tau >= alpha min_K delta_K (PSPG); 0: off", 0.,
          1e10);
@@ -154,6 +193,10 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   krylov_maxit = (int)(size_t)db["vtnse_krylov_maxit"];
   refactor_its = (int)(size_t)db["vtnse_refactor_iterations"];
   refactor_tau_ratio = db["vtnse_refactor_tau_ratio"];
+  derivative_reltol = db["vtnse_derivative_reltol"];
+  for(size_t r = 0; r < Nn; ++r)
+    if(is_dirichlet(r) || is_fixed(r))
+      unit_rows.push_back(r);
 }
 
 TimeNavierStokes_Variational::~TimeNavierStokes_Variational() = default;
@@ -226,33 +269,423 @@ void TimeNavierStokes_Variational::initialize(double time)
   restart_pending = true;
 }
 
-void TimeNavierStokes_Variational::time_derivative(const std::vector<double>& x, double time)
+namespace
 {
-  to_ns(x);
-  core->initial_time_derivative(time);   // ud, pressure pi (projected) of the solution vector
-  const double* ud = core->derivative().get_entries();
-  d.assign(ud, ud + 2 * n_u);
-  const double* s = core->get_navier_stokes().get_solution().get_entries();
-  pi.assign(s + 2 * n_u, s + Nn);
-  d_time = time;
-  to_ns(X);
+/// block -> position maps of the combined matrix of a BlockFEMatrix
+/// the union of the structures of the blocks (independent of the values: the combined matrix
+/// of ParMooN drops entries that are exactly zero, so its structure may change between
+/// assemblies) and the position of every block entry in it
+void scatter_build(const BlockFEMatrix& B, Csr& pattern, std::vector<std::vector<int>>& map)
+{
+  const size_t nr = B.get_n_cell_rows(), nc = B.get_n_cell_columns();
+  std::vector<size_t> ro(nr + 1, 0), co(nc + 1, 0);
+  for(size_t i = 0; i < nr; ++i)
+    ro[i + 1] = ro[i] + B.get_n_rows_in_cell(i, 0);
+  for(size_t j = 0; j < nc; ++j)
+    co[j + 1] = co[j] + B.get_n_columns_in_cell(0, j);
+  std::vector<int> rr, cc;
+  std::vector<double> vv;
+  auto each = [&](const std::function<void(size_t, size_t, int, size_t, size_t)>& f)
+  {
+    for(size_t i = 0; i < nr; ++i)
+      for(size_t j = 0; j < nc; ++j)
+      {
+        bool tr;
+        auto blk = B.get_block(i, j, tr);
+        const int* rp = blk->get_row_ptr();
+        const int* kc = blk->get_vector_columns();
+        const int n = blk->get_n_rows();
+        for(int r = 0; r < n; ++r)
+          for(int k = rp[r]; k < rp[r + 1]; ++k)
+            f(i, j, k, tr ? ro[i] + kc[k] : ro[i] + r, tr ? co[j] + r : co[j] + kc[k]);
+      }
+  };
+  each([&](size_t, size_t, int, size_t R, size_t C)
+       {
+         rr.push_back((int)R);
+         cc.push_back((int)C);
+         vv.push_back(0.0);
+       });
+  pattern = Csr::from_triplets((int)ro[nr], (int)co[nc], rr, cc, vv);
+  map.assign(nr * nc, {});
+  for(size_t i = 0; i < nr; ++i)
+    for(size_t j = 0; j < nc; ++j)
+    {
+      bool tr;
+      auto blk = B.get_block(i, j, tr);
+      map[i * nc + j].assign(blk->get_row_ptr()[blk->get_n_rows()], -1);
+    }
+  each([&](size_t i, size_t j, int k, size_t R, size_t C)
+       { map[i * nc + j][k] = pattern.find((int)R, (int)C); });
 }
 
-void TimeNavierStokes_Variational::node(const std::vector<double>& x, double time, Node& nd)
+/// the values of the blocks of B scattered into the pattern (no Dirichlet / pressure
+/// handling: the rows of those are unit rows of the slab system)
+void scatter_fill(const BlockFEMatrix& B, const Csr& pattern,
+                  const std::vector<std::vector<int>>& map, Csr& out)
+{
+  out.nrows = pattern.nrows;
+  out.ncols = pattern.ncols;
+  out.ptr = pattern.ptr;
+  out.col = pattern.col;
+  out.val.assign(pattern.val.size(), 0.0);
+  const size_t nc = B.get_n_cell_columns();
+  for(size_t i = 0; i < B.get_n_cell_rows(); ++i)
+    for(size_t j = 0; j < nc; ++j)
+    {
+      bool tr;
+      auto blk = B.get_block(i, j, tr);
+      const double* v = blk->GetEntries();
+      const auto& m = map[i * nc + j];
+      for(size_t k = 0; k < m.size(); ++k)
+        if(m[k] >= 0)
+          out.val[m[k]] += v[k];
+    }
+}
+} // namespace
+
+std::shared_ptr<const TimeNavierStokes_Variational::Node>
+TimeNavierStokes_Variational::get_node(const std::vector<double>& x, double time)
 {
   auto& ns = core->get_navier_stokes();
-  to_ns(x);
+  BlockVector gv(ns.get_solution());
+  gv.reset();
+  core->set_dirichlet_values(time, gv);
+  const double* g = gv.get_entries();
+  std::vector<double> u(x.begin(), x.begin() + 2 * n_u);
+  for(size_t r = 0; r < 2 * n_u; ++r)
+    if(is_dirichlet(r))
+      u[r] = g[r];
+  auto same = [&](const std::shared_ptr<const Node>& c)
+  { return c && std::abs(c->time - time) <= 1e-13 * (1. + std::abs(time)) && c->u == u; };
+  if(same(cache_end))
+  {
+    n_nodes_reused++;
+    return cache_end;
+  }
+  if(same(cache_start))
+  {
+    n_nodes_reused++;
+    return cache_start;
+  }
+  auto nd = std::make_shared<Node>();
+  nd->time = time;
+  nd->u = u;
+  nd->g.assign(g, g + Nn);
+  std::vector<double> xa(x);
+  std::copy(u.begin(), u.end(), xa.begin());
+  to_ns(xa);
   TDatabase::TimeDB->CURRENTTIME = time;
   ns.assemble_linear_terms();   // S(U), L(U, t) with b = U
-  nd.S = to_csr(*ns.get_matrix().get_combined_matrix());
-  const double* L = ns.get_rhs().get_entries();
-  nd.L.assign(L, L + Nn);
   core->assemble_mass(core->mass(), core->get_db());   // M(U)
-  nd.M = to_csr(*core->mass().get_combined_matrix());
-  BlockVector g(ns.get_solution());
-  g.reset();
-  core->set_dirichlet_values(time, g);
-  nd.g.assign(g.get_entries(), g.get_entries() + Nn);
+  const bool first = !scatter_S.built;
+  if(first)
+  {
+    scatter_build(ns.get_matrix(), scatter_S.pattern, scatter_S.map);
+    scatter_build(core->mass(), scatter_M.pattern, scatter_M.map);
+    scatter_S.built = scatter_M.built = true;
+  }
+  scatter_fill(ns.get_matrix(), scatter_S.pattern, scatter_S.map, nd->S);
+  scatter_fill(core->mass(), scatter_M.pattern, scatter_M.map, nd->M);
+  if(first)
+  {
+    // check against the combined matrices on the rows that are not unit rows
+    auto check = [&](const Csr& C, const Csr& F, const char* name)
+    {
+      for(size_t r = 0; r < Nn; ++r)
+      {
+        if(is_dirichlet(r) || is_fixed(r))
+          continue;
+        for(int k = C.ptr[r]; k < C.ptr[r + 1]; ++k)
+        {
+          const int pos = F.find((int)r, C.col[k]);
+          const double v = pos >= 0 ? F.val[pos] : 0.0;
+          if(std::abs(C.val[k] - v) > 1e-12 * (1. + std::abs(C.val[k])))
+            ErrThrow("TimeNavierStokes_Variational: scattered ", name,
+                     " differs from the combined matrix in (", r, ", ", C.col[k], ")");
+        }
+      }
+    };
+    Csr Sc = to_csr(*ns.get_matrix().get_combined_matrix());
+    Csr Mc = to_csr(*core->mass().get_combined_matrix());
+    check(Sc, nd->S, "S");
+    check(Mc, nd->M, "M");
+    // and the entries of the scattered matrices that the combined ones do not have are 0
+    auto check0 = [&](const Csr& F, const Csr& C, const char* name)
+    {
+      for(size_t r = 0; r < Nn; ++r)
+        if(!is_dirichlet(r) && !is_fixed(r))
+          for(int k = F.ptr[r]; k < F.ptr[r + 1]; ++k)
+          {
+            double v = 0.0;
+            for(int kk = C.ptr[r]; kk < C.ptr[r + 1]; ++kk)
+              if(C.col[kk] == F.col[k])
+                v = C.val[kk];
+            if(std::abs(F.val[k] - v) > 1e-12 * (1. + std::abs(v)))
+              ErrThrow("TimeNavierStokes_Variational: scattered ", name,
+                       " has an entry the combined matrix does not have, (", r, ", ", F.col[k], ")");
+          }
+    };
+    check0(nd->S, Sc, "S");
+    check0(nd->M, Mc, "M");
+  }
+  // M is used with its velocity columns only
+  {
+    Csr Mv;
+    Mv.nrows = nd->M.nrows;
+    Mv.ncols = nd->M.ncols;
+    Mv.ptr.assign(Mv.nrows + 1, 0);
+    for(int r = 0; r < nd->M.nrows; ++r)
+    {
+      for(int k = nd->M.ptr[r]; k < nd->M.ptr[r + 1]; ++k)
+        if((size_t)nd->M.col[k] < 2 * n_u)
+        {
+          Mv.col.push_back(nd->M.col[k]);
+          Mv.val.push_back(nd->M.val[k]);
+        }
+      Mv.ptr[r + 1] = (int)Mv.col.size();
+    }
+    nd->M = std::move(Mv);
+  }
+  const double* L = ns.get_rhs().get_entries();
+  nd->L.assign(L, L + Nn);
+  n_nodes_assembled++;
+  return nd;
+}
+
+void TimeNavierStokes_Variational::time_derivative(const std::vector<double>& x, double time)
+{
+  const double tw = SpaceTimeAFC::wall_time();
+  n_derivative++;
+  const bool pspg = (double)db["spg_delta0"] > 0.;
+  const bool equal_order = (TDatabase::ParamDB->VELOCITY_SPACE
+                            == TDatabase::ParamDB->PRESSURE_SPACE);
+  // the pressure rows: with PSPG and an enclosed flow those of the semidiscrete problem,
+  // otherwise the differentiated constraint B d = 0 (B of the Galerkin method)
+  const bool constraint = !pspg || !enclosed;
+  if(!krylov || (constraint && pspg && equal_order))
+  {
+    to_ns(x);
+    core->initial_time_derivative(time);   // ud, pressure pi (projected) of the solution
+    const double* ud = core->derivative().get_entries();
+    d.assign(ud, ud + 2 * n_u);
+    const double* s = core->get_navier_stokes().get_solution().get_entries();
+    pi.assign(s + 2 * n_u, s + Nn);
+    d_time = time;
+    to_ns(X);
+    tm_derivative += SpaceTimeAFC::wall_time() - tw;
+    return;
+  }
+  // as TimeNavierStokesSPG::initial_time_derivative, with the matrices of the node:
+  //   velocity rows: M_uu d + B^T pi = L_u - S_u (U, 0) (B^T: pressure columns of S)
+  //   pressure rows: PSPG, enclosed: M_pu d + C pi = L_p - S_p (U, 0);
+  //                  otherwise: B d = 0 (no PSPG: B of S; PSPG: the Galerkin divergence)
+  //   unit rows: Dirichlet rows the time derivative of the boundary data, fixed row 0
+  auto nd = get_node(x, time);
+  if(constraint && pspg && !have_bgal)
+  {
+    bgal = core->galerkin_divergence();
+    have_bgal = true;
+  }
+  const Csr* Bp = !constraint ? nullptr : (pspg ? &bgal : &nd->S);
+  const size_t nv = 2 * n_u;
+  auto unit = [&](size_t r) { return is_dirichlet(r) || is_fixed(r); };
+  BlockVector gd(core->get_navier_stokes().get_solution());
+  gd.reset();
+  core->set_dirichlet_time_derivative(time, gd);
+  std::vector<double> b(Nn), xu(Nn, 0.0), tmp(Nn);
+  std::copy(nd->u.begin(), nd->u.end(), xu.begin());
+  nd->S.mult(xu.data(), tmp.data());
+  for(size_t r = 0; r < Nn; ++r)
+    b[r] = unit(r) ? (is_dirichlet(r) ? gd.get_entries()[r] : 0.0)
+                   : ((constraint && r >= nv) ? 0.0 : nd->L[r] - tmp[r]);
+  auto op = [&](const double* v, double* y)
+  {
+    std::vector<double> vu(Nn, 0.0), vp(Nn, 0.0), t1(Nn), t2(Nn);
+    std::copy(v, v + nv, vu.begin());
+    std::copy(v + nv, v + Nn, vp.begin() + nv);
+    nd->M.mult(vu.data(), t1.data());
+    nd->S.mult(vp.data(), t2.data());
+    std::vector<double> t3;
+    if(constraint)
+    {
+      t3.resize(Nn);
+      Bp->mult(vu.data(), t3.data());
+    }
+    for(size_t r = 0; r < Nn; ++r)
+      y[r] = unit(r) ? v[r] : ((constraint && r >= nv) ? t3[r] : t1[r] + t2[r]);
+  };
+  if(!dprec || last_dkrylov > refactor_its)
+  {
+    std::vector<int> rr, cc;
+    std::vector<double> vv;
+    auto add_cols = [&](const Csr& A, size_t r, bool velocity_columns)
+    {
+      for(int k = A.ptr[r]; k < A.ptr[r + 1]; ++k)
+        if(((size_t)A.col[k] < nv) == velocity_columns)
+        {
+          rr.push_back(r);
+          cc.push_back(A.col[k]);
+          vv.push_back(A.val[k]);
+        }
+    };
+    for(size_t r = 0; r < Nn; ++r)
+    {
+      if(unit(r))
+      {
+        rr.push_back(r);
+        cc.push_back(r);
+        vv.push_back(1.0);
+      }
+      else if(constraint && r >= nv)
+        add_cols(*Bp, r, true);
+      else
+      {
+        add_cols(nd->M, r, true);
+        add_cols(nd->S, r, false);
+      }
+    }
+    dprec = SlabKrylov::make_lu(Csr::from_triplets((int)Nn, (int)Nn, rr, cc, vv));
+    n_dfactor++;
+  }
+  std::vector<double> y(Nn, 0.0);
+  if(d.size() == 2 * n_u && pi.size() == n_p)
+  {
+    std::copy(d.begin(), d.end(), y.begin());
+    std::copy(pi.begin(), pi.end(), y.begin() + 2 * n_u);
+  }
+  double bn = 0.0;
+  for(double v : b)
+    bn += v * v;
+  double kres;
+  bool conv;
+  last_dkrylov = SlabKrylov::fgmres(op, b, y, [&](const double* r, double* z) { dprec->apply(r, z); },
+                                    derivative_reltol * std::sqrt(bn), krylov_restart,
+                                    krylov_maxit, &kres, &conv);
+  n_dkrylov += last_dkrylov;
+  if(!conv)
+  {
+    // rebuild from these matrices and solve again
+    dprec.reset();
+    last_dkrylov = 0;
+    tm_derivative += SpaceTimeAFC::wall_time() - tw;
+    n_derivative--;
+    time_derivative(x, time);
+    return;
+  }
+  d.assign(y.begin(), y.begin() + 2 * n_u);
+  std::vector<double> xe(x);
+  std::copy(y.begin() + 2 * n_u, y.end(), xe.begin() + 2 * n_u);
+  project_pressure(xe);
+  pi.assign(xe.begin() + 2 * n_u, xe.end());
+  d_time = time;
+  if(getenv("VTNSE_CHECK_DERIVATIVE"))
+  {
+    // compare with TimeNavierStokesSPG::initial_time_derivative at the same state
+    std::vector<double> xo(x);
+    std::copy(nd->u.begin(), nd->u.end(), xo.begin());
+    to_ns(xo);
+    core->initial_time_derivative(time);
+    const double* ud = core->derivative().get_entries();
+    const double* so = core->get_navier_stokes().get_solution().get_entries();
+    double dd = 0, dn = 0, pd = 0, pn = 0;
+    for(size_t r = 0; r < 2 * n_u; ++r)
+    {
+      dd += (ud[r] - d[r]) * (ud[r] - d[r]);
+      dn += ud[r] * ud[r];
+    }
+    for(size_t r = 0; r < n_p; ++r)
+    {
+      pd += (so[2 * n_u + r] - pi[r]) * (so[2 * n_u + r] - pi[r]);
+      pn += so[2 * n_u + r] * so[2 * n_u + r];
+    }
+    Output::print("derivative check t = ", time, ": |d - d_old|/|d_old| ",
+                  std::sqrt(dd / std::max(dn, 1e-300)), ", |pi - pi_old|/|pi_old| ",
+                  std::sqrt(pd / std::max(pn, 1e-300)), " (fgmres ", last_dkrylov, ")");
+  }
+  to_ns(X);
+  tm_derivative += SpaceTimeAFC::wall_time() - tw;
+}
+
+/// data of one slab for the matrix-free product
+struct TimeNavierStokes_Variational::SlabData
+{
+  int q = 0;
+  double h = 0.0;
+  bool cgp = false, collocate = false;
+  std::vector<std::vector<double>> D1, D0;
+  std::vector<double> betaF, psi_m1;
+  std::shared_ptr<const Node> n0;
+  std::vector<std::shared_ptr<const Node>> nd;   ///< 1..q (0 unused)
+  Csr S0p;   ///< cGP: the pressure columns of S(U^0)
+};
+
+// y = A x for the slab matrix A of solve_slab (the same rows as the assembled matrix):
+// row block i: M(U^i) sum_j D1_ij U^j + M(U^0) sum_j D0_ij U^j (velocity columns)
+//   + h S(U^i) X^i + h betaF_i S(U^0)(0, sum_l psi_l(-1) P^l); unit rows: y = x
+void TimeNavierStokes_Variational::slab_apply(const SlabData& sd, const double* x,
+                                              double* y) const
+{
+  const int q = sd.q;
+  const size_t nv = 2 * n_u;
+  // work vectors (pressure parts of v1, v0 and velocity part of pz stay zero)
+  auto& v1 = work[0];
+  auto& v0 = work[1];
+  auto& tmp = work[2];
+  auto& pz = work[3];
+  for(auto& w : work)
+    if(w.size() != Nn)
+      w.assign(Nn, 0.0);
+  if(sd.cgp)
+    for(size_t r = nv; r < Nn; ++r)
+    {
+      double s = 0.0;
+      for(int l = 1; l <= q; ++l)
+        s += sd.psi_m1[l - 1] * x[(l - 1) * Nn + r];
+      pz[r] = s;
+    }
+  for(int i = 1; i <= q; ++i)
+  {
+    double* yi = y + (size_t)(i - 1) * Nn;
+    const double* xi = x + (size_t)(i - 1) * Nn;
+    bool any0 = false;
+    std::fill(v1.begin(), v1.begin() + nv, 0.0);
+    std::fill(v0.begin(), v0.begin() + nv, 0.0);
+    for(int j = 1; j <= q; ++j)
+    {
+      const double a1 = sd.D1[i][j], a0 = sd.D0[i][j];
+      any0 = any0 || a0 != 0.0;
+      const double* xj = x + (size_t)(j - 1) * Nn;
+      for(size_t r = 0; r < nv; ++r)
+      {
+        v1[r] += a1 * xj[r];
+        v0[r] += a0 * xj[r];
+      }
+    }
+    const Node& ni = *sd.nd[i];
+    const Node& n0 = *sd.n0;
+    ni.M.mult(v1.data(), yi);
+    // rows with the term of the node t_n (cGP with collocated pressure rows: velocity rows)
+    const size_t rows0 = (sd.cgp && sd.collocate) ? nv : Nn;
+    if(any0)
+    {
+      n0.M.mult(v0.data(), tmp.data());
+      for(size_t r = 0; r < rows0; ++r)
+        yi[r] += tmp[r];
+    }
+    ni.S.mult(xi, tmp.data());
+    for(size_t r = 0; r < Nn; ++r)
+      yi[r] += sd.h * tmp[r];
+    if(sd.cgp)
+    {
+      sd.S0p.mult(pz.data(), tmp.data());
+      const double hb = sd.h * sd.betaF[i];
+      for(size_t r = 0; r < rows0; ++r)
+        yi[r] += hb * tmp[r];
+    }
+    for(size_t r : unit_rows)
+      yi[r] = xi[r];
+  }
 }
 
 void TimeNavierStokes_Variational::solve_slab(double time, double tau)
@@ -290,33 +723,54 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     for(size_t r = 0; r < 2 * n_u; ++r)
       XS[j][r] += (ti[j] - t) * d[r];
   double tw = SpaceTimeAFC::wall_time();
-  Node n0;
-  node(X, t, n0);
+  SlabData sd;
+  sd.q = q;
+  sd.h = h;
+  sd.cgp = sc.is_cgp();
+  sd.collocate = cgp_collocate_p;
+  sd.D1 = D1;
+  sd.D0 = D0;
+  sd.psi_m1 = psi_m1;
+  sd.betaF.assign(q + 1, 0.0);
+  for(int i = 1; i <= q && sd.cgp; ++i)
+    sd.betaF[i] = sc.betaF(i);
+  sd.n0 = get_node(X, t);
+  sd.nd.assign(q + 1, nullptr);
+  if(sd.cgp)
+  {
+    const Csr& S0 = sd.n0->S;
+    sd.S0p.nrows = S0.nrows;
+    sd.S0p.ncols = S0.ncols;
+    sd.S0p.ptr.assign(S0.nrows + 1, 0);
+    for(int r = 0; r < S0.nrows; ++r)
+    {
+      for(int k = S0.ptr[r]; k < S0.ptr[r + 1]; ++k)
+        if((size_t)S0.col[k] >= 2 * n_u)
+        {
+          sd.S0p.col.push_back(S0.col[k]);
+          sd.S0p.val.push_back(S0.val[k]);
+        }
+      sd.S0p.ptr[r + 1] = (int)sd.S0p.col.size();
+    }
+  }
   tm_assemble += SpaceTimeAFC::wall_time() - tw;
-  std::vector<Node> nd(q + 1);
+  const Node& n0 = *sd.n0;
   const size_t NS = (size_t)q * Nn;
+  const size_t nv = 2 * n_u;
+  auto unit = [&](size_t r) { return is_dirichlet(r) || is_fixed(r); };
+  // cGP with collocated pressure rows: no term of the node t_n in the pressure rows
+  const size_t rows0 = (sd.cgp && sd.collocate) ? nv : Nn;
   std::vector<double> x(NS), b(NS), Ax(NS);
   last_iterations = 0;
   double res = 0.0;
-  for(int it = 0;; ++it)
+  // the assembled slab matrix (direct solver, preconditioner lu)
+  auto build_csr = [&]()
   {
-    tw = SpaceTimeAFC::wall_time();
-    for(int i = 1; i <= q; ++i)
-    {
-      node(XS[i], ti[i], nd[i]);
-      for(size_t r = 0; r < 2 * n_u; ++r)
-        if(is_dirichlet(r))
-          XS[i][r] = nd[i].g[r];
-    }
-    tm_assemble += SpaceTimeAFC::wall_time() - tw;
-    tw = SpaceTimeAFC::wall_time();
-    // slab matrix and right-hand side
     std::vector<int> rr, cc;
     std::vector<double> vv;
     rr.reserve(NS * 40);
     cc.reserve(NS * 40);
     vv.reserve(NS * 40);
-    std::fill(b.begin(), b.end(), 0.0);
     auto add = [&](size_t R, size_t C, double v)
     {
       rr.push_back((int)R);
@@ -325,20 +779,16 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     };
     for(int i = 1; i <= q; ++i)
     {
-      const Node& ni = nd[i];
+      const Node& ni = *sd.nd[i];
       for(size_t r = 0; r < Nn; ++r)
       {
         const size_t R = (size_t)(i - 1) * Nn + r;
-        if(is_dirichlet(r) || is_fixed(r))
+        if(unit(r))
         {
           add(R, R, 1.0);
-          b[R] = is_dirichlet(r) ? ni.g[r] : 0.0;
           continue;
         }
-        const bool prow = r >= 2 * n_u;
-        // cGP, pressure rows collocated: u'(s_i) only (no term of the node t_n)
-        const bool node0 = !(sc.is_cgp() && prow && cgp_collocate_p);
-        // mass terms: sum_j [D1_ij M(U^i) + D0_ij M(U^0)] U^j (velocity columns)
+        const bool node0 = r < rows0;
         for(int pass = 0; pass < 2; ++pass)
         {
           if(pass == 1 && !node0)
@@ -348,46 +798,81 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
           for(int k = Mx.ptr[r]; k < Mx.ptr[r + 1]; ++k)
           {
             const size_t c = Mx.col[k];
-            if(c >= 2 * n_u || Mx.val[k] == 0.0)
+            if(c >= nv || Mx.val[k] == 0.0)
               continue;
-            b[R] -= Dx[i][0] * Mx.val[k] * X[c];
             for(int j = 1; j <= q; ++j)
               if(Dx[i][j] != 0.0)
                 add(R, (size_t)(j - 1) * Nn + c, Dx[i][j] * Mx.val[k]);
           }
         }
-        // tau/2 (S(U^i) X^i - L_i)
         for(int k = ni.S.ptr[r]; k < ni.S.ptr[r + 1]; ++k)
           add(R, (size_t)(i - 1) * Nn + ni.S.col[k], h * ni.S.val[k]);
-        b[R] += h * ni.L[r];
-        // cGP: tau/2 beta_i (S(U^0) (U^0, p(-1)) - L_0), p(-1) = sum_l psi_l(-1) P^l
-        if(sc.is_cgp() && node0)
+        if(sd.cgp && node0)
         {
-          const double hb = h * sc.betaF(i);
+          const double hb = h * sd.betaF[i];
           for(int k = n0.S.ptr[r]; k < n0.S.ptr[r + 1]; ++k)
           {
             const size_t c = n0.S.col[k];
-            if(c < 2 * n_u)
-              b[R] -= hb * n0.S.val[k] * X[c];
-            else
+            if(c >= nv)
               for(int l = 1; l <= q; ++l)
                 add(R, (size_t)(l - 1) * Nn + c, hb * psi_m1[l - 1] * n0.S.val[k]);
           }
-          b[R] += hb * n0.L[r];
         }
       }
     }
-    Csr A = Csr::from_triplets((int)NS, (int)NS, rr, cc, vv);
+    return Csr::from_triplets((int)NS, (int)NS, rr, cc, vv);
+  };
+  auto apply = [&](const double* v, double* y) { slab_apply(sd, v, y); };
+  for(int it = 0;; ++it)
+  {
+    tw = SpaceTimeAFC::wall_time();
+    for(int i = 1; i <= q; ++i)
+    {
+      sd.nd[i] = get_node(XS[i], ti[i]);
+      for(size_t r = 0; r < nv; ++r)
+        if(is_dirichlet(r))
+          XS[i][r] = sd.nd[i]->g[r];
+    }
+    tm_assemble += SpaceTimeAFC::wall_time() - tw;
+    tw = SpaceTimeAFC::wall_time();
+    // right-hand side: the terms of U^0 and the loads
+    {
+      std::vector<double> w(Nn, 0.0), t1(Nn), t0(Nn), ts(Nn);
+      std::copy(X.begin(), X.begin() + nv, w.begin());   // (U^0, 0)
+      n0.M.mult(w.data(), t0.data());
+      if(sd.cgp)
+        n0.S.mult(w.data(), ts.data());
+      for(int i = 1; i <= q; ++i)
+      {
+        const Node& ni = *sd.nd[i];
+        ni.M.mult(w.data(), t1.data());
+        double* bi = b.data() + (size_t)(i - 1) * Nn;
+        const double hb = h * sd.betaF[i];
+        for(size_t r = 0; r < Nn; ++r)
+        {
+          if(unit(r))
+          {
+            bi[r] = is_dirichlet(r) ? ni.g[r] : 0.0;
+            continue;
+          }
+          double v = -D1[i][0] * t1[r] + h * ni.L[r];
+          if(r < rows0)
+          {
+            v -= D0[i][0] * t0[r];
+            if(sd.cgp)
+              v += hb * (n0.L[r] - ts[r]);
+          }
+          bi[r] = v;
+        }
+      }
+    }
     for(int i = 1; i <= q; ++i)
       std::copy(XS[i].begin(), XS[i].end(), x.begin() + (size_t)(i - 1) * Nn);
-    A.mult(x.data(), Ax.data());
+    apply(x.data(), Ax.data());
     double r2 = 0.0;
     for(size_t R = 0; R < NS; ++R)
-    {
-      const size_t r = R % Nn;
-      if(!is_dirichlet(r) && !is_fixed(r))
+      if(!unit(R % Nn))
         r2 += (b[R] - Ax[R]) * (b[R] - Ax[R]);
-    }
     res = std::sqrt(r2);
     tm_build += SpaceTimeAFC::wall_time() - tw;
     Output::print<3>("  slab Picard ", it, ": defect ", res);
@@ -402,6 +887,9 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     }
     if(!krylov)
     {
+      tw = SpaceTimeAFC::wall_time();
+      Csr A = build_csr();
+      tm_build += SpaceTimeAFC::wall_time() - tw;
       tw = SpaceTimeAFC::wall_time();
       SpaceTimeAFC::SparseLU lu(A);
       tm_factor += SpaceTimeAFC::wall_time() - tw;
@@ -419,7 +907,7 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
         tw = SpaceTimeAFC::wall_time();
         prec.reset();
         if(slab_prec == "lu")
-          prec = SlabKrylov::make_lu(A);
+          prec = SlabKrylov::make_lu(build_csr());
         else
         {
           std::vector<double> Dm(q * q), Em(q * q, 0.0);
@@ -428,12 +916,12 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
             {
               Dm[(i - 1) * q + j - 1] = sc.alpha(i, j);
               Em[(i - 1) * q + j - 1] = (i == j ? 1.0 : 0.0)
-                                        + (sc.is_cgp() ? sc.betaF(i) * psi_m1[j - 1] : 0.0);
+                                        + (sd.cgp ? sd.betaF[i] * psi_m1[j - 1] : 0.0);
             }
-          std::vector<char> unit(Nn);
+          std::vector<char> um(Nn);
           for(size_t r = 0; r < Nn; ++r)
-            unit[r] = is_dirichlet(r) || is_fixed(r);
-          prec = SlabKrylov::make_kron(q, Nn, 2 * n_u, Dm, Em, h, nd[q].M, nd[q].S, unit,
+            um[r] = unit(r);
+          prec = SlabKrylov::make_kron(q, Nn, nv, Dm, Em, h, sd.nd[q]->M, sd.nd[q]->S, um,
                                        kron_pairs);
         }
         if(n_factor == 0)
@@ -454,7 +942,7 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
         double kres;
         bool conv;
         last_krylov = SlabKrylov::fgmres(
-          A, b, x, [&](const double* r, double* z) { prec->apply(r, z); }, tol,
+          apply, b, x, [&](const double* r, double* z) { prec->apply(r, z); }, tol,
           krylov_restart, krylov_maxit, &kres, &conv);
         n_krylov += last_krylov;
         tm_solve += SpaceTimeAFC::wall_time() - tw;
@@ -482,6 +970,10 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     }
     last_iterations++;
   }
+  // the first and the last node of the slab (U^q = X after accept, t + tau): next slab,
+  // time derivative, estimator
+  cache_start = sd.n0;
+  cache_end = sd.nd[q];
   n_picard += last_iterations;
   n_slabs++;
   // time indicator and post-processing (velocity, all dofs: with time-dependent Dirichlet
@@ -609,6 +1101,12 @@ void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& ol
     tm_build = o->tm_build;
     tm_factor = o->tm_factor;
     tm_solve = o->tm_solve;
+    n_nodes_assembled = o->n_nodes_assembled;
+    n_nodes_reused = o->n_nodes_reused;
+    n_derivative = o->n_derivative;
+    n_dkrylov = o->n_dkrylov;
+    n_dfactor = o->n_dfactor;
+    tm_derivative = o->tm_derivative;
     tau_last = o->tau_last;
     last_err_spg = o->last_err_spg;
     gl_uh2 = o->gl_uh2;
@@ -685,6 +1183,9 @@ void TimeNavierStokes_Variational::print_statistics() const
                        : std::string(""),
                 "; wall time assembly ", tm_assemble, " s, slab matrix ", tm_build,
                 " s, factorisation ", tm_factor, " s, solves ", tm_solve, " s");
+  Output::print("node matrices: ", n_nodes_assembled, " assembled, ", n_nodes_reused,
+                " reused; time derivative: ", n_derivative, " solves, ", n_dfactor,
+                " factorisations, ", n_dkrylov, " fgmres iterations, ", tm_derivative, " s");
   if(check_global)
     Output::print(std::setprecision(10), "global velocity errors: L2L2(u_h) ", std::sqrt(gl_uh2),
                   " L2L2(Pi_u) ", std::sqrt(gl_pu2), " Linf(u_h) ", gl_uh_max, " Linf(Pi_u) ",

@@ -75,9 +75,11 @@ bool eigen(int n, const std::vector<double>& D, std::vector<cplx>& lam,
 /// restarted FGMRES (right preconditioning) for A x = b, x the start value on entry.
 /// Stops when ||b - A x|| <= abs_tol; returns the iterations, *res the final residual norm,
 /// *converged.
-int fgmres(const Csr& A, const std::vector<double>& b, std::vector<double>& x,
-           const std::function<void(const double*, double*)>& prec, double abs_tol,
-           int restart, int maxit, double* res, bool* converged);
+/// y = A x (A given as an operator, e.g. matrix-free)
+using Operator = std::function<void(const double*, double*)>;
+int fgmres(const Operator& A, const std::vector<double>& b, std::vector<double>& x,
+           const Operator& prec, double abs_tol, int restart, int maxit, double* res,
+           bool* converged);
 
 /// the preconditioner of the slab system
 class Preconditioner

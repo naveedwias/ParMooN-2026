@@ -250,9 +250,9 @@ bool eigen(int n, const std::vector<double>& D, std::vector<cplx>& lam, std::vec
 // --------------------------------------------------------------------------------------------
 // FGMRES
 // --------------------------------------------------------------------------------------------
-int fgmres(const Csr& A, const std::vector<double>& b, std::vector<double>& x,
-           const std::function<void(const double*, double*)>& prec, double abs_tol,
-           int restart, int maxit, double* res, bool* converged)
+int fgmres(const Operator& A, const std::vector<double>& b, std::vector<double>& x,
+           const Operator& prec, double abs_tol, int restart, int maxit, double* res,
+           bool* converged)
 {
   const size_t N = b.size();
   auto dot = [&](const std::vector<double>& u, const std::vector<double>& v)
@@ -271,7 +271,7 @@ int fgmres(const Csr& A, const std::vector<double>& b, std::vector<double>& x,
   double beta = 0.0;
   while(true)
   {
-    A.mult(x.data(), w.data());
+    A(x.data(), w.data());
     for(size_t i = 0; i < N; ++i)
       Vb[0][i] = b[i] - w[i];
     beta = std::sqrt(dot(Vb[0], Vb[0]));
@@ -291,7 +291,7 @@ int fgmres(const Csr& A, const std::vector<double>& b, std::vector<double>& x,
     {
       ++its;
       prec(Vb[k].data(), Z[k].data());
-      A.mult(Z[k].data(), w.data());
+      A(Z[k].data(), w.data());
       // modified Gram-Schmidt (twice)
       for(int pass = 0; pass < 2; ++pass)
         for(int j = 0; j <= k; ++j)

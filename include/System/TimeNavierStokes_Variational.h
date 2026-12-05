@@ -45,7 +45,17 @@
 // the time matrix; lu: the LU of a whole slab matrix), built from the matrices of one Picard
 // iteration and reused over iterations and slabs until the step changes by more than
 // vtnse_refactor_tau_ratio, FGMRES needs more than vtnse_refactor_iterations, or the
-// mesh or the scheme of the slab changes. Start: U^j = U^0 + tau (s_j + 1)/2 d(t_n) with the discrete time derivative d
+// mesh or the scheme of the slab changes.
+// Node matrices: the values of S(U^i), M(U^i) are scattered into a pattern built once per
+// mesh from the block structures (no combined matrix per assembly; M keeps its velocity
+// columns only); the first and the last node of a slab are kept (get_node) and reused for
+// the node t_n of the next slab, the time derivative and the estimator when the velocity
+// agrees bitwise. The slab product, the right-hand side and the defect are matrix-free
+// (slab_apply); the slab matrix is assembled only for vtnse_slab_solver direct and for the
+// preconditioner lu. The discrete time derivative uses the node matrices as well (FGMRES
+// with a frozen LU, vtnse_derivative_reltol; all three variants of
+// TimeNavierStokesSPG::initial_time_derivative, the Galerkin divergence matrix built once
+// per mesh). Start: U^j = U^0 + tau (s_j + 1)/2 d(t_n) with the discrete time derivative d
 // of the last estimate (U^0 if none). Stopping: Euclidean norm of the slab defect (all
 // non-Dirichlet rows, scaled as above) below vtnse_nonlin_tol, or vtnse_nonlin_maxit.
 //
@@ -176,6 +186,7 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     int last_krylov = 0;
     long n_krylov = 0, n_factor = 0, n_krylov_fail = 0;
     /// wall times (s): assembly of the node matrices, slab matrix, factorisations, solves
+    /// (tm_build: right-hand side, defect, and the slab CSR where it is needed)
     double tm_assemble = 0, tm_build = 0, tm_factor = 0, tm_solve = 0;
     mutable std::vector<double> u1_copy;
     /// vtnse_cgp_restart dg: the next slab is a dG(k) slab (after initialize / apply_state)
@@ -188,15 +199,47 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     /// write X into the solution vector of NavierStokes<2>
     void to_ns(const std::vector<double>& x) const;
     void from_ns(std::vector<double>& x) const;
-    /// d, pi at time 'time' for the velocity of x (semidiscrete problem)
+    /// d, pi at time 'time' for the velocity of x (semidiscrete problem). Enclosed flow
+    /// with PSPG: from the matrices of the node (x, time) (cache), FGMRES with a frozen LU
+    /// of [M_uu B^T; M_pu C] (vtnse_slab_solver fgmres); otherwise
+    /// TimeNavierStokesSPG::initial_time_derivative
     void time_derivative(const std::vector<double>& x, double time);
-    /// matrices of one node: M(U), S(U) (combined, natural rows) and L(U, t)
+    /// matrices of one node: M(U), S(U) (the values of the combined matrices on the rows that
+    /// are not unit rows; unit rows are handled by the slab system) and L(U, t)
     struct Node
     {
       SpaceTimeAFC::Csr M, S;
       std::vector<double> L, g;   ///< load, Dirichlet values (velocity) at the node time
+      std::vector<double> u;      ///< the velocity (with Dirichlet values g) of the node
+      double time = 0.0;
     };
-    void node(const std::vector<double>& x, double time, Node& nd);
+    /// the node at (x with the Dirichlet values of 'time', time): from the cache of the
+    /// first and last node of the last slab if the velocity agrees bitwise, else assembled
+    std::shared_ptr<const Node> get_node(const std::vector<double>& x, double time);
+    std::shared_ptr<const Node> cache_start, cache_end;
+    long n_nodes_assembled = 0, n_nodes_reused = 0;
+    /// block -> CSR position maps of the combined matrices of S (NavierStokes<2>) and M
+    struct Scatter
+    {
+      SpaceTimeAFC::Csr pattern;          ///< the combined matrix (structure)
+      std::vector<std::vector<int>> map;  ///< per cell of the block matrix: entry -> position
+      bool built = false;
+    };
+    Scatter scatter_S, scatter_M;
+    /// matrix-free slab product and the slab right-hand side (see solve_slab)
+    struct SlabData;
+    void slab_apply(const SlabData& sd, const double* x, double* y) const;
+    mutable std::array<std::vector<double>, 4> work;
+    std::vector<size_t> unit_rows;   ///< Dirichlet rows and the fixed pressure row
+    /// time derivative: frozen preconditioner and its statistics
+    std::unique_ptr<SlabKrylov::Preconditioner> dprec;
+    int last_dkrylov = 0;
+    long n_derivative = 0, n_dkrylov = 0, n_dfactor = 0;
+    double tm_derivative = 0;
+    double derivative_reltol = 1e-10;
+    /// divergence matrix of the Galerkin method (time derivative with PSPG and an outflow)
+    SpaceTimeAFC::Csr bgal;
+    bool have_bgal = false;
     bool is_dirichlet(size_t r) const
     { return r < 2 * n_u && (r % n_u) >= n_active_u; }
     bool is_fixed(size_t r) const { return enclosed && r == 2 * n_u; }
