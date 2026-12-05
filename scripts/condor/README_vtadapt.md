@@ -18,7 +18,8 @@ the step table, the final solution, the VTK files (mesh, solution, estimator) an
 | `build_vtadapt.sub` | builds `tcd2d_vtsupg` and `tcd2d_vtafc` as a Condor job (as `build.sub`) |
 | `vtadapt.sub` | the 11 runs (below) |
 | `vtadapt_eff.sub` | effectivity of the time indicator (22 runs, section below) |
-| `vtsupg_ex1.sub` | Example 1 of Ahmed & John (2015): Table 1 runs, PID, 56 effectivity jobs, 12 reproduction jobs (section below) |
+| `vtsupg_ex1.sub` | example 20 with Q2 h = 1/64: PC11 runs, PID, 12 reproduction jobs (section below) |
+| `vtsupg_eff_p1.sub` | example 20: effectivity of the time indicator on one slab, P1 h = 1/64 (48 jobs, section "Effectivity sweep with P1") |
 | `vtsupg_ex20_space.sub` | spatial adaptivity on example 20: fixed meshes, tolerances, speed-scaled tolerances, bulk marking (9 runs) |
 | `vtadapt.dag` | DAGMan: the build, then all submit files of the 2D paper (also `vtadapt_equal_cost.sub`, `vtadapt_revision.sub`, `vtadapt_studies.sub`) |
 | `collect_vtadapt_paper.sh` | all figures and tables of the 2D part of the paper into `paper_figures/` (see `REPRODUCE.md`) |
@@ -281,6 +282,47 @@ of the square of the leading error, checked: the old cGP(3) values 0.68, 0.70 at
   3 (safe, but smaller steps than needed). dG underestimates by at most 1/0.63 there.
 - Orders at tau = 1.25e-4: error k + 1 (dG(1) 1.67, dG(2) 2.97, cGP(2) 3.09, cGP(3) 4.03),
   error of Pi u_h k + 2 (2.3, 4.0, 4.0, 5.1) (checked; dG(1) still pre-asymptotic).
+
+### Effectivity sweep with P1 (`vtsupg_eff_p1.sub`)
+
+The effectivity of the time indicator is reported with P1, the spatial discretization of the rest
+of the paper: triangles, h = 1/64 (4225 dofs), SUPG delta_K = 0.5 h_K, fixed mesh (base file
+`tcd2d_vtsupg_eff_p1.dat`, the setting of the full-interval runs `eff_*` of `vtadapt_revision.sub`).
+The 48 jobs are the sweeps above (same t0, lead-in, tau and reference); the Q2 sweep jobs were
+removed from `vtsupg_ex1.sub`. Submit only these: `condor_submit
+../ParMooN-2026/scripts/condor/vtsupg_eff_p1.sub`; 10-30 s per job. Figure and table:
+`python3 ../ParMooN-2026/scripts/vtafc/ex1_plots.py condor_runs/vtsupg_eff_p1 <out>`.
+
+Local runs (Dec 2026), effectivity eta_t / error on the slab (1.16, 1.16 + tau] at the speed peak:
+
+| tau | dG(1) | dG(2) | cGP(2) | cGP(3) |
+| --- | --- | --- | --- | --- |
+| 4e-3 | 0.82 | 0.80 | 0.82 | 0.75 |
+| 2e-3 | 0.91 | 0.93 | 0.81 | 0.88 |
+| 1e-3 | 0.97 | 0.98 | 0.94 | 0.97 |
+| 5e-4 | 0.99 | 1.00 | 0.98 | 0.99 |
+| 2.5e-4 | 1.00 | 1.00 | 1.00 | 1.00 |
+| 1.25e-4 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+slow phase, slab (0.5, 0.5 + tau]:
+
+| tau | dG(1) | dG(2) | cGP(2) | cGP(3) |
+| --- | --- | --- | --- | --- |
+| 0.1 | 0.89 | 0.89 | 1.05 | 0.84 |
+| 0.05 | 0.96 | 0.96 | 0.89 | 0.91 |
+| 0.025 | 0.99 | 0.99 | 0.96 | 0.98 |
+| 0.0125 | 1.00 | 1.00 | 0.99 | 0.99 |
+| 0.00625 | 1.00 | 1.00 | 1.00 | 1.00 |
+| 0.003125 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+- All four indicators are asymptotically exact, and faster than with Q2 (0.98-1.00 from tau = 5e-4
+  at the peak) (checked). With P1 the post-processed solution is more accurate than u_h on every
+  slab (error / Pi_error 1.07-96), so the cGP overestimation by up to 3 of the Q2 sweep does not
+  occur. The only effectivity above 1 is cGP(2) at tau = 0.1 in the slow phase (1.05).
+- The indicator underestimates for large tau, as in the full-interval runs (tab:effull), so the
+  single-slab and whole-run results now agree in sign (checked).
+- Orders between the two smallest tau at the peak: 2.0, 3.0, 3.0, 4.0 for dG(1), dG(2), cGP(2),
+  cGP(3), that is k + 1 (checked).
 
 ### Spatial adaptivity on Example 1 (example 20, P1, dG(1), TOLT = 1e-3, set B: TOL1 3e-3, TOL2 3e-4, level <= 7)
 

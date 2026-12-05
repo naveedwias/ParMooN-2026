@@ -28,7 +28,7 @@ once with a message if gmsh cannot be imported. The figures need numpy, scipy, m
 
 ## 2. Run (two DAGs; each builds its program first)
 
-    condor_submit_dag ../ParMooN-2026/scripts/condor/vtadapt.dag     # 2D, 135 jobs
+    condor_submit_dag ../ParMooN-2026/scripts/condor/vtadapt.dag     # 2D, 164 jobs
     condor_submit_dag ../ParMooN-2026/scripts/condor/tcd3d.dag       # 3D, 67 jobs
     condor_q -dag
 
@@ -37,7 +37,8 @@ once with a message if gmsh cannot be imported. The figures need numpy, scipy, m
 | `vtadapt.dag` -> `build_vtadapt.sub` | 1 | builds `tcd2d_vtsupg`, `tcd2d_vtafc` | build folder |
 | `vtadapt.sub` | 11 | rotating bodies, SUPG / AFC Newton / Anderson, sets A, B, h = 1/64 | `condor_runs/vtadapt/` |
 | `vtadapt_eff.sub` | 22 | effectivity of the time indicator (rotating bodies) | `condor_runs/vtadapt_eff/` |
-| `vtsupg_ex1.sub` | 48 | example 20 (variable speed): Q2 h = 1/64, four schemes, PC11 / PID, effectivity sweeps | `condor_runs/vtsupg_ex1/` |
+| `vtsupg_ex1.sub` | 28 | example 20 (variable speed): Q2 h = 1/64, four schemes, PC11 / PID | `condor_runs/vtsupg_ex1/` |
+| `vtsupg_eff_p1.sub` | 48 | example 20: effectivity of the time indicator on one slab, P1 h = 1/64, four schemes, six tau at the speed peak and in the slow phase | `condor_runs/vtsupg_eff_p1/` |
 | `vtsupg_ex20_space.sub` | 9 | example 20: fixed meshes, tolerances, speed-scaled tolerances, bulk marking | `condor_runs/vtsupg_ex20_space/` |
 | `vtadapt_equal_cost.sub` | 21 | example 20: SUPG vs AFC S2-MR, dG(1) / dG(2), level 7 and level 8 | `condor_runs/vtadapt_equal_cost/` |
 | `vtadapt_revision.sub` | 22 | example 20: identical mesh h = 1/128 (incl. relaxation variants, staircase TOLT), level 8 with p = 0, effectivity over the full interval | `condor_runs/vtadapt_revision/` |
@@ -47,13 +48,17 @@ once with a message if gmsh cannot be imported. The figures need numpy, scipy, m
 | `tcd3d_split.dag` | 1 + 3 | 3D error split: run A, replay file (POST script), replays B, C, Avalid | `condor_runs/tcd3d_split/` |
 | `tcd3d_fixed_hex.sub` | 26 | 3D Q2 hexahedra h = 1/32: PC11 / PID, tau_max 0.1, TOLT down to 1e-4, reference, snapshot run | `condor_runs/tcd3d_hex/` |
 
+Only one submit file (e.g. only the P1 effectivity sweep, after the build):
+
+    condor_submit ../ParMooN-2026/scripts/condor/vtsupg_eff_p1.sub
+
 Single runs: every job line can be run by hand from the build folder with the job script and the
 arguments of its line, e.g.
 
     ../ParMooN-2026/scripts/condor/run_vtadapt.sh condor_runs/vtadapt_revision/fix_supg_dg1 supg example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtadapt_vtk=true vtadapt_vtk_snapshots=16 vtsupg_tolt=1.0e-3 vtsupg_scheme=dg1
     ../ParMooN-2026/scripts/condor/run_tcd3d.sh condor_runs/tcd3d/set_E2 adaptive mesh=16 vtsupg_scheme=dg2
 
-Wall times on one core: 2D 1-70 min per job (AFC dG(1) level 8 about 1 h, `fix_afc_dg2` about one
+Wall times on one core: 2D 1-70 min per job (the P1 effectivity jobs 10-30 s) (AFC dG(1) level 8 about 1 h, `fix_afc_dg2` about one
 day and optional), studies about 30 min per job on 4 cores; 3D 2-40 min per job, the jobs with the
 time-error check on every slab 15-45 min, `set_E3` and `uni32_*` up to 25 min, the hexahedral
 jobs 5-60 min and the reference about 2 h.
@@ -88,7 +93,7 @@ markdown next to them.
 | paper | file | runs | made by |
 | --- | --- | --- | --- |
 | fig. time steps of example 20 (Q2) | `ex1_time_steps.png` | `vtsupg_ex1` | `ex1_plots.py` |
-| fig. / tab. effectivity sweep, adaptive effectivity | `effectivity_sweep.png`, `effectivity_adaptive.png` | `vtsupg_ex1` | `ex1_plots.py` |
+| fig:eff / tab:eff, effectivity sweep (P1) | `effectivity_sweep.png/.md` | `vtsupg_eff_p1` | `ex1_plots.py` |
 | fig. effectivity over the full interval, tab:effull | `effectivity_full.png/.md` | `vtadapt_revision/eff_*` | `ex20_eff_plots.py` |
 | fig. time study, tab:timestudy | `time_study.png`, `studies.md` | `vtadapt_studies/A` | `studies_plots.py` |
 | fig. space study, tab:hump | `space_study.png`, `studies.md` | `vtadapt_studies/B` | `studies_plots.py` |

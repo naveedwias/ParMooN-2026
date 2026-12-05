@@ -1,18 +1,11 @@
-# Ahmed & John, CMAME 285 (2015), Example 1: rotating bodies with the speed 1 / (1 + 0.98 sin 4t)
-# (example 20, five revolutions), SUPG with Q2 on squares h = 1/64, delta_K = 0.25 h_K, fixed mesh,
-# adaptive time step (post-processing indicator), base file tcd2d_vtsupg_ahmed_john_ex1.dat.
+# Example 20 (rotating bodies with the speed 1 / (1 + 0.98 sin 4t), five revolutions), SUPG with
+# Q2 on squares h = 1/64, delta_K = 0.25 h_K, fixed mesh, adaptive time step (post-processing
+# indicator), base file tcd2d_vtsupg_ahmed_john_ex1.dat.
 # Jobs: ex1_<scheme>_<TOL> for dG(1), dG(2), cGP(2), cGP(3) and TOL = 5e-3, 1e-3, 5e-4 with the PC11
-# controller (Table 1 of the paper), ex1_<scheme>_5e-3_pid with the PID controller, and the
-# effectivity runs eff_* (below).
+# controller, ex1_<scheme>_5e-3_pid with the PID controller.
 # VTK files of u_h at t = j T / 20 (the first accepted step at or after; the mesh is fixed).
-# Effectivity of the time indicator (vtsupg_check_time_error: eta_t against the RMS error over
-# the slab of u_h, reference cGP(3) with 20 substeps from the same U^0, matrices per node):
-#   eff_sweep_<scheme>_<phase>_n<m>: fixed tau, the slab (t0, t0 + tau] is checked after a
-#     lead-in of fixed steps from t0 - L (a computed start value, not the sharp u_0):
-#     fast: t0 = 1.16 (speed about 45, the peak 50 is at 3 pi / 8), L = 0.02, tau = 4e-3 / 2^m;
-#     slow: t0 = 0.5 (speed about 0.5), L = 0.2, tau = 0.1 / 2^m, m = 0..5;
-#   eff_adaptive_<scheme>_<TOL>: the PC11 runs with every 10th (5e-3) / 20th (1e-3) slab checked
-#     (each check costs about 60 reference slabs: 1-4 h per job).
+# The effectivity of the time indicator is computed with P1 (vtsupg_eff_p1.sub, single slabs;
+# vtadapt_revision.sub, eff_*, whole adaptive runs), no longer with Q2 here.
 # Reproduction of the paper (README_vtadapt.md, "Known differences"):
 #   paper_mass_<scheme>_<TOL>: the SUPG mass part as printed in the paper, sum_j alpha_ij C(t_j)
 #     U^j (vtsupg_paper_mass_form; not consistent);
@@ -52,62 +45,6 @@ queue name, args from (
   ex1_dg2_5e-3_pid, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
   ex1_cgp2_5e-3_pid, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
   ex1_cgp3_5e-3_pid, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
-  eff_sweep_dg1_fast_n0, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.004 time_start=1.14 time_end=1.164 vtsupg_check_time_error=true vtsupg_check_every=6 vtsupg_check_substeps=20
-  eff_sweep_dg1_fast_n1, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.002 time_start=1.14 time_end=1.162 vtsupg_check_time_error=true vtsupg_check_every=11 vtsupg_check_substeps=20
-  eff_sweep_dg1_fast_n2, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.001 time_start=1.14 time_end=1.161 vtsupg_check_time_error=true vtsupg_check_every=21 vtsupg_check_substeps=20
-  eff_sweep_dg1_fast_n3, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.0005 time_start=1.14 time_end=1.1605 vtsupg_check_time_error=true vtsupg_check_every=41 vtsupg_check_substeps=20
-  eff_sweep_dg1_fast_n4, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.00025 time_start=1.14 time_end=1.16025 vtsupg_check_time_error=true vtsupg_check_every=81 vtsupg_check_substeps=20
-  eff_sweep_dg1_fast_n5, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.000125 time_start=1.14 time_end=1.160125 vtsupg_check_time_error=true vtsupg_check_every=161 vtsupg_check_substeps=20
-  eff_sweep_dg1_slow_n0, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_time_error=true vtsupg_check_every=3 vtsupg_check_substeps=20
-  eff_sweep_dg1_slow_n1, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_time_error=true vtsupg_check_every=5 vtsupg_check_substeps=20
-  eff_sweep_dg1_slow_n2, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_time_error=true vtsupg_check_every=9 vtsupg_check_substeps=20
-  eff_sweep_dg1_slow_n3, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_time_error=true vtsupg_check_every=17 vtsupg_check_substeps=20
-  eff_sweep_dg1_slow_n4, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_time_error=true vtsupg_check_every=33 vtsupg_check_substeps=20
-  eff_sweep_dg1_slow_n5, vtsupg_scheme=dg1 vtsupg_adaptive_time=false time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_time_error=true vtsupg_check_every=65 vtsupg_check_substeps=20
-  eff_sweep_dg2_fast_n0, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.004 time_start=1.14 time_end=1.164 vtsupg_check_time_error=true vtsupg_check_every=6 vtsupg_check_substeps=20
-  eff_sweep_dg2_fast_n1, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.002 time_start=1.14 time_end=1.162 vtsupg_check_time_error=true vtsupg_check_every=11 vtsupg_check_substeps=20
-  eff_sweep_dg2_fast_n2, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.001 time_start=1.14 time_end=1.161 vtsupg_check_time_error=true vtsupg_check_every=21 vtsupg_check_substeps=20
-  eff_sweep_dg2_fast_n3, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.0005 time_start=1.14 time_end=1.1605 vtsupg_check_time_error=true vtsupg_check_every=41 vtsupg_check_substeps=20
-  eff_sweep_dg2_fast_n4, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.00025 time_start=1.14 time_end=1.16025 vtsupg_check_time_error=true vtsupg_check_every=81 vtsupg_check_substeps=20
-  eff_sweep_dg2_fast_n5, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.000125 time_start=1.14 time_end=1.160125 vtsupg_check_time_error=true vtsupg_check_every=161 vtsupg_check_substeps=20
-  eff_sweep_dg2_slow_n0, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_time_error=true vtsupg_check_every=3 vtsupg_check_substeps=20
-  eff_sweep_dg2_slow_n1, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_time_error=true vtsupg_check_every=5 vtsupg_check_substeps=20
-  eff_sweep_dg2_slow_n2, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_time_error=true vtsupg_check_every=9 vtsupg_check_substeps=20
-  eff_sweep_dg2_slow_n3, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_time_error=true vtsupg_check_every=17 vtsupg_check_substeps=20
-  eff_sweep_dg2_slow_n4, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_time_error=true vtsupg_check_every=33 vtsupg_check_substeps=20
-  eff_sweep_dg2_slow_n5, vtsupg_scheme=dg2 vtsupg_adaptive_time=false time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_time_error=true vtsupg_check_every=65 vtsupg_check_substeps=20
-  eff_sweep_cgp2_fast_n0, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.004 time_start=1.14 time_end=1.164 vtsupg_check_time_error=true vtsupg_check_every=6 vtsupg_check_substeps=20
-  eff_sweep_cgp2_fast_n1, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.002 time_start=1.14 time_end=1.162 vtsupg_check_time_error=true vtsupg_check_every=11 vtsupg_check_substeps=20
-  eff_sweep_cgp2_fast_n2, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.001 time_start=1.14 time_end=1.161 vtsupg_check_time_error=true vtsupg_check_every=21 vtsupg_check_substeps=20
-  eff_sweep_cgp2_fast_n3, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.0005 time_start=1.14 time_end=1.1605 vtsupg_check_time_error=true vtsupg_check_every=41 vtsupg_check_substeps=20
-  eff_sweep_cgp2_fast_n4, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.00025 time_start=1.14 time_end=1.16025 vtsupg_check_time_error=true vtsupg_check_every=81 vtsupg_check_substeps=20
-  eff_sweep_cgp2_fast_n5, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.000125 time_start=1.14 time_end=1.160125 vtsupg_check_time_error=true vtsupg_check_every=161 vtsupg_check_substeps=20
-  eff_sweep_cgp2_slow_n0, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_time_error=true vtsupg_check_every=3 vtsupg_check_substeps=20
-  eff_sweep_cgp2_slow_n1, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_time_error=true vtsupg_check_every=5 vtsupg_check_substeps=20
-  eff_sweep_cgp2_slow_n2, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_time_error=true vtsupg_check_every=9 vtsupg_check_substeps=20
-  eff_sweep_cgp2_slow_n3, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_time_error=true vtsupg_check_every=17 vtsupg_check_substeps=20
-  eff_sweep_cgp2_slow_n4, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_time_error=true vtsupg_check_every=33 vtsupg_check_substeps=20
-  eff_sweep_cgp2_slow_n5, vtsupg_scheme=cgp2 vtsupg_adaptive_time=false time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_time_error=true vtsupg_check_every=65 vtsupg_check_substeps=20
-  eff_sweep_cgp3_fast_n0, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.004 time_start=1.14 time_end=1.164 vtsupg_check_time_error=true vtsupg_check_every=6 vtsupg_check_substeps=20
-  eff_sweep_cgp3_fast_n1, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.002 time_start=1.14 time_end=1.162 vtsupg_check_time_error=true vtsupg_check_every=11 vtsupg_check_substeps=20
-  eff_sweep_cgp3_fast_n2, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.001 time_start=1.14 time_end=1.161 vtsupg_check_time_error=true vtsupg_check_every=21 vtsupg_check_substeps=20
-  eff_sweep_cgp3_fast_n3, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.0005 time_start=1.14 time_end=1.1605 vtsupg_check_time_error=true vtsupg_check_every=41 vtsupg_check_substeps=20
-  eff_sweep_cgp3_fast_n4, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.00025 time_start=1.14 time_end=1.16025 vtsupg_check_time_error=true vtsupg_check_every=81 vtsupg_check_substeps=20
-  eff_sweep_cgp3_fast_n5, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.000125 time_start=1.14 time_end=1.160125 vtsupg_check_time_error=true vtsupg_check_every=161 vtsupg_check_substeps=20
-  eff_sweep_cgp3_slow_n0, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_time_error=true vtsupg_check_every=3 vtsupg_check_substeps=20
-  eff_sweep_cgp3_slow_n1, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_time_error=true vtsupg_check_every=5 vtsupg_check_substeps=20
-  eff_sweep_cgp3_slow_n2, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_time_error=true vtsupg_check_every=9 vtsupg_check_substeps=20
-  eff_sweep_cgp3_slow_n3, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_time_error=true vtsupg_check_every=17 vtsupg_check_substeps=20
-  eff_sweep_cgp3_slow_n4, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_time_error=true vtsupg_check_every=33 vtsupg_check_substeps=20
-  eff_sweep_cgp3_slow_n5, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_time_error=true vtsupg_check_every=65 vtsupg_check_substeps=20
-  eff_adaptive_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtsupg_check_time_error=true vtsupg_check_every=10 vtsupg_check_substeps=20
-  eff_adaptive_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_every=20 vtsupg_check_substeps=20
-  eff_adaptive_dg2_5e-3, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtsupg_check_time_error=true vtsupg_check_every=10 vtsupg_check_substeps=20
-  eff_adaptive_dg2_1e-3, vtsupg_scheme=dg2 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_every=20 vtsupg_check_substeps=20
-  eff_adaptive_cgp2_5e-3, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtsupg_check_time_error=true vtsupg_check_every=10 vtsupg_check_substeps=20
-  eff_adaptive_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_every=20 vtsupg_check_substeps=20
-  eff_adaptive_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtsupg_check_time_error=true vtsupg_check_every=10 vtsupg_check_substeps=20
-  eff_adaptive_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_every=20 vtsupg_check_substeps=20
   paper_mass_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
   paper_mass_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
   paper_hedge_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 CELL_MEASURE=2

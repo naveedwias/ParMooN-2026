@@ -17,10 +17,13 @@ have() { for d in "$@"; do [ -s "$d/table.txt" ] || return 1; done; }
 EQ=condor_runs/vtadapt_equal_cost
 REV=condor_runs/vtadapt_revision
 
-# Example 1 (vtsupg_ex1.sub): time steps, effectivity sweep and adaptive effectivity
-if [ -d condor_runs/vtsupg_ex1 ]; then
-  python3 $S/ex1_plots.py condor_runs/vtsupg_ex1 $O/ex1 && cp $O/ex1/time_steps.png $O/ex1_time_steps.png \
-    && cp $O/ex1/effectivity_sweep.png $O/ex1/effectivity_adaptive.png $O/ 2>/dev/null
+# example 20 with Q2 (vtsupg_ex1.sub): time steps
+[ -d condor_runs/vtsupg_ex1 ] && python3 $S/ex1_plots.py condor_runs/vtsupg_ex1 $O/ex1 \
+  && cp $O/ex1/time_steps.png $O/ex1_time_steps.png 2>/dev/null
+# effectivity sweep with P1 (vtsupg_eff_p1.sub): effectivity_sweep.png, effectivity_sweep.md
+if ls -d condor_runs/vtsupg_eff_p1/eff_sweep_*/ > /dev/null 2>&1; then
+  python3 $S/ex1_plots.py condor_runs/vtsupg_eff_p1 $O/eff_p1 \
+    && cp $O/eff_p1/effectivity_sweep.png $O/ && cp $O/eff_p1/effectivity.md $O/effectivity_sweep.md
 fi
 # rotating bodies (vtadapt.sub, vtadapt_eff.sub): time steps, Newton vs Anderson, snapshots, meshes
 [ -d condor_runs/vtadapt ] && python3 $S/vtadapt_plots.py --root condor_runs/vtadapt \

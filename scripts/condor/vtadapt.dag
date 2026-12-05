@@ -1,5 +1,5 @@
 # Build tcd2d_vtsupg, then all rotating-bodies runs (vtadapt.sub), the effectivity runs (vtadapt_eff.sub) and
-# Example 1 of Ahmed & John 2015 (vtsupg_ex1.sub, vtsupg_ex20_space.sub) (DAGMan starts them only if the build
+# example 20 (vtsupg_ex1.sub, vtsupg_ex20_space.sub, the P1 effectivity sweep vtsupg_eff_p1.sub) (DAGMan starts them only if the build
 # succeeded). Submit from the build folder:
 #   mkdir -p condor_logs
 #   chmod +x ../ParMooN-2026/scripts/condor/*.sh
@@ -16,8 +16,9 @@ JOB runs  ../ParMooN-2026/scripts/condor/vtadapt.sub
 JOB eff   ../ParMooN-2026/scripts/condor/vtadapt_eff.sub
 JOB ex1   ../ParMooN-2026/scripts/condor/vtsupg_ex1.sub
 JOB ex20s ../ParMooN-2026/scripts/condor/vtsupg_ex20_space.sub
+JOB effp1 ../ParMooN-2026/scripts/condor/vtsupg_eff_p1.sub
 JOB eqcost ../ParMooN-2026/scripts/condor/vtadapt_equal_cost.sub
 JOB revision ../ParMooN-2026/scripts/condor/vtadapt_revision.sub
 JOB studies ../ParMooN-2026/scripts/condor/vtadapt_studies.sub
 
-PARENT build CHILD runs eff ex1 ex20s eqcost revision studies
+PARENT build CHILD runs eff ex1 ex20s effp1 eqcost revision studies
