@@ -429,24 +429,30 @@ TimeNavierStokes_Variational::get_node(const std::vector<double>& x, double time
     check0(nd->S, Sc, "S");
     check0(nd->M, Mc, "M");
   }
-  // M is used with its velocity columns only
+  // drop the exact zeros of this node (e.g. the off-diagonal velocity blocks of the SUPG
+  // mass matrix, which are zero for every U); M is used with its velocity columns only
+  auto compress = [&](Csr& A, bool velocity_columns_only)
   {
-    Csr Mv;
-    Mv.nrows = nd->M.nrows;
-    Mv.ncols = nd->M.ncols;
-    Mv.ptr.assign(Mv.nrows + 1, 0);
-    for(int r = 0; r < nd->M.nrows; ++r)
+    Csr B;
+    B.nrows = A.nrows;
+    B.ncols = A.ncols;
+    B.ptr.assign(A.nrows + 1, 0);
+    B.col.reserve(A.col.size());
+    B.val.reserve(A.val.size());
+    for(int r = 0; r < A.nrows; ++r)
     {
-      for(int k = nd->M.ptr[r]; k < nd->M.ptr[r + 1]; ++k)
-        if((size_t)nd->M.col[k] < 2 * n_u)
+      for(int k = A.ptr[r]; k < A.ptr[r + 1]; ++k)
+        if(A.val[k] != 0.0 && (!velocity_columns_only || (size_t)A.col[k] < 2 * n_u))
         {
-          Mv.col.push_back(nd->M.col[k]);
-          Mv.val.push_back(nd->M.val[k]);
+          B.col.push_back(A.col[k]);
+          B.val.push_back(A.val[k]);
         }
-      Mv.ptr[r + 1] = (int)Mv.col.size();
+      B.ptr[r + 1] = (int)B.col.size();
     }
-    nd->M = std::move(Mv);
-  }
+    A = std::move(B);
+  };
+  compress(nd->M, true);
+  compress(nd->S, false);
   const double* L = ns.get_rhs().get_entries();
   nd->L.assign(L, L + Nn);
   n_nodes_assembled++;
