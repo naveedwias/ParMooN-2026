@@ -91,7 +91,8 @@ markdown next to them.
 | tab:bodies | `ex20_bodies.md` | `vtadapt_revision/fix_*` | `ex20_body_metrics.py` |
 | fig:cutsfix | `ex20_cuts_fixed.png` | `vtadapt_revision/fix_*` | `ex20_solution_plots.py` |
 | staircase test (response letter) | `ex20_staircase.png/.md` | `fix_supg_dg1*` | `ex20_history_plots.py` |
-| fig. solutions, snapshots, cuts, meshes | `ex20_solutions_T.png`, `ex20_snapshots.png`, `ex20_cuts_T.png`, `ex20_meshes.png` | `vtadapt_equal_cost/supg_dg2_L8_3.75e-4`, `afc_dg1_L8_1.5e-3` | `ex20_solution_plots.py` |
+| fig:solT, fig:snap, fig:meshes, cuts at T | `ex20_solutions_T.png`, `ex20_snapshots.png`, `ex20_meshes.pdf` (and `.png`), `ex20_cuts_T.png` | `vtadapt_equal_cost/supg_dg2_L8_3.75e-4`, `afc_dg1_L8_3e-3` | `ex20_solution_plots.py` |
+| fig:speed | `speed_scaled.png/.md` | `vtsupg_ex20_space/{ad_B, ad_B_p05, ad_B_p05_t15, fix128}` | `ex20_speed_plots.py` |
 | rotating bodies (set A, B) | `vtadapt/*` | `vtadapt`, `vtadapt_eff` | `vtadapt_plots.py` |
 | fig:3d-geometry | `ex3d_geometry.png` | none | `ex3d_geometry_plot.py` |
 | tab:3d-transfer, fig:3d-transfer | `ex3d_transfer.png/.md` | `tcd3d/tr_*` | `ex3d_ritz_diagnostics.py` |
@@ -105,10 +106,7 @@ markdown next to them.
 | slices of u_h | `ex3d_slices_*.png`, `hex_slices.png` | `sch_dg2_1e-3`, `uni32_dg2`, `tcd3d_hex/snap_*` | `ex3d_slices.py` |
 | hexahedral time steps and outlet value | `hex_{pc11,pid}_{tau,outlet}.png/.md` | `tcd3d_hex/*` | `aj2015_ex2_plots.py` |
 
-Not scripted: `speed_scaled.png` and the PDF version `ex20_meshes.pdf` of the paper were drawn by
-hand-made scripts outside the repository; their data are the runs `vtsupg_ex20_space/ad_B`,
-`ad_B_p05*` (time steps, unknowns and L2 over t from `table.txt`) and the VTK files of the level-8
-runs. The pair of runs of `supg_afc.png` (TOL1 3e-3 for both) is an assumption of this file; the
+The pair of runs of `supg_afc.png` (TOL1 3e-3 for both) is an assumption of this file; the
 paper's figure may have used another pair of the equal-cost series.
 
 The AFC estimator check (`scripts/checks/AFC_ESTIMATOR_CHECK.md`) is not part of the paper and has

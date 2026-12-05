@@ -42,11 +42,20 @@ fi
 # SUPG against AFC with dG(1), level 7, TOL1 3e-3 (supg_afc.png)
 have $EQ/supg_dg1_3e-3 $EQ/afc_dg1_3e-3 && python3 $S/ex20_afc_plots.py $EQ/supg_dg1_3e-3 $EQ/afc_dg1_3e-3 $O \
   && cp $O/ex20_supg_afc.png $O/supg_afc.png
-# adaptive solutions and meshes, level 8 (ex20_solutions_T, ex20_snapshots, ex20_cuts_T, ex20_meshes)
-if have $EQ/supg_dg2_L8_3.75e-4 $EQ/afc_dg1_L8_1.5e-3; then
-  python3 $S/ex20_solution_plots.py $O/solutions "SUPG dG(2):$EQ/supg_dg2_L8_3.75e-4" \
-    "AFC S2-MR dG(1):$EQ/afc_dg1_L8_1.5e-3"
+# adaptive solutions and meshes, level 8, SUPG dG(2) TOL1 3.75e-4 and AFC S2-MR dG(1) TOL1 3e-3
+# (fig:solT, fig:snap, fig:meshes; ex20_solutions_T, ex20_snapshots, ex20_cuts_T, ex20_meshes)
+if have $EQ/supg_dg2_L8_3.75e-4 $EQ/afc_dg1_L8_3e-3; then
+  python3 $S/ex20_solution_plots.py $O/solutions "SUPG dG(2), TOL1 3.75e-4:$EQ/supg_dg2_L8_3.75e-4" \
+    "AFC S2-MR dG(1), TOL1 3e-3:$EQ/afc_dg1_L8_3e-3"
   for f in solutions_T snapshots cuts_T meshes; do cp $O/solutions/$f.png $O/ex20_$f.png 2>/dev/null; done
+  cp $O/solutions/meshes.pdf $O/ex20_meshes.pdf 2>/dev/null   # the paper uses the vector version
+fi
+# speed-scaled tolerances (fig:speed, speed_scaled.png; vtsupg_ex20_space.sub)
+SPACE=condor_runs/vtsupg_ex20_space
+if have $SPACE/ad_B $SPACE/ad_B_p05 $SPACE/ad_B_p05_t15 $SPACE/fix128; then
+  python3 $S/ex20_speed_plots.py $O/speed_scaled.png "fixed TOL (3e-3, 3e-4):$SPACE/ad_B" \
+    "p = 0.5, TOL 3e-3, 3e-4:$SPACE/ad_B_p05" "p = 0.5, TOL 1.5e-3, 1.5e-4:$SPACE/ad_B_p05_t15" \
+    "uniform h = 1/128:$SPACE/fix128" > /dev/null
 fi
 # identical mesh h = 1/128 (vtadapt_revision.sub): histories, cuts, errors per body, effectivity
 if have $REV/fix_supg_dg1 $REV/fix_afc_dg1; then
