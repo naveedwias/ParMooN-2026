@@ -254,6 +254,29 @@ Full runs with the input files (one core, Xeon 2.1 GHz; checked):
 | 37 cGP(2) | 4.5 min |  67 (32)  | 16.8k -> 526 -> 2265 | 3.3e-4 | 1.5e-4 | 4.2e-3 | 5.8e-3 | 1.9e-3 | 9.4e-5 | 222 |
 | TR-AB2, 36 (`documentation/LAYER_SWITCH_NOTES.md`, sec. 4, TOLT = 1e-5) | 12 min | 498 | 535-5459 | 5.0e-4 | 5.8e-4 | 3.9e-3 | 4.5e-3 | 1.8e-3 | - | - |
 
+The L2(u) columns before t = 0.5 differ (3.3e-4 against 5.0e-4) because the meshes of the steady phase
+differ (7.4k against 5.5k cells).
+
+Comparison with TR-AB2 (`tnse2d_adaptive_spg`, the manuscript `paper/nse/adaptive_supg_nse_combined.tex`
+on branch `claude/kind-babbage-cp1hqc`, Tables 2 and 9: P2/P1, nu = 1e-3, the same TOL1, TOL2, level,
+TOLT = 1e-5 with its own indicator). Same quantities as there: N = time-averaged unknowns, maxima over
+[0.5, 1] (example 37) or over the run (example 36), eff_ti = time-integrated effectivity (checked):
+
+| run | N | steps | SPG error (max) | SPG error (T) | L2(u) (max) | L2(p) (max, [0.5, 1]) | eff_ti | time |
+|---|---|---|---|---|---|---|---|---|
+| 36 TR-AB2 (paper) | 17 051 | 498 | 3.5e-2 | 3.3e-2 | 4.5e-3 | - | 14.0 | - |
+| 36 dG(1)  | 19 529 | 160 | 3.8e-2 | 3.7e-2 | 4.7e-3 | 3.7e-3 | 13.0 | 344 s |
+| 36 cGP(2) | 19 729 |  67 | 3.8e-2 | 3.6e-2 | 4.4e-3 | 3.8e-3 | 15.4 | 274 s |
+| 37 TR-AB2 (paper) | 16 542 | 501 | 3.4e-2 | - | 3.9e-3 | 3.9e-3 | 14.3 | 1267 s (other machine) |
+| 37 dG(1)  | 19 018 | 155 | 3.6e-2 | 3.5e-2 | 4.3e-3 | 2.1e-3 | 14.3 | 340 s |
+| 37 cGP(2) | 19 317 |  67 | 3.6e-2 | 3.4e-2 | 4.2e-3 | 3.5e-3 | 15.7 | 268 s |
+
+The errors agree to within 6-10 % (SPG error) and 10 % (L2(u)); L2(p) is the same or smaller; the
+effectivity is the same; N is 15 % larger (7.4k cells in the steady phase against 5.5k, from the
+initial adaptation); 3-7 times fewer steps. The rise of L2(u) after the switch is the same in
+both programs (TR-AB2: 5e-4 before, 4.5e-3 after), so it is a property of the example and of the
+adaptive algorithm (estimator and marking are shared), not of the time discretisation.
+
 * cGP(2) needs 2.4 times fewer steps than dG(1) (3.8 times fewer during the switch) at the
   same velocity error; both need 3-7 times fewer steps than TR-AB2 at TOLT = 1e-5 for a
   similar error (the time indicators differ, so this compares costs, not tolerances).
