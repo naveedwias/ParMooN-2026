@@ -135,6 +135,7 @@ class VariationalAdaptiveTimeLoop
     void write_vtk(bool with_eta);
     void finish_pvd();
     void adapt_initial_mesh(double t0);
+    double t_initial = 0.0;   ///< time of u_0 (the initial adaptation projects u_0 at it)
     /// mark and adapt the mesh; returns true if the mesh changed
     bool adapt_mesh(bool initial, int& n_marked, int& n_coarsen);
     void line(double t, double k, double eta_t, double eta, const std::array<double, 6>& e,

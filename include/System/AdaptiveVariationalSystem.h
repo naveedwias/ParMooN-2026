@@ -84,6 +84,10 @@ class AdaptiveVariationalSystem
     /// lower bound of the time step required by the discretisation (e.g. alpha min delta_K
     /// for residual-based pressure stabilisation), 0 if none
     virtual double minimal_step() const { return 0.0; }
+    /// initial mesh adaptation: estimate after a trial slab of the first step size, which is
+    /// discarded (Navier-Stokes: the slab damps the part of the projected u_0 that is
+    /// inconsistent with the discrete constraint and would inflate eta_K everywhere)
+    virtual bool initial_trial_step() const { return false; }
 };
 
 #endif // ADAPTIVEVARIATIONALSYSTEM_H

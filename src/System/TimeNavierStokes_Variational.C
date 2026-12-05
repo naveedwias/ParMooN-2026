@@ -113,6 +113,28 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "the residual of the PSPG rows then contains the pressure at t_i while the velocity "
          "rows use the polynomial in P_{k-1}: only first order on example 28; consistent only "
          "for spg_delta0 = 0)", {"collocation", "galerkin"});
+  db.add("vtnse_cgp_restart_slabs", 3u,
+         "cGP with vtnse_cgp_restart dg: number of dG(k) slabs after the initialisation and "
+         "after every change of the mesh. The Galerkin pressure rows of cGP carry the "
+         "residual of the constraint (with PSPG: of the PSPG rows) from t_n to t_{n+1} with "
+         "the factor (-1)^k (cGP(2): r(t_{n+1}) = r(t_n)), so a residual present when cGP takes "
+         "over is not damped; it is large if the restart ends in a fast transient (projected "
+         "u_0, state transferred to a new mesh). One slab left a plateau of the time indicator "
+         "and of the semidiscrete pressure on the layer-switch examples, three removed it",
+         1u, 1000u);
+  db.add("vtnse_initial_trial_step", true,
+         "initial mesh adaptation (adaptive_initial_mesh): estimate after a trial slab of the "
+         "first step size from the projected u_0, which is then discarded (as the backward "
+         "Euler trial step of tnse2d_adaptive_spg): the first slab is a dG slab (L-stable) "
+         "and damps the part of u_0 inconsistent with the discrete constraint, which "
+         "otherwise inflates eta_K everywhere; false: estimate at u_0");
+  db.add("vtnse_cgp_pressure_output", "semidiscrete",
+         "cGP: pressure at t_{n+1} in the tables, results and snapshots: semidiscrete (the "
+         "pressure of the semidiscrete problem for U(t_{n+1}), computed for the time "
+         "indicator anyway, also used by the estimator; its time error is that of the "
+         "velocity at the node) or slab (the node value of the P_{k-1} pressure of the slab, "
+         "which has a time error O(tau^k) with the constant of d_t^k p)",
+         {"semidiscrete", "slab"});
   db.add("vtnse_cgp_restart", "dg",
          "cGP: slab after the initialisation and after every change of the mesh: dg (one slab "
          "of dG(k), which damps the part of the start value inconsistent with the discrete "
@@ -188,6 +210,8 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   Nn = 2 * n_u + n_p;
   enclosed = ns.get_matrix().pressure_projection_enabled();
   cgp_collocate_p = db["vtnse_cgp_pressure_rows"].is("collocation");
+  trial_step = db["vtnse_initial_trial_step"];
+  cgp_p_semidiscrete = db["vtnse_cgp_pressure_output"].is("semidiscrete");
   nonlin_tol = db["vtnse_nonlin_tol"];
   nonlin_maxit = (int)(size_t)db["vtnse_nonlin_maxit"];
   if(db["vtnse_nonlin_criterion"].is("balanced"))
@@ -207,6 +231,7 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   t = db["time_start"];
   check_global = db["vtnse_check_global"];
   restart_dg = sch.is_cgp() && db["vtnse_cgp_restart"].is("dg");
+  restart_slabs = (int)(size_t)db["vtnse_cgp_restart_slabs"];
   if(restart_dg)
     dg_scheme.reset(new VariationalTimeScheme(false, sch.degree()));
   krylov = db["vtnse_slab_solver"].is("fgmres");
@@ -291,6 +316,7 @@ void TimeNavierStokes_Variational::initialize(double time)
   pi.assign(X.begin() + 2 * n_u, X.end());
   d_time = t;
   restart_pending = true;
+  restart_left = restart_slabs;
 }
 
 namespace
@@ -1117,6 +1143,8 @@ void TimeNavierStokes_Variational::accept()
 {
   X = XS.back();
   t += tau_last;
+  if(restart_pending && restart_dg && --restart_left > 0)
+    return;   // further dG slabs of the restart
   restart_pending = false;
 }
 
@@ -1159,6 +1187,7 @@ void TimeNavierStokes_Variational::apply_state(
   project_pressure(X);
   d_time = -1e300;   // the transferred d does not belong to the new mesh's problem
   restart_pending = true;
+  restart_left = restart_slabs;
 }
 
 void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& old)
@@ -1193,11 +1222,20 @@ void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& ol
   }
 }
 
+std::vector<double> TimeNavierStokes_Variational::output_state() const
+{
+  std::vector<double> x = X;
+  if(sch.is_cgp() && cgp_p_semidiscrete && d_valid(t) && pi.size() == n_p)
+    std::copy(pi.begin(), pi.end(), x.begin() + 2 * n_u);
+  return x;
+}
+
 std::vector<std::pair<std::string, double>> TimeNavierStokes_Variational::columns() const
 {
-  to_ns(X);
+  to_ns(output_state());
   core->set_time(t);
   auto cols = core->columns();
+  to_ns(X);
   return cols;
 }
 
@@ -1301,7 +1339,7 @@ const int* TimeNavierStokes_Variational::cell_dofs(int c, int& n_local) const
 
 void TimeNavierStokes_Variational::write_snapshot(int index)
 {
-  to_ns(X);
+  to_ns(output_state());
   if(d_valid(t))
     std::copy(d.begin(), d.end(), core->derivative().get_entries());
   core->set_time(t);

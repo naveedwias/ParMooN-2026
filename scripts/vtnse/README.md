@@ -207,7 +207,11 @@ needed more than `vtnse_refactor_iterations` (25); FGMRES stops at
   was inconclusive (an initial layer of the L2-projected, PSPG-inconsistent initial
   value). What would settle it: an example with exact solution, homogeneous
   time-independent Dirichlet data and a consistent initial value.
-* Pressure at T: dG(k) k+1, cGP(k) k (the pressure of cGP is in P_{k-1}).
+* Pressure at T: dG(k) k+1, cGP(k) k (the pressure of cGP is in P_{k-1}). These are the rates of
+  the slab pressure (`vtnse_cgp_pressure_output slab`, the output before December 2026). The
+  default output for cGP is now the pressure of the semidiscrete problem at U(T), which follows
+  the nodal order of the velocity: cGP(2) 3.3-4.0, cGP(3) 4.3-4.7 for tau = 1/8 ... 1/32
+  (section "Two fixes", item 3). The table below was computed with the slab pressure.
 * Caution: at T = 1 the time derivative of the pressure of example 28 vanishes, which
   hides the order of the cGP pressure; hence T = 0.75.
 
@@ -244,45 +248,84 @@ T_1 = 1 -> 0 on [0.3, 0.5], T_2 = 0 -> A_2 on [0.5, 0.7]; u = 0 at t = 0.5. Inpu
 `scripts/condor/vtnse_layer_switch.sub` (22 jobs: per example the five schemes, dG(1) and
 cGP(2) with TOLT = 1e-3, 1e-5, and with overlapping switches d = 0.4, c = 0.6).
 
-Full runs with the input files (one core, Xeon 2.1 GHz; checked):
+Full runs with the input files and the program defaults (one core, Xeon 2.1 GHz; checked):
 
-| run | wall | steps (in [0.3, 0.7]) | cells | L2(u)(0.3) | L2(u)(0.5) | L2(u)(1) | max L2(p) (t > 0.05) | L2(p)(1) | max eta_t | Picard solves |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 36 dG(1)  | 5.7 min | 160 (125) | 16.8k -> 520 -> 2474 | 3.3e-4 | 2.0e-4 | 4.7e-3 | 3.7e-3 | 2.3e-3 | 1.0e-4 | 363 |
-| 36 cGP(2) | 4.6 min |  67 (33)  | 16.8k -> 520 -> 2488 | 3.3e-4 | 1.5e-4 | 4.4e-3 | 5.8e-3 | 2.4e-3 | 9.4e-5 | 223 |
-| 37 dG(1)  | 5.7 min | 155 (119) | 16.8k -> 520 -> 2204 | 3.3e-4 | 2.0e-4 | 4.3e-3 | 2.1e-3 | 2.1e-3 | 9.7e-5 | 360 |
-| 37 cGP(2) | 4.5 min |  67 (32)  | 16.8k -> 526 -> 2265 | 3.3e-4 | 1.5e-4 | 4.2e-3 | 5.8e-3 | 1.9e-3 | 9.4e-5 | 222 |
-| TR-AB2, 36 (`documentation/LAYER_SWITCH_NOTES.md`, sec. 4, TOLT = 1e-5) | 12 min | 498 | 535-5459 | 5.0e-4 | 5.8e-4 | 3.9e-3 | 4.5e-3 | 1.8e-3 | - | - |
-
-The L2(u) columns before t = 0.5 differ (3.3e-4 against 5.0e-4) because the meshes of the steady phase
-differ (7.4k against 5.5k cells).
+| run | wall | steps (in [0.3, 0.7]) | cells | L2(u)(0.3) | L2(u)(0.5) | L2(u)(1) | max L2(p) (t > 0.05) | L2(p)(1) | Picard solves |
+|---|---|---|---|---|---|---|---|---|---|
+| 36 dG(1)  | 3.6 min | 157 (122) | 4676 -> 520 -> 2.5k | 7.0e-4 | 2.7e-4 | 4.8e-3 | 2.6e-3 | 2.6e-3 | 358 |
+| 36 cGP(2) | 3.4 min |  70 (34)  | 4618 -> 512 -> 2.5k | 7.0e-4 | 3.0e-4 | 4.5e-3 | 3.8e-3 | 2.4e-3 | 198 |
+| 37 dG(1)  | 3.3 min | 155 (119) | 4676 -> 520 -> 2.2k | 7.0e-4 | 2.7e-4 | 3.8e-3 | 2.1e-3 | 1.7e-3 | 357 |
+| 37 cGP(2) | 3.2 min |  67 (32)  | 4618 -> 512 -> 2.3k | 7.0e-4 | 3.0e-4 | 4.0e-3 | 4.3e-3 | 1.9e-3 | 188 |
 
 Comparison with TR-AB2 (`tnse2d_adaptive_spg`, the manuscript `paper/nse/adaptive_supg_nse_combined.tex`
 on branch `claude/kind-babbage-cp1hqc`, Tables 2 and 9: P2/P1, nu = 1e-3, the same TOL1, TOL2, level,
 TOLT = 1e-5 with its own indicator). Same quantities as there: N = time-averaged unknowns, maxima over
-[0.5, 1] (example 37) or over the run (example 36), eff_ti = time-integrated effectivity (checked):
+[0.5, 1] for L2(p) and over the run otherwise, eff_ti = time-integrated effectivity (checked):
 
 | run | N | steps | SPG error (max) | SPG error (T) | L2(u) (max) | L2(p) (max, [0.5, 1]) | eff_ti | time |
 |---|---|---|---|---|---|---|---|---|
 | 36 TR-AB2 (paper) | 17 051 | 498 | 3.5e-2 | 3.3e-2 | 4.5e-3 | - | 14.0 | - |
-| 36 dG(1)  | 19 529 | 160 | 3.8e-2 | 3.7e-2 | 4.7e-3 | 3.7e-3 | 13.0 | 344 s |
-| 36 cGP(2) | 19 729 |  67 | 3.8e-2 | 3.6e-2 | 4.4e-3 | 3.8e-3 | 15.4 | 274 s |
+| 36 dG(1)  | 14 704 | 157 | 3.8e-2 | 3.8e-2 | 4.9e-3 | 2.6e-3 | 14.0 | 214 s |
+| 36 cGP(2) | 14 660 |  70 | 3.8e-2 | 3.6e-2 | 4.5e-3 | 3.8e-3 | 15.5 | 205 s |
 | 37 TR-AB2 (paper) | 16 542 | 501 | 3.4e-2 | - | 3.9e-3 | 3.9e-3 | 14.3 | 1267 s (other machine) |
-| 37 dG(1)  | 19 018 | 155 | 3.6e-2 | 3.5e-2 | 4.3e-3 | 2.1e-3 | 14.3 | 340 s |
-| 37 cGP(2) | 19 317 |  67 | 3.6e-2 | 3.4e-2 | 4.2e-3 | 3.5e-3 | 15.7 | 268 s |
+| 37 dG(1)  | 14 258 | 155 | 3.7e-2 | 3.4e-2 | 3.8e-3 | 1.7e-3 | 15.2 | 200 s |
+| 37 cGP(2) | 14 438 |  67 | 3.6e-2 | 3.4e-2 | 4.0e-3 | 4.3e-3 | 16.1 | 192 s |
 
-The errors agree to within 6-10 % (SPG error) and 10 % (L2(u)); L2(p) is the same or smaller; the
-effectivity is the same; N is 15 % larger (7.4k cells in the steady phase against 5.5k, from the
-initial adaptation); 3-7 times fewer steps. The rise of L2(u) after the switch is the same in
-both programs (TR-AB2: 5e-4 before, 4.5e-3 after), so it is a property of the example and of the
-adaptive algorithm (estimator and marking are shared), not of the time discretisation.
+With 12-14 % fewer unknowns than TR-AB2, the SPG error is 3-10 % larger, L2(u) the same within
+10 %, L2(p) the same or smaller except cGP(2) on example 37 (4.3e-3 against 3.9e-3, at t = 0.53 on
+the ~600 cells of the hand-over, where L2(u) rises as well; cGP(2) takes 3.5 times larger steps
+there and the mesh is adapted once per step, so it lags the growing layers more: plausible, not
+checked); 3-7 times fewer steps. Before the switch L2(u) is 7.0e-4 on 4.6k cells (TR-AB2: 5.0e-4
+on 5.5k). The rise of L2(u) after the switch is the same in both programs (TR-AB2: 5e-4 before,
+4.5e-3 after), so it belongs to the example and the adaptive algorithm (estimator and marking are
+shared), not to the time discretisation.
+
+### Two fixes found with these examples (December 2026)
+
+1. **Initial mesh adaptation.** The loop estimated at the projected u_0 itself. Its part that is
+   inconsistent with the discrete constraint inflates eta_K everywhere (as recorded for TR-AB2 in
+   `documentation/LAYER_SWITCH_NOTES.md`, 3.4): 512 -> 16 829 cells, eta = 1.58, then coarsened to
+   7.4k in the first steps; N was 15 % above TR-AB2. Now (`vtnse_initial_trial_step`, default
+   true) each adaptation step estimates after a trial slab of the first step size, which is
+   discarded, as the backward Euler trial step of `tnse2d_adaptive_spg`: 512 -> 4618 cells,
+   eta = 0.39; N 19.5k -> 14.7k, wall time -25 to -40 % (checked, both examples, dG(1), cGP(2)).
+   The convection-diffusion programs, which share the loop, are unchanged (the system decides,
+   `AdaptiveVariationalSystem::initial_trial_step`, default false).
+2. **cGP pressure spikes and stalled steps.** With the Galerkin pressure rows, cGP(k) carries the
+   residual of the constraint (with PSPG: of the PSPG rows) from t_n to t_{n+1} with the factor
+   (-1)^k: for cGP(2), nodes {-1, 0, 1}, the two pressure rows give r(0) = -r(-1)/2 and
+   r(1) = r(-1) (checked by hand for the rows as written; the PSPG terms make the factor
+   slightly smaller, ~0.993 per step was observed). A residual present when cGP takes over after
+   the dG restart slab is therefore not damped. It is large when the restart ends inside a fast
+   transient: after the projection of u_0 and after a transfer to a new mesh, where u_h' jumps
+   between the dG slab and the first cGP slab. The slab velocity and pressure do not see it, but
+   the semidiscrete derivative d and pressure at U(t_{n+1}) do (multiplied by the stiffness):
+   the time indicator of cGP (which uses d) stayed at ~5e-5 independent of tau in the steady
+   phase, so the steps stalled at ~5e-3 (123 instead of 67 steps), and pressure spikes followed
+   the restarts (5.8e-3 on the first cGP slab after a restart). Checks: dG(1) with the same
+   semidiscrete pressure has no plateau (7.4e-4 = its slab pressure); cGP(1) has the same plateau;
+   the Picard tolerance has no influence (defect 1e-10 and kappa = 1e-3 give identical numbers);
+   three dG restart slabs instead of one remove the plateau (eta_t 1-9e-6, steps to tau_max,
+   L2(p) 8.0e-4), ten reduce eta_t further to 1-2e-6. Default now `vtnse_cgp_restart_slabs` = 3;
+   five gave L2(p) 3.6e-3 instead of 3.8e-3 at the same cost.
+3. **cGP pressure output.** The tables, results and snapshots of cGP now report the pressure of
+   the semidiscrete problem at U(t_{n+1}) (`vtnse_cgp_pressure_output semidiscrete`; it was
+   computed for the time indicator anyway, and the estimator already used it) instead of the node
+   value of the P_{k-1} pressure of the slab. On example 28 (fixed steps, tau = 1/8, 1/16, 1/32)
+   the observed rates of L2(p)(T) go from 1.8-1.9 to 3.3-4.0 for cGP(2) (2.2e-4 -> 1.2e-6 at
+   tau = 1/32) and from 3.1 to 4.3-4.7 for cGP(3) (2.4e-6 -> 8.4e-9), while L2(u) is unchanged:
+   the semidiscrete pressure inherits the nodal superconvergence of the velocity, the slab
+   pressure has order k (checked). `slab` restores the old output.
+
+Earlier observations (before the fixes; the first two concern the old initial mesh):
 
 * cGP(2) needs 2.4 times fewer steps than dG(1) (3.8 times fewer during the switch) at the
-  same velocity error; both need 3-7 times fewer steps than TR-AB2 at TOLT = 1e-5 for a
+  same velocity error (unchanged with the fixes: 70 / 157); both need 3-7 times fewer steps than TR-AB2 at TOLT = 1e-5 for a
   similar error (the time indicators differ, so this compares costs, not tolerances).
 * The mesh follows the solution: it is coarsened to ~520 cells (the initial mesh) while u
   passes through zero at t = 0.5 and refined at the new layers afterwards.
-* **After the switch L2(u) is ~13 times the level before it** (4.4e-3 against 3.3e-4), in
+* **After the switch L2(u) was ~13 times the level before it** (4.4e-3 against 3.3e-4 on the
+  old 7.4k-cell mesh; with the new initial adaptation 6.4 times, 4.5e-3 against 7.0e-4), in
   both programs. It is spatial, not a time error (checked): eta_t <= 1e-4, and the same
   steady solution started at t = 0.75 with a new initial adaptation gives L2(u) = 3.3e-4 on
   9.8k cells at t = 1 (example 37: 4.1e-4 on 8.4k), against 2.5k cells with the mesh
@@ -297,8 +340,8 @@ adaptive algorithm (estimator and marking are shared), not of the time discretis
   without initial adaptation, L2(u) stays at ~0.1 although the mesh is refined to ~8k cells
   (checked). The `fresh` and three-level runs of `vtnse_layer_switch.sub` give more data; a
   run that refines with TOL1 decreased after t = 0.5 would separate (i) from (ii).
-* The pressure error of cGP(2) has spikes up to 5.8e-3 after mesh changes (as for the vortex
-  and for TR-AB2, `LAYER_SWITCH_NOTES.md`, sec. 5).
+* The pressure error of cGP(2) had spikes up to 5.8e-3 after the restarts: explained and
+  removed by fix 2 above.
 * TOLT = 1e-5 (calibration on [0.28, 0.32]): after the first mesh changes, in the steady
   phase, the steps fall to tau_min = 1e-5 and L2(p) spikes to 5e-2 (dG(1)) / 1.3e-2 (cGP(2));
   the indicator reacts to the state interpolated to the new mesh, which does not satisfy the
@@ -325,7 +368,8 @@ adaptive algorithm (estimator and marking are shared), not of the time discretis
 `vtnse_reference_nodal`, `vtnse_slab_solver`, `vtnse_slab_preconditioner`,
 `vtnse_kron_complex`, `vtnse_krylov_reltol`, `vtnse_krylov_restart`, `vtnse_krylov_maxit`,
 `vtnse_refactor_iterations`, `vtnse_refactor_tau_ratio`, `vtnse_derivative_reltol`,
-`vtnse_nonlin_criterion`, `vtnse_nonlin_kappa`, `vtnse_nonlin_update_tol`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
+`vtnse_nonlin_criterion`, `vtnse_nonlin_kappa`, `vtnse_nonlin_update_tol`,
+`vtnse_initial_trial_step`, `vtnse_cgp_restart_slabs`, `vtnse_cgp_pressure_output`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
 loop and mesh parameters `vtsupg_*`, `adaptive_*` as for `tcd2d_vtsupg`.
 
 ## Limitations
@@ -334,4 +378,5 @@ loop and mesh parameters `vtsupg_*`, `adaptive_*` as for `tcd2d_vtsupg`.
   preconditioner are solved by UMFPACK. Within the slab solve the cost is dominated by the
   assembly of M(U^i), S(U^i) at every node in every Picard iteration.
 * Picard iteration (no Newton).
-* The pressure error reported for cGP is that of the P_{k-1} pressure at t_{n+1}.
+* The pressure reported for cGP is that of the semidiscrete problem at U(t_{n+1})
+  (`vtnse_cgp_pressure_output`); the P_{k-1} slab pressure is available with `slab`.

@@ -152,6 +152,7 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     void write_snapshot(int index) override;
     /// alpha min_K delta_K (tnse_dt_alpha), lower bound of the step for PSPG
     double minimal_step() const override;
+    bool initial_trial_step() const override { return trial_step; }
 
     /// L2 norm of the velocity part of a vector of length 2 n_u (+ n_p)
     double l2_velocity(const double* v) const;
@@ -169,6 +170,11 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     size_t n_u, n_p, n_active_u, Nn;
     bool enclosed = false;          ///< pressure only up to a constant (first row fixed)
     bool cgp_collocate_p = true;    ///< vtnse_cgp_pressure_rows collocation
+    bool trial_step = true;         ///< vtnse_initial_trial_step
+    bool cgp_p_semidiscrete = true; ///< vtnse_cgp_pressure_output semidiscrete
+    /// the state written to tables, results and snapshots: X, for cGP with the pressure of the
+    /// semidiscrete problem at t (vtnse_cgp_pressure_output) when it is available
+    std::vector<double> output_state() const;
     double nonlin_tol;
     int nonlin_maxit;
     std::vector<double> X;                    ///< (U, P) at time t
@@ -200,6 +206,8 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     mutable std::vector<double> u1_copy;
     /// vtnse_cgp_restart dg: the next slab is a dG(k) slab (after initialize / apply_state)
     bool restart_dg = false, restart_pending = false;
+    int restart_slabs = 1;          ///< vtnse_cgp_restart_slabs
+    int restart_left = 0;           ///< dG slabs still to take in the current restart
     std::unique_ptr<VariationalTimeScheme> dg_scheme;
     /// vtnse_check_global: sums / maxima over the Gauss points of the slabs
     bool check_global = false;

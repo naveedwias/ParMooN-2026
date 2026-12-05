@@ -381,12 +381,12 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n
   }
   if(!remesh)
     return false;
-  double t = system->get_time();
+  double t = initial ? t_initial : system->get_time();
   auto state = system->record_state();
   int n_deref = domain.RefineAndCoarsen(refine, coarsen, initial_level);
   auto new_system = factory(domain);
   if(initial)
-    new_system->initialize(t);   // project u_0 again on the new mesh
+    new_system->initialize(t);   // project u_0 again on the new mesh (after a trial slab too)
   else
   {
     new_system->copy_from(*system);
@@ -399,17 +399,27 @@ bool VariationalAdaptiveTimeLoop::adapt_mesh(bool initial, int& n_marked, int& n
 #endif
 }
 
-void VariationalAdaptiveTimeLoop::adapt_initial_mesh(double)
+void VariationalAdaptiveTimeLoop::adapt_initial_mesh(double t0)
 {
+  t_initial = t0;
+  const bool trial = system->initial_trial_step();
   for(size_t step = 0; step <= (size_t)db["adaptive_initial_max_steps"]; ++step)
   {
+    if(trial)
+    {
+      // estimate the state after one slab of the first step size (discarded below)
+      system->solve_slab(t0, tau);
+      system->accept();
+    }
     system->estimate(estimator);
     int n_cells = system->get_collection()->GetN_Cells();
     int nm, nc;
     bool changed = adapt_mesh(true, nm, nc);
-    Output::print("initial mesh adaptation, step ", step, ": eta = ",
-                  estimator.get_estimated_global_error(), ", cells ", n_cells, " -> ",
-                  system->get_collection()->GetN_Cells());
+    if(trial && !changed)
+      system->initialize(t0);   // discard the trial slab: start from the projected u_0
+    Output::print("initial mesh adaptation, step ", step, trial ? " (after a trial slab)" : "",
+                  ": eta = ", estimator.get_estimated_global_error(), ", cells ", n_cells,
+                  " -> ", system->get_collection()->GetN_Cells());
     if(!changed
        || std::abs(system->get_collection()->GetN_Cells() - n_cells) < 0.005 * n_cells)
       break;
