@@ -32,15 +32,15 @@ error  = condor_logs/vtadapt_$(name).err
 log    = condor_logs/vtadapt_$(name).log
 
 queue name, mem, base, args from (
-  supg_A,         8GB, supg, vtadapt_vtk=true
-  supg_B,         8GB, supg, vtadapt_vtk=true adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
-  anderson_A,     8GB, afc,  vtadapt_vtk=true vtafc_solver=hybrid
-  newton_A,       8GB, afc,  vtadapt_vtk=true vtafc_solver=newton
-  anderson_B,     8GB, afc,  vtadapt_vtk=true vtafc_solver=hybrid adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
-  newton_B,       8GB, afc,  vtadapt_vtk=true vtafc_solver=newton adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
-  supg_h64,       8GB, supg, vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587
-  anderson_h64,   8GB, afc,  vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 vtafc_solver=hybrid
-  newton_h64,     8GB, afc,  vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 vtafc_solver=newton
-  anderson_A_interp, 8GB, afc, vtadapt_vtk=true vtafc_solver=hybrid vtafc_transfer=interpolation
-  newton_A_interp,   8GB, afc, vtadapt_vtk=true vtafc_solver=newton vtafc_transfer=interpolation
+  supg_A,         4GB, supg, vtadapt_vtk=true
+  supg_B,         4GB, supg, vtadapt_vtk=true adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+  anderson_A,     4GB, afc,  vtadapt_vtk=true vtafc_solver=hybrid
+  newton_A,       4GB, afc,  vtadapt_vtk=true vtafc_solver=newton
+  anderson_B,     4GB, afc,  vtadapt_vtk=true vtafc_solver=hybrid adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+  newton_B,       4GB, afc,  vtadapt_vtk=true vtafc_solver=newton adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+  supg_h64,       4GB, supg, vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587
+  anderson_h64,   4GB, afc,  vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 vtafc_solver=hybrid
+  newton_h64,     4GB, afc,  vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 vtafc_solver=newton
+  anderson_A_interp, 4GB, afc, vtadapt_vtk=true vtafc_solver=hybrid vtafc_transfer=interpolation
+  newton_A_interp,   4GB, afc, vtadapt_vtk=true vtafc_solver=newton vtafc_transfer=interpolation
 )

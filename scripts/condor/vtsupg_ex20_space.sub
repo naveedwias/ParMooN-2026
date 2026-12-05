@@ -15,7 +15,7 @@ arguments   = "condor_runs/vtsupg_ex20_space/$(name) supg example=20 time_end=6.
 environment = "PARMOON_DIR=../ParMooN-2026"
 
 request_cpus   = 1
-request_memory = 8GB
+request_memory = 4GB
 
 requirements = (TARGET.TotalGPUs == 0)
 
