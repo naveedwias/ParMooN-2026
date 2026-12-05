@@ -9,7 +9,7 @@ Convergence study: <root>/vtnse_conv/<series>_<scheme>_<tau>/run.log -> per seri
   of successive halvings), conv_<series>.txt (table), conv_<series>.png
   (plot_time_convergence.py).
 Adaptive runs: <root>/vtnse_vortex/<name>/columns.txt -> vortex_summary.txt and
-  vortex_schemes.png / vortex_fine.png (plot_adaptive.py).
+  vortex_schemes.png / vortex_fine.png / vortex_stopping.png (plot_adaptive.py).
 Runs without meta.txt "status 0" are marked (running / failed / timeout)."""
 import argparse, csv, glob, math, os, re, subprocess, sys
 
@@ -111,9 +111,9 @@ def vortex(root, out):
     dirs = sorted(glob.glob(os.path.join(root, "vtnse_vortex", "*")))
     if not dirs:
         return
-    lines = [f"{'run':10s} {'status':12s} {'t_end':>7s} {'steps':>6s} {'mean tau':>9s} "
+    lines = [f"{'run':14s} {'status':12s} {'t_end':>7s} {'steps':>6s} {'mean tau':>9s} "
              f"{'cells':>13s} {'max L2(u)':>10s} {'max L2(p)':>10s} {'max eta_t':>10s} "
-             f"{'picard':>6s} {'wall [h]':>8s}  cpu"]
+             f"{'picard':>6s} {'solves':>7s} {'wall [h]':>8s}  cpu"]
     tables = {}
     for d in dirs:
         name = os.path.basename(d)
@@ -124,21 +124,23 @@ def vortex(root, out):
         cpu = m.group(1) if (m := re.search(r"^cpu (.*)", meta, re.M)) else ""
         st = status(d)
         if not tab.get("t"):
-            lines.append(f"{name:10s} {st:12s} (no accepted step yet)")
+            lines.append(f"{name:14s} {st:12s} (no accepted step yet)")
             continue
         tables[name] = c
         n = len(tab["t"])
         mx = lambda k: max(tab[k]) if k in tab else float("nan")
-        lines.append(f"{name:10s} {st:12s} {tab['t'][-1]:7.4f} {n:6d} {tab['t'][-1] / n:9.2e} "
+        lines.append(f"{name:14s} {st:12s} {tab['t'][-1]:7.4f} {n:6d} {tab['t'][-1] / n:9.2e} "
                      f"{int(tab['cells'][0]):6d}->{int(tab['cells'][-1]):<6d} {mx('L2(u)'):10.2e} "
-                     f"{mx('L2(p)'):10.2e} {mx('eta_t'):10.2e} {sum(tab['picard']) / n:6.2f} "
+                     f"{mx('L2(p)'):10.2e} {mx('eta_t'):10.2e} {sum(tab['picard']) / n:6.2f} {int(sum(tab['picard'])):7d} "
                      f"{wall:8.2f}  {cpu}")
     txt = "\n".join(lines) + "\n"
     open(os.path.join(out, "vortex_summary.txt"), "w").write(txt)
     print(txt)
     plot = os.path.join(HERE, "plot_adaptive.py")
     for fig, names in [("vortex_schemes.png", ["dg1", "cgp1", "cgp2", "dg2", "cgp3"]),
-                       ("vortex_fine.png", ["dg1", "cgp2", "dg1_fine", "cgp2_fine"])]:
+                       ("vortex_fine.png", ["dg1", "cgp2", "dg1_fine", "cgp2_fine"]),
+                       ("vortex_stopping.png", ["dg1", "dg1_defect", "cgp2", "cgp2_defect",
+                                                "cgp2_kappa1e-3"])]:
         runs = [f"{n}={tables[n]}" for n in names if n in tables]
         if runs:
             subprocess.run([sys.executable, plot, os.path.join(out, fig), *runs, "--tolt", "1e-4"],

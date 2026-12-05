@@ -77,6 +77,6 @@ t1=$(date +%s.%N)
 wall=$(echo "$t1 - $t0" | bc 2>/dev/null || awk -v a="$t0" -v b="$t1" 'BEGIN{print b-a}')
 echo "wall $wall" >> meta.txt
 echo "status $status" >> meta.txt
-grep -E "VariationalNSE result|  L2\(|  H1\(|steps .* accepted|Picard iterations|L2L2|solve time" run.log
+grep -E "VariationalNSE result|  L2\(|  H1\(|steps .* accepted|Picard iterations|Picard stopping|slab solver|slab preconditioner|node matrices|L2L2|solve time" run.log
 echo "Finished: $(date), exit status $status, wall time $wall s"
 exit $status

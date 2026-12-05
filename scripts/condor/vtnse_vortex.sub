@@ -1,17 +1,27 @@
 # Space-time adaptive tnse2d_vt runs: translating vortex (example 32), nu = 1e-4, T = 0.5,
 # input data/input_files/tnse2d_vt_vortex.dat (TOLT = 1e-4 with PC11, TOL1 = 5e-3,
-# TOL2 = 2.5e-4, level <= 9; VTK snapshots at t = j T/5). One job per run (7 jobs):
+# TOL2 = 2.5e-4, level <= 9; VTK snapshots at t = j T/5). One job per run (10 jobs):
 #   dg1, dg2, cgp1, cgp2, cgp3        the base settings, one per scheme
 #   dg1_fine, cgp2_fine               TOL1 = 2.5e-3, TOL2 = 1.25e-4, level <= 10: the
 #                                     spatial error dominates the base runs, so this shows
 #                                     whether cGP(2) keeps its ~4x larger steps when the
 #                                     velocity error is halved
-# Slab solver: FGMRES with the decoupled (kron/PRESB) preconditioner (default; see
-# scripts/vtnse/README.md, "Slab solver"), 3.6-5.5x faster than UMFPACK on the coupled
-# system. Peak resident size measured on the initial mesh (10.8k cells, first steps):
-# dG(1) 1.1 GB, cGP(3) 1.6 GB (UMFPACK on the coupled system: 1.5 / 3.5 GB). The requests
-# leave a margin of ~3x and also cover vtnse_slab_solver=direct for the two-level schemes;
-# the fine runs (more cells) get 10 GB (not measured).
+#   dg1_defect, cgp2_defect           Picard stopped by the defect 1e-10 (the old
+#                                     criterion): cost and errors of the balanced stopping
+#                                     over the whole run
+#   cgp2_kappa1e-3                    balanced stopping with kappa = 0.001: the pressure
+#                                     moved by 0.5 % with kappa = 0.01 up to t = 0.05
+# Defaults of tnse2d_vt used by all runs (scripts/vtnse/README.md): slab solver FGMRES with
+# the decoupled (kron/PRESB) preconditioner, reused over Picard iterations and slabs;
+# node matrices scattered into a fixed pattern and reused, matrix-free slab product, time
+# derivative from the node matrices; Picard stopped when the estimated nonlinear error
+# rho/(1-rho)|velocity update| < 0.01 TOLT (vtnse_nonlin_criterion balanced). Measured
+# (Xeon 2.1 GHz, adaptive vortex up to t = 0.05): dG(1) 132 s, cGP(2) 120 s (with UMFPACK
+# on the coupled system ~10x more for the slab solves). Peak resident size on the initial
+# mesh (10.8k cells, first steps): dG(1) 1.1 GB, cGP(3) 1.6 GB (UMFPACK on the coupled
+# system: 1.5 / 3.5 GB); the requests leave a margin of ~3x, the fine runs (more cells)
+# get 10 GB (not measured). The output of every run (condor_logs/vtnse_vortex_<name>.out)
+# lists the slab solver, the Picard stopping and the reuse of the node matrices.
 #
 # Submit from the build folder, after the build (build_vtnse.sub, or vtnse.dag):
 #   mkdir -p condor_logs
@@ -42,4 +52,7 @@ queue name, scheme, mem, args from (
   cgp3,      cgp3, 6GB,  vtadapt_vtk=true
   dg1_fine,  dg1,  10GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
   cgp2_fine, cgp2, 10GB, vtadapt_vtk=true adaptive_tol1=2.5e-3 adaptive_tol2=1.25e-4 adaptive_max_cell_level=10
+  dg1_defect,     dg1,  4GB, vtadapt_vtk=false vtnse_nonlin_criterion=defect
+  cgp2_defect,    cgp2, 4GB, vtadapt_vtk=false vtnse_nonlin_criterion=defect
+  cgp2_kappa1e-3, cgp2, 4GB, vtadapt_vtk=false vtnse_nonlin_kappa=1e-3
 )
