@@ -1,6 +1,6 @@
 # Space-time adaptive tnse2d_vt runs: translating vortex (example 32), nu = 1e-4, T = 0.5,
 # input data/input_files/tnse2d_vt_vortex.dat (TOLT = 1e-4 with PC11, TOL1 = 5e-3,
-# TOL2 = 2.5e-4, level <= 9; VTK snapshots at t = j T/5). One job per run (10 jobs):
+# TOL2 = 2.5e-4, level <= 9; VTK snapshots at t = j T/5). One job per run (14 jobs):
 #   dg1, dg2, cgp1, cgp2, cgp3        the base settings, one per scheme
 #   dg1_fine, cgp2_fine               TOL1 = 2.5e-3, TOL2 = 1.25e-4, level <= 10: the
 #                                     spatial error dominates the base runs, so this shows
@@ -11,6 +11,12 @@
 #                                     over the whole run
 #   cgp2_kappa1e-3                    balanced stopping with kappa = 0.001: the pressure
 #                                     moved by 0.5 % with kappa = 0.01 up to t = 0.05
+#   dg1_notrial, cgp2_notrial         vtnse_initial_trial_step=false: initial mesh adapted
+#                                     at the projected u_0 (10.8k cells instead of 3.6k)
+#   cgp2_restart1                     vtnse_cgp_restart_slabs=1: one dG slab after mesh changes
+#   cgp2_pslab                        vtnse_cgp_pressure_output=slab: same run as cgp2, the
+#                                     slab pressure in the tables (pressure spikes up to 7.7e-4
+#                                     in the old runs up to t = 0.05)
 # Defaults of tnse2d_vt used by all runs (scripts/vtnse/README.md): slab solver FGMRES with
 # the decoupled (kron/PRESB) preconditioner, reused over Picard iterations and slabs;
 # node matrices scattered into a fixed pattern and reused, matrix-free slab product, time
@@ -56,4 +62,8 @@ queue name, scheme, mem, args from (
   dg1_defect,     dg1,  4GB, vtadapt_vtk=false vtnse_nonlin_criterion=defect
   cgp2_defect,    cgp2, 4GB, vtadapt_vtk=false vtnse_nonlin_criterion=defect
   cgp2_kappa1e-3, cgp2, 4GB, vtadapt_vtk=false vtnse_nonlin_kappa=1e-3
+  dg1_notrial,    dg1,  6GB, vtadapt_vtk=false vtnse_initial_trial_step=false
+  cgp2_notrial,   cgp2, 6GB, vtadapt_vtk=false vtnse_initial_trial_step=false
+  cgp2_restart1,  cgp2, 4GB, vtadapt_vtk=false vtnse_cgp_restart_slabs=1
+  cgp2_pslab,     cgp2, 4GB, vtadapt_vtk=false vtnse_cgp_pressure_output=slab
 )

@@ -315,7 +315,12 @@ shared), not to the time discretisation.
    the observed rates of L2(p)(T) go from 1.8-1.9 to 3.3-4.0 for cGP(2) (2.2e-4 -> 1.2e-6 at
    tau = 1/32) and from 3.1 to 4.3-4.7 for cGP(3) (2.4e-6 -> 8.4e-9), while L2(u) is unchanged:
    the semidiscrete pressure inherits the nodal superconvergence of the velocity, the slab
-   pressure has order k (checked). `slab` restores the old output.
+   pressure has order k (checked). `slab` restores the old output. The gain is the output
+   alone: with one and with three restart slabs, the slab pressure has the rates 1.76-1.96
+   (cGP(2)) and 3.04-3.11 (cGP(3)), the semidiscrete pressure 3.2-4.2 and 4.3-5.2
+   (tau = 1/16 ... 1/64); the restart count changes the errors only for tau >= 1/8, where
+   three restart slabs make most of the 6 or 3 slabs dG (checked; `vtnse_conv.sub` runs the
+   fixed-step study with one restart slab).
 
 Earlier observations (before the fixes; the first two concern the old initial mesh):
 
@@ -355,7 +360,8 @@ Earlier observations (before the fixes; the first two concern the old initial me
 * `plot_adaptive.py` — step, cells, eta_t and errors over time of adaptive runs
   (`vtnse_table_file`).
 * `run_layer_switch.sh` — the runs of examples 36 / 37 on one machine (parts `schemes`,
-  `tolt`, `overlap`, `plots`; `EX=a|b`).
+  `tolt`, `overlap`, `fresh`, `fixes` (each fix of December 2026 switched off), `plots`;
+  `EX=a|b`).
 * `collect_condor.py` — tables and figures of the Condor runs (`scripts/condor/README_vtnse.md`:
   `vtnse.dag`, `vtnse_conv.sub`, `vtnse_vortex.sub`, `vtnse_layer_switch.sub`,
   `collect_vtnse.sh`); `--adaptive <folder>` summarises the runs of `run_layer_switch.sh`.

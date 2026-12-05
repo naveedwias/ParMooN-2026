@@ -19,8 +19,8 @@ condor_submit_dag ../ParMooN-2026/scripts/condor/vtnse.dag
 ```
 
 `vtnse.dag` builds `tnse2d_vt` (`build_vtnse.sub`), then submits the convergence study
-(`vtnse_conv.sub`, 62 short jobs) and the adaptive runs (`vtnse_vortex.sub`, 10 long jobs;
-`vtnse_layer_switch.sub`, examples 36 / 37, 24 jobs of a few minutes to hours).
+(`vtnse_conv.sub`, 80 short jobs) and the adaptive runs (`vtnse_vortex.sub`, 14 long jobs;
+`vtnse_layer_switch.sub`, examples 36 / 37, 32 jobs of a few minutes to hours).
 The parts can also be submitted one by one with `condor_submit <file>.sub` (build first).
 
 ## Files
@@ -29,9 +29,9 @@ The parts can also be submitted one by one with `condor_submit <file>.sub` (buil
 |---|---|
 | `build_vtnse.sub` | builds the target `tnse2d_vt` with `build_parmoon.sh` (8 cores) |
 | `run_vtnse.sh` | one run: `run_vtnse.sh <outdir> <base> [key=value ...]`, `<base>` = `verify_time`, `vortex`, `layer_switch_a`, `layer_switch_b` (`data/input_files/tnse2d_vt_<base>.dat`) or an input file |
-| `vtnse_conv.sub` | example 28 (no spatial error), T = 0.75, fixed steps tau = 0.25 / 2^j; series `pspg` (dG(0..2), cGP(1..3), j = 0..5; dG(1) also j = 6, 7) and `nopspg` (`spg_delta0=0`; dG(1), dG(2), cGP(2), cGP(3)); `vtnse_check_global=true`, `vtnse_nonlin_tol=1e-13` |
-| `vtnse_vortex.sub` | translating vortex (example 32), nu = 1e-4, T = 0.5, adaptive in space and time; dG(1), cGP(1), cGP(2), dG(2), cGP(3) with the base tolerances, dG(1) and cGP(2) with halved spatial tolerances (`_fine`) |
-| `vtnse_layer_switch.sub` | boundary layers that move (examples 36: x = 1, y = 1 -> x = 0, y = 0, and 37: -> x = 1, y = 0), nu = 1e-3, T = 1, adaptive in space and time; per example the five schemes, dG(1) and cGP(2) with TOLT = 1e-3 and 1e-5, with overlapping switches (`layer_switch_d=0.4 layer_switch_c=0.6`), and cGP(2) started at t = 0.75 with a new initial mesh (`fresh`) |
+| `vtnse_conv.sub` | example 28 (no spatial error), T = 0.75, fixed steps tau = 0.25 / 2^j; series `pspg` (dG(0..2), cGP(1..3), j = 0..5; dG(1) also j = 6, 7) `nopspg` (`spg_delta0=0`; dG(1), dG(2), cGP(2), cGP(3)) and `pslab` (cGP(1..3) with the slab pressure at T, `vtnse_cgp_pressure_output=slab`); `vtnse_check_global=true`, `vtnse_nonlin_tol=1e-13`, `vtnse_cgp_restart_slabs=1` |
+| `vtnse_vortex.sub` | translating vortex (example 32), nu = 1e-4, T = 0.5, adaptive in space and time; dG(1), cGP(1), cGP(2), dG(2), cGP(3) with the base tolerances, dG(1) and cGP(2) with halved spatial tolerances (`_fine`), Picard stopping by the defect (`_defect`, `cgp2_kappa1e-3`), and each fix of December 2026 switched off (`_notrial`, `cgp2_restart1`, `cgp2_pslab`) |
+| `vtnse_layer_switch.sub` | boundary layers that move (examples 36: x = 1, y = 1 -> x = 0, y = 0, and 37: -> x = 1, y = 0), nu = 1e-3, T = 1, adaptive in space and time; per example the five schemes, dG(1) and cGP(2) with TOLT = 1e-3 and 1e-5, with overlapping switches (`layer_switch_d=0.4 layer_switch_c=0.6`), cGP(2) started at t = 0.75 with a new initial mesh (`fresh`), and each fix of December 2026 switched off (`fixes`: dG(1), cGP(2) without the trial slab, cGP(2) with one restart slab, cGP(2) with the slab pressure) |
 | `vtnse.dag` | build, then all three studies |
 | `collect_vtnse.sh` | tables and figures (calls `scripts/vtnse/collect_condor.py`) |
 
@@ -60,17 +60,18 @@ bash ../ParMooN-2026/scripts/condor/collect_vtnse.sh
 writes `vtnse_figures/` (can be run while jobs are still running; unfinished runs are
 marked and have no rates):
 
-* `conv_pspg.txt|csv|png`, `conv_nopspg.txt|csv|png`: errors at T (velocity at the node,
+* `conv_pspg.txt|csv|png`, `conv_nopspg.txt|csv|png`, `conv_pslab.txt|csv|png`: errors at T (velocity at the node,
   pressure), L2(0,T;L2) of `u_h` and `Pi u`, and the rates of successive halvings; the
   legends of the figures give the orders of the linear parabolic theory.
 * `vortex_summary.txt`: per run final time, accepted steps, mean step, cells (initial ->
   final), maximum L2 errors of u and p, maximum eta_t, Picard iterations per slab, Picard solves
   in total, wall time and CPU.
 * `vortex_schemes.png` (the five schemes), `vortex_fine.png` (base vs. fine tolerances),
-  `vortex_stopping.png` (balanced Picard stopping vs. defect, kappa = 0.01 vs. 0.001):
+  `vortex_stopping.png` (balanced Picard stopping vs. defect, kappa = 0.01 vs. 0.001),
+  `vortex_fixes.png` (the default runs against each fix switched off):
   step, cells, eta_t (with TOLT), L2 errors and the error in the estimator norm over time.
 * `layer_switch_<a|b>_summary.txt` (columns as for the vortex) and
-  `layer_switch_<a|b>_schemes.png`, `_tolt.png`, `_overlap.png` (dotted lines at the switch
+  `layer_switch_<a|b>_schemes.png`, `_tolt.png`, `_overlap.png`, `_fixes.png` (dotted lines at the switch
   times 0.3, 0.5, 0.7).
 
 Needs Python 3 with matplotlib on the submit machine (the conda environment `CONDA_ENV`,
@@ -102,6 +103,15 @@ default `myenv`, is activated if `CONDA_SH` exists), not on the execute machines
   Up to t = 0.05 it saved 28 % of the solves (dG(1)) and 26 % (cGP(2)) with the same errors
   for dG(1) and +0.5 % in L2(p) for cGP(2); `cgp2_kappa1e-3` shows whether the pressure
   difference goes away with a 10x stricter kappa.
+* `pslab`, vortex `*_notrial`, `cgp2_restart1`, `cgp2_pslab`, layer switch `fixes/`: the
+  three fixes of December 2026 (`scripts/vtnse/README.md`, "Two fixes found with these
+  examples"), each switched off once, over the whole runs. Expected from the local runs:
+  without the trial slab an initial mesh about 3x finer and a ~2.7x longer start (vortex),
+  with one restart slab a plateau of eta_t and of the pressure in cGP(2) and ~1.8x more steps
+  (layer switch), with the slab pressure the pressure spikes of the first runs and pressure
+  order k instead of ~2k at T (example 28). `cgp2_pslab` is the same computation as `cgp2`
+  (the estimator uses the semidiscrete pressure either way); it differs only in the
+  pressure columns and snapshots.
 
 ## Resources (measured on an Intel Xeon 2.1 GHz, one core)
 

@@ -5,7 +5,7 @@
 #   ex = b: example 37, new layers at x = 1, y = 0 (tnse2d_vt_layer_switch_b.dat)
 # Settings of the input files: TOLT = 1e-4 (PC11, tau <= 0.02), TOL1 = 2.5e-2, TOL2 = 1.25e-3,
 # level <= 9 (the spatial settings of tnse2d_adaptive_spg_layer_switch_<ex>.dat); VTK
-# snapshots at t = j/10. 12 jobs per example (24):
+# snapshots at t = j/10. 16 jobs per example (32):
 #   schemes/<s>           s = dg1, cgp1, cgp2, dg2, cgp3 with the settings of the input file
 #   tolt/<s>_tolt<T>      s = dg1, cgp2, T = 1e-3, 1e-5: with schemes/<s> (T = 1e-4), is the
 #                         time error below the spatial error during the switch? (TOLT = 1e-5:
@@ -17,6 +17,18 @@
 #                         adaptation: the error of the same steady solution on a mesh without
 #                         the history of the switch (reference for the level after the switch;
 #                         31.5k cells in the initial adaptation before the trial slab, 8 GB)
+#   fixes/<s>_<off>       each fix of December 2026 switched off once (scripts/vtnse/README.md,
+#                         "Two fixes found with these examples"), against schemes/<s>:
+#                         dg1_notrial, cgp2_notrial  vtnse_initial_trial_step=false: initial
+#                             mesh adapted at the projected u_0 (16.8k cells in the first runs
+#                             instead of 4.6k, 8 GB)
+#                         cgp2_restart1  vtnse_cgp_restart_slabs=1: one dG slab after mesh
+#                             changes (plateau of eta_t and of the pressure, 123 steps instead
+#                             of 70 in the local run)
+#                         cgp2_pslab  vtnse_cgp_pressure_output=slab: the same run as
+#                             schemes/cgp2 (the estimator uses the semidiscrete pressure either
+#                             way), only the pressure in the tables and snapshots is the slab
+#                             node value
 # Same program defaults as vtnse_vortex.sub (FGMRES/kron slab solver, balanced Picard
 # stopping, trial slab in the initial adaptation, three dG restart slabs for cGP). Measured
 # over [0, 1] (Xeon 2.1 GHz, one core): dG(1) 3.6 min (157 steps), cGP(2) 3.4 min (70 steps);
@@ -25,7 +37,7 @@
 # 10.8k cells); requests as for the vortex. TIMEOUT 2 days.
 # Output: condor_runs/vtnse_layer_switch/<ex>/<study>/<run>/ (run_vtnse.sh); tables and
 # figures: collect_vtnse.sh (layer_switch_<ex>_summary.txt, layer_switch_<ex>_schemes.png,
-# _tolt.png, _overlap.png). The same runs on one machine: scripts/vtnse/run_layer_switch.sh.
+# _tolt.png, _overlap.png, _fixes.png). The same runs on one machine: scripts/vtnse/run_layer_switch.sh.
 # Submit from the build folder (after build_vtnse.sub):
 #   condor_submit ../ParMooN-2026/scripts/condor/vtnse_layer_switch.sub
 
@@ -52,6 +64,10 @@ queue ex, study, run, scheme, mem, args from (
   a, overlap, dg1,           dg1,  4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
   a, overlap, cgp2,          cgp2, 4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
   a, fresh,   cgp2,          cgp2, 8GB, vtadapt_vtk=false time_start=0.75
+  a, fixes,   dg1_notrial,   dg1,  8GB, vtadapt_vtk=false vtnse_initial_trial_step=false
+  a, fixes,   cgp2_notrial,  cgp2, 8GB, vtadapt_vtk=false vtnse_initial_trial_step=false
+  a, fixes,   cgp2_restart1, cgp2, 4GB, vtadapt_vtk=false vtnse_cgp_restart_slabs=1
+  a, fixes,   cgp2_pslab,    cgp2, 4GB, vtadapt_vtk=false vtnse_cgp_pressure_output=slab
   b, schemes, dg1,           dg1,  4GB, vtadapt_vtk=true
   b, schemes, cgp1,          cgp1, 4GB, vtadapt_vtk=true
   b, schemes, cgp2,          cgp2, 4GB, vtadapt_vtk=true
@@ -64,4 +80,8 @@ queue ex, study, run, scheme, mem, args from (
   b, overlap, dg1,           dg1,  4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
   b, overlap, cgp2,          cgp2, 4GB, vtadapt_vtk=true layer_switch_d=0.4 layer_switch_c=0.6
   b, fresh,   cgp2,          cgp2, 8GB, vtadapt_vtk=false time_start=0.75
+  b, fixes,   dg1_notrial,   dg1,  8GB, vtadapt_vtk=false vtnse_initial_trial_step=false
+  b, fixes,   cgp2_notrial,  cgp2, 8GB, vtadapt_vtk=false vtnse_initial_trial_step=false
+  b, fixes,   cgp2_restart1, cgp2, 4GB, vtadapt_vtk=false vtnse_cgp_restart_slabs=1
+  b, fixes,   cgp2_pslab,    cgp2, 4GB, vtadapt_vtk=false vtnse_cgp_pressure_output=slab
 )

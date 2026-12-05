@@ -10,9 +10,10 @@ Convergence study: <root>/vtnse_conv/<series>_<scheme>_<tau>/run.log -> per seri
   of successive halvings), conv_<series>.txt (table), conv_<series>.png
   (plot_time_convergence.py).
 Adaptive runs: <root>/vtnse_vortex/<name>/columns.txt -> vortex_summary.txt and
-  vortex_schemes.png / vortex_fine.png / vortex_stopping.png (plot_adaptive.py).
+  vortex_schemes.png / vortex_fine.png / vortex_stopping.png / vortex_fixes.png
+  (plot_adaptive.py).
 Layer switch (examples 36 / 37): <root>/vtnse_layer_switch/<a|b>/<study>/<run>/columns.txt ->
-  layer_switch_<a|b>_summary.txt, layer_switch_<a|b>_schemes|tolt|overlap.png.
+  layer_switch_<a|b>_summary.txt, layer_switch_<a|b>_schemes|tolt|overlap|fixes.png.
 Runs without meta.txt "status 0" are marked (running / failed / timeout)."""
 import argparse, csv, glob, math, os, re, subprocess, sys
 
@@ -86,6 +87,7 @@ def conv(root, out):
                         + f"  {r['picard']:6.0f}  {r['status']}\n")
         title = {"pspg": "tnse2d_vt, P2/P1 with SUPG/PSPG/grad-div, example 28 (no spatial error), T = 0.75",
                  "nopspg": "tnse2d_vt, P2/P1 with grad-div, no SUPG/PSPG (spg_delta0 = 0), example 28, T = 0.75"
+                 , "pslab": "tnse2d_vt, example 28, cGP with the slab pressure at T (vtnse_cgp_pressure_output slab)"
                  }.get(series, f"tnse2d_vt, example 28, series {series}")
         subprocess.run([sys.executable, os.path.join(HERE, "plot_time_convergence.py"), csvf,
                         os.path.join(out, f"conv_{series}.png"), "--title", title], check=False)
@@ -165,7 +167,9 @@ def vortex(root, out):
             [("vortex_schemes.png", ["dg1", "cgp1", "cgp2", "dg2", "cgp3"]),
              ("vortex_fine.png", ["dg1", "cgp2", "dg1_fine", "cgp2_fine"]),
              ("vortex_stopping.png", ["dg1", "dg1_defect", "cgp2", "cgp2_defect",
-                                      "cgp2_kappa1e-3"])], 1e-4)
+                                      "cgp2_kappa1e-3"]),
+             ("vortex_fixes.png", ["dg1", "dg1_notrial", "cgp2", "cgp2_notrial", "cgp2_restart1",
+                                   "cgp2_pslab"])], 1e-4)
 
 
 LS_MARKS = [0.3, 0.5, 0.7]
@@ -178,7 +182,9 @@ def layer_switch_figures(prefix=""):
             (f"{prefix}tolt.png", ["tolt/dg1_tolt1e-3", "schemes/dg1", "tolt/dg1_tolt1e-5",
                                    "tolt/cgp2_tolt1e-3", "schemes/cgp2", "tolt/cgp2_tolt1e-5"]),
             (f"{prefix}overlap.png", ["overlap/dg1", "overlap/cgp2", "schemes/dg1", "schemes/cgp2",
-                                      "fresh/cgp2"])]
+                                      "fresh/cgp2"]),
+            (f"{prefix}fixes.png", ["schemes/dg1", "fixes/dg1_notrial", "schemes/cgp2",
+                                    "fixes/cgp2_notrial", "fixes/cgp2_restart1", "fixes/cgp2_pslab"])]
 
 
 def layer_switch(root, out):

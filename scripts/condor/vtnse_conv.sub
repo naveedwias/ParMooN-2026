@@ -8,6 +8,16 @@
 #   nopspg  spg_delta0=0 (no SUPG/PSPG, grad-div kept): dG(1), dG(2), cGP(2), cGP(3),
 #           tau = 0.25 / 2^j, j = 0..5 -- tests how much of the missing nodal order of
 #           dG(2) / cGP(3) comes from PSPG (scripts/vtnse/README.md)
+#   pslab   cGP(1..3) as in pspg, but with the pressure at T taken from the slab
+#           (vtnse_cgp_pressure_output=slab, the output before December 2026) instead of
+#           the semidiscrete pressure of U(T) (default): the node value of the P_{k-1} slab
+#           pressure has the order k only (local check: cGP(2) 1.96, cGP(3) 3.04 at the
+#           smallest step; semidiscrete 4.24 / 5.21); velocity identical to pspg
+# All jobs set vtnse_cgp_restart_slabs=1 (one dG(k) slab at t = 0, affects only cGP): the
+# default of three restart slabs is meant for mesh changes; at fixed steps it turns the whole
+# run with tau = 0.25 (3 slabs) into dG(k) and the first cGP rate is meaningless (local check:
+# cGP(2) velocity rate 1.67 instead of 3.32 at tau = 0.125; from tau = 1/16 on the errors of
+# one and three restart slabs agree to 3 digits).
 # Fixed steps: the Picard iteration is stopped by the defect (vtnse_nonlin_criterion defect,
 # set explicitly; the balanced criterion of the adaptive runs needs TOLT), slab solver FGMRES
 # (default; residual 1e-3 x defect, floor 0.1 vtnse_nonlin_tol) with the decoupled
@@ -24,7 +34,7 @@
 #   bash ../ParMooN-2026/scripts/condor/collect_vtnse.sh
 
 executable  = ../ParMooN-2026/scripts/condor/run_vtnse.sh
-arguments   = "condor_runs/vtnse_conv/$(series)_$(scheme)_$(tau) verify_time vtnse_scheme=$(scheme) time_step_length=$(tau) vtnse_check_global=true vtnse_nonlin_criterion=defect vtnse_nonlin_tol=1e-13 vtnse_nonlin_maxit=60 $(args)"
+arguments   = "condor_runs/vtnse_conv/$(series)_$(scheme)_$(tau) verify_time vtnse_scheme=$(scheme) time_step_length=$(tau) vtnse_check_global=true vtnse_nonlin_criterion=defect vtnse_nonlin_tol=1e-13 vtnse_nonlin_maxit=60 vtnse_cgp_restart_slabs=1 $(args)"
 environment = "PARMOON_DIR=../ParMooN-2026 TIMEOUT=21600"
 
 request_cpus   = 1
@@ -99,4 +109,22 @@ queue series, scheme, tau, args from (
   nopspg, cgp3, 0.03125, spg_delta0=0
   nopspg, cgp3, 0.015625, spg_delta0=0
   nopspg, cgp3, 0.0078125, spg_delta0=0
+  pslab,  cgp1, 0.25, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp1, 0.125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp1, 0.0625, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp1, 0.03125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp1, 0.015625, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp1, 0.0078125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp2, 0.25, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp2, 0.125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp2, 0.0625, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp2, 0.03125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp2, 0.015625, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp2, 0.0078125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp3, 0.25, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp3, 0.125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp3, 0.0625, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp3, 0.03125, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp3, 0.015625, output_write_vtk=false vtnse_cgp_pressure_output=slab
+  pslab,  cgp3, 0.0078125, output_write_vtk=false vtnse_cgp_pressure_output=slab
 )
