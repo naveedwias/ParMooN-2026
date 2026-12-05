@@ -317,7 +317,7 @@ slow phase, slab (0.5, 0.5 + tau]:
 
 - All four indicators are asymptotically exact, and faster than with Q2 (0.98-1.00 from tau = 5e-4
   at the peak) (checked). With P1 the post-processed solution is more accurate than u_h on every
-  slab (error / Pi_error 1.07-96), so the cGP overestimation by up to 3 of the Q2 sweep does not
+  slab (error / Pi_error 1.01-96), so the cGP overestimation by up to 3 of the Q2 sweep does not
   occur. The only effectivity above 1 is cGP(2) at tau = 0.1 in the slow phase (1.05).
 - The indicator underestimates for large tau, as in the full-interval runs (tab:effull), so the
   single-slab and whole-run results now agree in sign (checked).
