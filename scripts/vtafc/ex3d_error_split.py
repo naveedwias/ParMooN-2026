@@ -100,10 +100,14 @@ def main():
     ax[0, 1].axhline(1, color="#191919", lw=0.6)
     ax[0, 1].set_title("error of A / error of B at the step times of A")
     ax[0, 1].legend(fontsize=7)
-    # spatial estimator effectivity
-    for t, lab, ls in ((ta, "A", "-"), (tb, "B", "--")):
-        m = t[:, 8] > 0
-        ax[0, 2].plot(t[m, 0], t[m, 5] / t[m, 8], ls, color="#00b894", label=lab)
+    # spatial estimator of A (B replays A's meshes and does not evaluate it) against the
+    # SUPG-norm error of A and of B (spatial part) at the step times of A
+    idx0 = [int(np.argmin(np.abs(tb[:, 0] - x))) for x in ta[:, 0]]
+    m = (ta[:, 5] > 0) & (ta[:, 0] > 0.2)
+    eff_s = ta[m, 5] / tb[idx0, 8][m]
+    ax[0, 2].plot(ta[m, 0], eff_s, "o-", ms=3, color="#00b894", label="eta(A) / SUPG error of B")
+    ax[0, 2].plot(ta[m, 0], ta[m, 5] / ta[m, 8], "x--", ms=3, color="#6a4ce2",
+                  label="eta(A) / SUPG error of A")
     ax[0, 2].set_title(r"spatial estimator $\eta$ / SUPG-norm error")
     ax[0, 2].set_yscale("log")
     ax[0, 2].legend(fontsize=7)
@@ -143,11 +147,12 @@ def main():
         ("steps A / B", f"{len(ta)} / {len(tb)}"),
         ("L2 error at T, A / B", f"{ta[-1, 6]:.4f} / {tb[-1, 6]:.4f}"),
         ("SUPG error at T, A / B", f"{ta[-1, 8]:.4f} / {tb[-1, 8]:.4f}"),
-        ("time-averaged L2, A / B", f"{np.trapezoid(ta[:, 6], ta[:, 0]) / 3:.4f} / "
-                                     f"{np.trapezoid(tb[:, 6], tb[:, 0]) / 3:.4f}"),
-        ("time-averaged SUPG, A / B", f"{np.trapezoid(ta[:, 8], ta[:, 0]) / 3:.4f} / "
-                                       f"{np.trapezoid(tb[:, 8], tb[:, 0]) / 3:.4f}"),
-        ("max of error A / error B over t (L2, SUPG)", f"{rl2.max():.3f}, {rsu.max():.3f}"),
+        ("time-averaged L2 at the step times of A, A / B",
+         f"{np.trapezoid(ta[:, 6], ta[:, 0]) / 3:.5f} / {np.trapezoid(tb[idx0, 6], ta[:, 0]) / 3:.5f}"),
+        ("time-averaged SUPG at the step times of A, A / B",
+         f"{np.trapezoid(ta[:, 8], ta[:, 0]) / 3:.5f} / {np.trapezoid(tb[idx0, 8], ta[:, 0]) / 3:.5f}"),
+        ("error A / error B at the step times of A: min, max (L2; SUPG)",
+         f"{rl2.min():.5f}, {rl2.max():.5f}; {rsu.min():.5f}, {rsu.max():.5f}"),
         ("global time error of A at T, ||u_A - u_B||_L2 (65^3 samples)", f"{gte:.2e}"),
         ("max over the snapshots of ||u_A - u_B||_L2 / ||u_B||_L2",
          f"{max(g[1] / g[2] for g in ga):.2e}" if ga else "-"),
@@ -158,9 +163,8 @@ def main():
         ("effectivity eta_t / e_t: median, min, max", f"{np.median(eff):.2f}, {eff.min():.2f}, {eff.max():.2f}"),
         ("share of slabs with eta_t < e_t", f"{np.mean(eff < 1) * 100:.0f} %"),
         ("max checked e_t / TOLT (1e-4)", f"{ca[:, 4].max() / 1e-4:.2f}" if len(ca) else "-"),
-        ("spatial estimator / SUPG error of B: median, range (t > 0.2)",
-         "{:.1f}, [{:.1f}, {:.1f}]".format(*(lambda r: (np.median(r), r.min(), r.max()))(
-             tb[tb[:, 0] > 0.2, 5] / tb[tb[:, 0] > 0.2, 8]))),
+        ("spatial estimator of A / SUPG error of B (t > 0.2): median, range",
+         f"{np.median(eff_s):.2f}, [{eff_s.min():.2f}, {eff_s.max():.2f}]"),
     ]
     md = ["| quantity | value |", "| --- | --- |"] + [f"| {k} | {v} |" for k, v in rows]
     open(out + ".md", "w").write("\n".join(md) + "\n")

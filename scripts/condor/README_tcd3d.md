@@ -103,3 +103,28 @@ With TOLT 1e-3 the step count is set by the start (doubling from tau = 1e-3) and
 time error becomes visible (mean SUPG 0.036 against 0.031 with tau_max = 0.1). With TOLT 1e-4 the
 schemes separate by order (44, 26, 20, 19 steps) at mean errors close to the tau_max = 0.1 runs.
 The effectivity samples are few (every third of 18-44 slabs).
+
+## Spatial and temporal error of the dG(2) run (Ritz, tau_max 0.3, TOLT 1e-4)
+
+Run A (time indicator checked on every slab) and runs B (TOLT 1e-6) and C (TOLT 1e-5) that replay
+the mesh sequence of A (`adaptive3d_replay`, `make_replay.py`; validated: replaying A with its own
+TOLT reproduces it to 1e-8). `scripts/vtafc/ex3d_error_split.py`:
+
+| quantity | value |
+| --- | --- |
+| steps A / B / C | 20 / 108 / 48 |
+| L2, SUPG error at T, A and B | 0.0141, 0.0202 (equal to 4 digits) |
+| error A / error B at the step times of A | 0.9994-1.0000 (L2), 0.9973-1.0001 (SUPG) |
+| global time error of A, ||u_A - u_B||_L2 at T | 4.6e-5 (0.3 % of the total L2 error) |
+| max of ||u_A - u_B|| / ||u_B|| over the snapshots | 4.6e-3 |
+| ||u_C - u_B||_L2 at T (B is time-converged) | 6.1e-6 |
+| sum of the local time errors of A | 8.5e-4 (the global error does not accumulate) |
+| effectivity of the time indicator, 20 slabs | median 0.80, range [0.67, 1.00], 85 % below 1 |
+| max local time error / TOLT | 0.87 |
+| spatial estimator / SUPG-norm error (t > 0.2) | median 5.6, range [4.9, 6.0] |
+
+The error of A is spatial: its time error is 0.3 % of the total, so TOLT 1e-4 is already
+smaller than needed for this mesh. The time indicator underestimates the local time error by
+up to 1/0.67 = 1.5 but every checked local error stays below TOLT. The global time error is of
+the size of one local error, not of their sum (damping by the reaction and the outflow). The
+spatial estimator overestimates the SUPG-norm error by a nearly constant factor 5-6.
