@@ -25,7 +25,7 @@ OUTLET = (3 / 8, 4 / 8, 4 / 8, 5 / 8)   # on x = 1
 def main():
     out, hmax = sys.argv[1], float(sys.argv[2])
     size_file = sys.argv[3] if len(sys.argv) > 3 else None
-    gmsh.initialize()
+    gmsh.initialize(readConfigFiles=False)   # ignore ~/.gmsh-options of other gmsh versions
     gmsh.option.setNumber("General.Terminal", 0)
     gmsh.option.setNumber("General.NumThreads", 1)
     gmsh.model.add("cube")
