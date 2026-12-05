@@ -15,7 +15,11 @@ Measures:
     eta / |||u0 - u_h|||_SUPG (the estimator bounds the SUPG-norm error of the steady problem
     solved by u_h(t); u0 has a jump, so this is indicative).
 
-Usage: python3 ex3d_error_split.py <run A> <run B> <out prefix>
+B (and the optional C with an intermediate TOLT) should replay the mesh sequence of A
+(adaptive3d_replay, scripts/vtafc/make_replay.py): then A and B differ only in the time stepping,
+the errors are compared at the step times of A and u_A - u_B at the snapshot times of A.
+
+Usage: python3 ex3d_error_split.py <run A> <run B> <out prefix> [<run C>]
 """
 import os
 import re
@@ -49,6 +53,22 @@ def samples_at_T(run):
     return float(last[1]), d
 
 
+def snapshot_differences(X, Y):
+    """||u_X - u_Y||_L2 (65^3 samples) at the snapshot times common to both runs"""
+    rx = [l.split() for l in open(os.path.join(X, "snaps", "u.times"))]
+    ry = [l.split() for l in open(os.path.join(Y, "snaps", "u.times"))]
+    out = []
+    for r in rx:
+        t = float(r[1])
+        m = [q for q in ry if abs(float(q[1]) - t) < 1e-5 * max(1.0, t)]
+        if not m or t == 0.0:
+            continue
+        a = np.loadtxt(os.path.join(X, "snaps", r[2].replace(".nodal", ".samples")))
+        b = np.loadtxt(os.path.join(Y, "snaps", m[0][2].replace(".nodal", ".samples")))
+        out.append((t, l2_grid(a[:, 3] - b[:, 3]), l2_grid(b[:, 3])))
+    return out
+
+
 def l2_grid(v):
     n = round(len(v) ** (1 / 3))
     w = np.ones(n)
@@ -69,13 +89,16 @@ def main():
     ax[0, 0].set_title("error against u0: A (total) and B (spatial)")
     ax[0, 0].legend(fontsize=7)
     # ratio A/B on a common time grid
-    tt = np.linspace(0.05, 3.0, 300)
-    rl2 = np.interp(tt, ta[:, 0], ta[:, 6]) / np.interp(tt, tb[:, 0], tb[:, 6])
-    rsu = np.interp(tt, ta[:, 0], ta[:, 8]) / np.interp(tt, tb[:, 0], tb[:, 8])
-    ax[0, 1].plot(tt, rl2, color="#257de0", label="L2")
-    ax[0, 1].plot(tt, rsu, color="#f47230", label="SUPG")
+    # errors of B at the step times of A (B hits them when it replays A)
+    idx = [int(np.argmin(np.abs(tb[:, 0] - x))) for x in ta[:, 0]]
+    same = np.abs(tb[idx, 0] - ta[:, 0]) < 1e-5 * np.maximum(1.0, ta[:, 0])
+    tt = ta[same, 0]
+    rl2 = ta[same, 6] / tb[idx, 6][same]
+    rsu = ta[same, 8] / tb[idx, 8][same]
+    ax[0, 1].plot(tt, rl2, "o-", ms=3, color="#257de0", label="L2")
+    ax[0, 1].plot(tt, rsu, "o-", ms=3, color="#f47230", label="SUPG")
     ax[0, 1].axhline(1, color="#191919", lw=0.6)
-    ax[0, 1].set_title("error of A / error of B (1: no visible time error)")
+    ax[0, 1].set_title("error of A / error of B at the step times of A")
     ax[0, 1].legend(fontsize=7)
     # spatial estimator effectivity
     for t, lab, ls in ((ta, "A", "-"), (tb, "B", "--")):
@@ -100,11 +123,16 @@ def main():
     ax[1, 1].set_title(r"effectivity $\eta_t / e_t$ (A, every slab)")
     for a in (ax[0, 0], ax[0, 1], ax[0, 2], ax[1, 1], ax[1, 2]):
         a.set_xlabel("t")
-    # global time error at T
-    tA, sa = samples_at_T(A)
-    tB, sb = samples_at_T(B)
-    gte = l2_grid(sa[:, 3] - sb[:, 3]) if abs(tA - tB) < 1e-9 and len(sa) == len(sb) else np.nan
-    ax[1, 2].axhline(gte, color="#f47230", lw=1.0, ls="--", label=r"$\|u_A-u_B\|_{L^2}$ at T")
+    # global time error at the common snapshot times
+    C = sys.argv[4] if len(sys.argv) > 4 else None
+    ga, gc = snapshot_differences(A, B), (snapshot_differences(C, B) if C else [])
+    gte = ga[-1][1] if ga else np.nan
+    if ga:
+        ax[1, 2].semilogy([g[0] for g in ga], [g[1] for g in ga], "s-", color="#f47230", ms=4,
+                          label=r"$\|u_A-u_B\|_{L^2}$ (global time error of A)")
+    if gc:
+        ax[1, 2].semilogy([g[0] for g in gc], [g[1] for g in gc], "^-", color="#00b894", ms=4,
+                          label=r"$\|u_C-u_B\|_{L^2}$ (TOLT 1e-5)")
     ax[1, 2].legend(fontsize=7)
     ax[1, 2].set_title("time error of A")
     for a in ax.flat:
@@ -121,6 +149,10 @@ def main():
                                        f"{np.trapezoid(tb[:, 8], tb[:, 0]) / 3:.4f}"),
         ("max of error A / error B over t (L2, SUPG)", f"{rl2.max():.3f}, {rsu.max():.3f}"),
         ("global time error of A at T, ||u_A - u_B||_L2 (65^3 samples)", f"{gte:.2e}"),
+        ("max over the snapshots of ||u_A - u_B||_L2 / ||u_B||_L2",
+         f"{max(g[1] / g[2] for g in ga):.2e}" if ga else "-"),
+        ("||u_C - u_B||_L2 at T (convergence of B; C: TOLT 1e-5)", f"{gc[-1][1]:.2e}" if gc else "-"),
+        ("time error / total error of A at T (L2)", f"{gte / ta[-1, 6]:.3f}"),
         ("sum of the checked local time errors of A", f"{ca[:, 4].sum():.2e}" if len(ca) else "-"),
         ("checked slabs of A", f"{len(ca)}"),
         ("effectivity eta_t / e_t: median, min, max", f"{np.median(eff):.2f}, {eff.min():.2f}, {eff.max():.2f}"),
