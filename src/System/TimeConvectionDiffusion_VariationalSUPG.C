@@ -921,7 +921,10 @@ void TimeConvectionDiffusion_VariationalSUPG::transfer_from(const AdaptiveVariat
   t = time;
   const TetP2::Mesh& om = old->tet_mesh();
   const TetP2::Locator& loc = old->tet_locator();
+  // interpolation of u_h and of its discrete time derivative d (computed by estimate() on the
+  // old mesh before the marking)
   int lost = 0;
+  std::vector<double> d_tr(N, 0.0);
   for(int i = 0; i < N; ++i)
   {
     double x[3], l[4];
@@ -934,10 +937,49 @@ void TimeConvectionDiffusion_VariationalSUPG::transfer_from(const AdaptiveVariat
       continue;
     }
     u[i] = om.eval(c, l, old->u.data());
+    d_tr[i] = om.eval(c, l, old->d.data());
   }
   if(lost > 0)
     Output::warn("transfer_from", lost, " dofs not found in the old mesh (set to 0)");
   dirichlet_values(t, u);
+  // diagnostics: mismatch of the discrete time derivative of the start value,
+  // || M^{-1} (F - A u) - d_tr ||_L2 / ||d_tr||_L2 (a start value consistent with the discrete
+  // problem has the transferred derivative; the interpolation error excites fast modes)
+  auto mismatch = [&]()
+  {
+    compute_time_derivative();   // d = M^{-1} (F - A u), Dirichlet rows g'(t)
+    std::vector<double> e(N);
+    for(int i = 0; i < N; ++i)
+      e[i] = d[i] - d_tr[i];
+    double nd = l2_norm(d_tr);
+    return std::array<double, 2>{l2_norm(e), nd};
+  };
+  auto m_int = mismatch();
+  std::array<double, 2> m_ritz = {-1.0, m_int[1]};
+  if(ritz_transfer)
+  {
+    // (A + sigma M) U = F - M d_tr + sigma M u_tr, sigma = vtsupg_ritz_damping / tau (as the 2D
+    // apply_state): fast modes get the discrete derivative d_tr, slow modes keep u_tr
+    std::vector<double> F = load(t), Md(N), Mu(N), r(N);
+    const double sigma = tau_last > 0.0 ? (double)db["vtsupg_ritz_damping"] / tau_last : 0.0;
+    M.mult(d_tr.data(), Md.data());
+    M.mult(u.data(), Mu.data());
+    for(int k = 0; k < N; ++k)
+      r[k] = F[k] - Md[k] + sigma * Mu[k];
+    if(sigma > 0.0)
+    {
+      Csr S = SpaceTimeAFC::add(A, 1.0, M, sigma);
+      mass_solve(S, r, u);   // the Dirichlet values of u stay
+    }
+    else
+      mass_solve(A, r, u);
+    m_ritz = mismatch();
+  }
+  // the discrete derivative of the actual start value is kept in d (as after estimate())
+  Output::print(std::setprecision(6), "  transfer t ", t, " dofs ", N, " |d_tr| ", m_int[1],
+                " mismatch_interp ", m_int[0] / std::max(m_int[1], 1e-300), " mismatch_ritz ",
+                m_ritz[0] < 0 ? -1.0 : m_ritz[0] / std::max(m_ritz[1], 1e-300), " sigma_tau ",
+                ritz_transfer ? (double)db["vtsupg_ritz_damping"] : 0.0);
 #else
   (void)o;
   (void)time;
