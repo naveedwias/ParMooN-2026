@@ -134,8 +134,8 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
   system->initialize(t0);
   if(adaptive_mesh && (bool)db["adaptive_initial_mesh"])
     adapt_initial_mesh(t0);
-  table << "# time  tau  eta_t  cells  dofs  eta_space  L2  H1  SUPG  min  max  integral"
-           "  n_refine  n_coarsen  iterations  wall";
+  table << "# time  tau  eta_t  cells  dofs  eta_space  " << system->table_columns()
+        << "  n_refine  n_coarsen  iterations  wall";
   if(probe)
     table << "  u_probe";
   table << "\n";
@@ -270,6 +270,7 @@ void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
   }
   pvd << "    <DataSet timestep=\"" << std::setprecision(17) << t << "\" file=\"" << fn.str()
       << "\"/>\n";
+  system->write_snapshot(vtk_count);
   vtk_count++;
   finish_pvd();   // rewritten after every file, so that it is complete if the run stops
 #endif
@@ -460,15 +461,17 @@ void VariationalAdaptiveTimeLoop::run()
   while(system->get_time() < T - 1e-12)
   {
     double t = system->get_time();
+    const double tau_lo = std::max(tau_min, system->minimal_step());
+    tau = std::max(tau, tau_lo);
     double k = std::min(tau, T - t);
     system->solve_slab(t, k);
     step_iterations += system->slab_iterations();
     double eta_t = system->time_indicator();
-    if(adaptive_time && eta_t > tolt && k > tau_min * (1 + 1e-12))
+    if(adaptive_time && eta_t > tolt && k > tau_lo * (1 + 1e-12))
     {
       // elementary proposal from the rejected step (no history used)
       double t_star = theta * std::pow(tolt / eta_t, 1.0 / (sch.degree() + 1.0)) * k;
-      tau = std::max(std::max(s_min * k, std::min(t_star, k)), tau_min);
+      tau = std::max(std::max(s_min * k, std::min(t_star, k)), tau_lo);
       n_rejected++;
       Output::print<2>("  t = ", t, ": step ", k, " rejected (eta_t = ", eta_t, "), new step ",
                        tau);

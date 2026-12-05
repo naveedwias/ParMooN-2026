@@ -76,6 +76,14 @@ class AdaptiveVariationalSystem
     /// value of u_h at a point of the domain (NaN if not available or outside)
     virtual double point_value(const std::array<double, 3>&) const
     { return std::numeric_limits<double>::quiet_NaN(); }
+    /// names of the six columns of errors() in the table of the accepted steps
+    virtual std::string table_columns() const { return "L2  H1  SUPG  min  max  integral"; }
+    /// additional output of the system with the VTK snapshots of the loop (e.g. velocity
+    /// and pressure of a Navier-Stokes system, which are not P1 nodal values)
+    virtual void write_snapshot(int) {}
+    /// lower bound of the time step required by the discretisation (e.g. alpha min delta_K
+    /// for residual-based pressure stabilisation), 0 if none
+    virtual double minimal_step() const { return 0.0; }
 };
 
 #endif // ADAPTIVEVARIATIONALSYSTEM_H
