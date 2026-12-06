@@ -76,6 +76,7 @@ def write_md(rows, path):
 
 
 def main():
+    global RES
     src = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else "effectivity_sweep.png"
     if os.path.isdir(src):
@@ -83,8 +84,11 @@ def main():
         data = os.path.join(os.path.dirname(os.path.abspath(out)), "effectivity_sweep.md")
         write_md(rows, data)
         print("read-in file:", data)
+        RES = 1e-12
     else:
         rows = from_file(src)
+        RES = 2.5e-3   # effectivity given to three decimals: |I_eff - 1| below this is rounding
+        print("read from a table: |I_eff - 1| < 2.5e-3 is not resolved and not plotted")
     if not rows:
         sys.exit("no checked time intervals found")
 
@@ -103,7 +107,9 @@ def main():
             ax[1, col].semilogx(tau, eff, color=c, marker="o", ms=3, lw=1.4, label=NAME[sc])
             ax[2, col].loglog(tau, perr / err, color=c, marker="o", ms=3, lw=1.4,
                               label=f"{NAME[sc]} e_Pi / e")
-            ax[2, col].loglog(tau, np.maximum(np.abs(eff - 1.0), 1e-4), color=c, marker="s", ms=3,
+            dev = np.abs(eff - 1.0)
+            ok = dev >= RES   # a table with three decimals cannot resolve smaller deviations
+            ax[2, col].loglog(tau[ok], dev[ok], color=c, marker="s", ms=3,
                               lw=1, ls=":", label=f"{NAME[sc]} |I_eff - 1|")
         ax[0, col].set_title("speed peak, t0 = 1.16" if ph == "fast" else "slow phase, t0 = 0.5")
         ax[0, col].set_ylabel("RMS over the time interval of the L2 error")
