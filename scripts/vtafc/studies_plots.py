@@ -65,7 +65,7 @@ def runs(base, prefix):
     return sorted(out, key=lambda r: r["key"])
 
 
-BLOCKS = {"dg1": 2, "dg2": 3, "cgp2": 2, "cgp3": 3}       # stage blocks per slab
+BLOCKS = {"dg1": 2, "dg2": 3, "cgp2": 2, "cgp3": 3}       # temporal degrees of freedom per step
 NODAL = {"dg1": (3, 2), "dg2": (5, 3), "cgp2": (4, 3), "cgp3": (6, 4)}   # nodal order, k + 1
 
 
@@ -73,7 +73,7 @@ def study_a(root, md):
     A = os.path.join(root, "A")
     fig, ax = plt.subplots(1, 2, figsize=(12, 4.6))
     md.append("## Study A: time error on example 20 (P1-SUPG h = 1/32, T = 1.6, eps = 1e-20)\n")
-    md.append("| scheme | mode | TOL / n | steps | rejected | stage blocks | time error L2 | sum r_n |")
+    md.append("| scheme | mode | TOL / n | steps | rejected | temporal dofs | time error L2 | sum r_n |")
     md.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for (s, name), c, mk in zip(SCHEMES, C, MARK):
         ad = runs(A, s + "_a")
@@ -98,7 +98,7 @@ def study_a(root, md):
         for r in un:
             md.append(f"| {name} | uniform | {int(r['key'])} | {r['steps']} | 0 | {b * r['steps']} | "
                       f"{r['dL2']:.3e} | {r.get('sum_r', float('nan')):.3e} |")
-    ax[0].set_xlabel("stage blocks solved (steps incl. rejected x blocks per step)")
+    ax[0].set_xlabel("temporal degrees of freedom solved")
     ax[0].set_ylabel(r"time error at $T$")
     ax[0].legend(ncol=2, fontsize=7.5, frameon=False)
     ax[1].set_xlabel(r"TOL$_t$")

@@ -3,7 +3,7 @@
 T = 1.6 of example 20, P1-SUPG h = 1/32, fixed mesh (study A of vtadapt_studies.sub). The time
 error is ||u_{h,tau}(T) - u_{h,ref}(T)||_L2 against a cGP(3) reference on the same mesh.
 
-Left: time error against the stage blocks solved (k+1 per step for dG(k), k for cGP(k), rejected
+Left: time error against the temporal degrees of freedom solved (k+1 per step for dG(k), k for cGP(k), rejected
 steps included), adaptive (solid) and uniform (dotted). Right: time error against TOLT (solid)
 and the predicted slope TOLT^(q/(k+1)) (dotted), q the nodal order (2k+1 for dG(k), 2k for cGP(k)).
 
@@ -29,9 +29,9 @@ SCHEMES = [("dg1", "dG(1)"), ("dg2", "dG(2)"), ("cgp2", "cGP(2)"), ("cgp3", "cGP
 CODE = {n: s for s, n in SCHEMES}
 C = ["#257de0", "#f47230", "#00b894", "#6a4ce2"]
 MARK = ["o", "s", "^", "D"]
-BLOCKS = {"dg1": 2, "dg2": 3, "cgp2": 2, "cgp3": 3}                       # stage blocks per step
+BLOCKS = {"dg1": 2, "dg2": 3, "cgp2": 2, "cgp3": 3}                       # temporal degrees of freedom per step
 NODAL = {"dg1": (3, 2), "dg2": (5, 3), "cgp2": (4, 3), "cgp3": (6, 4)}   # nodal order q, k + 1
-HEADER = ["| scheme | mode | TOL / n | steps | rejected | stage blocks | time error L2 | sum r_n |",
+HEADER = ["| scheme | mode | TOL / n | steps | rejected | temporal dofs | time error L2 | sum r_n |",
           "| --- | --- | --- | --- | --- | --- | --- | --- |"]
 TARGET = 1e-6          # time error at which tab:timestudy compares steps
 FIT = (1e-6, 1e-4)     # TOLT range of the exponents a and p
@@ -100,7 +100,7 @@ def steps_at(err, steps, target, order=None):
 
 
 def table(rows):
-    md = ["| Scheme | order (uniform) | steps adaptive / uniform | stage blocks adaptive | a (pred.) | p (pred.) |",
+    md = ["| Scheme | order (uniform) | steps adaptive / uniform | temporal dofs adaptive | a (pred.) | p (pred.) |",
           "| --- | --- | --- | --- | --- | --- |"]
     for s, name in SCHEMES:
         ad = sorted((r for r in rows if r["scheme"] == s and r["mode"] == "adaptive"), key=lambda r: r["key"])
@@ -151,7 +151,7 @@ def main():
         if un:
             ax[0].loglog([BLOCKS[s] * r["steps"] for r in un], [r["err"] for r in un], ":",
                          marker=mk, mfc="none", color=c, label=name + " uniform")
-    ax[0].set_xlabel("stage blocks solved")
+    ax[0].set_xlabel("temporal degrees of freedom solved")
     ax[0].set_ylabel(r"time error at $T$")
     ax[1].set_xlabel(r"TOL$_t$")
     ax[1].set_ylabel(r"time error at $T$")
