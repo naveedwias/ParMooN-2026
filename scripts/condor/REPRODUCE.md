@@ -49,6 +49,7 @@ The figures need numpy, scipy, matplotlib.
 | `vtsupg_ex20_space.sub` | 9 | example 20: fixed meshes, tolerances, speed-scaled tolerances, bulk marking | `condor_runs/vtsupg_ex20_space/` |
 | `vtadapt_equal_cost.sub` | 21 | example 20: SUPG vs AFC S2-MR, dG(1) / dG(2), level 7 and level 8 | `condor_runs/vtadapt_equal_cost/` |
 | `vtadapt_revision.sub` | 22 | example 20: identical mesh h = 1/128 (incl. relaxation variants, staircase TOLT), level 8 with p = 0, effectivity over the full interval | `condor_runs/vtadapt_revision/` |
+| `vtadapt_delta.sub` | 9 | example 20: SUPG dG(2) for delta_0 on the fixed mesh h = 1/128 (tab:delta), level-8 rows of tab:tuned | `condor_runs/vtadapt_delta/` |
 | `vtadapt_studies.sub` | 2 (4 cores each) | time study A and space study B, eps = 1e-20 | `condor_runs/vtadapt_studies/{A,B}/` |
 | `tcd3d.dag` -> `build_tcd3d.sub` | 1 | builds `tcd3d_vtsupg` | build folder |
 | `tcd3d_paper.sub` | 37 | 3D: transfer (tr_*), spatial settings (set_*), four schemes E2 at TOLT 1e-3 / 1e-4 (sch_*), uniform meshes (uni16_*, uni32_*), tau_max 0.3 (tm_*) | `condor_runs/tcd3d/` |
@@ -87,6 +88,18 @@ files, mesh file, cells, dofs), `meshes/mesh_NNNN.mesh` (every gmsh mesh, medit 
 `uni16.mesh` (initial mesh), `meta.txt`, `done` after success.
 The snapshots are written at t = j T / n (`vtadapt_vtk_snapshots`, 16 in 2D, 6 or 12 in 3D);
 more snapshots: add `vtadapt_vtk_snapshots=<n>` to the arguments of a job line.
+
+## 4a. Transfer to a local computer and plotting there
+
+On the server, in the build folder:
+
+    bash ../ParMooN-2026/scripts/condor/pack_results.sh
+
+writes results_data.tar.gz (text output of all runs of the paper), results_vtk.tar.gz (2D VTK
+snapshots of fig:solT, fig:meshes and tab:samemesh, 3D samples of fig:3d-split and fig:3d-mesh) and
+results_meshes.tar.gz (3D meshes of fig:3d-mesh). RESULTS_VTK3D=1 adds the 3D VTK files for ParaView.
+Locally, unpack the three files into one folder next to a checkout of this branch and run the two
+collect scripts of section 4 there with PARMOON_DIR set to the checkout.
 
 ## 4. Figures and tables
 

@@ -20,5 +20,6 @@ JOB effp1 ../ParMooN-2026/scripts/condor/vtsupg_eff_p1.sub
 JOB eqcost ../ParMooN-2026/scripts/condor/vtadapt_equal_cost.sub
 JOB revision ../ParMooN-2026/scripts/condor/vtadapt_revision.sub
 JOB studies ../ParMooN-2026/scripts/condor/vtadapt_studies.sub
+JOB delta ../ParMooN-2026/scripts/condor/vtadapt_delta.sub
 
-PARENT build CHILD runs eff ex1 ex20s effp1 eqcost revision studies
+PARENT build CHILD runs eff ex1 ex20s effp1 eqcost revision studies delta

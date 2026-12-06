@@ -1,0 +1,35 @@
+# Example 20, the runs of tab:delta and of the extra rows of tab:tuned that are in no other file:
+#   delta_dg2_d<d>      SUPG dG(2), fixed mesh h = 1/128, TOLT 1e-3, delta_0 = 0, 0.02, 0.05, 0.25, 1, 2
+#                       (delta_0 = 0.1 and 0.5 are fix_supg_dg2_d0.1 and fix_supg_dg2 of vtadapt_revision.sub)
+#   l8_supg_dg2_d<d>    SUPG dG(2), level 8, TOL1 3.75e-4, p = 1/2, delta_0 = 0.25 and 0.1
+#                       (delta_0 = 0.5 is supg_dg2_L8_3.75e-4 of vtadapt_equal_cost.sub)
+#   l8_afc_dg1_t3e-4    AFC S2-MR dG(1), level 8, TOL1 3e-3, TOLT 3e-4 (TOL1 assumed equal to the
+#                       TOLT 1e-3 row afc_dg1_L8_3e-3)
+# 9 jobs. Submit from the build folder:
+#   condor_submit ../ParMooN-2026/scripts/condor/vtadapt_delta.sub
+# Output: condor_runs/vtadapt_delta/<name>/ (table.txt, run.log, final.nodal; vtk/ for the l8_* runs)
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtadapt.sh
+arguments   = "condor_runs/vtadapt_delta/$(name) $(base) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtadapt_delta_$(name).out
+error  = condor_logs/vtadapt_delta_$(name).err
+log    = condor_logs/vtadapt_delta_$(name).log
+
+queue name, mem, base, args from (
+  delta_dg2_d0, 4GB, supg, example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtsupg_tolt=1.0e-3 vtsupg_scheme=dg2 DELTA0=0
+  delta_dg2_d0.02, 4GB, supg, example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtsupg_tolt=1.0e-3 vtsupg_scheme=dg2 DELTA0=0.02
+  delta_dg2_d0.05, 4GB, supg, example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtsupg_tolt=1.0e-3 vtsupg_scheme=dg2 DELTA0=0.05
+  delta_dg2_d0.25, 4GB, supg, example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtsupg_tolt=1.0e-3 vtsupg_scheme=dg2 DELTA0=0.25
+  delta_dg2_d1, 4GB, supg, example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtsupg_tolt=1.0e-3 vtsupg_scheme=dg2 DELTA0=1
+  delta_dg2_d2, 4GB, supg, example=20 time_end=6.164546203 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7 vtsupg_tolt=1.0e-3 vtsupg_scheme=dg2 DELTA0=2
+  l8_supg_dg2_d0.25, 8GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=3.75e-4 adaptive_tol2=3.75e-5 vtsupg_scheme=dg2 DELTA0=0.25
+  l8_supg_dg2_d0.1, 8GB, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=3.75e-4 adaptive_tol2=3.75e-5 vtsupg_scheme=dg2 DELTA0=0.1
+  l8_afc_dg1_t3e-4, 8GB, afc, example=20 time_end=6.164546203 vtsupg_tolt=3.0e-4 adaptive_tol_speed_exponent=0.5 vtadapt_vtk=true vtadapt_vtk_snapshots=16 adaptive_max_cell_level=8 adaptive_tol1=3e-3 adaptive_tol2=3e-4 vtafc_scheme=dg1 vtafc_f_zero=true
+)
