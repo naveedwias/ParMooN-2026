@@ -9,10 +9,12 @@ phase (t0 = 0.5).
 Usage:
   plot_effectivity_sweep.py <runs folder> [out.png]
       reads <runs folder>/eff_sweep_<scheme>_<fast|slow>_n<m>/run.log (last "check slab" line)
-      and also writes the read-in file effectivity_sweep_data.txt next to out.png
-  plot_effectivity_sweep.py <effectivity_sweep_data.txt> [out.png]
-      plots from the read-in file alone (columns: scheme phase tau eta_t error Pi_error
-      effectivity), no run folders needed
+      and writes the read-in file effectivity_sweep.md next to out.png, in the format of
+      collect_vtadapt_paper.sh / ex1_plots.py:
+        | Run | slabs | tau | eta_t | error | Pi_error | effectivity |
+        | cGP(2) fast | 1 | 0.004 | 0.00452 | 0.00548 | 0.00514 | 0.824 |
+  plot_effectivity_sweep.py <effectivity_sweep.md> [out.png]
+      plots from that table alone (e.g. paper_figures/effectivity_sweep.md), no run folders needed
 Needs numpy and matplotlib.
 """
 import glob
@@ -30,7 +32,9 @@ NAME = {"dg1": "dG(1)", "dg2": "dG(2)", "cgp2": "cGP(2)", "cgp3": "cGP(3)"}
 COL = {"dg1": "#2a6fdb", "dg2": "#e8833a", "cgp2": "#2e9d6a", "cgp3": "#c2477c"}
 CHECK = re.compile(r"check slab \((\S+), (\S+)\] tau (\S+) eta_t (\S+) error (\S+) Pi_error (\S+) "
                    r"effectivity (\S+)")
-HEADER = "# scheme phase tau eta_t error Pi_error effectivity"
+CODE = {v: k for k, v in NAME.items()}
+HEADER = ["| Run | slabs | tau | eta_t | error | Pi_error | effectivity |",
+          "| --- | --- | --- | --- | --- | --- | --- |"]
 
 
 def from_runs(root):
@@ -48,12 +52,27 @@ def from_runs(root):
 
 
 def from_file(path):
+    """the markdown table of collect_vtadapt_paper.sh / ex1_plots.py (rows of the sweep only)"""
     rows = []
     for line in open(path):
-        if line.strip() and not line.startswith("#"):
-            p = line.split()
-            rows.append((p[0], p[1], *(float(x) for x in p[2:7])))
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) < 7:
+            continue
+        m = re.match(r"(dG\(\d\)|cGP\(\d\)) (fast|slow)$", c[0])
+        if not m or c[1] != "1":
+            continue
+        rows.append((CODE[m.group(1)], m.group(2), *(float(x) for x in c[2:7])))
     return rows
+
+
+def write_md(rows, path):
+    lines = list(HEADER)
+    for sc in sorted({r[0] for r in rows}):
+        for ph in ("fast", "slow"):
+            for r in sorted((r for r in rows if r[0] == sc and r[1] == ph), key=lambda r: -r[2]):
+                lines.append(f"| {NAME[sc]} {ph} | 1 | {r[2]:.3g} | {r[3]:.3g} | {r[4]:.3g} | "
+                             f"{r[5]:.3g} | {r[6]:.3f} |")
+    open(path, "w").write("\n".join(lines) + "\n")
 
 
 def main():
@@ -61,11 +80,8 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else "effectivity_sweep.png"
     if os.path.isdir(src):
         rows = from_runs(src)
-        data = os.path.join(os.path.dirname(os.path.abspath(out)), "effectivity_sweep_data.txt")
-        with open(data, "w") as f:
-            f.write(HEADER + "\n")
-            for r in rows:
-                f.write(f"{r[0]} {r[1]} {r[2]:.6g} {r[3]:.6e} {r[4]:.6e} {r[5]:.6e} {r[6]:.6f}\n")
+        data = os.path.join(os.path.dirname(os.path.abspath(out)), "effectivity_sweep.md")
+        write_md(rows, data)
         print("read-in file:", data)
     else:
         rows = from_file(src)
