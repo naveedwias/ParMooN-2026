@@ -101,6 +101,21 @@ results_meshes.tar.gz (3D meshes of fig:3d-mesh). RESULTS_VTK3D=1 adds the 3D VT
 Locally, unpack the three files into one folder next to a checkout of this branch and run the two
 collect scripts of section 4 there with PARMOON_DIR set to the checkout.
 
+## 4b. Single figures with read-in files
+
+Each line plot of the paper can be made on its own, from the run folders or from a read-in file
+(a markdown file with the parts of table.txt / run.log the plot needs), e.g. on a laptop:
+
+    python3 ../ParMooN-2026/scripts/vtafc/plot_effectivity_sweep.py condor_runs/vtsupg_eff_p1 effectivity_sweep.png
+    python3 ../ParMooN-2026/scripts/vtafc/plot_effectivity_full.py condor_runs/vtadapt_revision effectivity_full.png
+    python3 ../ParMooN-2026/scripts/vtafc/plot_time_study.py condor_runs/vtadapt_studies time_study.png
+    python3 ../ParMooN-2026/scripts/vtafc/plot_figures.py <figure> <runs folder> <figure>.png
+
+with <figure> = space_study, equal_cost, 3d_transfer, 3d_split, 3d_err_dofs, 3d_schemes
+(plot_figures.py lists the run folders). Each writes its read-in file next to the PNG
+(effectivity_sweep.md, effectivity_full_data.md, time_study.md, <figure>_data.md); the same command
+with the read-in file in place of the folder plots without the runs.
+
 ## 4. Figures and tables
 
     bash ../ParMooN-2026/scripts/condor/collect_vtadapt_paper.sh   # -> paper_figures/

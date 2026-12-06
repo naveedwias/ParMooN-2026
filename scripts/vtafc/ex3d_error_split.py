@@ -54,7 +54,11 @@ def samples_at_T(run):
 
 
 def snapshot_differences(X, Y):
-    """||u_X - u_Y||_L2 (65^3 samples) at the snapshot times common to both runs"""
+    """||u_X - u_Y||_L2 (65^3 samples) at the snapshot times common to both runs; read from
+    X/snapdiff_<Y>.txt (t, ||u_X - u_Y||, ||u_Y||) if that file exists (read-in files)"""
+    pre = os.path.join(X, f"snapdiff_{os.path.basename(os.path.normpath(Y))}.txt")
+    if os.path.exists(pre):
+        return [tuple(float(v) for v in l.split()) for l in open(pre) if l.strip()]
     rx = [l.split() for l in open(os.path.join(X, "snaps", "u.times"))]
     ry = [l.split() for l in open(os.path.join(Y, "snaps", "u.times"))]
     out = []
