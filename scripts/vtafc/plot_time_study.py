@@ -152,7 +152,7 @@ def main():
             ax[0].loglog([BLOCKS[s] * r["steps"] for r in un], [r["err"] for r in un], ":",
                          marker=mk, mfc="none", color=c, label=name + " uniform")
     ax[0].set_xlabel("stage blocks solved")
-    ax[0].set_ylabel(r"time error $\|u_{h,\tau}(T)-u_{h,\mathrm{ref}}(T)\|_{L^2}$")
+    ax[0].set_ylabel(r"time error at $T$")
     ax[1].set_xlabel(r"TOL$_t$")
     ax[1].set_ylabel(r"time error at $T$")
     for a in ax:

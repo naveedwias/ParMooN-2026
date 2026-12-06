@@ -99,10 +99,10 @@ def study_a(root, md):
             md.append(f"| {name} | uniform | {int(r['key'])} | {r['steps']} | 0 | {b * r['steps']} | "
                       f"{r['dL2']:.3e} | {r.get('sum_r', float('nan')):.3e} |")
     ax[0].set_xlabel("stage blocks solved (steps incl. rejected x blocks per step)")
-    ax[0].set_ylabel(r"$\|u_{h,\tau}(T)-u_{h,\mathrm{ref}}(T)\|_{L^2}$")
+    ax[0].set_ylabel(r"time error at $T$")
     ax[0].legend(ncol=2, fontsize=7.5, frameon=False)
     ax[1].set_xlabel(r"TOL$_t$")
-    ax[1].set_ylabel("error at T")
+    ax[1].set_ylabel(r"time error at $T$")
     ax[1].legend(ncol=2, fontsize=7.5, frameon=False)
     for a in ax:
         a.grid(True, which="both", color="#e6e6e6", lw=0.5)
