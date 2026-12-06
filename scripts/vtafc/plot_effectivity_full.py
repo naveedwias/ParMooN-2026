@@ -22,6 +22,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 
 NAME = {"dg1": "dG(1)", "dg2": "dG(2)", "cgp2": "cGP(2)", "cgp3": "cGP(3)"}
 CODE = {v: k for k, v in NAME.items()}
@@ -91,6 +92,8 @@ def main():
         a2.plot(tt, speed(tt), ":", color="#999999", lw=0.8)
         a2.set_yscale("log")
         a2.set_yticks([])
+        a2.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        a2.set_ylabel(r"speed $s(t)$ (dotted)", color="#999999")
         for tol in COL:
             if (s, tol) not in data:
                 continue
@@ -103,10 +106,10 @@ def main():
                       f"{eff.max():.2f} | {np.mean(eff < 1) * 100:.0f} % | {fm} |")
         a.axhline(1, color="#191919", lw=0.6)
         a.set_title(NAME[s], fontsize=10)
-        a.set_ylabel(r"$r_n/e_n$")
+        a.set_ylabel(r"effectivity $r_n/e_n$")
         a.grid(True, color="#e6e6e6", lw=0.6)
     for a in ax[1]:
-        a.set_xlabel("t")
+        a.set_xlabel(r"$t$")
     h, l = ax[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="outside lower center", ncol=3, frameon=False)
     fig.savefig(out, dpi=200)
