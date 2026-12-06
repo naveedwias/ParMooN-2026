@@ -102,23 +102,23 @@ def main():
                 continue
             tau, eta, err, perr, eff = v.T
             c = COL[sc]
-            ax[0, col].loglog(tau, err, color=c, marker="o", ms=3, lw=1.4, label=f"{NAME[sc]} error")
-            ax[0, col].loglog(tau, eta, color=c, marker="s", ms=3, lw=1, ls=":", label=f"{NAME[sc]} eta_t")
+            ax[0, col].loglog(tau, err, color=c, marker="o", ms=3, lw=1.4, label=rf"{NAME[sc]} $e_n$")
+            ax[0, col].loglog(tau, eta, color=c, marker="s", ms=3, lw=1, ls=":", label=rf"{NAME[sc]} $r_n$")
             ax[1, col].semilogx(tau, eff, color=c, marker="o", ms=3, lw=1.4, label=NAME[sc])
             ax[2, col].loglog(tau, perr / err, color=c, marker="o", ms=3, lw=1.4,
-                              label=f"{NAME[sc]} e_Pi / e")
+                              label=rf"{NAME[sc]} $e_n^\Pi/e_n$")
             dev = np.abs(eff - 1.0)
             ok = dev >= RES   # a table with three decimals cannot resolve smaller deviations
             ax[2, col].loglog(tau[ok], dev[ok], color=c, marker="s", ms=3,
-                              lw=1, ls=":", label=f"{NAME[sc]} |I_eff - 1|")
+                              lw=1, ls=":", label=rf"{NAME[sc]} $|I_{{\mathrm{{eff}},n}}-1|$")
         ax[0, col].set_title("speed peak, t0 = 1.16" if ph == "fast" else "slow phase, t0 = 0.5")
-        ax[0, col].set_ylabel("RMS over the time interval of the L2 error")
-        ax[1, col].set_ylabel("effectivity eta_t / error")
+        ax[0, col].set_ylabel(r"RMS over $I_n$: $e_n$ (solid), $r_n$ (dotted)")
+        ax[1, col].set_ylabel(r"effectivity $r_n/e_n$")
         ax[1, col].axhline(1.0, color="#888888", lw=0.7)
         ax[1, col].set_ylim(0, max(1.5, ax[1, col].get_ylim()[1]))
-        ax[2, col].set_ylabel("e_Pi / e (solid), |I_eff - 1| (dotted)")
+        ax[2, col].set_ylabel(r"$e_n^\Pi/e_n$ (solid), $|I_{\mathrm{eff},n}-1|$ (dotted)")
         for a in ax[:, col]:
-            a.set_xlabel("tau")
+            a.set_xlabel(r"$\tau$")
             a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             a.grid(True, color="#dddddd", lw=0.5)
         ax[0, col].legend(fontsize=7, loc="lower right")

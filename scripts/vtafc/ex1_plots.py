@@ -85,25 +85,25 @@ def effectivity(root, out):
                     continue
                 v = np.array(sorted(v, key=lambda r: r[2]))
                 ax[0, col].loglog(v[:, 2], v[:, 4], color=COL[sc], marker="o", ms=3, lw=1.4,
-                                  label=f"{NAME[sc]} error")
+                                  label=rf"{NAME[sc]} $e_n$")
                 ax[0, col].loglog(v[:, 2], v[:, 3], color=COL[sc], marker="s", ms=3, lw=1, ls=":",
-                                  label=f"{NAME[sc]} eta_t")
+                                  label=rf"{NAME[sc]} $r_n$")
                 ax[1, col].semilogx(v[:, 2], v[:, 6], color=COL[sc], marker="o", ms=3, lw=1.4,
                                     label=NAME[sc])
                 # the bound |I_eff - 1| <= e_Pi / e of the triangle inequality
                 ax[2, col].loglog(v[:, 2], v[:, 5] / v[:, 4], color=COL[sc], marker="o", ms=3,
-                                  lw=1.4, label=f"{NAME[sc]} e_Pi / e")
+                                  lw=1.4, label=rf"{NAME[sc]} $e_n^\Pi/e_n$")
                 ax[2, col].loglog(v[:, 2], np.maximum(np.abs(v[:, 6] - 1.0), 1e-4), color=COL[sc],
-                                  marker="s", ms=3, lw=1, ls=":", label=f"{NAME[sc]} |I_eff - 1|")
+                                  marker="s", ms=3, lw=1, ls=":", label=rf"{NAME[sc]} $|I_{{\mathrm{{eff}},n}}-1|$")
             ax[0, col].set_title(("speed peak, t0 = 1.16" if ph == "fast" else "slow phase, t0 = 0.5"))
-            ax[0, col].set_ylabel("RMS over the slab of the L2 error")
-            ax[1, col].set_ylabel("effectivity eta_t / error")
+            ax[0, col].set_ylabel(r"RMS over $I_n$: $e_n$ (solid), $r_n$ (dotted)")
+            ax[1, col].set_ylabel(r"effectivity $r_n/e_n$")
             ax[1, col].axhline(1.0, color="#888888", lw=0.7)
             ax[1, col].set_ylim(0, max(1.5, ax[1, col].get_ylim()[1]))
-            ax[2, col].set_ylabel("e_Pi / e (solid), |I_eff - 1| (dotted)")
+            ax[2, col].set_ylabel(r"$e_n^\Pi/e_n$ (solid), $|I_{\mathrm{eff},n}-1|$ (dotted)")
             ax[2, col].legend(fontsize=6, loc="lower right", ncol=2)
             for a in ax[:, col]:
-                a.set_xlabel("tau")
+                a.set_xlabel(r"$\tau$")
                 a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
                 a.grid(True, color="#dddddd", lw=0.5)
             ax[0, col].legend(fontsize=7, loc="lower right")
@@ -116,7 +116,7 @@ def effectivity(root, out):
                     lw=0.8, ls="-" if tol == "5e-3" else "--", label=f"{NAME[sc]}, TOL {tol}")
         ax.axhline(1.0, color="#888888", lw=0.7)
         ax.set_xlabel("t")
-        ax.set_ylabel("effectivity eta_t / error")
+        ax.set_ylabel(r"effectivity $r_n/e_n$")
         ax.legend(fontsize=7, ncol=2)
         ax.grid(True, color="#dddddd", lw=0.5)
         fig.savefig(os.path.join(out, "effectivity_adaptive.png"), dpi=150)
