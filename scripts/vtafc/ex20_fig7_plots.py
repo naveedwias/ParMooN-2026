@@ -9,11 +9,14 @@ Needs numpy and matplotlib.
 
 Usage:
   python3 ex20_fig7_plots.py <paraview folder> <out folder> [--runs a,b] [--times t1,t2]
-                             [--range r] [--cmap jet] [--no-edges] [--format png,pdf]
+                             [--range r] [--cmap jet] [--style mesh|surface] [--no-edges]
+                             [--format png,pdf]
   --runs    runs of the folder (the <run>.pvd files; default all)
   --times   snapshots closest to these times (default 1.2328, one revolution)
   --range   colour range [-r, r] of the difference (default 0.8, as in Fig. 7)
   --cmap    colour map (default jet, as in Fig. 7; e.g. viridis for the surface)
+  --style   mesh (default, as in Fig. 7: white faces, mesh lines coloured by height, the base a
+            light grid) or surface (faces coloured by height)
 Writes <out>/fig7_<run>_t<time>.{png,pdf}, and <out>/fig7_<run>_t<time>_{surface,difference}.png
 as single panels.
 """
@@ -26,6 +29,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 plt.rcParams.update({"font.size": 9})
 
@@ -59,10 +63,21 @@ def snapshots(folder, run):
     return [(float(d.get("timestep")), os.path.join(folder, d.get("file"))) for d in root.iter("DataSet")]
 
 
-def surface(ax, tri, u, cmap, edges):
-    """u_h over the square, coloured by height; the mesh lines drawn on the surface"""
-    s = ax.plot_trisurf(tri, u, cmap=cmap, vmin=0.0, vmax=1.0, linewidth=0.15 if edges else 0.0,
-                        edgecolor=(0.1, 0.1, 0.35, 0.6) if edges else None, antialiased=False)
+def surface(ax, tri, u, cmap, edges, style="mesh"):
+    """u_h over the square. style "mesh" (as in Fig. 7): white faces, the mesh lines coloured by
+    the height, so that the flat base shows as a light grid; style "surface": faces coloured by
+    the height"""
+    if style == "mesh":
+        xyz = np.c_[tri.x, tri.y, u]
+        polys = xyz[tri.triangles]
+        cm = matplotlib.colormaps[cmap] if hasattr(matplotlib, "colormaps") else plt.get_cmap(cmap)
+        col = cm(np.clip(u[tri.triangles].mean(axis=1), 0.0, 1.0))
+        pc = Poly3DCollection(polys, facecolors=(1, 1, 1, 1), edgecolors=col, linewidths=0.35)
+        ax.add_collection3d(pc)
+        s = pc
+    else:
+        s = ax.plot_trisurf(tri, u, cmap=cmap, vmin=0.0, vmax=1.0, linewidth=0.15 if edges else 0.0,
+                            edgecolor=(0.1, 0.1, 0.35, 0.6) if edges else None, antialiased=False)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_zlim(min(-0.1, u.min()), max(1.1, u.max()))
@@ -100,6 +115,7 @@ def main():
     ap.add_argument("--range", type=float, default=0.8)
     ap.add_argument("--cmap", default="jet")
     ap.add_argument("--no-edges", action="store_true")
+    ap.add_argument("--style", default="mesh", choices=["mesh", "surface"])
     ap.add_argument("--format", default="png,pdf")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -117,7 +133,7 @@ def main():
             # both panels side by side, as in Fig. 7
             fig = plt.figure(figsize=(10.5, 4.6))
             ax1 = fig.add_subplot(1, 2, 1, projection="3d")
-            surface(ax1, tri, u, a.cmap, edges)
+            surface(ax1, tri, u, a.cmap, edges, a.style)
             ax1.set_title(f"{run}, t = {t:.4f}", fontsize=9)
             ax2 = fig.add_subplot(1, 2, 2)
             c = difference(ax2, tri, e, a.range, a.cmap, edges)
@@ -129,7 +145,7 @@ def main():
             plt.close(fig)
             # single panels
             fig = plt.figure(figsize=(5.4, 4.6))
-            surface(fig.add_subplot(1, 1, 1, projection="3d"), tri, u, a.cmap, edges)
+            surface(fig.add_subplot(1, 1, 1, projection="3d"), tri, u, a.cmap, edges, a.style)
             fig.tight_layout()
             fig.savefig(f"{base}_surface.png", dpi=200)
             plt.close(fig)
