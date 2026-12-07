@@ -146,11 +146,11 @@ def study_b(root, md):
         for a, q, p in [(ax[0], "SUPG", 0.75), (ax[1], "L2", 1.0)]:
             ref = un[-1][q] * (N / N[-1]) ** (-p)   # through the finest mesh
             a.loglog(N, ref, "k--", lw=0.8, label=rf"$N^{{-{p:g}}}$")
-    ax[0].set_title("SUPG-norm error at T")
-    ax[1].set_title(r"$L^2$ error at T")
-    ax[2].set_title("SUPG error vs wall time")
+    ax[0].set_ylabel(r"$\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$")
+    ax[1].set_ylabel(r"$\|u(T)-u_h(T)\|_{L^2}$")
+    ax[2].set_ylabel(r"$\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$")
     for a in ax[:2]:
-        a.set_xlabel("nodes at T")
+        a.set_xlabel(r"spatial degrees of freedom $N$ at $T$")
     ax[2].set_xlabel("wall time [s]")
     for a in ax:
         a.grid(True, which="both", color="#dddddd", lw=0.5)
