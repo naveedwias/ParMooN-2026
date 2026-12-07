@@ -88,9 +88,9 @@ def main():
     fig, ax = plt.subplots(2, 3, figsize=(15, 8.5), layout="constrained")
     # total errors
     for t, lab, ls in ((ta, "A (TOLT 1e-4)", "-"), (tb, "B (TOLT 1e-6, spatial)", "--")):
-        ax[0, 0].semilogy(t[:, 0], t[:, 6], ls, color="#257de0", label="L2 " + lab)
-        ax[0, 0].semilogy(t[:, 0], t[:, 8], ls, color="#f47230", label="SUPG " + lab)
-    ax[0, 0].set_title("error against u0: A (total) and B (spatial)")
+        ax[0, 0].semilogy(t[:, 0], t[:, 6], ls, color="#257de0", label=r"$\|u^0-u_h\|_{L^2}$ " + lab)
+        ax[0, 0].semilogy(t[:, 0], t[:, 8], ls, color="#f47230", label=r"$\|u^0-u_h\|_{\mathrm{SUPG}}$ " + lab)
+    ax[0, 0].set_title(r"errors against $u^0$: A (total) and B (spatial)")
     ax[0, 0].legend(fontsize=7)
     # ratio A/B on a common time grid
     # errors of B at the step times of A (B hits them when it replays A)
@@ -99,8 +99,8 @@ def main():
     tt = ta[same, 0]
     rl2 = ta[same, 6] / tb[idx, 6][same]
     rsu = ta[same, 8] / tb[idx, 8][same]
-    ax[0, 1].plot(tt, rl2, "o-", ms=3, color="#257de0", label="L2")
-    ax[0, 1].plot(tt, rsu, "o-", ms=3, color="#f47230", label="SUPG")
+    ax[0, 1].plot(tt, rl2, "o-", ms=3, color="#257de0", label=r"$\|u^0-u_h\|_{L^2}$")
+    ax[0, 1].plot(tt, rsu, "o-", ms=3, color="#f47230", label=r"$\|u^0-u_h\|_{\mathrm{SUPG}}$")
     ax[0, 1].axhline(1, color="#191919", lw=0.6)
     ax[0, 1].set_title("error of A / error of B at the step times of A")
     ax[0, 1].legend(fontsize=7)
@@ -109,10 +109,10 @@ def main():
     idx0 = [int(np.argmin(np.abs(tb[:, 0] - x))) for x in ta[:, 0]]
     m = (ta[:, 5] > 0) & (ta[:, 0] > 0.2)
     eff_s = ta[m, 5] / tb[idx0, 8][m]
-    ax[0, 2].plot(ta[m, 0], eff_s, "o-", ms=3, color="#00b894", label="eta(A) / SUPG error of B")
+    ax[0, 2].plot(ta[m, 0], eff_s, "o-", ms=3, color="#00b894", label=r"$\eta$(A) / $\|u^0-u_h\|_{\mathrm{SUPG}}$ of B")
     ax[0, 2].plot(ta[m, 0], ta[m, 5] / ta[m, 8], "x--", ms=3, color="#6a4ce2",
-                  label="eta(A) / SUPG error of A")
-    ax[0, 2].set_title(r"spatial estimator $\eta$ / SUPG-norm error")
+                  label=r"$\eta$(A) / $\|u^0-u_h\|_{\mathrm{SUPG}}$ of A")
+    ax[0, 2].set_title(r"spatial estimator $\eta$ / $\|u^0-u_h\|_{\mathrm{SUPG}}$")
     ax[0, 2].set_yscale("log")
     ax[0, 2].legend(fontsize=7)
     # time indicator against checked local error
@@ -123,12 +123,12 @@ def main():
         ax[1, 0].legend(fontsize=7)
         ax[1, 1].plot(ca[:, 1], ca[:, 6], "o", ms=3.5, color="#6a4ce2")
         ax[1, 1].axhline(1, color="#191919", lw=0.6)
-        ax[1, 2].semilogy(ca[:, 1], ca[:, 4], "o", ms=3, color="#6a4ce2", label=r"$e_t$ per slab")
+        ax[1, 2].semilogy(ca[:, 1], ca[:, 4], "o", ms=3, color="#6a4ce2", label=r"$e_t$ per time interval")
         ax[1, 2].semilogy(ca[:, 1], np.cumsum(ca[:, 4]), "-", color="#191919",
                           label=r"$\sum e_t$ (bound of the global time error)")
     ax[1, 0].set_xlabel(r"$\tau$")
-    ax[1, 0].set_title("local time error per slab (A)")
-    ax[1, 1].set_title(r"effectivity $\eta_t / e_t$ (A, every slab)")
+    ax[1, 0].set_title("local time error per time interval (A)")
+    ax[1, 1].set_title(r"effectivity $\eta_t / e_t$ (A, every time interval)")
     for a in (ax[0, 0], ax[0, 1], ax[0, 2], ax[1, 1], ax[1, 2]):
         a.set_xlabel("t")
     # global time error at the common snapshot times

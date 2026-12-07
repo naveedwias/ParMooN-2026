@@ -28,8 +28,8 @@ for arg in sys.argv[2:]:
         a.loglog(W, v, "s" if uni else "o", color="#8c8c8c" if uni else "#257de0", ms=6)
         a.annotate(lab, (W, v), fontsize=7, xytext=(4, 3), textcoords="offset points")
     md.append(f"| {lab} | {int(W)} | {mL2:.4f} | {mS:.4f} |")
-for a, lab in zip(ax, ("time-averaged L2 error", "time-averaged SUPG-norm error")):
-    a.set_xlabel("max dofs")
+for a, lab in zip(ax, (r"time average of $\|u^0-u_h\|_{L^2}$", r"time average of $\|u^0-u_h\|_{\mathrm{SUPG}}$")):
+    a.set_xlabel("largest number of degrees of freedom")
     a.set_ylabel(lab)
     a.grid(True, which="both", color="#e6e6e6", lw=0.6)
     x = np.array([2e4, 2e5])

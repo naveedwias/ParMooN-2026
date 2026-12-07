@@ -94,17 +94,17 @@ def main():
                   f"{mr:.3g} | {tau1:.3g} / {tau2:.3g} | {eff1:.2f} / {eff2:.2f} | {effmin:.2f} | "
                   f"{t[-1, 6]:.4f} | {np.sum(dt * t[:, 6]) / T[-1]:.4f} | {t[-1, 8]:.4f} | "
                   f"{np.sum(dt * t[:, 8]) / T[-1]:.4f} | {wall:.0f} |")
-    ax[0, 0].set_ylabel(r"$\tau$ (dots: first slab after a remeshing)")
+    ax[0, 0].set_ylabel(r"$\tau$ (dots: first time interval after a mesh change)")
     ax[0, 1].set_ylabel(r"$\|M^{-1}(F-Au_0)-d_{tr}\| / \|d_{tr}\|$")
     ax[0, 1].set_title("(1) mismatch of the start value: o interpolation, s Ritz", fontsize=9)
     ax[1, 0].set_xlabel(r"$\tau$")
-    ax[1, 0].set_ylabel("local time error of the slab (checked)")
+    ax[1, 0].set_ylabel("checked local time error of the time interval")
     ax[1, 0].set_title("(2) local time error against the step", fontsize=9)
     ax[1, 1].set_ylabel(r"effectivity $\eta_t / e_t$")
-    ax[1, 1].set_title("filled: first slab after a remeshing, open: others", fontsize=9)
+    ax[1, 1].set_title("filled: first time interval after a mesh change, open: others", fontsize=9)
     ax[1, 1].axhline(1, color="#191919", lw=0.6)
-    ax[2, 0].set_ylabel("SUPG-norm error")
-    ax[2, 1].set_ylabel(r"$\|u_0-u_h\|_{L^2}$")
+    ax[2, 0].set_ylabel(r"$\|u^0-u_h\|_{\mathrm{SUPG}}$")
+    ax[2, 1].set_ylabel(r"$\|u^0-u_h\|_{L^2}$")
     for a in (ax[0, 0], ax[0, 1], ax[1, 1], ax[2, 0], ax[2, 1]):
         a.set_xlabel("t")
     for a in ax.flat:
