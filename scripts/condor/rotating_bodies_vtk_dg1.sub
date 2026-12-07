@@ -1,0 +1,26 @@
+# Rotating bodies with variable speed (example 20): SUPG with dG(1) on adaptive meshes (level 8,
+# p = 1/2, TOLT 1e-3, delta_0 = 0.5), for the comparison with AFC S2-MR dG(1) of rotating_bodies_vtk.sub
+# with the same time scheme:
+#   supg_dg1_L8_tol3e-3     the tolerances of the AFC run afc_dg1_L8_tolt1e-3 (TOL1 3e-3, TOL2 3e-4)
+#   supg_dg1_L8_tol3.75e-4  the tolerances of the SUPG runs of the paper (TOL1 3.75e-4, TOL2 3.75e-5)
+# VTK files at t = 0, 1.178, 1.2328, 1.963, T, into condor_runs/rotating_bodies_vtk/<run>/vtk.
+# Recommended: condor_submit_dag ../ParMooN-2026/scripts/condor/rotating_bodies_vtk_dg1.dag
+# (build, these two runs, then the ParaView files of all rotating-body runs).
+
+executable  = ../ParMooN-2026/scripts/condor/run_vtadapt.sh
+arguments   = "condor_runs/rotating_bodies_vtk/$(name) supg $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = 8GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/rotating_bodies_vtk_$(name).out
+error  = condor_logs/rotating_bodies_vtk_$(name).err
+log    = condor_logs/rotating_bodies_vtk_$(name).log
+
+queue name, args from (
+  supg_dg1_L8_tol3e-3, adaptive_tol1=3e-3 adaptive_tol2=3e-4 example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 adaptive_max_cell_level=8 vtsupg_scheme=dg1 DELTA0=0.5 vtadapt_vtk=true vtadapt_vtk_times=t1.1780972451_1.2328_1.9634954085
+  supg_dg1_L8_tol3.75e-4, adaptive_tol1=3.75e-4 adaptive_tol2=3.75e-5 example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 adaptive_max_cell_level=8 vtsupg_scheme=dg1 DELTA0=0.5 vtadapt_vtk=true vtadapt_vtk_times=t1.1780972451_1.2328_1.9634954085
+)

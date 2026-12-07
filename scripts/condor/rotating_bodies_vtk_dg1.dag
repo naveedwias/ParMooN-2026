@@ -1,0 +1,9 @@
+# Rotating bodies with variable speed: build, the SUPG dG(1) runs (rotating_bodies_vtk_dg1.sub), then
+# the ParaView files of all rotating-body runs (rotating_bodies_paraview.sub; runs not yet computed are
+# skipped). Submit from the build folder:
+#   condor_submit_dag ../ParMooN-2026/scripts/condor/rotating_bodies_vtk_dg1.dag
+JOB build ../ParMooN-2026/scripts/condor/build_vtadapt.sub
+JOB runs ../ParMooN-2026/scripts/condor/rotating_bodies_vtk_dg1.sub
+JOB paraview ../ParMooN-2026/scripts/condor/rotating_bodies_paraview.sub
+PARENT build CHILD runs
+PARENT runs CHILD paraview
