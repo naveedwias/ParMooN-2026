@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Slices of the 3D inlet example (example 0 of Example_TimeCD3D) from the ParaView files of
+ex3d_vtk_exact.py, in the style of fig:3d-mesh: one row per snapshot, columns
+
+  u_h      u_h on the vertical plane y = 11/16 - x/4 through the centres of the inlet and the
+           outlet (plotted against x and z), with the cut of the mesh
+  error    u_h - u0 on the same plane (u0: the reduced solution, eq:3d-u0)
+  mesh     the cut of the mesh on the same plane, coloured by the mean edge length
+  cross    u_h on the cross section x = 0.5 (against y and z), with the cut of the mesh
+
+The values on a plane are interpolated linearly along the cut edges of the tetrahedra from the
+vertex values of the files (for P2 runs the vertex values of u_h, not the full quadratic function).
+
+Usage: python3 ex3d_vtk_plots.py <paraview folder> <out folder> [--runs a,b] [--times t1,t2,...]
+                                 [--columns u_h,error,mesh,cross] [--error-range r]
+Writes <out>/<run>_slices.png and .pdf (default times 0.5, 1, 2, 3). Needs numpy and matplotlib.
+"""
+import argparse
+import os
+import xml.etree.ElementTree as ET
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.tri as mtri
+from matplotlib.collections import PolyCollection
+from matplotlib.colors import LogNorm
+
+plt.rcParams.update({"font.size": 8})
+P = np.array([0.0, 11 / 16, 11 / 16])            # centre of the inlet
+E = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+
+def read(path):
+    """the legacy ASCII files of ex3d_vtk_exact.py (tetrahedra)"""
+    lines = open(path).read().split("\n")
+    v, i, sec, n = {"cell": {}, "point": {}}, 0, None, 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("TIME"):
+            v["t"] = float(lines[i + 1]); i += 2; continue
+        if s.startswith("POINTS"):
+            m = int(s.split()[1])
+            v["X"] = np.loadtxt(lines[i + 1:i + 1 + m], ndmin=2); i += 1 + m; continue
+        if s.startswith("CELLS"):
+            m = int(s.split()[1])
+            c = [l.split() for l in lines[i + 1:i + 1 + m]]
+            tet = [r for r in c if r[0] == "4"]
+            if len(tet) != len(c):
+                print(f"{path}: {len(c) - len(tet)} cells that are not tetrahedra are skipped")
+            v["T"] = np.array([[int(x) for x in r[1:5]] for r in tet], dtype=int)
+            v["tet_mask"] = np.array([r[0] == "4" for r in c])
+            i += 1 + m; continue
+        if s.startswith("CELL_DATA"):
+            sec, n = "cell", int(s.split()[1])
+        elif s.startswith("POINT_DATA"):
+            sec, n = "point", int(s.split()[1])
+        elif s.startswith("SCALARS"):
+            v[sec][s.split()[1]] = np.loadtxt(lines[i + 2:i + 2 + n]); i += 2 + n; continue
+        i += 1
+    for k in list(v["cell"]):
+        v["cell"][k] = v["cell"][k][v["tet_mask"]]
+    return v
+
+
+def snapshots(folder, run):
+    root = ET.parse(os.path.join(folder, run + ".pvd")).getroot()
+    return [(float(d.get("timestep")), os.path.join(folder, d.get("file"))) for d in root.iter("DataSet")]
+
+
+def cut(v, normal, offset, basis, fields):
+    """the plane normal . x = offset through the tetrahedra: polygons in the in-plane coordinates,
+    the values of the point fields at the polygon corners, the index of the cut cell"""
+    X, T = v["X"], v["T"]
+    s = X @ normal - offset
+    st = s[T]
+    hit = np.nonzero((st.min(axis=1) < 0) & (st.max(axis=1) > 0))[0]
+    polys, vals, cells = [], {f: [] for f in fields}, []
+    for t in hit:
+        pts, fv = [], {f: [] for f in fields}
+        for a, b in E:
+            sa, sb = st[t, a], st[t, b]
+            if (sa < 0) != (sb < 0):
+                w = sa / (sa - sb)
+                ia, ib = T[t, a], T[t, b]
+                x = X[ia] + w * (X[ib] - X[ia])
+                pts.append([x @ basis[0], x @ basis[1]])
+                for f in fields:
+                    fv[f].append(v["point"][f][ia] + w * (v["point"][f][ib] - v["point"][f][ia]))
+        pts = np.array(pts)
+        c = pts.mean(axis=0)
+        o = np.argsort(np.arctan2(pts[:, 1] - c[1], pts[:, 0] - c[0]))
+        polys.append(pts[o])
+        for f in fields:
+            vals[f].append(np.array(fv[f])[o])
+        cells.append(t)
+    return polys, vals, np.array(cells, dtype=int)
+
+
+def smooth(ax, polys, values, cmap, vmin, vmax, edges=True):
+    """the polygons coloured by the linearly interpolated values (fan triangulation, Gouraud)"""
+    xy, val, tri = [], [], []
+    for p, q in zip(polys, values):
+        k = len(xy)
+        xy.extend(p)
+        val.extend(q)
+        tri.extend([[k, k + j, k + j + 1] for j in range(1, len(p) - 1)])
+    xy = np.array(xy)
+    im = ax.tripcolor(mtri.Triangulation(xy[:, 0], xy[:, 1], np.array(tri)), np.array(val),
+                      cmap=cmap, vmin=vmin, vmax=vmax, shading="gouraud")
+    if edges:
+        ax.add_collection(PolyCollection(polys, facecolors="none", edgecolors="w", linewidths=0.15,
+                                         alpha=0.6))
+    return im
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("folder")
+    ap.add_argument("out")
+    ap.add_argument("--runs", default="")
+    ap.add_argument("--times", default="0.5,1,2,3")
+    ap.add_argument("--columns", default="u_h,error,mesh,cross")
+    ap.add_argument("--error-range", type=float, default=0.3)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    runs = a.runs.split(",") if a.runs else sorted(
+        f[:-4] for f in os.listdir(a.folder) if f.endswith(".pvd") and not f.endswith("_mesh.pvd"))
+    cols = a.columns.split(",")
+    nrm = np.array([0.25, 1.0, 0.0]) / np.hypot(0.25, 1.0)
+    off = nrm @ P
+    vert = (np.array([1.0, 0, 0]), np.array([0, 0, 1.0]))     # x to the right, z up
+    cross = (np.array([0, 1.0, 0]), np.array([0, 0, 1.0]))    # y to the right, z up
+    for run in runs:
+        snaps = snapshots(a.folder, run)
+        sel = sorted({min(snaps, key=lambda s: abs(s[0] - float(t))) for t in a.times.split(",")})
+        fig, ax = plt.subplots(len(sel), len(cols), figsize=(3.4 * len(cols), 3.0 * len(sel)),
+                               squeeze=False, layout="constrained")
+        im_u = im_e = im_h = None
+        for r, (t, path) in enumerate(sel):
+            v = read(path)
+            polys, vals, cells = cut(v, nrm, off, vert, ["u_h", "error"])
+            for c, col in enumerate(cols):
+                axc = ax[r, c]
+                if col == "u_h":
+                    im_u = smooth(axc, polys, vals["u_h"], "viridis", -0.1, 1.0)
+                    axc.set_title(f"t = {t:.3f}: u_h, {len(v['T'])} cells")
+                elif col == "error":
+                    im_e = smooth(axc, polys, vals["error"], "RdBu_r", -a.error_range, a.error_range,
+                                  edges=False)
+                    axc.set_title(r"$u_h - u^0$")
+                elif col == "mesh":
+                    h = v["cell"].get("h_mean")
+                    pc = PolyCollection(polys, array=h[cells] if h is not None else None,
+                                        cmap="magma_r", norm=LogNorm(1 / 128, 1 / 6),
+                                        edgecolors="#191919", linewidths=0.1)
+                    axc.add_collection(pc)
+                    im_h = pc
+                    axc.set_title("mesh cut, mean edge length")
+                elif col == "cross":
+                    p2, v2, _ = cut(v, np.array([1.0, 0, 0]), 0.5, cross, ["u_h"])
+                    im_u = smooth(axc, p2, v2["u_h"], "viridis", -0.1, 1.0)
+                    axc.set_title("u_h on x = 0.5")
+                axc.set_xlim(0, 1)
+                axc.set_ylim(0, 1)
+                axc.set_aspect("equal")
+                axc.set_xlabel("y" if col == "cross" else "x")
+                axc.set_ylabel("z")
+        if im_u is not None:
+            fig.colorbar(im_u, ax=[ax[i, j] for i in range(len(sel)) for j, c in enumerate(cols)
+                                   if c in ("u_h", "cross")], shrink=0.5, label=r"$u_h$")
+        if im_e is not None:
+            fig.colorbar(im_e, ax=ax[:, cols.index("error")].tolist(), shrink=0.5, label=r"$u_h - u^0$")
+        if im_h is not None:
+            fig.colorbar(im_h, ax=ax[:, cols.index("mesh")].tolist(), shrink=0.5, label="mean edge length")
+        out = os.path.join(a.out, f"{run}_slices")
+        fig.savefig(out + ".png", dpi=180)
+        fig.savefig(out + ".pdf")
+        plt.close(fig)
+        print("written:", out + ".png/.pdf", [f"{t:.3f}" for t, _ in sel])
+
+
+if __name__ == "__main__":
+    main()
