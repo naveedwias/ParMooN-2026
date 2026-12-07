@@ -10,10 +10,11 @@
 # Runs: SUPG dG(2) TOL1 3.75e-4 with delta_0 = 0.5 (paper default, fig:solT) and 0.1 (smallest L2
 # error, tab:tuned); AFC S2-MR dG(1) TOL1 3e-3 with TOLT 1e-3 (fig:solT) and 3e-4 (smallest L2 error).
 # Output: condor_runs/rotating_bodies_vtk/<run>/vtk/<run>_NNNN.vtk (+ <run>.pvd), table.txt, run.log.
-# Needs the program built from commit with vtadapt_vtk_times (rebuild: build_vtadapt.sub).
-# Submit from the build folder:
+# Recommended: submit the DAG, which builds the program first and writes the ParaView files after
+# the runs:  condor_submit_dag ../ParMooN-2026/scripts/condor/rotating_bodies_vtk.dag
+# This file alone (program already built with vtadapt_vtk_times):
 #   condor_submit ../ParMooN-2026/scripts/condor/rotating_bodies_vtk.sub
-# Afterwards, ParaView files with u_h, the exact solution and the error, and mesh-only files:
+# and afterwards the ParaView files with u_h, the exact solution and the error, and mesh-only files:
 #   python3 ../ParMooN-2026/scripts/vtafc/ex20_vtk_exact.py condor_runs/rotating_bodies_vtk/paraview \
 #     $(for r in supg_dg2_L8_delta0.5 supg_dg2_L8_delta0.1 afc_dg1_L8_tolt1e-3 afc_dg1_L8_tolt3e-4; \
 #       do echo "$r:condor_runs/rotating_bodies_vtk/$r"; done)

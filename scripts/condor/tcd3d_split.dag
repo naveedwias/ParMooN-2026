@@ -4,6 +4,6 @@
 #   condor_submit_dag ../ParMooN-2026/scripts/condor/tcd3d_split.dag
 # Afterwards: bash ../ParMooN-2026/scripts/condor/collect_tcd3d.sh
 JOB A ../ParMooN-2026/scripts/condor/tcd3d_split_A.sub
-SCRIPT POST A /usr/bin/env python3 ../ParMooN-2026/scripts/vtafc/make_replay.py condor_runs/tcd3d_split/A condor_runs/tcd3d_split/replay_A.txt
+SCRIPT POST A ../ParMooN-2026/scripts/condor/post_python.sh ../ParMooN-2026/scripts/vtafc/make_replay.py condor_runs/tcd3d_split/A condor_runs/tcd3d_split/replay_A.txt
 JOB BC ../ParMooN-2026/scripts/condor/tcd3d_split_BC.sub
 PARENT A CHILD BC
