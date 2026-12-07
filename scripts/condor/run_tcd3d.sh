@@ -30,7 +30,15 @@ CONDA_SH=${CONDA_SH:-/opt/intel/oneapi/intelpython/python3.12/etc/profile.d/cond
 if [ -f "$CONDA_SH" ]; then
   source "$CONDA_SH" && conda activate "${CONDA_ENV:-myenv}" || echo "conda environment not activated"
 fi
+# python with gmsh: $PYTHON if it imports gmsh, else the environments of REPRODUCE.md, else python3.
+# Under a DAG the jobs do not get the environment of the submitting shell, so an exported PYTHON
+# does not arrive; the search finds the environment in the home folder anyway.
+for p in "$PYTHON" "$HOME/venvs/gmsh/bin/python" "$HOME/envs/gmsh/bin/python" python3; do
+  [ -n "$p" ] || continue
+  if "$p" -c "import gmsh" 2>/dev/null; then PYTHON=$p; break; fi
+done
 PYTHON=${PYTHON:-python3}
+echo "python: $PYTHON"
 [ $# -ge 2 ] || { echo "usage: run_tcd3d.sh <outdir> <base> [key=value ...]"; exit 2; }
 out=$1; base=$2; shift 2
 case "$base" in
@@ -70,7 +78,7 @@ cd "$out"
 rm -rf snaps meshes table.txt run.log meta.txt
 mkdir -p snaps
 if [ -n "$mesh" ] || grep -q "^adaptive_mesh: true" input.dat; then
-  $PYTHON -c "import gmsh" 2>/dev/null || { echo "$PYTHON cannot import gmsh on $(hostname) (pip install gmsh; libGLU, libXft, libXcursor, libXinerama)"; exit 1; }
+  $PYTHON -c "import gmsh" 2>/dev/null || { echo "no python with gmsh on $(hostname): tried \$PYTHON, ~/venvs/gmsh, ~/envs/gmsh, python3 (REPRODUCE.md, section 1)"; exit 1; }
 fi
 if [ -n "$mesh" ]; then
   $remesh "uni$mesh.mesh" "$($PYTHON -c "print(1/$mesh)")" || exit 1
