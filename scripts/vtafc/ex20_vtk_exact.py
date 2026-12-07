@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""ParaView files of the rotating bodies with variable speed (example 20) with the exact solution:
+for every VTK snapshot of a run (VariationalAdaptiveTimeLoop::write_vtk, P1) two legacy VTK files
+
+  <out>/<label>_t<time>.vtk       mesh with POINT_DATA u_h, u_exact, error = u_h - u_exact and
+                                  CELL_DATA level, eta_K (if written): solutions and errors
+  <out>/<label>_mesh_t<time>.vtk  the mesh alone with CELL_DATA level: mesh figures
+                                  (ParaView: Surface With Edges, coloured by level)
+
+and the collections <out>/<label>.pvd, <out>/<label>_mesh.pvd. The exact solution is the initial
+condition rotated by Theta(t) = int_0^t 1 / (1 + 0.98 sin 4s) ds, evaluated at the time recorded in
+each file. A file <out>/<label>_errors.md lists t, Theta(t) / 2 pi, ||u_h - u||_L2 (vertex
+quadrature, indicative), min and max of u_h and of the error at every snapshot.
+
+Usage: python3 ex20_vtk_exact.py <out folder> <label>:<run folder> [...]
+       (<run folder>/vtk/*.vtk written with vtadapt_vtk: true)
+"""
+import glob
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from vtadapt_plots import read_vtk, exact as exact_angle   # noqa: E402
+
+# Theta(t) on a fine grid (the integrand has peaks of height 50)
+_TG = np.linspace(0.0, 6.2, 4_000_001)
+_S = 1.0 / (1.0 + 0.98 * np.sin(4.0 * _TG))
+_TH = np.concatenate([[0.0], np.cumsum(0.5 * (_S[1:] + _S[:-1]) * np.diff(_TG))])
+
+
+def theta(t):
+    return float(np.interp(t, _TG, _TH))
+
+
+def write(path, v, point=None, cell=None, title=""):
+    xy, tri = v["xy"], v["tri"]
+    with open(path, "w") as f:
+        f.write(f"# vtk DataFile Version 3.0\n{title}\nASCII\nDATASET UNSTRUCTURED_GRID\n")
+        f.write(f"FIELD FieldData 1\nTIME 1 1 double\n{v['t']:.17g}\n")
+        f.write(f"POINTS {len(xy)} double\n")
+        np.savetxt(f, np.c_[xy, np.zeros(len(xy))], fmt="%.12g")
+        f.write(f"CELLS {len(tri)} {4 * len(tri)}\n")
+        np.savetxt(f, np.c_[np.full(len(tri), 3), tri], fmt="%d")
+        f.write(f"CELL_TYPES {len(tri)}\n")
+        np.savetxt(f, np.full(len(tri), 5), fmt="%d")
+        if cell:
+            f.write(f"CELL_DATA {len(tri)}\n")
+            for name, (val, fmt) in cell.items():
+                f.write(f"SCALARS {name} {'int' if fmt == '%d' else 'double'} 1\nLOOKUP_TABLE default\n")
+                np.savetxt(f, val, fmt=fmt)
+        if point:
+            f.write(f"POINT_DATA {len(xy)}\n")
+            for name, val in point.items():
+                f.write(f"SCALARS {name} double 1\nLOOKUP_TABLE default\n")
+                np.savetxt(f, val, fmt="%.10g")
+
+
+def l2_vertex(v, e):
+    """||e||_L2 with the vertex rule on every triangle (exact for P1 up to the jumps of u)"""
+    p = v["xy"][v["tri"]]
+    area = 0.5 * np.abs((p[:, 1, 0] - p[:, 0, 0]) * (p[:, 2, 1] - p[:, 0, 1])
+                        - (p[:, 2, 0] - p[:, 0, 0]) * (p[:, 1, 1] - p[:, 0, 1]))
+    return float(np.sqrt(np.sum(area * np.mean(e[v["tri"]] ** 2, axis=1))))
+
+
+def pvd(path, items):
+    with open(path, "w") as f:
+        f.write('<?xml version="1.0"?>\n<VTKFile type="Collection" version="0.1">\n  <Collection>\n')
+        for t, name in items:
+            f.write(f'    <DataSet timestep="{t:.17g}" file="{name}"/>\n')
+        f.write("  </Collection>\n</VTKFile>\n")
+
+
+def main():
+    out = sys.argv[1]
+    os.makedirs(out, exist_ok=True)
+    for arg in sys.argv[2:]:
+        label, run = arg.split(":", 1)
+        files = sorted(glob.glob(os.path.join(run, "vtk", "*.vtk")))
+        if not files:
+            print("no VTK files in", run)
+            continue
+        sol, mesh = [], []
+        md = [f"| t | revolutions | L2 error (vertex rule) | min / max u_h | min / max error |",
+              "| --- | --- | --- | --- | --- |"]
+        for p in files:
+            v = read_vtk(p)
+            if "u" not in v:
+                print("no point data u in", p, "(not P1)")
+                continue
+            th = theta(v["t"])
+            ue = exact_angle(v["xy"][:, 0], v["xy"][:, 1], th)
+            err = v["u"] - ue
+            tag = f"t{v['t']:.4f}"
+            cell = {"level": (np.asarray(v["level"]).astype(int), "%d")} if "level" in v else {}
+            if "eta_K" in v:
+                cell["eta_K"] = (v["eta_K"], "%.8g")
+            name = f"{label}_{tag}.vtk"
+            write(os.path.join(out, name), v, {"u_h": v["u"], "u_exact": ue, "error": err}, cell,
+                  f"{label} t = {v['t']:.10g}")
+            mname = f"{label}_mesh_{tag}.vtk"
+            write(os.path.join(out, mname), v, None,
+                  {"level": cell["level"]} if "level" in cell else None, f"{label} mesh t = {v['t']:.10g}")
+            sol.append((v["t"], name))
+            mesh.append((v["t"], mname))
+            md.append(f"| {v['t']:.4f} | {th / (2 * np.pi):.3f} | {l2_vertex(v, err):.4f} | "
+                      f"{v['u'].min():.3f} / {v['u'].max():.3f} | {err.min():.3f} / {err.max():.3f} |")
+        pvd(os.path.join(out, f"{label}.pvd"), sol)
+        pvd(os.path.join(out, f"{label}_mesh.pvd"), mesh)
+        open(os.path.join(out, f"{label}_errors.md"), "w").write("\n".join(md) + "\n")
+        print(f"{label}: {len(sol)} snapshots -> {out}")
+        print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()

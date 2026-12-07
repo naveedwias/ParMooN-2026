@@ -142,6 +142,8 @@ class VariationalAdaptiveTimeLoop
     std::string vtk_dir, vtk_name;
     double vtk_dt = 0.0, vtk_next = 0.0;
     int vtk_count = 0, vtk_every = 0;
+    std::vector<double> vtk_times;   // vtadapt_vtk_times (empty: uniform snapshots)
+    size_t vtk_time_index = 0;
     std::ostringstream pvd;
     /// write the VTK file of the current state (eta_K if the estimator was evaluated on it)
     void write_vtk(bool with_eta);

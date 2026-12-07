@@ -1,3 +1,5 @@
+#include <sstream>
+#include <cctype>
 #include "VariationalAdaptiveTimeLoop.h"
 #include "BaseCell.h"
 #include "Collection.h"
@@ -91,6 +93,10 @@ ParameterDatabase VariationalAdaptiveTimeLoop::default_database()
          100000u);
   db.add("vtadapt_vtk_every", 0u, "in addition, every n-th accepted step (0: none)", 0u,
          100000000u);
+  db.add("vtadapt_vtk_times", "",
+         "times t_1 < t_2 < ... after a letter, e.g. t1.178,1.2328: if not empty, VTK files only at t_0, at the first "
+         "accepted step at or after each t_i, and at T (replaces vtadapt_vtk_snapshots; the steps "
+         "are not changed, the file records the time of the step)");
   return db;
 }
 
@@ -183,6 +189,23 @@ VariationalAdaptiveTimeLoop::VariationalAdaptiveTimeLoop(TDomain& dom,
     vtk_every = (size_t)db["vtadapt_vtk_every"];
     vtk_dt = ((double)db["time_end"] - t0) / (size_t)db["vtadapt_vtk_snapshots"];
     vtk_next = t0 + vtk_dt;
+    {
+      std::string list = db["vtadapt_vtk_times"].get<std::string>();
+      // every character that cannot belong to a number separates two times (the list starts
+      // with a letter, e.g. "t1.178,1.2328", so that the input file reads it as a string)
+      for(char& ch : list)
+        if(!(std::isdigit(static_cast<unsigned char>(ch)) || ch == '.' || ch == 'e' || ch == 'E'
+             || ch == '+' || ch == '-'))
+          ch = ' ';
+      std::istringstream is(list);
+      double tv;
+      while(is >> tv)
+        if(tv > t0)
+          vtk_times.push_back(tv);
+      std::sort(vtk_times.begin(), vtk_times.end());
+      if(!vtk_times.empty())
+        Output::print("vtadapt_vtk_times: ", vtk_times.size(), " times");
+    }
     if(!vtk_dir.empty())
       mkdir(vtk_dir.c_str(), 0755);   // exists already: no harm
     if(adaptive_mesh)
@@ -557,6 +580,17 @@ void VariationalAdaptiveTimeLoop::run()
       const double tn = system->get_time();
       bool due = tn >= vtk_next - 1e-10 * std::max(1.0, std::abs(T)) || tn >= T - 1e-12
                  || (vtk_every > 0 && n_accepted % vtk_every == 0);
+      if(!vtk_times.empty())
+      {
+        // only at the listed times (first accepted step at or after) and at T
+        due = tn >= T - 1e-12;
+        while(vtk_time_index < vtk_times.size()
+              && tn >= vtk_times[vtk_time_index] - 1e-12 * std::max(1.0, std::abs(T)))
+        {
+          due = true;
+          ++vtk_time_index;
+        }
+      }
       if(replay)
       {
         // snapshots exactly at the flagged times of the replayed run
