@@ -13,6 +13,7 @@ vertex values of the files (for P2 runs the vertex values of u_h, not the full q
 
 Usage: python3 ex3d_vtk_plots.py <paraview folder> <out folder> [--runs a,b] [--times t1,t2,...]
                                  [--columns u_h,error,mesh,cross] [--error-range r]
+                                 [--style light|dark]
 Writes <out>/<run>_slices.png and .pdf (default times 0.5, 1, 2, 3). Needs numpy and matplotlib.
 """
 import argparse
@@ -25,11 +26,22 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 from matplotlib.collections import PolyCollection
-from matplotlib.colors import LogNorm
+from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
 plt.rcParams.update({"font.size": 8})
 P = np.array([0.0, 11 / 16, 11 / 16])            # centre of the inlet
 E = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+# --style light (default): white where u_h = 0 and dark mesh lines, as in the 2D figures
+# (ex20_fig7_plots.py); --style dark: the viridis / magma look of the old fig:3d-mesh
+STYLES = {
+    "light": dict(u=LinearSegmentedColormap.from_list(
+                      "wu", ["#ffffff", "#c6dbef", "#4292c6", "#08519c", "#fd8d3c", "#bd0026"]),
+                  under="#7fbf7f", vmin=-0.02, edge="#303030", ealpha=0.5, mesh="Blues_r",
+                  meshedge="#606060"),
+    "dark": dict(u="viridis", under=None, vmin=-0.1, edge="w", ealpha=0.6, mesh="magma_r",
+                 meshedge="#191919"),
+}
 
 
 def read(path):
@@ -98,7 +110,7 @@ def cut(v, normal, offset, basis, fields):
     return polys, vals, np.array(cells, dtype=int)
 
 
-def smooth(ax, polys, values, cmap, vmin, vmax, edges=True):
+def smooth(ax, polys, values, cmap, vmin, vmax, edges=None, ealpha=0.6):
     """the polygons coloured by the linearly interpolated values (fan triangulation, Gouraud)"""
     xy, val, tri = [], [], []
     for p, q in zip(polys, values):
@@ -110,8 +122,8 @@ def smooth(ax, polys, values, cmap, vmin, vmax, edges=True):
     im = ax.tripcolor(mtri.Triangulation(xy[:, 0], xy[:, 1], np.array(tri)), np.array(val),
                       cmap=cmap, vmin=vmin, vmax=vmax, shading="gouraud")
     if edges:
-        ax.add_collection(PolyCollection(polys, facecolors="none", edgecolors="w", linewidths=0.15,
-                                         alpha=0.6))
+        ax.add_collection(PolyCollection(polys, facecolors="none", edgecolors=edges, linewidths=0.15,
+                                         alpha=ealpha))
     return im
 
 
@@ -123,7 +135,12 @@ def main():
     ap.add_argument("--times", default="0.5,1,2,3")
     ap.add_argument("--columns", default="u_h,error,mesh,cross")
     ap.add_argument("--error-range", type=float, default=0.3)
+    ap.add_argument("--style", choices=sorted(STYLES), default="light")
     a = ap.parse_args()
+    S = STYLES[a.style]
+    ucmap = plt.get_cmap(S["u"]).copy()
+    if S["under"]:
+        ucmap.set_under(S["under"])      # undershoots u_h < -0.02 in green
     os.makedirs(a.out, exist_ok=True)
     runs = a.runs.split(",") if a.runs else sorted(
         f[:-4] for f in os.listdir(a.folder) if f.endswith(".pvd") and not f.endswith("_mesh.pvd"))
@@ -144,23 +161,23 @@ def main():
             for c, col in enumerate(cols):
                 axc = ax[r, c]
                 if col == "u_h":
-                    im_u = smooth(axc, polys, vals["u_h"], "viridis", -0.1, 1.0)
+                    im_u = smooth(axc, polys, vals["u_h"], ucmap, S["vmin"], 1.0, S["edge"], S["ealpha"])
                     axc.set_title(f"t = {t:.3f}: u_h, {len(v['T'])} cells")
                 elif col == "error":
                     im_e = smooth(axc, polys, vals["error"], "RdBu_r", -a.error_range, a.error_range,
-                                  edges=False)
+                                  edges=None)
                     axc.set_title(r"$u_h - u^0$")
                 elif col == "mesh":
                     h = v["cell"].get("h_mean")
                     pc = PolyCollection(polys, array=h[cells] if h is not None else None,
-                                        cmap="magma_r", norm=LogNorm(1 / 128, 1 / 6),
-                                        edgecolors="#191919", linewidths=0.1)
+                                        cmap=S["mesh"], norm=LogNorm(1 / 128, 1 / 6),
+                                        edgecolors=S["meshedge"], linewidths=0.1)
                     axc.add_collection(pc)
                     im_h = pc
                     axc.set_title("mesh cut, mean edge length")
                 elif col == "cross":
                     p2, v2, _ = cut(v, np.array([1.0, 0, 0]), 0.5, cross, ["u_h"])
-                    im_u = smooth(axc, p2, v2["u_h"], "viridis", -0.1, 1.0)
+                    im_u = smooth(axc, p2, v2["u_h"], ucmap, S["vmin"], 1.0, S["edge"], S["ealpha"])
                     axc.set_title("u_h on x = 0.5")
                 axc.set_xlim(0, 1)
                 axc.set_ylim(0, 1)
@@ -169,7 +186,8 @@ def main():
                 axc.set_ylabel("z")
         if im_u is not None:
             fig.colorbar(im_u, ax=[ax[i, j] for i in range(len(sel)) for j, c in enumerate(cols)
-                                   if c in ("u_h", "cross")], shrink=0.5, label=r"$u_h$")
+                                   if c in ("u_h", "cross")], shrink=0.5, label=r"$u_h$",
+                         extend="min" if S["under"] else "neither")
         if im_e is not None:
             fig.colorbar(im_e, ax=ax[:, cols.index("error")].tolist(), shrink=0.5, label=r"$u_h - u^0$")
         if im_h is not None:
