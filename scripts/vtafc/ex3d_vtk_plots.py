@@ -13,7 +13,7 @@ vertex values of the files (for P2 runs the vertex values of u_h, not the full q
 
 Usage: python3 ex3d_vtk_plots.py <paraview folder> <out folder> [--runs a,b] [--times t1,t2,...]
                                  [--columns u_h,error,mesh,cross] [--error-range r]
-                                 [--style light|dark]
+                                 [--style paraview|light|dark]
 Writes <out>/<run>_slices.png and .pdf (default times 0.5, 1, 2, 3). Needs numpy and matplotlib.
 """
 import argparse
@@ -32,9 +32,14 @@ plt.rcParams.update({"font.size": 8})
 P = np.array([0.0, 11 / 16, 11 / 16])            # centre of the inlet
 E = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
 
-# --style light (default): white where u_h = 0, dark mesh lines, undershoots below -0.02 in green
+# --style paraview (default): ParaView's default "Cool to Warm" map (Moreland 2009) on [0, 1],
+#   black mesh lines as in "Surface With Edges"
+# --style light: white where u_h = 0, dark mesh lines, undershoots below -0.02 in green
 # --style dark: viridis with white mesh lines
+COOL_TO_WARM = LinearSegmentedColormap.from_list(
+    "cool_to_warm", [(0.231, 0.298, 0.753), (0.865, 0.865, 0.865), (0.706, 0.016, 0.149)], N=256)
 STYLES = {
+    "paraview": dict(u=COOL_TO_WARM, under=None, vmin=0.0, edge="k", ealpha=0.45),
     "light": dict(u=LinearSegmentedColormap.from_list(
                       "wu", ["#ffffff", "#c6dbef", "#4292c6", "#08519c", "#fd8d3c", "#bd0026"]),
                   under="#7fbf7f", vmin=-0.02, edge="#303030", ealpha=0.5),
@@ -133,7 +138,7 @@ def main():
     ap.add_argument("--times", default="0.5,1,2,3")
     ap.add_argument("--columns", default="u_h,error,mesh,cross")
     ap.add_argument("--error-range", type=float, default=0.3)
-    ap.add_argument("--style", choices=sorted(STYLES), default="light")
+    ap.add_argument("--style", choices=sorted(STYLES), default="paraview")
     a = ap.parse_args()
     S = STYLES[a.style]
     ucmap = plt.get_cmap(S["u"]).copy()
