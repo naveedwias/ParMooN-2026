@@ -50,6 +50,7 @@ The figures need numpy, scipy, matplotlib.
 | `vtadapt_equal_cost.sub` | 21 | example 20: SUPG vs AFC S2-MR, dG(1) / dG(2), level 7 and level 8 | `condor_runs/vtadapt_equal_cost/` |
 | `vtadapt_revision.sub` | 22 | example 20: identical mesh h = 1/128 (incl. relaxation variants, staircase TOLT), level 8 with p = 0, effectivity over the full interval | `condor_runs/vtadapt_revision/` |
 | `vtadapt_delta.sub` | 9 | example 20: SUPG dG(2) for delta_0 on the fixed mesh h = 1/128 (tab:delta), level-8 rows of tab:tuned | `condor_runs/vtadapt_delta/` |
+| `inlet3d_vtk.dag` -> `build_tcd3d.sub`, `inlet3d_vtk.sub` | 1 + 3 + POST | 3D: VTK files of E2, E3 and uniform h = 1/32 (dG(2)) only at t = 0, 0.5, 1, 2, 3; then `ex3d_vtk_exact.py` adds u0 and the error and writes mesh-only files | `condor_runs/inlet3d_vtk/` (ParaView files in `paraview/`) |
 | `rotating_bodies_vtk.dag` -> `build_vtadapt.sub`, `rotating_bodies_vtk.sub` | 1 + 4 + POST | example 20: VTK files of the best SUPG and AFC runs (level 8) only at t = 0, 1.178, 1.2328, 1.963, T; then `ex20_vtk_exact.py` adds u_exact and the error and writes mesh-only files | `condor_runs/rotating_bodies_vtk/` (ParaView files in `paraview/`) |
 | `vtadapt_studies.sub` | 2 (4 cores each) | time study A and space study B, eps = 1e-20 | `condor_runs/vtadapt_studies/{A,B}/` |
 | `tcd3d.dag` -> `build_tcd3d.sub` | 1 | builds `tcd3d_vtsupg` | build folder |
