@@ -1,0 +1,20 @@
+# Condor job: ParaView files of the rotating bodies runs (rotating_bodies_vtk.sub) with u_h, the
+# exact solution, the error and mesh-only files, written by ex20_vtk_exact.py into
+# condor_runs/rotating_bodies_vtk/paraview. Child of the runs in rotating_bodies_vtk.dag; alone:
+#   condor_submit ../ParMooN-2026/scripts/condor/rotating_bodies_paraview.sub
+# Needs a python with numpy on the execute machine (post_python.sh: $PYTHON, ~/venvs/gmsh/bin/python,
+# ~/envs/gmsh/bin/python or python3).
+executable  = ../ParMooN-2026/scripts/condor/post_python.sh
+arguments   = "../ParMooN-2026/scripts/vtafc/ex20_vtk_exact.py condor_runs/rotating_bodies_vtk/paraview supg_dg2_L8_delta0.5:condor_runs/rotating_bodies_vtk/supg_dg2_L8_delta0.5 supg_dg2_L8_delta0.1:condor_runs/rotating_bodies_vtk/supg_dg2_L8_delta0.1 afc_dg1_L8_tolt1e-3:condor_runs/rotating_bodies_vtk/afc_dg1_L8_tolt1e-3 afc_dg1_L8_tolt3e-4:condor_runs/rotating_bodies_vtk/afc_dg1_L8_tolt3e-4"
+getenv = True
+
+request_cpus   = 1
+request_memory = 4GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/rotating_bodies_paraview.out
+error  = condor_logs/rotating_bodies_paraview.err
+log    = condor_logs/rotating_bodies_paraview.log
+
+queue

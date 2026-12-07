@@ -14,7 +14,9 @@
 # the runs:  condor_submit_dag ../ParMooN-2026/scripts/condor/rotating_bodies_vtk.dag
 # This file alone (program already built with vtadapt_vtk_times):
 #   condor_submit ../ParMooN-2026/scripts/condor/rotating_bodies_vtk.sub
-# and afterwards the ParaView files with u_h, the exact solution and the error, and mesh-only files:
+# and afterwards the ParaView files (u_h, exact solution, error, mesh-only files) as a Condor job:
+#   condor_submit ../ParMooN-2026/scripts/condor/rotating_bodies_paraview.sub
+# or by hand:
 #   python3 ../ParMooN-2026/scripts/vtafc/ex20_vtk_exact.py condor_runs/rotating_bodies_vtk/paraview \
 #     $(for r in supg_dg2_L8_delta0.5 supg_dg2_L8_delta0.1 afc_dg1_L8_tolt1e-3 afc_dg1_L8_tolt3e-4; \
 #       do echo "$r:condor_runs/rotating_bodies_vtk/$r"; done)

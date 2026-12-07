@@ -11,6 +11,7 @@
 #   uniform_h32_dg2   uniform tetrahedra h = 1/32, for comparison
 # Each job writes snaps/u_NNNN.vtk (mesh, u_h, eta_K, h_mean), snaps/u_NNNN.samples (65^3 grid),
 # snaps/u.times and meshes/ into condor_runs/inlet3d_vtk/<run>/.
+# The ParaView files alone (after the runs): condor_submit ../ParMooN-2026/scripts/condor/inlet3d_paraview.sub
 # Recommended: the DAG, which builds the 3D program first and writes the ParaView files with u_h,
 # the reduced solution u0 and the error, and mesh-only files, into condor_runs/inlet3d_vtk/paraview:
 #   export PYTHON=$HOME/venvs/gmsh/bin/python      (python with gmsh for the remeshing)

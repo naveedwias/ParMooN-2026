@@ -16,14 +16,57 @@ Usage: python3 ex20_vtk_exact.py <out folder> <label>:<run folder> [...]
        (<run folder>/vtk/*.vtk written with vtadapt_vtk: true)
 """
 import glob
+import math
 import os
 import sys
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from vtadapt_plots import read_vtk, exact as exact_angle   # noqa: E402
+# only numpy is needed (runs as a Condor job on the execute machines); exact_angle and read_vtk
+# are copies of vtadapt_plots.exact and vtadapt_plots.read_vtk
+
+
+def exact_angle(x, y, t):
+    c, s = math.cos(t), math.sin(t)
+    x0 = c * x + s * y - 0.5 * c - 0.5 * s + 0.5
+    y0 = -s * x + c * y + 0.5 * s - 0.5 * c + 0.5
+    u = np.zeros_like(x0)
+    cyl = ((x0 - 0.5) ** 2 + (y0 - 0.75) ** 2 <= 0.15 ** 2) & (
+        (np.abs(x0 - 0.5) >= 0.0225) | (y0 >= 0.85))
+    u[cyl] = 1.0
+    r = np.sqrt((x0 - 0.5) ** 2 + (y0 - 0.25) ** 2) / 0.15
+    u = np.where(r <= 1, 1 - r, u)
+    r = np.sqrt((x0 - 0.25) ** 2 + (y0 - 0.5) ** 2) / 0.15
+    u = np.where(r <= 1, 0.25 * (1 + np.cos(np.pi * r)), u)
+    return u
+
+
+def read_vtk(path):
+    """the legacy ASCII files of VariationalAdaptiveTimeLoop::write_vtk"""
+    with open(path) as f:
+        tok = f.read().split("\n")
+    i, t, data = 0, None, {}
+    pts = cells = None
+    section = None
+    while i < len(tok):
+        line = tok[i].strip()
+        if line.startswith("TIME"):
+            t = float(tok[i + 1]); i += 2; continue
+        if line.startswith("POINTS"):
+            n = int(line.split()[1])
+            pts = np.loadtxt(tok[i + 1:i + 1 + n], ndmin=2)[:, :2]; i += 1 + n; continue
+        if line.startswith("CELLS"):
+            n = int(line.split()[1])
+            cells = np.loadtxt(tok[i + 1:i + 1 + n], dtype=int, ndmin=2)[:, 1:4]; i += 1 + n; continue
+        if line.startswith("CELL_DATA"):
+            section, nsec = "cell", int(line.split()[1])
+        elif line.startswith("POINT_DATA"):
+            section, nsec = "point", int(line.split()[1])
+        elif line.startswith("SCALARS"):
+            name = line.split()[1]
+            data[name] = np.loadtxt(tok[i + 2:i + 2 + nsec]); i += 2 + nsec; continue
+        i += 1
+    return {"t": t, "xy": pts, "tri": cells, **data}
 
 # Theta(t) on a fine grid (the integrand has peaks of height 50)
 _TG = np.linspace(0.0, 6.2, 4_000_001)
