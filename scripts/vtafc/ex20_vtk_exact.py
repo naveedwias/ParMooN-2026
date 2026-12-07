@@ -156,7 +156,7 @@ def main():
                   {"level": cell["level"]} if "level" in cell else None, f"{label} mesh t = {v['t']:.10g}")
             sol.append((v["t"], name))
             mesh.append((v["t"], mname))
-            md.append(f"| {v['t']:.4f} | {th / (2 * np.pi):.3f} | {l2_vertex(v, err):.4f} | "
+            md.append(f"| {v['t']:.4f} | {abs(th) / (2 * np.pi):.3f} | {l2_vertex(v, err):.4f} | "
                       f"{v['u'].min():.3f} / {v['u'].max():.3f} | {err.min():.3f} / {err.max():.3f} |")
         pvd(os.path.join(out, f"{label}.pvd"), sol)
         pvd(os.path.join(out, f"{label}_mesh.pvd"), mesh)
