@@ -12,7 +12,8 @@ condition rotated by Theta(t) = int_0^t 1 / (1 + 0.98 sin 4s) ds, evaluated at t
 each file. A file <out>/<label>_errors.md lists t, Theta(t) / 2 pi, ||u_h - u||_L2 (vertex
 quadrature, indicative), min and max of u_h and of the error at every snapshot.
 
-Usage: python3 ex20_vtk_exact.py <out folder> <label>:<run folder> [...]
+Usage: python3 ex20_vtk_exact.py <out folder> <label>:<run folder> [...] [--fgjn14]
+       --fgjn14: example 15 (FGJN14 Example 4, constant speed, clockwise) instead of example 20
        (<run folder>/vtk/*.vtk written with vtadapt_vtk: true)
 """
 import glob
@@ -118,6 +119,12 @@ def pvd(path, items):
 
 
 def main():
+    # --fgjn14: example 15 (de Frutos, Garcia-Archilla, John, Novo 2014, Example 4): constant speed,
+    # clockwise, so the exact solution is the initial condition rotated back by the angle -t
+    global theta
+    if "--fgjn14" in sys.argv:
+        sys.argv.remove("--fgjn14")
+        theta = lambda t: -t   # noqa: E731
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     for arg in sys.argv[2:]:
