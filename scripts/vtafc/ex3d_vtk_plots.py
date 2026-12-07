@@ -5,7 +5,7 @@ ex3d_vtk_exact.py, in the style of fig:3d-mesh: one row per snapshot, columns
   u_h      u_h on the vertical plane y = 11/16 - x/4 through the centres of the inlet and the
            outlet (plotted against x and z), with the cut of the mesh
   error    u_h - u0 on the same plane (u0: the reduced solution, eq:3d-u0)
-  mesh     the cut of the mesh on the same plane, coloured by the mean edge length
+  mesh     the cut of the mesh on the same plane (edges only, dark lines on white)
   cross    u_h on the cross section x = 0.5 (against y and z), with the cut of the mesh
 
 The values on a plane are interpolated linearly along the cut edges of the tetrahedra from the
@@ -25,7 +25,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 from matplotlib.collections import PolyCollection
-from matplotlib.colors import LogNorm
 
 plt.rcParams.update({"font.size": 8})
 P = np.array([0.0, 11 / 16, 11 / 16])            # centre of the inlet
@@ -137,7 +136,7 @@ def main():
         sel = sorted({min(snaps, key=lambda s: abs(s[0] - float(t))) for t in a.times.split(",")})
         fig, ax = plt.subplots(len(sel), len(cols), figsize=(3.4 * len(cols), 3.0 * len(sel)),
                                squeeze=False, layout="constrained")
-        im_u = im_e = im_h = None
+        im_u = im_e = None
         for r, (t, path) in enumerate(sel):
             v = read(path)
             polys, vals, cells = cut(v, nrm, off, vert, ["u_h", "error"])
@@ -151,13 +150,9 @@ def main():
                                   edges=False)
                     axc.set_title(r"$u_h - u^0$")
                 elif col == "mesh":
-                    h = v["cell"].get("h_mean")
-                    pc = PolyCollection(polys, array=h[cells] if h is not None else None,
-                                        cmap="magma_r", norm=LogNorm(1 / 128, 1 / 6),
-                                        edgecolors="#191919", linewidths=0.1)
-                    axc.add_collection(pc)
-                    im_h = pc
-                    axc.set_title("mesh cut, mean edge length")
+                    axc.add_collection(PolyCollection(polys, facecolors="none", edgecolors="#191919",
+                                                      linewidths=0.12))
+                    axc.set_title(f"mesh cut, {len(polys)} cut cells")
                 elif col == "cross":
                     p2, v2, _ = cut(v, np.array([1.0, 0, 0]), 0.5, cross, ["u_h"])
                     im_u = smooth(axc, p2, v2["u_h"], "viridis", -0.1, 1.0)
@@ -172,8 +167,6 @@ def main():
                                    if c in ("u_h", "cross")], shrink=0.5, label=r"$u_h$")
         if im_e is not None:
             fig.colorbar(im_e, ax=ax[:, cols.index("error")].tolist(), shrink=0.5, label=r"$u_h - u^0$")
-        if im_h is not None:
-            fig.colorbar(im_h, ax=ax[:, cols.index("mesh")].tolist(), shrink=0.5, label="mean edge length")
         out = os.path.join(a.out, f"{run}_slices")
         fig.savefig(out + ".png", dpi=180)
         fig.savefig(out + ".pdf")
