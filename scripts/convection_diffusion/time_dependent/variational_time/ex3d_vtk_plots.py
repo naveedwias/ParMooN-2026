@@ -16,7 +16,8 @@ Usage: python3 ex3d_vtk_plots.py <paraview folder> <out folder> [--runs a,b] [--
                                  [--style paraview|light|dark]
   --no-error   leave out the error column: u_h and the mesh next to each other (the figure width
                follows the number of columns)
-Writes <out>/<run>_slices.png and .pdf (default times 0.5, 1, 2, 3). Needs numpy and matplotlib.
+Writes <out>/<run>_slices.png and .pdf (default times 1, 2, 3; one row per time). The colour bars
+are placed at the right edge of the figure. Needs numpy and matplotlib.
 """
 import argparse
 import os
@@ -137,7 +138,7 @@ def main():
     ap.add_argument("folder")
     ap.add_argument("out")
     ap.add_argument("--runs", default="")
-    ap.add_argument("--times", default="0.5,1,2,3")
+    ap.add_argument("--times", default="1,2,3")
     ap.add_argument("--columns", default="u_h,error,mesh")
     ap.add_argument("--no-error", action="store_true",
                     help="no error column: u_h and the mesh next to each other")
@@ -161,7 +162,7 @@ def main():
     for run in runs:
         snaps = snapshots(a.folder, run)
         sel = sorted({min(snaps, key=lambda s: abs(s[0] - float(t))) for t in a.times.split(",")})
-        fig, ax = plt.subplots(len(sel), len(cols), figsize=(3.4 * len(cols), 3.0 * len(sel)),
+        fig, ax = plt.subplots(len(sel), len(cols), figsize=(4.6 * len(cols) + 1.2, 4.2 * len(sel)),
                                squeeze=False, layout="constrained")
         im_u = im_e = None
         for r, (t, path) in enumerate(sel):
@@ -189,12 +190,12 @@ def main():
                 axc.set_aspect("equal")
                 axc.set_xlabel("y" if col == "cross" else "x")
                 axc.set_ylabel("z")
+        # colour bars at the right edge of the figure, not between the columns
         if im_u is not None:
-            fig.colorbar(im_u, ax=[ax[i, j] for i in range(len(sel)) for j, c in enumerate(cols)
-                                   if c in ("u_h", "cross")], shrink=0.5, label=r"$u_h$",
+            fig.colorbar(im_u, ax=ax.ravel().tolist(), location="right", shrink=0.6, label=r"$u_h$",
                          extend="min" if S["under"] else "neither")
         if im_e is not None:
-            fig.colorbar(im_e, ax=ax[:, cols.index("error")].tolist(), shrink=0.5, label=r"$u_h - u^0$")
+            fig.colorbar(im_e, ax=ax.ravel().tolist(), location="right", shrink=0.6, label=r"$u_h - u^0$")
         out = os.path.join(a.out, f"{run}_slices")
         fig.savefig(out + ".png", dpi=180)
         fig.savefig(out + ".pdf")
