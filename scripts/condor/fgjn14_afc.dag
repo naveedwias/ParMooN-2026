@@ -1,0 +1,8 @@
+# FGJN14 Example 4, AFC P1 dG(2): build the 2D program, run fgjn14_afc.sub, then write the ParaView
+# files (fgjn14_afc_paraview.sub). From the build folder:
+#   condor_submit_dag ../ParMooN-2026/scripts/condor/fgjn14_afc.dag
+JOB build ../ParMooN-2026/scripts/condor/build_vtadapt.sub
+JOB runs ../ParMooN-2026/scripts/condor/fgjn14_afc.sub
+JOB paraview ../ParMooN-2026/scripts/condor/fgjn14_afc_paraview.sub
+PARENT build CHILD runs
+PARENT runs CHILD paraview

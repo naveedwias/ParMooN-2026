@@ -1,0 +1,13 @@
+# Condor job: ParaView files (u_h, exact solution, error, mesh-only files; ex20_vtk_exact.py --fgjn14)
+# of the run of fgjn14_afc.sub, into condor_runs/fgjn14_example4/paraview.
+# Child of the run in fgjn14_afc.dag; alone: condor_submit ../ParMooN-2026/scripts/condor/fgjn14_afc_paraview.sub
+executable  = ../ParMooN-2026/scripts/condor/post_python.sh
+arguments   = "../ParMooN-2026/scripts/vtafc/ex20_vtk_exact.py --fgjn14 condor_runs/fgjn14_example4/paraview afc_p1_dg2_tolt1e-5:condor_runs/fgjn14_example4/afc_p1_dg2_tolt1e-5"
+getenv = True
+request_cpus   = 1
+request_memory = 4GB
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_afc_paraview.out
+error  = condor_logs/fgjn14_afc_paraview.err
+log    = condor_logs/fgjn14_afc_paraview.log
+queue
