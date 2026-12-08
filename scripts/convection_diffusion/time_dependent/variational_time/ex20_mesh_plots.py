@@ -6,6 +6,7 @@ run, one column per time, the triangles drawn as thin lines.
 Reads the mesh files of ex20_vtk_exact.py (<run>_mesh.pvd). Needs numpy and matplotlib.
 
 Usage: python3 ex20_mesh_plots.py <paraview folder> <out.png> [--runs a,b] [--times t1,t2,...]
+                                  [--labels "A,B"]
        (default times pi/2, pi, 3 pi/2, 2 pi); also writes <out>.pdf and the number of cells
 """
 import argparse
@@ -31,10 +32,14 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--runs", default="")
     ap.add_argument("--times", default=",".join(f"{k * math.pi / 2:.10f}" for k in (1, 2, 3, 4)))
+    ap.add_argument("--labels", default="", help="titles of the rows, comma separated (default: run names)")
     a = ap.parse_args()
     runs = a.runs.split(",") if a.runs else sorted(
         f[:-9] for f in os.listdir(a.folder) if f.endswith("_mesh.pvd"))
     times = [float(t) for t in a.times.split(",")]
+    labels = a.labels.split(",") if a.labels else runs
+    if len(labels) != len(runs):
+        ap.error("as many labels as runs")
     fig, ax = plt.subplots(len(runs), len(times), figsize=(3.0 * len(times), 3.1 * len(runs)), squeeze=False)
     for i, run in enumerate(runs):
         snaps = snapshots(a.folder, run + "_mesh")
@@ -48,7 +53,7 @@ def main():
             ax[i, j].set_aspect("equal")
             ax[i, j].set_xticks([0, 0.5, 1])
             ax[i, j].set_yticks([0, 0.5, 1])
-            ax[i, j].set_title(f"{run}\nt = {ts:.4f}, {len(v['tri'])} cells", fontsize=8)
+            ax[i, j].set_title(f"{labels[i]}\nt = {ts:.4f}, {len(v['tri'])} cells", fontsize=8)
             print(f"{run} t = {ts:.4f}: {len(v['tri'])} cells, {len(v['xy'])} vertices")
     fig.tight_layout()
     fig.savefig(a.out, dpi=250)

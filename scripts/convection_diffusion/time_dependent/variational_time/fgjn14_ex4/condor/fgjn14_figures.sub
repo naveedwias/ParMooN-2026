@@ -1,0 +1,15 @@
+# FGJN14 Example 4 (de Frutos, Garcia-Archilla, John, Novo, CMAME 273 (2014), ParMooN example 15):
+# rotating three bodies, clockwise, eps = 1e-6, T = 2 pi (one revolution).
+# All figures and tables of the study (make_figures.sh) into fgjn14_ex4_figures/; missing runs are
+# skipped. Last node of fgjn14_ex4.dag; alone (after the runs): condor_submit this file, or run
+#   bash ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/make_figures.sh condor_runs/fgjn14_ex4 fgjn14_ex4_figures
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/make_figures.sh
+arguments   = "condor_runs/fgjn14_ex4 fgjn14_ex4_figures"
+getenv = True
+request_cpus   = 1
+request_memory = 6GB
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_figures.out
+error  = condor_logs/fgjn14_figures.err
+log    = condor_logs/fgjn14_figures.log
+queue

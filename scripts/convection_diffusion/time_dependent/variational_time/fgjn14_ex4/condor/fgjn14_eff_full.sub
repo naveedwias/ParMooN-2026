@@ -1,0 +1,29 @@
+# FGJN14 Example 4 (de Frutos, Garcia-Archilla, John, Novo, CMAME 273 (2014), ParMooN example 15):
+# rotating three bodies, clockwise b = (y - 1/2, 1/2 - x), eps = 1e-6, f = 0, T = 2 pi (one revolution).
+# Effectivity of the time indicator along whole adaptive runs over [0, T] (as fig:effull): P1-SUPG,
+# h = 1/64, fixed mesh, four schemes, TOLT = 1e-2, 1e-3, 1e-4, every 2nd / 8th / 30th interval checked
+# against a cGP(3) solution with 20 substeps from the same start value.
+# Output: condor_runs/fgjn14_ex4/eff_full/<run>/.
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/fgjn14_ex4/eff_full/$(name) $(base) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+request_cpus   = 1
+request_memory = $(mem)
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_eff_full_$(name).out
+error  = condor_logs/fgjn14_eff_full_$(name).err
+log    = condor_logs/fgjn14_eff_full_$(name).log
+queue name, mem, base, args from (
+  eff_dg1_1e-2_2, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=dg1 vtsupg_tolt=1e-2 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=2
+  eff_dg1_1e-3_8, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=dg1 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=8
+  eff_dg1_1e-4_30, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=dg1 vtsupg_tolt=1e-4 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=30
+  eff_dg2_1e-2_2, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=dg2 vtsupg_tolt=1e-2 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=2
+  eff_dg2_1e-3_8, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=dg2 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=8
+  eff_dg2_1e-4_30, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=dg2 vtsupg_tolt=1e-4 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=30
+  eff_cgp2_1e-2_2, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp2 vtsupg_tolt=1e-2 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=2
+  eff_cgp2_1e-3_8, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp2 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=8
+  eff_cgp2_1e-4_30, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp2 vtsupg_tolt=1e-4 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=30
+  eff_cgp3_1e-2_2, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp3 vtsupg_tolt=1e-2 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=2
+  eff_cgp3_1e-3_8, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp3 vtsupg_tolt=1e-3 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=8
+  eff_cgp3_1e-4_30, 4GB, supg, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6 vtsupg_scheme=cgp3 vtsupg_tolt=1e-4 vtsupg_check_time_error=true vtsupg_check_substeps=20 vtsupg_check_every=30
+)

@@ -1,0 +1,42 @@
+# FGJN14 Example 4 (de Frutos, Garcia-Archilla, John, Novo, CMAME 273 (2014), ParMooN example 15):
+# rotating three bodies, clockwise b = (y - 1/2, 1/2 - x), eps = 1e-6, f = 0, T = 2 pi (one revolution).
+# Effectivity of the time indicator on ONE time interval (as fig:eff / tab:eff of the paper):
+# P1-SUPG, h = 1/64 (4225 dofs), fixed mesh, delta_0 = 0.5; uniform lead-in from t = 0.3 with the step
+# tau, then the checked interval (0.5, 0.5 + tau]; tau = 0.1 / 2^m, m = 0..5; dG(1), dG(2), cGP(2), cGP(3).
+# The speed of this example is constant, so one interval replaces the two phases of the paper.
+# Output: condor_runs/fgjn14_ex4/eff_sweep/<run>/ (run.log: line "check slab ...").
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/fgjn14_ex4/eff_sweep/$(name) $(base) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+request_cpus   = 1
+request_memory = 2GB
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_eff_$(name).out
+error  = condor_logs/fgjn14_eff_$(name).err
+log    = condor_logs/fgjn14_eff_$(name).log
+queue name, base, args from (
+  eff_sweep_dg1_t05_n0, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg1 time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_every=3
+  eff_sweep_dg1_t05_n1, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg1 time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_every=5
+  eff_sweep_dg1_t05_n2, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg1 time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_every=9
+  eff_sweep_dg1_t05_n3, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg1 time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_every=17
+  eff_sweep_dg1_t05_n4, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg1 time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_every=33
+  eff_sweep_dg1_t05_n5, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg1 time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_every=65
+  eff_sweep_dg2_t05_n0, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg2 time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_every=3
+  eff_sweep_dg2_t05_n1, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg2 time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_every=5
+  eff_sweep_dg2_t05_n2, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg2 time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_every=9
+  eff_sweep_dg2_t05_n3, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg2 time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_every=17
+  eff_sweep_dg2_t05_n4, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg2 time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_every=33
+  eff_sweep_dg2_t05_n5, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=dg2 time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_every=65
+  eff_sweep_cgp2_t05_n0, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp2 time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_every=3
+  eff_sweep_cgp2_t05_n1, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp2 time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_every=5
+  eff_sweep_cgp2_t05_n2, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp2 time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_every=9
+  eff_sweep_cgp2_t05_n3, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp2 time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_every=17
+  eff_sweep_cgp2_t05_n4, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp2 time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_every=33
+  eff_sweep_cgp2_t05_n5, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp2 time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_every=65
+  eff_sweep_cgp3_t05_n0, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp3 time_step_length=0.1 time_start=0.3 time_end=0.6 vtsupg_check_every=3
+  eff_sweep_cgp3_t05_n1, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp3 time_step_length=0.05 time_start=0.3 time_end=0.55 vtsupg_check_every=5
+  eff_sweep_cgp3_t05_n2, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp3 time_step_length=0.025 time_start=0.3 time_end=0.525 vtsupg_check_every=9
+  eff_sweep_cgp3_t05_n3, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp3 time_step_length=0.0125 time_start=0.3 time_end=0.5125 vtsupg_check_every=17
+  eff_sweep_cgp3_t05_n4, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp3 time_step_length=0.00625 time_start=0.3 time_end=0.50625 vtsupg_check_every=33
+  eff_sweep_cgp3_t05_n5, ../ParMooN-2026/data/input_files/tcd2d_vtsupg_eff_p1.dat, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false vtsupg_scheme=cgp3 time_step_length=0.003125 time_start=0.3 time_end=0.503125 vtsupg_check_every=65
+)
