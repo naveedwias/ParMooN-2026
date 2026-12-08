@@ -100,7 +100,7 @@ def main():
     ax[1, 0].set_xlabel(r"$\tau$")
     ax[1, 0].set_ylabel("checked local time error of the time interval")
     ax[1, 0].set_title("(2) local time error against the step", fontsize=9)
-    ax[1, 1].set_ylabel(r"effectivity $\eta_t / e_t$")
+    ax[1, 1].set_ylabel(r"effectivity $I_{\mathrm{eff},n}=r_n/e_n$")
     ax[1, 1].set_title("filled: first time interval after a mesh change, open: others", fontsize=9)
     ax[1, 1].axhline(1, color="#191919", lw=0.6)
     ax[2, 0].set_ylabel(r"$\|u^0-u_h\|_{\mathrm{SUPG}}$")

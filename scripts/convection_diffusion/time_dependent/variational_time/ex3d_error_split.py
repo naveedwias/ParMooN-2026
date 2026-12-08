@@ -109,10 +109,10 @@ def main():
     idx0 = [int(np.argmin(np.abs(tb[:, 0] - x))) for x in ta[:, 0]]
     m = (ta[:, 5] > 0) & (ta[:, 0] > 0.2)
     eff_s = ta[m, 5] / tb[idx0, 8][m]
-    ax[0, 2].plot(ta[m, 0], eff_s, "o-", ms=3, color="#00b894", label=r"$\eta$(A) / $\|u^0-u_h\|_{\mathrm{SUPG}}$ of B")
+    ax[0, 2].plot(ta[m, 0], eff_s, "o-", ms=3, color="#00b894", label=r"$I^h_{\mathrm{eff}}=\eta$(A) / $\|u^0-u_h\|_{\mathrm{SUPG}}$ of B")
     ax[0, 2].plot(ta[m, 0], ta[m, 5] / ta[m, 8], "x--", ms=3, color="#6a4ce2",
-                  label=r"$\eta$(A) / $\|u^0-u_h\|_{\mathrm{SUPG}}$ of A")
-    ax[0, 2].set_title(r"spatial estimator $\eta$ / $\|u^0-u_h\|_{\mathrm{SUPG}}$")
+                  label=r"$I^h_{\mathrm{eff}}=\eta$(A) / $\|u^0-u_h\|_{\mathrm{SUPG}}$ of A")
+    ax[0, 2].set_title(r"spatial effectivity $I^h_{\mathrm{eff}}=\eta/\|u^0-u_h\|_{\mathrm{SUPG}}$")
     ax[0, 2].set_yscale("log")
     ax[0, 2].legend(fontsize=7)
     # time indicator against checked local error
@@ -128,7 +128,7 @@ def main():
                           label=r"$\sum e_t$ (bound of the global time error)")
     ax[1, 0].set_xlabel(r"$\tau$")
     ax[1, 0].set_title("local time error per time interval (A)")
-    ax[1, 1].set_title(r"effectivity $\eta_t / e_t$ (A, every time interval)")
+    ax[1, 1].set_title(r"effectivity $I_{\mathrm{eff},n}=r_n/e_n$ (A, every time interval)")
     for a in (ax[0, 0], ax[0, 1], ax[0, 2], ax[1, 1], ax[1, 2]):
         a.set_xlabel("t")
     # global time error at the common snapshot times

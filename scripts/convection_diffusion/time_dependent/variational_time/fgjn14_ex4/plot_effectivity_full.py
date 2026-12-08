@@ -51,7 +51,7 @@ def main():
                       f"{eff.max():.2f} | {np.mean(eff < 1) * 100:.0f} % |")
         a.axhline(1, color="#191919", lw=0.6)
         a.set_title(P.NAME[s], fontsize=10)
-        a.set_ylabel(r"effectivity $r_n/e_n$")
+        a.set_ylabel(r"effectivity $I_{\mathrm{eff},n}=r_n/e_n$")
         a.set_xlim(0, 2 * np.pi)
         a.set_xticks([0, np.pi / 2, np.pi, 1.5 * np.pi, 2 * np.pi])
         a.set_xticklabels(["0", r"$\pi/2$", r"$\pi$", r"$3\pi/2$", r"$2\pi$"])

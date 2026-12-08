@@ -106,7 +106,7 @@ def main():
                       f"{eff.max():.2f} | {np.mean(eff < 1) * 100:.0f} % | {fm} |")
         a.axhline(1, color="#191919", lw=0.6)
         a.set_title(NAME[s], fontsize=10)
-        a.set_ylabel(r"effectivity $r_n/e_n$")
+        a.set_ylabel(r"effectivity $I_{\mathrm{eff},n}=r_n/e_n$")
         a.grid(True, color="#e6e6e6", lw=0.6)
     for a in ax[1]:
         a.set_xlabel(r"$t$")
