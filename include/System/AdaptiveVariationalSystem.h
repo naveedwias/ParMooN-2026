@@ -66,6 +66,10 @@ class AdaptiveVariationalSystem
     /// get_collection() (n_local of them; P1: local dof k is vertex k), for the VTK output
     virtual const std::vector<double>& solution() const = 0;
     virtual const int* cell_dofs(int c, int& n_local) const = 0;
+    /// u_h(x, y) in cell c of get_collection() (2D), for the VTK output of higher-order spaces
+    /// (values at the mesh vertices); NaN if not available
+    virtual double value_in_cell(int, double, double) const
+    { return std::numeric_limits<double>::quiet_NaN(); }
     /// 3D adaptivity: u_h from a system on another (unrelated) mesh, by point location,
     /// Dirichlet values at time t re-imposed
     virtual void transfer_from(const AdaptiveVariationalSystem&, double)

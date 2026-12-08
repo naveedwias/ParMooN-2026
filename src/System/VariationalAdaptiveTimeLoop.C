@@ -267,6 +267,15 @@ void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
     system->cell_dofs(c, nl);
     p1 = p1 && nl == 3 && coll->GetCell(c)->GetN_Vertices() == 3;
   }
+  // higher order (P2, ...): u_h at the mesh vertices, evaluated in the cells (vertices shared)
+  bool vertex_values = false;
+  if(!p1 && n_cells > 0 && coll->GetCell(0)->GetN_Vertices() == 3)
+  {
+    double x0, y0;
+    coll->GetCell(0)->GetVertex(0)->GetCoords(x0, y0);
+    vertex_values = !std::isnan(system->value_in_cell(0, x0, y0));
+  }
+  std::map<const TVertex*, int> vid;
   if(!p1)
     point.assign(0, 0);
   std::vector<const TVertex*> verts;
@@ -291,6 +300,20 @@ void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
           val.push_back(u[dof[k]]);
         }
         id = point[dof[k]];
+      }
+      else if(vertex_values)
+      {
+        auto it = vid.find(v);
+        if(it == vid.end())
+        {
+          double x, y;
+          v->GetCoords(x, y);
+          it = vid.emplace(v, np++).first;
+          xy.push_back(x);
+          xy.push_back(y);
+          val.push_back(system->value_in_cell(c, x, y));
+        }
+        id = it->second;
       }
       else
       {
@@ -329,7 +352,7 @@ void VariationalAdaptiveTimeLoop::write_vtk(bool with_eta)
     for(int c = 0; c < n_cells; ++c)
       os << estimator.get_eta_K(c) << "\n";
   }
-  if(p1)
+  if(p1 || vertex_values)
   {
     os << "POINT_DATA " << np << "\nSCALARS u double 1\nLOOKUP_TABLE default\n"
        << std::setprecision(15);

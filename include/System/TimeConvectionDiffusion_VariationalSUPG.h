@@ -140,6 +140,14 @@ class TimeConvectionDiffusion_VariationalSUPG : public AdaptiveVariationalSystem
       return space->GetGlobalDOF(c);
     }
     const FEFunctionD& get_function() const { return *u_fct; }
+#ifndef __3D__
+    double value_in_cell(int c, double x, double y) const override
+    {
+      double v[3];
+      u_fct->FindValueLocal(get_collection()->GetCell(c), c, x, y, v);
+      return v[0];
+    }
+#endif
     double convection_max(double time) const override;
     /// |||u_h||| = (eps |u_h|_1^2 + c ||u_h||^2 + sum_K delta_K ||b . grad u_h||_K^2)^(1/2)
     double estimator_norm() const override;
