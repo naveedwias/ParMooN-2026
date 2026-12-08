@@ -12,8 +12,10 @@ The values on a plane are interpolated linearly along the cut edges of the tetra
 vertex values of the files (for P2 runs the vertex values of u_h, not the full quadratic function).
 
 Usage: python3 ex3d_vtk_plots.py <paraview folder> <out folder> [--runs a,b] [--times t1,t2,...]
-                                 [--columns u_h,error,mesh(,cross)] [--error-range r]
+                                 [--columns u_h,error,mesh(,cross)] [--no-error] [--error-range r]
                                  [--style paraview|light|dark]
+  --no-error   leave out the error column: u_h and the mesh next to each other (the figure width
+               follows the number of columns)
 Writes <out>/<run>_slices.png and .pdf (default times 0.5, 1, 2, 3). Needs numpy and matplotlib.
 """
 import argparse
@@ -137,6 +139,8 @@ def main():
     ap.add_argument("--runs", default="")
     ap.add_argument("--times", default="0.5,1,2,3")
     ap.add_argument("--columns", default="u_h,error,mesh")
+    ap.add_argument("--no-error", action="store_true",
+                    help="no error column: u_h and the mesh next to each other")
     ap.add_argument("--error-range", type=float, default=0.3)
     ap.add_argument("--style", choices=sorted(STYLES), default="paraview")
     a = ap.parse_args()
@@ -147,7 +151,9 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     runs = a.runs.split(",") if a.runs else sorted(
         f[:-4] for f in os.listdir(a.folder) if f.endswith(".pvd") and not f.endswith("_mesh.pvd"))
-    cols = a.columns.split(",")
+    cols = [c for c in a.columns.split(",") if not (a.no_error and c == "error")]
+    if not cols:
+        ap.error("no columns left")
     nrm = np.array([0.25, 1.0, 0.0]) / np.hypot(0.25, 1.0)
     off = nrm @ P
     vert = (np.array([1.0, 0, 0]), np.array([0, 0, 1.0]))     # x to the right, z up
