@@ -1,0 +1,13 @@
+# ParaView files of the 18 runs of ex20_tolt_vtk.sub: u_h, exact solution, error u_h - u, mesh-only files
+# (ex20_vtk_exact.py, example 20) in condor_runs/ex20_tolt_vtk/paraview. Last node of ex20_tolt_vtk.dag; alone:
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_tolt_vtk/ex20_tolt_vtk_paraview.sub
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/post_python.sh
+arguments   = "../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_vtk_exact.py condor_runs/ex20_tolt_vtk/paraview supg_p1_dg1_tolt1e-4:condor_runs/ex20_tolt_vtk/supg_p1_dg1_tolt1e-4 supg_p2_dg1_tolt1e-4:condor_runs/ex20_tolt_vtk/supg_p2_dg1_tolt1e-4 afc_p1_dg1_tolt1e-4:condor_runs/ex20_tolt_vtk/afc_p1_dg1_tolt1e-4 supg_p1_dg2_tolt1e-4:condor_runs/ex20_tolt_vtk/supg_p1_dg2_tolt1e-4 supg_p2_dg2_tolt1e-4:condor_runs/ex20_tolt_vtk/supg_p2_dg2_tolt1e-4 afc_p1_dg2_tolt1e-4:condor_runs/ex20_tolt_vtk/afc_p1_dg2_tolt1e-4 supg_p1_cgp2_tolt1e-4:condor_runs/ex20_tolt_vtk/supg_p1_cgp2_tolt1e-4 supg_p2_cgp2_tolt1e-4:condor_runs/ex20_tolt_vtk/supg_p2_cgp2_tolt1e-4 afc_p1_cgp2_tolt1e-4:condor_runs/ex20_tolt_vtk/afc_p1_cgp2_tolt1e-4 supg_p1_dg1_tolt1e-5:condor_runs/ex20_tolt_vtk/supg_p1_dg1_tolt1e-5 supg_p2_dg1_tolt1e-5:condor_runs/ex20_tolt_vtk/supg_p2_dg1_tolt1e-5 afc_p1_dg1_tolt1e-5:condor_runs/ex20_tolt_vtk/afc_p1_dg1_tolt1e-5 supg_p1_dg2_tolt1e-5:condor_runs/ex20_tolt_vtk/supg_p1_dg2_tolt1e-5 supg_p2_dg2_tolt1e-5:condor_runs/ex20_tolt_vtk/supg_p2_dg2_tolt1e-5 afc_p1_dg2_tolt1e-5:condor_runs/ex20_tolt_vtk/afc_p1_dg2_tolt1e-5 supg_p1_cgp2_tolt1e-5:condor_runs/ex20_tolt_vtk/supg_p1_cgp2_tolt1e-5 supg_p2_cgp2_tolt1e-5:condor_runs/ex20_tolt_vtk/supg_p2_cgp2_tolt1e-5 afc_p1_cgp2_tolt1e-5:condor_runs/ex20_tolt_vtk/afc_p1_cgp2_tolt1e-5"
+getenv = True
+request_cpus   = 1
+request_memory = 4GB
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/ex20_tolt_vtk_paraview.out
+error  = condor_logs/ex20_tolt_vtk_paraview.err
+log    = condor_logs/ex20_tolt_vtk_paraview.log
+queue
