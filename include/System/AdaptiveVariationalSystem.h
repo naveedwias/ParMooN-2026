@@ -81,7 +81,7 @@ class AdaptiveVariationalSystem
     /// cell data eta_K (if given) and the mean edge length
     virtual void write_vtk_3d(const std::string&, const std::vector<double>*) const {}
     /// 3D: u_h on the regular grid of n^3 points of the unit cube, lines x y z u 0 (the format
-    /// of write_nodal, read by scripts/vtafc/ex3d_slices.py)
+    /// of write_nodal, read by scripts/convection_diffusion/time_dependent/variational_time/ex3d_slices.py)
     virtual void write_samples(const std::string&, int) const {}
     /// value of u_h at a point of the domain (NaN if not available or outside)
     virtual double point_value(const std::array<double, 3>&) const

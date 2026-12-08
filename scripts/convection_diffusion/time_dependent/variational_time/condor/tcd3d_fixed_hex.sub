@@ -1,0 +1,52 @@
+# 3D inlet example on the hexahedral cube, Q2, h = 1/32 (274625 dofs), fixed mesh: dG(1), dG(2),
+# cGP(2), cGP(3), PC11 and PID controllers, tau_max = 0.1, TOLT = 1e-3, 5e-4, 1e-4 (24 jobs) and a
+# reference cGP(3) with the fixed step 0.01. Base input file: tcd3d_vtsupg_aj2015_ex2.dat
+# (GMRES with block ILU(0); 3-5 GB per job). Errors are not computed on hexahedra; the outlet value
+# u_h(1, 7/16, 9/16) is the last column of table.txt. snap_cgp2_pc11_5e-4 writes snapshots
+# (snaps/u_NNNN.{nodal,vtk}, u.pvd) for the slices of the hexahedral solution.
+# Submit from the build folder:
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/tcd3d_fixed_hex.sub
+# Output: condor_runs/tcd3d_hex/<name>/; plots: see collect_tcd3d.sh
+
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_tcd3d.sh
+arguments   = "condor_runs/tcd3d_hex/$(name) hex $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+getenv = True
+
+request_cpus   = 1
+request_memory = 6GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/tcd3d_hex_$(name).out
+error  = condor_logs/tcd3d_hex_$(name).err
+log    = condor_logs/tcd3d_hex_$(name).log
+
+queue name, args from (
+  ref_cgp3_tau1e-2, vtsupg_scheme=cgp3 vtsupg_adaptive_time=false time_step_length=0.01
+  snap_cgp2_pc11_5e-4, vtsupg_scheme=cgp2 vtsupg_controller=pc11 vtsupg_tolt=5e-4 vtadapt_vtk=true vtadapt_vtk_name=u vtadapt_vtk_snapshots=12
+  pc11_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_controller=pc11 vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pc11_dg2_1e-3, vtsupg_scheme=dg2 vtsupg_controller=pc11 vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pc11_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_controller=pc11 vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pc11_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_controller=pc11 vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pc11_dg1_5e-4, vtsupg_scheme=dg1 vtsupg_controller=pc11 vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pc11_dg2_5e-4, vtsupg_scheme=dg2 vtsupg_controller=pc11 vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pc11_cgp2_5e-4, vtsupg_scheme=cgp2 vtsupg_controller=pc11 vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pc11_cgp3_5e-4, vtsupg_scheme=cgp3 vtsupg_controller=pc11 vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pc11_dg1_1e-4, vtsupg_scheme=dg1 vtsupg_controller=pc11 vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+  pc11_dg2_1e-4, vtsupg_scheme=dg2 vtsupg_controller=pc11 vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+  pc11_cgp2_1e-4, vtsupg_scheme=cgp2 vtsupg_controller=pc11 vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+  pc11_cgp3_1e-4, vtsupg_scheme=cgp3 vtsupg_controller=pc11 vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+  pid_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_controller=pid vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pid_dg2_1e-3, vtsupg_scheme=dg2 vtsupg_controller=pid vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pid_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_controller=pid vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pid_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_controller=pid vtsupg_tolt=1e-3 vtsupg_tau_max=0.1
+  pid_dg1_5e-4, vtsupg_scheme=dg1 vtsupg_controller=pid vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pid_dg2_5e-4, vtsupg_scheme=dg2 vtsupg_controller=pid vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pid_cgp2_5e-4, vtsupg_scheme=cgp2 vtsupg_controller=pid vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pid_cgp3_5e-4, vtsupg_scheme=cgp3 vtsupg_controller=pid vtsupg_tolt=5e-4 vtsupg_tau_max=0.1
+  pid_dg1_1e-4, vtsupg_scheme=dg1 vtsupg_controller=pid vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+  pid_dg2_1e-4, vtsupg_scheme=dg2 vtsupg_controller=pid vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+  pid_cgp2_1e-4, vtsupg_scheme=cgp2 vtsupg_controller=pid vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+  pid_cgp3_1e-4, vtsupg_scheme=cgp3 vtsupg_controller=pid vtsupg_tolt=1e-4 vtsupg_tau_max=0.1
+)

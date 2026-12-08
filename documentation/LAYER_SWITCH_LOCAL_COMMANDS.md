@@ -1,7 +1,7 @@
 # Layer-switch examples: the commands of the local runs (before Condor)
 
 These are the commands that produced the results of the manuscript on the workstation,
-before the runs moved to the Condor pool (`scripts/condor/README.md`). The settings are taken
+before the runs moved to the Condor pool (`scripts/navier_stokes/time_dependent/condor/README.md`). The settings are taken
 from the run stores themselves (the `params` of every line of `<prefix>_runs.jsonl`), so they
 are the ones that were actually run. They still work. The Condor files run the same
 simulations with the same settings, one job per simulation.
@@ -17,7 +17,7 @@ All commands are run from the build folder next to `ParMooN-2026`, after
 make tnse2d_adaptive_spg
 mkdir -p vtk
 E=../ParMooN-2026/data/input_files
-S=../ParMooN-2026/scripts/transient_study.py
+S=../ParMooN-2026/scripts/common/transient_study.py
 A=$E/tnse2d_adaptive_spg_layer_switch_a.dat
 B=$E/tnse2d_adaptive_spg_layer_switch_b.dat
 ```
@@ -94,21 +94,21 @@ python3 $S --program tnse --base $A --name coarse_t03 \
 
 ## Spatial behaviour (uniform against adaptive meshes)
 
-With the study script `scripts/run_layer_switch_study.sh`, one folder per viscosity:
+With the study script `scripts/navier_stokes/time_dependent/run_layer_switch_study.sh`, one folder per viscosity:
 
 ```bash
 # Example 1 and Example 2, nu = 1e-2 and 1e-3, uniform h = 1/8 ... 1/128, adaptive TOL1 = 5e-2, 2.5e-2, 1.25e-2
 mkdir -p nu1e-2 nu1e-3
 cd nu1e-2
 EX=a LEVELS=3,4,5,6,7 EXTRA="reynolds_number=1.0e2" EXE=../parMooN_tnse2d_adaptive_spg_SEQUENTIAL R=../../ParMooN-2026 \
-    bash ../../ParMooN-2026/scripts/run_layer_switch_study.sh uniform adaptive plots
+    bash ../../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh uniform adaptive plots
 EX=b LEVELS=3,4,5,6,7 EXTRA="reynolds_number=1.0e2" EXE=../parMooN_tnse2d_adaptive_spg_SEQUENTIAL R=../../ParMooN-2026 \
-    bash ../../ParMooN-2026/scripts/run_layer_switch_study.sh uniform adaptive plots
+    bash ../../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh uniform adaptive plots
 cd ../nu1e-3
 EX=a LEVELS=3,4,5,6,7 EXTRA="reynolds_number=1.0e3" EXE=../parMooN_tnse2d_adaptive_spg_SEQUENTIAL R=../../ParMooN-2026 \
-    bash ../../ParMooN-2026/scripts/run_layer_switch_study.sh uniform adaptive plots
+    bash ../../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh uniform adaptive plots
 EX=b LEVELS=3,4,5,6,7 EXTRA="reynolds_number=1.0e3" EXE=../parMooN_tnse2d_adaptive_spg_SEQUENTIAL R=../../ParMooN-2026 \
-    bash ../../ParMooN-2026/scripts/run_layer_switch_study.sh uniform adaptive plots
+    bash ../../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh uniform adaptive plots
 cd ..
 ```
 
@@ -119,7 +119,7 @@ The results are in `nu1e-2/<prefix>/` and `nu1e-3/<prefix>/`: the run store, and
 The first version (Example 2 only, nu = 1e-3, levels 4-6) was run in the build folder:
 
 ```bash
-EX=b LEVELS=4,5,6 bash ../ParMooN-2026/scripts/run_layer_switch_study.sh uniform adaptive plots
+EX=b LEVELS=4,5,6 bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh uniform adaptive plots
 ```
 
 ## Uniform meshes in the steady phase (t <= 0.02)
@@ -134,7 +134,7 @@ python3 $S --program tnse --base $A --name eff \
 
 ```bash
 # time tolerance TOLT = 1e-3, 1e-4, 1e-5 (Example 1, writes to tnse_layer_switch_x0y0/)
-EX=a bash ../ParMooN-2026/scripts/run_layer_switch_study.sh time plots
+EX=a bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh time plots
 
 # backward Euler step after every mesh change (false, the default) or only after coarsening (true)
 python3 $S --program tnse --base $A --name be --set time_start=0.5 time_end=0.65 output_write_vtk=false \

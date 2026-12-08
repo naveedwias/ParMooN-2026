@@ -1,0 +1,18 @@
+# Condor job: ParaView files of the runs of fgjn14_example4.sub (u_h, exact solution, error,
+# mesh-only files; ex20_vtk_exact.py --fgjn14) in condor_runs/fgjn14_example4/paraview.
+# Child of the runs in fgjn14_example4.dag; alone:
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/fgjn14_example4_paraview.sub
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/post_python.sh
+arguments   = "../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_vtk_exact.py --fgjn14 condor_runs/fgjn14_example4/paraview supg_dg1_tolt1e-5:condor_runs/fgjn14_example4/supg_dg1_tolt1e-5 supg_dg1_tolt1e-4:condor_runs/fgjn14_example4/supg_dg1_tolt1e-4 supg_cgp2_tolt1e-5:condor_runs/fgjn14_example4/supg_cgp2_tolt1e-5 supg_cgp2_tolt1e-4:condor_runs/fgjn14_example4/supg_cgp2_tolt1e-4"
+getenv = True
+
+request_cpus   = 1
+request_memory = 4GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/fgjn14_example4_paraview.out
+error  = condor_logs/fgjn14_example4_paraview.err
+log    = condor_logs/fgjn14_example4_paraview.log
+
+queue

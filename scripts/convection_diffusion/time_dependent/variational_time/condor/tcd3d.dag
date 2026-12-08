@@ -1,0 +1,16 @@
+# The 3D inlet example: build tcd3d_vtsupg, then all runs of the 3D section and of README_tcd3d.md
+# (tcd3d_paper.sub), the error split (tcd3d_split.dag) and the hexahedral runs
+# (tcd3d_fixed_hex.sub). Submit from the build folder (activate the python environment with gmsh
+# first, README_tcd3d.md):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/*.sh
+#   condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/tcd3d.dag
+#   condor_q -dag
+# When the runs have finished: bash ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/collect_tcd3d.sh
+
+JOB build ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/build_tcd3d.sub
+JOB paper ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/tcd3d_paper.sub
+JOB hex ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/tcd3d_fixed_hex.sub
+SUBDAG EXTERNAL split ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/tcd3d_split.dag
+
+PARENT build CHILD paper hex split

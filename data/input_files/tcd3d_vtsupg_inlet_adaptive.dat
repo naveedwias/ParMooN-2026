@@ -5,12 +5,12 @@
 # of the line through the centres of inlet and outlet, f = 0, u_0 = 0, T = 3.
 # Errors against the solution of the reduced problem (eps = 0), see the example file.
 #
-# P2 on tetrahedra (gmsh, scripts/vtafc/gmsh_remesh.py), SUPG with delta_K = 0.25 h_K,
+# P2 on tetrahedra (gmsh, scripts/convection_diffusion/time_dependent/variational_time/gmsh_remesh.py), SUPG with delta_K = 0.25 h_K,
 # cGP(k) / dG(k) in time with the PC11 controller, space-time adaptive: the mesh is regenerated
 # by gmsh after every accepted step from the SUPG-norm estimator (bulk marking theta 0.7, no
 # stop tolerance, edge lengths in [1/96, 1/8]), Ritz-type start value after each remeshing,
-# tau_max 0.3 (the setting E2 of scripts/condor/README_tcd3d.md).
-# Used by scripts/vtafc/run_ex3d_adaptive.sh, which sets geo_file, the scheme, the remesh
+# tau_max 0.3 (the setting E2 of scripts/convection_diffusion/time_dependent/variational_time/condor/README_tcd3d.md).
+# Used by scripts/convection_diffusion/time_dependent/variational_time/run_ex3d_adaptive.sh, which sets geo_file, the scheme, the remesh
 # command and adaptive_mesh for each case. Program: tcd3d_vtsupg.
 [ ParMooN database: 3D inlet example, space-time adaptive ]
 

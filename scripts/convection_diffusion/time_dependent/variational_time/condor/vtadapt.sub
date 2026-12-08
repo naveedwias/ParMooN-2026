@@ -1,0 +1,46 @@
+# Rotating bodies, one revolution: space-time adaptive SUPG and AFC S2-MR (dG(1)), AFC with
+# Newton and with Anderson acceleration, two tolerances, and the fixed mesh h = 1/64 (11 jobs).
+#   A: TOL1 = TOLT = 1e-3, TOL2 = 1e-4, level <= 8   B: TOL1 = TOLT = 3e-3, TOL2 = 3e-4, level <= 7
+#   h64: fixed mesh h = 1/64 (level 6), fixed step tau = 2 pi / 100
+# All runs write VTK files (mesh, u_h, eta_K, level) at t = j * 2 pi / 16, j = 0..16.
+#
+# Submit from the build folder (the folder with parMooN_tcd2d_vtsupg_SEQUENTIAL, next to
+# ParMooN-2026), after the build (build_vtadapt.sub, or vtadapt.dag for both):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/vtadapt.sub
+#   condor_q
+# Output: condor_runs/vtadapt/<name>/ (README_vtadapt.md). When all jobs have finished:
+#   bash ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/collect_vtadapt.sh
+#
+# Wall times of Newton and Anderson are compared only if both ran on the same kind of
+# machine: the figures print the CPU of every run (meta.txt). To force one machine type, add
+# e.g.  requirements = (TARGET.TotalGPUs == 0) && (Machine == "<host>")  (or a CPU model
+# attribute of the pool) and submit again.
+
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/vtadapt/$(name) $(base) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtadapt_$(name).out
+error  = condor_logs/vtadapt_$(name).err
+log    = condor_logs/vtadapt_$(name).log
+
+queue name, mem, base, args from (
+  supg_A,         4GB, supg, vtadapt_vtk=true
+  supg_B,         4GB, supg, vtadapt_vtk=true adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+  anderson_A,     4GB, afc,  vtadapt_vtk=true vtafc_solver=hybrid
+  newton_A,       4GB, afc,  vtadapt_vtk=true vtafc_solver=newton
+  anderson_B,     4GB, afc,  vtadapt_vtk=true vtafc_solver=hybrid adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+  newton_B,       4GB, afc,  vtadapt_vtk=true vtafc_solver=newton adaptive_tol1=3.0e-3 adaptive_tol2=3.0e-4 adaptive_max_cell_level=7 vtsupg_tolt=3.0e-3
+  supg_h64,       4GB, supg, vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587
+  anderson_h64,   4GB, afc,  vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 vtafc_solver=hybrid
+  newton_h64,     4GB, afc,  vtadapt_vtk=true adaptive_mesh=false vtsupg_adaptive_time=false refinement_n_initial_steps=6 time_step_length=0.06283185307179587 vtafc_solver=newton
+  anderson_A_interp, 4GB, afc, vtadapt_vtk=true vtafc_solver=hybrid vtafc_transfer=interpolation
+  newton_A_interp,   4GB, afc, vtadapt_vtk=true vtafc_solver=newton vtafc_transfer=interpolation
+)

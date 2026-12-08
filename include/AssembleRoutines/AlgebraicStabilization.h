@@ -79,7 +79,7 @@
  * At Neumann nodes smuas uses u_ij = u_i (no reflected value).
  * The definitions follow the galerkit implementation of the anisotropic AFC
  * study (src/galerkit/convection_diffusion/afc.py), against which this code is
- * cross-checked (scripts/aniso_afc/crosscheck_galerkit.py).
+ * cross-checked (scripts/convection_diffusion/steady/aniso_afc/crosscheck_galerkit.py).
  *
  * Nonlinear solver: fixed point iteration with updated right-hand side,
  *   (A + D) u~ = g + (D - B(u^k)) u^k,

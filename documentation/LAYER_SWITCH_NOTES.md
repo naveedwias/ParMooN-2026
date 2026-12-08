@@ -11,7 +11,7 @@ cd build
 make tnse2d_adaptive_spg
 mkdir -p vtk
 E=../ParMooN-2026/data/input_files
-S=../ParMooN-2026/scripts/transient_study.py
+S=../ParMooN-2026/scripts/common/transient_study.py
 ```
 
 Recommended: through the study script, which keeps the table, the meshes, the vtk files and the figures of each run:
@@ -45,7 +45,7 @@ Switching off the new features, e.g. to reproduce the old behaviour: `--set adap
 Figure of the time step, the number of cells and the errors over time (from the two runs above):
 
 ```bash
-python3 ../ParMooN-2026/scripts/layer_switch_plot.py \
+python3 ../ParMooN-2026/scripts/navier_stokes/time_dependent/layer_switch_plot.py \
     tnse_layer_switch_x0y0/tnse_layer_switch_x0y0_runs.jsonl:switch_a:"example 36" \
     tnse_layer_switch_x1y0/tnse_layer_switch_x1y0_runs.jsonl:switch_b:"example 37" \
     --out layer_switch_time_step
@@ -71,12 +71,12 @@ All commands that produced the results of the manuscript on the workstation (pai
 
 ### Running on the institute's Condor pool
 
-The studies of the manuscript run as Condor jobs, one simulation per job, in parallel on different machines. The files are in `scripts/condor/`, and `scripts/condor/README.md` explains them in full. In short, from the build folder:
+The studies of the manuscript run as Condor jobs, one simulation per job, in parallel on different machines. The files are in `scripts/navier_stokes/time_dependent/condor/`, and `scripts/navier_stokes/time_dependent/condor/README.md` explains them in full. In short, from the build folder:
 
 ```bash
 mkdir -p condor_logs
-chmod +x ../ParMooN-2026/scripts/condor/run_tnse_study.sh
-condor_submit ../ParMooN-2026/scripts/condor/ls_pairs.sub
+chmod +x ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
+condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs.sub
 condor_q
 ```
 
@@ -94,11 +94,11 @@ Where the output is (relative to the build folder):
 
 - `condor_logs/<group>_<name>.out/.err/.log`, the output of ParMooN and Condor for every job;
 - `condor_runs/<group>/<name>/`, the run store of every job (`<prefix>_runs.jsonl`, `_runs.csv`, `_failed.log`, mesh files in `<prefix>_files/<run>/vtk/`);
-- after `bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh`, one merged store per study with its figures, namely `nu1e-2/<prefix>/` and `nu1e-3/<prefix>/` (ls_space), `pairs_nu1e-2/` and `pairs_nu1e-3/` (ls_pairs), `time_ex1/` (ls_time), `uniform_short/` and `first_step/` (ls_checks), and `overlap/` (ls_overlap).
+- after `bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh`, one merged store per study with its figures, namely `nu1e-2/<prefix>/` and `nu1e-3/<prefix>/` (ls_space), `pairs_nu1e-2/` and `pairs_nu1e-3/` (ls_pairs), `time_ex1/` (ls_time), `uniform_short/` and `first_step/` (ls_checks), and `overlap/` (ls_overlap).
 
-The last step of `collect_layer_switch.sh` draws Figures 1-11 of the manuscript into `paper_figures/` (`scripts/layer_switch_paper_figures.py`, file names as in the LaTeX source).
+The last step of `collect_layer_switch.sh` draws Figures 1-11 of the manuscript into `paper_figures/` (`scripts/navier_stokes/time_dependent/layer_switch_paper_figures.py`, file names as in the LaTeX source).
 
-Every job writes its own folder, because two machines must not write the same run store. The lock of `scripts/run_store.py` now stores the host and refuses a folder that is locked on another machine.
+Every job writes its own folder, because two machines must not write the same run store. The lock of `scripts/common/run_store.py` now stores the host and refuses a folder that is locked on another machine.
 
 ## 2. The examples (commit `5935c75`)
 
@@ -304,13 +304,13 @@ Conclusions:
 2. **Coarsening.** Less coarsening removes only the first jump at t of about 0.35. The rise at 0.45-0.5 and the level afterwards are unchanged, so coarsening is not the main cause (this corrects the guess in 3.10).
 3. **Spatial convergence.** Before the switch the error decreases with TOL1 (L2(u)(0.3) 9.2e-4, 5.0e-4, 3.2e-4 at about 12k, 18k, 25k mean DoFs). After the switch it does not, because the time error (TOLT = 1e-3 in these runs) dominates.
 
-Open: even with TOLT = 1e-4, L2(u) after the switch (1.1e-2 to 1.8e-2) is 10-20 times the level before. Whether TOLT = 1e-5 lowers it further, and whether the error then converges with TOL1, is what `scripts/run_layer_switch_study.sh` (parts `time` and `adaptive`) measures.
+Open: even with TOLT = 1e-4, L2(u) after the switch (1.1e-2 to 1.8e-2) is 10-20 times the level before. Whether TOLT = 1e-5 lowers it further, and whether the error then converges with TOL1, is what `scripts/navier_stokes/time_dependent/run_layer_switch_study.sh` (parts `time` and `adaptive`) measures.
 
-Figures: `scripts/layer_switch_plot.py` (quantities over time, several runs) and `scripts/layer_switch_convergence.py` (maximum over time against the mean DoFs, with observed orders).
+Figures: `scripts/navier_stokes/time_dependent/layer_switch_plot.py` (quantities over time, several runs) and `scripts/navier_stokes/time_dependent/layer_switch_convergence.py` (maximum over time against the mean DoFs, with observed orders).
 
 ### 3.12 TOLT = 1e-5 and the TOL1 series at TOLT = 1e-4
 
-Runs of `scripts/run_layer_switch_study.sh` (parts `time` and `adaptive`), example 36, nu = 1e-3 (checked):
+Runs of `scripts/navier_stokes/time_dependent/run_layer_switch_study.sh` (parts `time` and `adaptive`), example 36, nu = 1e-3 (checked):
 
 | run | steps | mean DoFs | L2(u)(0.3) | L2(u)(0.5) | L2(u)(1) | max L2(p) | L2(p)(1) | error(1) |
 |---|---|---|---|---|---|---|---|---|
@@ -401,7 +401,7 @@ Recommended next step (not implemented): after each transfer, project the veloci
 From the build folder:
 
 ```bash
-bash ../ParMooN-2026/scripts/run_layer_switch_study.sh
+bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh
 ```
 
 It runs, for example 36 (`EX=b` for 37):
@@ -410,7 +410,7 @@ It runs, for example 36 (`EX=b` for 37):
 - `time`: TOLT = 1e-3, 1e-4, 1e-5 at TOL1 = 5e-2;
 - `plots`: for each study `<prefix>_<study>_time.png` (dt, cells, errors, eta over time) and `<prefix>_<study>_maxt.png/.txt` (maximum over time against the DoFs).
 
-Parts can be run on their own, e.g. `bash ../ParMooN-2026/scripts/run_layer_switch_study.sh uniform plots`. The uniform and adaptive studies use `TOLT=1e-4` (environment variable). Finished runs are skipped. Level 7 (32768 cells) to t = 1 takes long; start with `LEVELS=4,5,6`.
+Parts can be run on their own, e.g. `bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/run_layer_switch_study.sh uniform plots`. The uniform and adaptive studies use `TOLT=1e-4` (environment variable). Finished runs are skipped. Level 7 (32768 cells) to t = 1 takes long; start with `LEVELS=4,5,6`.
 
 ### 3.5 Bug fixed on the way (commit `65c3f59`)
 
@@ -445,7 +445,7 @@ Compared with the first run, the maximum L2(u) is 9 times smaller and the maximu
 - **Pressure spikes after a mesh change** (3.15): the first (backward Euler) step after each remesh carries a pressure error of about (inconsistent part)/k, visible as noise in L2(p) while the mesh is coarsened (t of about 0.38-0.5). Recommended: project the transferred velocity onto the discretely divergence-free space of the new mesh; this should also make the backward Euler step after a mesh change unnecessary.
 - **Constants of the transient estimator** (3.14): 320, 160, 640, 320/|U|^2 are taken from the code; they were not checked against the manuscript. The effectivity is bounded (about 17-25 in these runs) but large, which comes from these constants.
 - **Time error and L2 error are not estimated** (3.14): the estimator measures the spatial error in the SPG norm; the time error is controlled only through TOLT, and errors carried over from earlier times are not seen.
-- **Spatial convergence study** (section "Running the spatial study"): uniform levels 4-7 and the TOL1 series with the final TOLT = 1e-5 have not been run here; `scripts/run_layer_switch_study.sh` does it (set `TOLT=1e-5`).
+- **Spatial convergence study** (section "Running the spatial study"): uniform levels 4-7 and the TOL1 series with the final TOLT = 1e-5 have not been run here; `scripts/navier_stokes/time_dependent/run_layer_switch_study.sh` does it (set `TOLT=1e-5`).
 - **nu = 1e-4** (3.8): unstable steady flow; usable only as a stress test.
 - **Manuscript.** The start of the time stepping (backward Euler first step), the backward Euler step after mesh changes and the initial mesh adaptation differ from the algorithm in the manuscript and should be stated there.
 - **Changed results.** Earlier results from the `tnse2d_adaptive_spg_*.dat` files change with the new start step, mainly the pressure columns and fixed-step example 23; results of all adaptive programs change with the derefinement fix of 3.6/3.9.

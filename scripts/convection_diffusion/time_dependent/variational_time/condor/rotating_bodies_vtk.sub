@@ -1,0 +1,42 @@
+# Rotating bodies with variable speed (example 20): the best runs of SUPG and AFC on adaptive meshes
+# (level 8, speed-scaled tolerances p = 1/2), with VTK files only at the times of the figures:
+#   t = 0                  initial condition and initial mesh
+#   t = 3 pi / 8 = 1.178   first maximum of the speed (s about 50): fastest motion, mesh under stress
+#   t = 1.2328             one revolution, the bodies are back at their initial positions
+#   t = 5 pi / 8 = 1.963   slow phase (s about 0.5): mesh between two maxima
+#   t = T = 6.1645         five revolutions, bodies again at their initial positions
+# (each file is written at the first accepted step at or after the time and records that time;
+# the time steps are the same as in the paper runs).
+# Runs: SUPG dG(2) TOL1 3.75e-4 with delta_0 = 0.5 (paper default, fig:solT) and 0.1 (smallest L2
+# error, tab:tuned); AFC S2-MR dG(1) TOL1 3e-3 with TOLT 1e-3 (fig:solT) and 3e-4 (smallest L2 error).
+# Output: condor_runs/rotating_bodies_vtk/<run>/vtk/<run>_NNNN.vtk (+ <run>.pvd), table.txt, run.log.
+# Recommended: submit the DAG, which builds the program first and writes the ParaView files after
+# the runs:  condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/rotating_bodies_vtk.dag
+# This file alone (program already built with vtadapt_vtk_times):
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/rotating_bodies_vtk.sub
+# and afterwards the ParaView files (u_h, exact solution, error, mesh-only files) as a Condor job:
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/rotating_bodies_paraview.sub
+# or by hand:
+#   python3 ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_vtk_exact.py condor_runs/rotating_bodies_vtk/paraview \
+#     $(for r in supg_dg2_L8_delta0.5 supg_dg2_L8_delta0.1 afc_dg1_L8_tolt1e-3 afc_dg1_L8_tolt3e-4; \
+#       do echo "$r:condor_runs/rotating_bodies_vtk/$r"; done)
+
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/rotating_bodies_vtk/$(name) $(base) $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = 8GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/rotating_bodies_vtk_$(name).out
+error  = condor_logs/rotating_bodies_vtk_$(name).err
+log    = condor_logs/rotating_bodies_vtk_$(name).log
+
+queue name, base, args from (
+  supg_dg2_L8_delta0.5, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 adaptive_max_cell_level=8 adaptive_tol1=3.75e-4 adaptive_tol2=3.75e-5 vtsupg_scheme=dg2 DELTA0=0.5 vtadapt_vtk=true vtadapt_vtk_times=t1.1780972451_1.2328_1.9634954085
+  supg_dg2_L8_delta0.1, supg, example=20 time_end=6.164546203 vtsupg_tolt=1.0e-3 adaptive_tol_speed_exponent=0.5 adaptive_max_cell_level=8 adaptive_tol1=3.75e-4 adaptive_tol2=3.75e-5 vtsupg_scheme=dg2 DELTA0=0.1 vtadapt_vtk=true vtadapt_vtk_times=t1.1780972451_1.2328_1.9634954085
+  afc_dg1_L8_tolt1e-3, afc, example=20 time_end=6.164546203 adaptive_tol_speed_exponent=0.5 adaptive_max_cell_level=8 adaptive_tol1=3e-3 adaptive_tol2=3e-4 vtafc_scheme=dg1 vtafc_f_zero=true vtsupg_tolt=1.0e-3 vtadapt_vtk=true vtadapt_vtk_times=t1.1780972451_1.2328_1.9634954085
+  afc_dg1_L8_tolt3e-4, afc, example=20 time_end=6.164546203 adaptive_tol_speed_exponent=0.5 adaptive_max_cell_level=8 adaptive_tol1=3e-3 adaptive_tol2=3e-4 vtafc_scheme=dg1 vtafc_f_zero=true vtsupg_tolt=3.0e-4 vtadapt_vtk=true vtadapt_vtk_times=t1.1780972451_1.2328_1.9634954085
+)

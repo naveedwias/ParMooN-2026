@@ -47,7 +47,7 @@ int main(int argc, char* argv[])
   defaults.merge(ErrorEstimator<2>::default_error_estimator_database(), true);
   // AFC on adaptive meshes: Anderson acceleration with the low-order slab matrix instead of
   // Newton (3-5x faster for the rotating bodies at the same residual tolerance, see
-  // scripts/vtafc/README.md); an input file may still set vtafc_solver: newton
+  // scripts/convection_diffusion/time_dependent/variational_time/README.md); an input file may still set vtafc_solver: newton
   defaults["vtafc_solver"].set<std::string>("hybrid");
   defaults["vtafc_newton_stall"] = (size_t)0;
   auto parmoon_db = parmoon::parmoon_initialize(argc, argv);

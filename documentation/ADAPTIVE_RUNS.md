@@ -26,7 +26,7 @@ cmake ../ParMooN-2026          # only needed once, or after new files were added
 make tcd2d_adaptive_tr tnse2d_adaptive_spg oseen2d_spg_adaptive tnse2d_bdf2imex_cip
 mkdir -p vtk                   # ParMooN does not create the vtk output directory
 E=../ParMooN-2026/data/input_files
-S=../ParMooN-2026/scripts/transient_study.py
+S=../ParMooN-2026/scripts/common/transient_study.py
 ```
 
 With PETSc (which provides BLAS, LAPACK and UMFPACK), the configuration is
@@ -36,12 +36,12 @@ On the institute's Condor pool, the build is a Condor job as well (after every `
 
 ```bash
 mkdir -p condor_logs
-chmod +x ../ParMooN-2026/scripts/condor/*.sh
-condor_submit ../ParMooN-2026/scripts/condor/build.sub
+chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/*.sh
+condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/build.sub
 condor_wait condor_logs/build.log
 ```
 
-`condor_submit_dag ../ParMooN-2026/scripts/condor/layer_switch.dag` builds and then starts all layer-switch runs. See `scripts/condor/README.md`.
+`condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/layer_switch.dag` builds and then starts all layer-switch runs. See `scripts/navier_stokes/time_dependent/condor/README.md`.
 
 ## Convection-diffusion: adaptive SUPG (de Frutos, Garcia-Archilla, John, Novo 2014)
 
@@ -80,7 +80,7 @@ python3 $S --program tcd  --base $E/tcd2d_adaptive_tr_ex4.dat   --name fgjn_ex4 
 python3 $S --program tnse --base $E/tnse2d_adaptive_spg_ex2.dat --name tnse_ex2 --outdir adaptive
 ```
 
-This writes (with `<prefix>` = `<problem>_<example>`, `scripts/naming.py`):
+This writes (with `<prefix>` = `<problem>_<example>`, `scripts/common/naming.py`):
 
 - `adaptive/<prefix>_files/<run>/<prefix>_meshes.pdf`, all meshes with their cell counts;
 - `adaptive/<prefix>_<name>_tables.pdf`, with effectivity, eta and error, number of cells and dt over time;
@@ -89,7 +89,7 @@ This writes (with `<prefix>` = `<problem>_<example>`, `scripts/naming.py`):
 ### Where the scripts keep the runs
 
 `transient_study.py` and `spg_study.py` collect the runs per example folder in a few files
-(`scripts/run_store.py`, the layout of the anisotropic AFC study) instead of one folder per run:
+(`scripts/common/run_store.py`, the layout of the anisotropic AFC study) instead of one folder per run:
 
 | file | content |
 |---|---|
@@ -112,15 +112,15 @@ Read a table or an input file of a run:
 python3 -c "import json; [print(r['table']) for r in map(json.loads, open('tnse_taylor_green/tnse_taylor_green_runs.jsonl')) if r['run'] == 'ref_reynolds_number-100.0']"
 ```
 
-Field plots of a Taylor-Green run: `python3 ../ParMooN-2026/scripts/tgv_plots.py tnse_taylor_green
+Field plots of a Taylor-Green run: `python3 ../ParMooN-2026/scripts/navier_stokes/time_dependent/tgv_plots.py tnse_taylor_green
 --run <run key>` (into `<prefix>_files/<run>/`).
 
 **Run folders of earlier versions** are converted without recomputing (input file, table and
 graphical output; folders without a table become failed runs):
 
 ```bash
-python3 ../ParMooN-2026/scripts/convert_ns_runs.py tnse_taylor_green oseen_aaj_smooth   # keeps the old folders
-python3 ../ParMooN-2026/scripts/convert_ns_runs.py --delete-old tnse_taylor_green        # then removes them
+python3 ../ParMooN-2026/scripts/navier_stokes/time_dependent/convert_ns_runs.py tnse_taylor_green oseen_aaj_smooth   # keeps the old folders
+python3 ../ParMooN-2026/scripts/navier_stokes/time_dependent/convert_ns_runs.py --delete-old tnse_taylor_green        # then removes them
 ```
 
 Checked: runs of the previous and the new scripts (steady Examples 4.1 and 5.2, Taylor-Green with
@@ -142,24 +142,24 @@ python3 $S --program tcd --base $E/tcd2d_adaptive_tr_ex4.dat --name ex4_tol --ou
 
 ## Running on the institute's Condor pool
 
-At the institute, simulations run as Condor jobs. A submit file queues the runs as separate jobs, and a job script passes the arguments through. For the adaptive time-dependent Navier-Stokes program, these files are in `scripts/condor/`:
+At the institute, simulations run as Condor jobs. A submit file queues the runs as separate jobs, and a job script passes the arguments through. For the adaptive time-dependent Navier-Stokes program, these files are in `scripts/navier_stokes/time_dependent/condor/` (the build job `build_parmoon.sh` is in `scripts/condor/`):
 
-- `run_tnse_study.sh`, the job script. It prints the host, the date and the arguments, activates the conda environment (`CONDA_ENV`, default `myenv`), sets `OMP_NUM_THREADS=1` (ParMooN is sequential), and runs `scripts/transient_study.py` with the arguments of the submit file. A short name after `--base`, e.g. `layer_switch_a`, stands for `data/input_files/tnse2d_adaptive_spg_layer_switch_a.dat`.
+- `run_tnse_study.sh`, the job script. It prints the host, the date and the arguments, activates the conda environment (`CONDA_ENV`, default `myenv`), sets `OMP_NUM_THREADS=1` (ParMooN is sequential), and runs `scripts/common/transient_study.py` with the arguments of the submit file. A short name after `--base`, e.g. `layer_switch_a`, stands for `data/input_files/tnse2d_adaptive_spg_layer_switch_a.dat`.
 - `ls_space.sub`, `ls_pairs.sub`, `ls_time.sub`, `ls_checks.sub`, `ls_overlap.sub`, the submit files of the layer-switch studies. One line of the queue list is one simulation, with one CPU and the memory of its `mem` column.
 - `build_parmoon.sh` and `build.sub`, which build the programs as a Condor job, and `layer_switch.dag`, which builds and then submits all runs.
-- `merge_runs.py` and `collect_layer_switch.sh`, which merge the run stores of the jobs and draw the figures. The figures of the manuscript come from `scripts/layer_switch_paper_figures.py` (into `paper_figures/`).
+- `merge_runs.py` and `collect_layer_switch.sh`, which merge the run stores of the jobs and draw the figures. The figures of the manuscript come from `scripts/navier_stokes/time_dependent/layer_switch_paper_figures.py` (into `paper_figures/`).
 
 From the build folder:
 
 ```bash
 mkdir -p condor_logs
-chmod +x ../ParMooN-2026/scripts/condor/run_tnse_study.sh
-condor_submit ../ParMooN-2026/scripts/condor/ls_space.sub
+chmod +x ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
+condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_space.sub
 condor_q
-bash ../ParMooN-2026/scripts/condor/collect_layer_switch.sh     # when the jobs have finished
+bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh     # when the jobs have finished
 ```
 
-The Condor logs are in `condor_logs/`, the run store of every job is in `condor_runs/<group>/<name>/`, and the merged stores with the figures are in `nu1e-2/`, `nu1e-3/`, `pairs_nu1e-2/`, `pairs_nu1e-3/`, `time_ex1/`, `uniform_short/`, `first_step/` and `overlap/`. `scripts/condor/README.md` lists the jobs, their cost, and every output file. `LAYER_SWITCH_NOTES.md` (section 1) says which figures and tables of the manuscript each submit file produces.
+The Condor logs are in `condor_logs/`, the run store of every job is in `condor_runs/<group>/<name>/`, and the merged stores with the figures are in `nu1e-2/`, `nu1e-3/`, `pairs_nu1e-2/`, `pairs_nu1e-3/`, `time_ex1/`, `uniform_short/`, `first_step/` and `overlap/`. `scripts/navier_stokes/time_dependent/condor/README.md` lists the jobs, their cost, and every output file. `LAYER_SWITCH_NOTES.md` (section 1) says which figures and tables of the manuscript each submit file produces.
 
 The commands of the earlier local runs, one per study with its output folder, are in `LAYER_SWITCH_LOCAL_COMMANDS.md`.
 
@@ -204,9 +204,9 @@ For a spatial study, make the time error negligible: `--set trab2_adaptive=false
 ## Steady Oseen and Navier-Stokes, adaptive (Afzal, Ahmed, John 2026, Examples 4.2 and 5.2)
 
 ```bash
-python3 ../ParMooN-2026/scripts/spg_study.py --study ex42 ex52 --pairs 2/1 2/2 --nu 1e-3 1e-6 --max-dofs 2e5
+python3 ../ParMooN-2026/scripts/navier_stokes/steady/spg_study.py --study ex42 ex52 --pairs 2/1 2/2 --nu 1e-3 1e-6 --max-dofs 2e5
 # Example 4.2 into the asymptotic range:
-python3 ../ParMooN-2026/scripts/spg_study.py --study ex42 --pairs 2/1 --nu 1e-6 --initial 3 --max-dofs 1e6
+python3 ../ParMooN-2026/scripts/navier_stokes/steady/spg_study.py --study ex42 --pairs 2/1 --nu 1e-6 --initial 3 --max-dofs 1e6
 ```
 
 Runs whose table already exists are not repeated; `--plot-only` regenerates the figures.

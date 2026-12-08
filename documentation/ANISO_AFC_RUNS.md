@@ -5,7 +5,7 @@ layer-adapted meshes: accuracy, discrete maximum principle and nonlinear solvers
 (galerkit-latex, `convection_diffusion/anisotropic_afc`). Everything below refers to commit
 `db77b0c` or later. All commands are run from the build directory, which sits next to the source
 tree (`build/` and `ParMooN-2026/` in the same parent directory). The tools themselves are
-described in `scripts/aniso_afc/README.md`.
+described in `scripts/convection_diffusion/steady/aniso_afc/README.md`.
 
 ## Where the code is
 
@@ -15,14 +15,14 @@ described in `scripts/aniso_afc/README.md`.
 | fixed point iteration, Anderson acceleration with safeguard, Newton with continuation | `ConvectionDiffusion_AFC::solve`, `solve_algstab_anderson`, `solve_algstab_newton` (`src/System/ConvectionDiffusion_AFC.C`) |
 | program | `cd2d_afc` (`2DPrograms/CD2D_AFC_ParMooN.C`) |
 | Examples 1-5 of the paper | `Example_CD2D` 27, 7, 18, 29, 30 (28: cross-check problem b = (2,3), c = 1) |
-| meshes, measures, study, storage of the runs, tables, regression | `scripts/aniso_afc/` (`meshes.py`, `measures.py`, `run_study.py`, `store.py`, `report_extra.py`, `regression.py`, `convert_runs.py`) |
+| meshes, measures, study, storage of the runs, tables, regression | `scripts/convection_diffusion/steady/aniso_afc/` (`meshes.py`, `measures.py`, `run_study.py`, `store.py`, `report_extra.py`, `regression.py`, `convert_runs.py`) |
 
 ## Build and check
 
 ```bash
 cd ParMooN-2026 && git pull && cd ../build
 cmake . && make cd2d_afc
-python3 ../ParMooN-2026/scripts/aniso_afc/regression.py --exe ./parMooN_cd2d_afc_SEQUENTIAL
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/regression.py --exe ./parMooN_cd2d_afc_SEQUENTIAL
 ```
 
 `cmake .` is needed once after the pull that added `AlgebraicStabilization.C`. The regression
@@ -36,7 +36,7 @@ spread over several sessions. Run one step at a time in a run folder: a second s
 `cd_aniso/` stops with a message (`cd_aniso/.lock`). `J` is the number of parallel runs.
 
 ```bash
-S=../ParMooN-2026/scripts/aniso_afc/run_study.py
+S=../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/run_study.py
 J=$(nproc)
 C123="1:1e-4 1:1e-8 2:1e-8 3:1e-8"
 
@@ -143,8 +143,8 @@ repeated, unless `--retry-failed`. `--report-only` still writes the tables of gi
 recomputing:
 
 ```bash
-python3 ../ParMooN-2026/scripts/aniso_afc/convert_runs.py                # converts, keeps the old folders
-python3 ../ParMooN-2026/scripts/aniso_afc/convert_runs.py --delete-old   # then deletes them
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/convert_runs.py                # converts, keeps the old folders
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/convert_runs.py --delete-old   # then deletes them
 rm -f cd_aniso/cd_aniso_*                                                # interim tables of earlier versions
 ```
 
@@ -153,9 +153,9 @@ The paper tables of converted runs are byte-identical to those of the old layout
 ## Figures of Examples 1-4 (`paper_figures.py`)
 
 ```bash
-python3 ../ParMooN-2026/scripts/aniso_afc/paper_figures.py                                 # all, from existing runs
-python3 ../ParMooN-2026/scripts/aniso_afc/paper_figures.py --figures interior --run --jobs $J  # Example 4: runs + figures
-python3 ../ParMooN-2026/scripts/aniso_afc/paper_figures.py --figures errors iterations --run --jobs $J
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/paper_figures.py                                 # all, from existing runs
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/paper_figures.py --figures interior --run --jobs $J  # Example 4: runs + figures
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/paper_figures.py --figures errors iterations --run --jobs $J
 ```
 
 The layouts are those of galerkit's `make_report.py` (`aniso_*`) and `interior_layer.py`
@@ -193,8 +193,8 @@ newton_cont` to apply galerkit's rule).
 ## Example 5: meshes, solutions and outlet profiles (`rotating_figure.py`)
 
 ```bash
-python3 ../ParMooN-2026/scripts/aniso_afc/rotating_figure.py --run --jobs $J   # the runs it needs, then the figures
-python3 ../ParMooN-2026/scripts/aniso_afc/rotating_figure.py                   # only the figures, from existing runs
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/rotating_figure.py --run --jobs $J   # the runs it needs, then the figures
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/rotating_figure.py                   # only the figures, from existing runs
 ```
 
 Writes, in the layout of galerkit's `rotating_profile.py`:
@@ -242,8 +242,8 @@ mesh of earlier versions with `--redo --meshes tensor_layer --variants loff` for
 ## Tables in galerkit's layout (`paper_tables.py`)
 
 ```bash
-python3 ../ParMooN-2026/scripts/aniso_afc/paper_tables.py            # from existing runs, into paper_results/
-python3 ../ParMooN-2026/scripts/aniso_afc/paper_tables.py --run --jobs $J   # with the runs of step 8
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/paper_tables.py            # from existing runs, into paper_results/
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/paper_tables.py --run --jobs $J   # with the runs of step 8
 ```
 
 Three tables of the paper as galerkit's `make_report.py` writes them (`--paper` uses these):
@@ -272,9 +272,9 @@ only by galerkit, MUAS + off once only by ParMooN: finite-difference instead of 
 ## Hemker problem on a layer-adapted polar mesh (`hemker_study.py`)
 
 ```bash
-python3 ../ParMooN-2026/scripts/aniso_afc/hemker_study.py --n 32 64 128 --jobs $J    # runs, then figures
-python3 ../ParMooN-2026/scripts/aniso_afc/hemker_study.py --n 32 64 128 --plot-only  # figures only
-python3 ../ParMooN-2026/scripts/aniso_afc/hemker_study.py --n 16 32 64 --check-mesh  # mesh checks only
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/hemker_study.py --n 32 64 128 --jobs $J    # runs, then figures
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/hemker_study.py --n 32 64 128 --plot-only  # figures only
+python3 ../ParMooN-2026/scripts/convection_diffusion/steady/aniso_afc/hemker_study.py --n 16 32 64 --check-mesh  # mesh checks only
 ```
 
 Problem: Example_CD2D 2 (`Hemker1996.h`), -eps Lap u + u_x = 0 in (-3, 9) x (-3, 3) minus the
@@ -391,7 +391,7 @@ residual <= 1e-10 in galerkit's scheme), BJK not solved by either code.
 | symptom | cause and remedy |
 |---|---|
 | `ValueError: Wrong number of columns` in `read_edges`, during step 3 | fixed in `1f16349` (eps was not in the run folder names; Example 1 with two eps shared folders). Pull, `rm -rf cd_aniso`, restart. |
-| `git pull` refuses: local changes to `run_study.py` / `regression.py` | a patch was applied by hand: `git checkout -- scripts/aniso_afc/run_study.py scripts/aniso_afc/regression.py`, then pull |
+| `git pull` refuses: local changes to `run_study.py` / `regression.py` | a patch was applied by hand: `git checkout -- scripts/convection_diffusion/steady/aniso_afc/run_study.py scripts/convection_diffusion/steady/aniso_afc/regression.py`, then pull |
 | `TypeError ... capture_output` in `regression.py` | Python 3.6; fixed in `1f16349` |
 | regression FAIL with equal error, other iteration count | round-off in a sensitive case; fixed in `956eeb4` for Anderson with S-BBK. Other such cases: `--it-tol 0.5`; report a different error or a change of convergence |
 | `the weights beta of fbbk could not be computed` | fixed in `35c2dbf` (Jacobi rotation in the weight QP) |

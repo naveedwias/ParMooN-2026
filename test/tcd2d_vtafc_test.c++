@@ -3,7 +3,7 @@
  * stabilisation), following the checklist of the galerkit handoff (Sect. 12):
  *  1. reference L2 errors of galerkit (feature/afc-variational-time) on the translating Gaussian,
  *     h = 1/16, tau = h/2, T = 0.4 (nodal agreement with galerkit was checked to <= 3e-8 with
- *     scripts/vtafc/compare_galerkit.py; the L2 values below are ParMooN's own quadrature);
+ *     scripts/convection_diffusion/time_dependent/variational_time/compare_galerkit.py; the L2 values below are ParMooN's own quadrature);
  *  2. stage 2 with every theta = 1 equals stage 1 (lumped mass, and consistent mass);
  *  3. discrete maximum principle at the time nodes: rotating bodies, h = 1/16, 25 steps per
  *     revolution, T = 0.8: stage 2 within [0, 1] up to 1e-8 for all six spatial methods, while

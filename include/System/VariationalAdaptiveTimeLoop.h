@@ -103,7 +103,7 @@ class VariationalAdaptiveTimeLoop
     /// replayed run are rounded); a step never ends closer than this before a replay time
     static constexpr double replay_tol = 1e-6;    ///< 4th column "s": write a snapshot at this time   ///< step of the replayed run before the switch (-1: own)
     std::string current_mesh;
-    /// 3D: mark and regenerate the mesh with gmsh (scripts/vtafc/gmsh_remesh.py)
+    /// 3D: mark and regenerate the mesh with gmsh (scripts/convection_diffusion/time_dependent/variational_time/gmsh_remesh.py)
     bool adapt_mesh_3d(bool initial, int& n_marked, int& n_coarsen);
     ParameterDatabase db;
     ErrorEstimator<VT_DIM>& estimator;
