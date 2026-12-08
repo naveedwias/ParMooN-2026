@@ -12,10 +12,12 @@ The values on a plane are interpolated linearly along the cut edges of the tetra
 vertex values of the files (for P2 runs the vertex values of u_h, not the full quadratic function).
 
 Usage: python3 ex3d_vtk_plots.py <paraview folder> <out folder> [--runs a,b] [--times t1,t2,...]
-                                 [--columns u_h,error,mesh(,cross)] [--no-error] [--error-range r]
+                                 [--columns u_h,error,mesh(,cross)] [--no-error] [--no-colorbar]
+                                 [--error-range r]
                                  [--style paraview|light|dark]
   --no-error   leave out the error column: u_h and the mesh next to each other (the figure width
                follows the number of columns)
+  --no-colorbar  leave out the colour bars (the figure gets narrower by their width)
 Writes <out>/<run>_slices.png and .pdf (default times 1, 2, 3; one row per time). The colour bars
 are placed at the right edge of the figure. Needs numpy and matplotlib.
 """
@@ -142,6 +144,7 @@ def main():
     ap.add_argument("--columns", default="u_h,error,mesh")
     ap.add_argument("--no-error", action="store_true",
                     help="no error column: u_h and the mesh next to each other")
+    ap.add_argument("--no-colorbar", action="store_true", help="no colour bars")
     ap.add_argument("--error-range", type=float, default=0.3)
     ap.add_argument("--style", choices=sorted(STYLES), default="paraview")
     a = ap.parse_args()
@@ -162,7 +165,7 @@ def main():
     for run in runs:
         snaps = snapshots(a.folder, run)
         sel = sorted({min(snaps, key=lambda s: abs(s[0] - float(t))) for t in a.times.split(",")})
-        fig, ax = plt.subplots(len(sel), len(cols), figsize=(4.6 * len(cols) + 1.2, 4.2 * len(sel)),
+        fig, ax = plt.subplots(len(sel), len(cols), figsize=(4.6 * len(cols) + (0 if a.no_colorbar else 1.2), 4.2 * len(sel)),
                                squeeze=False, layout="constrained")
         im_u = im_e = None
         for r, (t, path) in enumerate(sel):
@@ -191,10 +194,10 @@ def main():
                 axc.set_xlabel("y" if col == "cross" else "x")
                 axc.set_ylabel("z")
         # colour bars at the right edge of the figure, not between the columns
-        if im_u is not None:
+        if im_u is not None and not a.no_colorbar:
             fig.colorbar(im_u, ax=ax.ravel().tolist(), location="right", shrink=0.6, label=r"$u_h$",
                          extend="min" if S["under"] else "neither")
-        if im_e is not None:
+        if im_e is not None and not a.no_colorbar:
             fig.colorbar(im_e, ax=ax.ravel().tolist(), location="right", shrink=0.6, label=r"$u_h - u^0$")
         out = os.path.join(a.out, f"{run}_slices")
         fig.savefig(out + ".png", dpi=180)
