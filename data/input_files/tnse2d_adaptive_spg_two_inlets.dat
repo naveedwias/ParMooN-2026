@@ -20,7 +20,7 @@ solver_type: direct
 direct_solver_type: umfpack
 VELOCITY_SPACE: 2
 PRESSURE_SPACE: 1
-reynolds_number: 500.0
+reynolds_number: 1000.0
 NSTYPE: 14
 LAPLACETYPE: 0
 NSE_NONLINEAR_FORM: 0
@@ -30,7 +30,7 @@ time_step_length: 1.0e-3
 trab2_adaptive: true
 trab2_tolt: 1.0e-5
 trab2_dt0: 1.0e-4
-trab2_dt_max: 0.01
+trab2_dt_max: 0.05
 adaptive_mesh: true
 adaptive_tol1: 2.5e-2
 adaptive_tol2: 1.25e-3
@@ -60,8 +60,9 @@ adaptive_be_only_after_coarsening: false
 # transform second derivatives, which SUPG/PSPG and the estimator need);
 # refinement still places new boundary vertices on the circle
 USE_ISOPARAMETRIC: 0
-# example 38: inflow, switch A -> B (absolute times); reynolds_number 500 means
-# nu = 2e-3, Re_D = U D/nu = 100 with D = 0.2
+# example 38: inflow, switch A -> B (absolute times); reynolds_number 1000 means
+# nu = 1e-3, Re_D = U D/nu = 200 with D = 0.2 and the mean inflow speed U = 1
+# (the obstacle sits in a shear layer, the speed it sees is lower)
 two_inlets_velocity: 1.0
 two_inlets_ramp: 1.0
 two_inlets_switch_start: 6.0

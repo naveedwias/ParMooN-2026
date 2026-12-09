@@ -18,8 +18,13 @@ Boundary components (the numbers used in TNSE_two_inlets.h):
 
 The edges of the .mesh file carry the reference component + 1 (as the gmsh
 meshes of flow_around_cylinder2D). Default geometry: L = 5, H = 1, inlets
-(0.6, 0.9) and (0.1, 0.4), obstacle at (1, 0.75) with r = 0.1, i.e. in the
-path of inlet A only.
+(0.52, 0.98) and (0.02, 0.48), i.e. the two halves of the inflow boundary
+separated by short wall pieces, obstacle at (1, 0.5) with r = 0.1 on the
+centre line. In phase A the obstacle sits in the shear layer below the
+upper stream, in phase B above the lower one, so the wake and the lift
+change side when the inflow is switched. (A first design with the obstacle
+at (1, 0.75) in front of a narrow inlet A did not work: the jet bent below
+the obstacle, which then sat in a recirculation zone.)
 
 Usage:
   python3 make_two_inlets_mesh.py [--out DIR] [--name two_inlets] [--h 0.2]
@@ -38,12 +43,12 @@ def main():
     ap.add_argument('--name', default='two_inlets')
     ap.add_argument('--length', type=float, default=5.0)
     ap.add_argument('--height', type=float, default=1.0)
-    ap.add_argument('--inlet_a', type=float, nargs=2, default=[0.6, 0.9])
-    ap.add_argument('--inlet_b', type=float, nargs=2, default=[0.1, 0.4])
-    ap.add_argument('--center', type=float, nargs=2, default=[1.0, 0.75])
+    ap.add_argument('--inlet_a', type=float, nargs=2, default=[0.52, 0.98])
+    ap.add_argument('--inlet_b', type=float, nargs=2, default=[0.02, 0.48])
+    ap.add_argument('--center', type=float, nargs=2, default=[1.0, 0.5])
     ap.add_argument('--radius', type=float, default=0.1)
     ap.add_argument('--h', type=float, default=0.2, help='mesh size in the channel')
-    ap.add_argument('--h_inlet', type=float, default=0.05, help='mesh size at the inlets')
+    ap.add_argument('--h_inlet', type=float, default=0.04, help='mesh size at the inlets')
     ap.add_argument('--h_obstacle', type=float, default=0.04, help='mesh size at the obstacle')
     a = ap.parse_args()
     L, H = a.length, a.height
