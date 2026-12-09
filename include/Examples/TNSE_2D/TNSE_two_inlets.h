@@ -26,10 +26,14 @@
 // shear layer that rolls up into vortices and reattaches at x ~ 2.5; the half
 // of the channel behind the closed inlet acts as a backward-facing step, and
 // the obstacle sits in its recirculation zone with a trapped vortex behind it
-// (no periodic shedding off the obstacle). During the switch the jet, its
-// shear layer and the recirculation zone move to the other half of the
-// channel, which the mesh and the step size have to follow; drag and lift on
-// the obstacle record the switch. (A first design with a narrow inlet A in
+// (no periodic shedding off the obstacle; c_L ~ -0.24 at t = 4). During the
+// switch the jet, its shear layer and the recirculation zone move to the
+// other half of the channel and c_L changes sign. Phase B is not the mirror
+// image of phase A: jet B passes close below the obstacle, vortices roll up
+// over its top, and drag and lift oscillate with period ~ 1.7 (c_L between
+// about 0 and 0.86 for t in (10, 14)). The step size varies between ~6e-4 and
+// ~2e-2 throughout; the number of cells grows from 616 to ~6900 with little
+// coarsening (the mesh does not visibly release the region of the old jet). (A first design with a narrow inlet A in
 // front of the obstacle at (1, 0.75) was discarded: the jet bent below it.)
 //
 // Parameters (input file): two_inlets_velocity U (default 1), two_inlets_ramp
