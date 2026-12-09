@@ -48,6 +48,8 @@
 #include "FEFunction2D.h"
 #include "FEVectFunct2D.h"
 #include <array>
+#include <string>
+#include <vector>
 
 class NSE_SPG_ErrorEstimator : public ErrorEstimator<2>
 {
@@ -101,6 +103,14 @@ class NSE_SPG_ErrorEstimator : public ErrorEstimator<2>
     double get_h() const { return h_max; }
     double get_max_delta() const { return delta_max; }
 
+    /** @brief record per-cell and per-facet data in estimate() (for fitting
+     * the constants of the estimator, scripts/navier_stokes/steady/
+     * spg_fit_constants.py). Off by default; it changes no computed value. */
+    void set_record_cells(bool r) { record_cells = r; }
+    /// @brief write the recorded data of the last call of estimate() to
+    /// <prefix>_cells.csv and <prefix>_facets.csv (17 significant digits)
+    void write_cell_data(const std::string& prefix) const;
+
   protected:
     double delta0, mu0, sigma0;
     int error_quad_degree;
@@ -114,6 +124,20 @@ class NSE_SPG_ErrorEstimator : public ErrorEstimator<2>
     std::array<double, 5> error_parts;
     double div_uh;
     double h_max, delta_max;
+    /// outer multipliers of the five terms (res, div, F, delta, mu), parameters
+    /// 'spg_C_res', ..., default 1 (Theorem 1 with C = 1)
+    std::array<double, 5> C_out;
+    /// inner constants (res, delta, div, F, mu), parameters 'spg_c_res', ...;
+    /// a value <= 0 means the value of the paper (steady 40, 40, 160, 40, 40;
+    /// transient 320, 160, 640, 320, 320)
+    std::array<double, 5> c_in;
+    bool record_cells = false;
+    /// recorded data, see write_cell_data(); one row per cell / visited facet
+    std::vector<std::array<double, 29>> cell_rows;
+    std::vector<std::array<double, 9>> facet_rows;
+    double rec_c[5];  // inner constants actually used (res, delta, div, F, mu)
+    int rec_alpha = 0;
+    double rec_nu = 0.;
 };
 
 #endif // NSE_SPG_ERRORESTIMATOR_H

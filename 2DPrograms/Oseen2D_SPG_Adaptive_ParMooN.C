@@ -51,6 +51,9 @@ int main(int argc, char* argv[])
   parmoon_db.add("spg_uniform_refinement", false,
                  "refine uniformly instead of adaptively (convergence study)");
   parmoon_db.add("spg_write_table", "", "file name for the summary table");
+  parmoon_db.add("spg_write_cells", "", "if not empty: per-cell and per-facet "
+                 "data of every level are written to <value>_LL_cells.csv and "
+                 "<value>_LL_facets.csv (for fitting the estimator constants)");
   parmoon_db.read(argv[1]);
 
   // the examples take the viscosity from TDatabase::ParamDB->RE_NR
@@ -73,6 +76,8 @@ int main(int argc, char* argv[])
   bool uniform = parmoon_db["spg_uniform_refinement"];
 
   NSE_SPG_ErrorEstimator estimator {parmoon_db};
+  std::string cells_file = parmoon_db["spg_write_cells"];
+  estimator.set_record_cells(!cells_file.empty());
   RefinementStrategy<2> refinementStrategy(parmoon_db);
   LoopInfo<double> adaptive_loop_info("adaptive", true, true, 1);
   BlockVector values;
@@ -113,6 +118,12 @@ int main(int argc, char* argv[])
 
     estimator.estimate(ns.get_example(), ns.get_velocity(), ns.get_pressure());
     estimator.info();
+    if(!cells_file.empty())
+    {
+      std::ostringstream cf;
+      cf << cells_file << "_" << std::setw(2) << std::setfill('0') << curr_level;
+      estimator.write_cell_data(cf.str());
+    }
     timer.restart_and_print("error estimation");
 
     NavierStokes<2>::FEFunction estimated_error(estimator, values);

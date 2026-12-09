@@ -205,6 +205,10 @@ def run_one(args, store, study, pair, nu):
         delta0=args.delta0, mu0=args.mu0, sigma0=cfg["sigma0"],
         table=f"{pre}_table.txt", vel=v, pres=p, reynolds=f"{1.0/nu:.6e}",
         ps="true" if (not cfg["uniform"] and args.ps) else "false")
+    if args.write_cells:
+        # per-cell/per-facet estimator data of every level, <pre>_LL_cells.csv and
+        # <pre>_LL_facets.csv, kept in <prefix>_files/<run>/ (spg_fit_constants.py)
+        dat += f"spg_write_cells: {pre}\n"
     exe = os.path.abspath(args.exe)
     print(f"  {name}: running ({pair_label(pair)}, nu = {nu:g}, {levels} levels, "
           f"initial refinement {initial}) ...",
@@ -369,6 +373,9 @@ def main():
     ap.add_argument("--timeout", type=float, default=3600,
                     help="time limit per run in seconds")
     ap.add_argument("--vtk", action="store_true", help="write VTK output")
+    ap.add_argument("--write-cells", action="store_true",
+                    help="write and keep the per-cell and per-facet estimator data of every level "
+                         "(input to the cellwise fit of the estimator constants)")
     ap.add_argument("--ps", action="store_true",
                     help="write PostScript files of the adaptive meshes")
     ap.add_argument("--format", default="pdf", choices=["pdf", "png"])

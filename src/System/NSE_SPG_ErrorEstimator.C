@@ -3,6 +3,8 @@
 // =============================================================================
 #ifdef __2D__
 #include "NSE_SPG_ErrorEstimator.h"
+#include <fstream>
+#include <iomanip>
 #include "NSE_local_assembling_routines.h"
 #include "BaseCell.h"
 #include "BoundEdge.h"
@@ -108,6 +110,19 @@ ParameterDatabase NSE_SPG_ErrorEstimator::default_spg_estimator_database()
   db.add("spg_error_quad_degree", 19, "polynomial degree of the quadrature "
          "used for the exact error (solutions with layers need a high degree)",
          1, 19);
+  // generic constants (for fitting them; the defaults reproduce the paper)
+  const char* terms[5] = {"res", "div", "F", "delta", "mu"};
+  for(const char* s : terms)
+    db.add(std::string("spg_C_") + s, 1.,
+           std::string("multiplier of the whole term eta_") + s
+           + "^2 of the estimator (Theorem 1: 1)", 0., 1.e10);
+  const char* inner[5] = {"res", "delta", "div", "F", "mu"};
+  for(const char* s : inner)
+    db.add(std::string("spg_c_") + s, -1.,
+           std::string("inner constant of eta_") + s + " (40 in min{.., 40 "
+           "delta_K} for res, 40 delta_K for delta, 160 max delta for div, "
+           "40/|b|^2 for F, 40 d mu^2/delta^alpha for mu; transient 320, 160, "
+           "640, 320, 320); <= 0: the value of the paper", -1., 1.e10);
   return db;
 }
 
@@ -122,6 +137,10 @@ NSE_SPG_ErrorEstimator::NSE_SPG_ErrorEstimator(const ParameterDatabase& param_db
   mu0 = local_db["spg_mu0"];
   sigma0 = local_db["spg_estimator_sigma0"];
   error_quad_degree = local_db["spg_error_quad_degree"];
+  C_out = {{local_db["spg_C_res"], local_db["spg_C_div"], local_db["spg_C_F"],
+            local_db["spg_C_delta"], local_db["spg_C_mu"]}};
+  c_in = {{local_db["spg_c_res"], local_db["spg_c_delta"], local_db["spg_c_div"],
+           local_db["spg_c_F"], local_db["spg_c_mu"]}};
   is_nse = local_db["problem_type"].is(5);
   equal_order = (TDatabase::ParamDB->VELOCITY_SPACE
                  == TDatabase::ParamDB->PRESSURE_SPACE);
@@ -188,11 +207,20 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
   // constants of the steady bound (Afzal, Ahmed, John 2026, Theorem 1) and
   // of the transient bound (adaptive SUPG/PSPG/grad-div for time-dependent
   // Navier-Stokes), respectively
-  const double c_res = transient ? 320. : 40.;
-  const double c_delta = transient ? 160. : 40.;
-  const double c_div = transient ? 640. : 160.;
-  const double c_F = transient ? 320. : 40.;
-  const double c_mu = transient ? 320. : 40.;
+  // (parameters 'spg_c_*' > 0 replace them; 'spg_C_*' multiply whole terms)
+  const double c_res = (c_in[0] > 0.) ? c_in[0] : (transient ? 320. : 40.);
+  const double c_delta = (c_in[1] > 0.) ? c_in[1] : (transient ? 160. : 40.);
+  const double c_div = (c_in[2] > 0.) ? c_in[2] : (transient ? 640. : 160.);
+  const double c_F = (c_in[3] > 0.) ? c_in[3] : (transient ? 320. : 40.);
+  const double c_mu = (c_in[4] > 0.) ? c_in[4] : (transient ? 320. : 40.);
+  const double C_res = C_out[0], C_div = C_out[1], C_F = C_out[2],
+               C_delta = C_out[3], C_mu = C_out[4];
+  cell_rows.clear();
+  facet_rows.clear();
+  rec_c[0] = c_res; rec_c[1] = c_delta; rec_c[2] = c_div; rec_c[3] = c_F;
+  rec_c[4] = c_mu;
+  rec_alpha = alpha;
+  rec_nu = nu;
   const double sigma_0 = transient ? 0. : sigma0;
   const double div_factor = equal_order ? c_div*delta_max
                                         : c_div*delta_max/(h_max*h_max);
@@ -343,6 +371,7 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
     double res_K = 0.;    // ||r_K||^2_K
     double divu_K = 0.;   // ||div u_h||^2_K
     double err_grad = 0., err_sigma = 0., err_div = 0., err_supg = 0., err_p = 0.;
+    double b_max_K = 0., sigma_max_K = 0.; // only recorded
     for(int j = 0; j < N_Points; ++j)
     {
       const double w = weights[j];
@@ -374,6 +403,11 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       res_K += w * (r1*r1 + r2*r2);
       double divu = du1[j][1] + du2[j][2];
       divu_K += w * divu*divu;
+      if(record_cells)
+      {
+        b_max_K = std::max(b_max_K, std::sqrt(b1*b1 + b2*b2));
+        sigma_max_K = std::max(sigma_max_K, sigma);
+      }
 
     }
 
@@ -436,6 +470,7 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
     // facet terms
     // -------------------------------------------------------------------------
     double etaF_K = 0.; // sum of (weighted) eta_F^2 of the facets of this cell
+    double rF_K = 0.;   // sum of (weighted) ||r_F||^2, only recorded
     const int n_edges = cell->GetN_Edges();
     const int* edge_vertex;
     cell->GetRefDesc()->GetShapeDesc()->GetEdgeVertex(edge_vertex);
@@ -589,19 +624,35 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       double etaF2 = wF * rF;
       // interior facets are shared by two cells
       etaF_K += is_boundary ? etaF2 : 0.5*etaF2;
+      if(record_cells)
+      {
+        // the weight without the convective branch, so that any c_F can be
+        // applied later: wF = min_positive(w12, c_F/b_max_F^2)
+        double w12;
+        if(transient)
+          w12 = hE/nu;
+        else
+          w12 = min_positive(hK/nu, (sigma_0 > 0.) ? 1./(hK*sigma_0) : 0.)
+                + min_positive(hK/nu, (sigma_0 > 0.) ? 1./std::sqrt(nu*sigma_0) : 0.);
+        double share = is_boundary ? 1. : 0.5;
+        rF_K += share*rF;
+        facet_rows.push_back({{double(cellIdx), double(neigh_idx), double(e),
+                               share, hE, rF, w12, b_max_F, share*etaF2}});
+      }
     }
+    etaF_K = C_F * etaF_K;
 
     // -------------------------------------------------------------------------
     // local estimator contributions, Theorem 1 with C = 1
     // -------------------------------------------------------------------------
     double w_res = min_positive(min_positive((sigma_0 > 0.) ? 1./sigma_0 : 0.,
                                              hK*hK/nu), c_res*deltaK);
-    double eta_res2 = w_res * res_K;
-    double eta_div2 = div_factor * divu_K;
-    double eta_delta2 = c_delta * deltaK * res_K;
+    double eta_res2 = C_res * w_res * res_K;
+    double eta_div2 = C_div * div_factor * divu_K;
+    double eta_delta2 = C_delta * c_delta * deltaK * res_K;
     double w_mu = min_positive(c_mu*dim*muK*muK / ((alpha == 1) ? deltaK : 1.),
                                dim*muK*muK/nu);
-    double eta_mu2 = w_mu * divu_K;
+    double eta_mu2 = C_mu * w_mu * divu_K;
 
     sum_res += eta_res2;
     sum_div += eta_div2;
@@ -624,6 +675,23 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       if(this->error_K.empty())
         this->error_K.assign(n_cells, 0.);
       this->error_K[cellIdx] = std::sqrt(eK2);
+    }
+    if(record_cells)
+    {
+      double xc = 0., yc = 0.;
+      const int nv = cell->GetN_Vertices();
+      for(int v = 0; v < nv; ++v)
+      {
+        xc += cell->GetVertex(v)->GetX() / nv;
+        yc += cell->GetVertex(v)->GetY() / nv;
+      }
+      cell_rows.push_back({{double(cellIdx), xc, yc, hK,
+        cell->Get_hK(TDatabase::ParamDB->CELL_MEASURE), cell->GetMeasure(),
+        deltaK, muK, b_max_K, sigma_max_K, res_K, divu_K, rF_K,
+        eta_res2, eta_div2, etaF_K, eta_delta2, eta_mu2,
+        nu*err_grad, err_sigma, muK*err_div, deltaK*err_supg, err_p,
+        (sigma_0 > 0.) ? 1./sigma_0 : 0., hK*hK/nu, w_res, w_mu,
+        delta_max, h_max}});
     }
     error_parts[0] += nu * err_grad;
     error_parts[1] += err_sigma;
@@ -649,6 +717,43 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
   }
   else
     error_spg = 0.;
+}
+
+void NSE_SPG_ErrorEstimator::write_cell_data(const std::string& prefix) const
+{
+  if(!record_cells)
+    ErrThrow("NSE_SPG_ErrorEstimator::write_cell_data: call "
+             "set_record_cells(true) before estimate()");
+  std::ofstream c(prefix + "_cells.csv");
+  c << std::setprecision(17);
+  c << "# nu=" << rec_nu << " alpha=" << rec_alpha << " equal_order=" << equal_order
+    << " transient=" << transient << " sigma0=" << sigma0
+    << " c_res=" << rec_c[0] << " c_delta=" << rec_c[1] << " c_div=" << rec_c[2]
+    << " c_F=" << rec_c[3] << " c_mu=" << rec_c[4]
+    << " C_res=" << C_out[0] << " C_div=" << C_out[1] << " C_F=" << C_out[2]
+    << " C_delta=" << C_out[3] << " C_mu=" << C_out[4]
+    << " delta0=" << delta0 << " mu0=" << mu0 << "\n";
+  c << "cell,xc,yc,hK,hK_assembly,area,deltaK,muK,b_max_K,sigma_max_K,res_K,"
+       "divu_K,rF_K,eta2_res,eta2_div,eta2_F,eta2_delta,eta2_mu,"
+       "err2_grad,err2_sigma,err2_div,err2_supg,err2_p,"
+       "inv_sigma0,h2_over_nu,w_res,w_mu,delta_max,h_max\n";
+  for(const auto& r : cell_rows)
+  {
+    c << int(r[0]);
+    for(size_t k = 1; k < r.size(); ++k)
+      c << "," << r[k];
+    c << "\n";
+  }
+  std::ofstream f(prefix + "_facets.csv");
+  f << std::setprecision(17);
+  f << "cell,neighbour,edge,share,hE,rF,w12,b_max_F,eta2_F_share\n";
+  for(const auto& r : facet_rows)
+  {
+    f << int(r[0]) << "," << int(r[1]) << "," << int(r[2]);
+    for(size_t k = 3; k < r.size(); ++k)
+      f << "," << r[k];
+    f << "\n";
+  }
 }
 
 void NSE_SPG_ErrorEstimator::info()

@@ -30,7 +30,8 @@ import sys
 import tempfile
 import time
 
-KEEP = ("*.ps", "*.vtk")                     # graphical output kept per run
+KEEP = ("*.ps", "*.vtk",                     # graphical output kept per run
+        "*_cells.csv", "*_facets.csv")         # per-cell estimator data (spg_write_cells)
 
 
 class RunStore:
