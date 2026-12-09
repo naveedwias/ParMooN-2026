@@ -14,6 +14,8 @@
 #include "BaseFunctions.h"
 #include "BaseCell.h"
 #include "Vertex.h"
+#include "BoundEdge.h"
+#include "Joint.h"
 #include "FiniteElement.h"
 #include "NSE_local_assembling_routines.h"
 #include <algorithm>
@@ -717,6 +719,7 @@ std::vector<std::pair<std::string, double>> TimeNavierStokesSPG::compute_error_c
     {"L2(u)", std::sqrt(l2u)}, {"H1(u)", std::sqrt(h1u)},
     {"L2(div_u)", div}, {"L2(p)", ep[0]}};
   flow_quantities(cols);
+  obstacle_quantities(cols);
   if(last_contributions.empty()) // before the first estimate: names only
     for(const char* n : {"eta_res", "eta_div", "eta_F", "eta_delta", "eta_mu",
                          "err_grad", "err_div", "err_supg"})
@@ -824,6 +827,126 @@ void TimeNavierStokesSPG::flow_quantities(
   cols.push_back({"centroid_x", ch_x});
   cols.push_back({"centroid_y", ch_y});
   cols.push_back({"centroid_err", have_exact ? std::hypot(ch_x - ce_x, ch_y - ce_y) : 0.});
+}
+
+void TimeNavierStokesSPG::obstacle_quantities(
+  std::vector<std::pair<std::string, double>>& cols)
+{
+  const int comp = db.contains("tnse_obstacle_component")
+                   ? (int) db["tnse_obstacle_component"] : -1;
+  if(comp < 0)
+    return;
+  const double scale = db.contains("tnse_force_scale")
+                       ? (double) db["tnse_force_scale"] : 1.;
+  auto vspace = ns.get_velocity_space();
+  auto pspace = ns.get_pressure_space();
+  const TCollection* coll = vspace->GetCollection();
+  const int n_cells = coll->GetN_Cells();
+  // w: velocity finite element function, 1 in the dofs on the obstacle
+  // boundary, 0 in all others (the test function of the volume formula)
+  std::vector<double> wv(n_u, 0.);
+  for(int i = 0; i < n_cells; ++i)
+  {
+    const TBaseCell* cell = coll->GetCell(i);
+    const FiniteElement& fe = vspace->get_fe(i);
+    const int* DOF = vspace->GetGlobalDOF(i);
+    for(int e = 0; e < cell->GetN_Edges(); ++e)
+    {
+      const TJoint* joint = cell->GetJoint(e);
+      if(joint->GetType() != BoundaryEdge && joint->GetType() != IsoBoundEdge)
+        continue;
+      if(static_cast<const TBoundEdge*>(joint)->GetBoundComp()->GetID() != comp)
+        continue;
+      const int* jdof = fe.GetFEDesc()->GetJointDOF(e);
+      for(int k = 0; k < fe.GetFEDesc()->GetN_JointDOF(); ++k)
+        wv[DOF[jdof[k]]] = 1.;
+    }
+  }
+  // F = -[(d_t u, v) + (nu grad u, grad v) + ((u.grad) u, v) - (p, div v)]
+  // with v = w e_x (drag) and v = w e_y (lift): the force of the fluid on the
+  // obstacle (volume formula, e.g. John 2004, IJNMF 44), times tnse_force_scale
+  // (2/(U^2 D) gives the coefficients c_D, c_L for density 1)
+  int n_qp;
+  const double *wq, *xq, *yq;
+  QuadratureFormulaDatabase::qf_from_degree(8, BFRefElements::BFUnitTriangle)
+    ->GetFormulaData(n_qp, wq, xq, yq);
+  double wsum = 0.;
+  for(int q = 0; q < n_qp; ++q)
+    wsum += wq[q];
+  const double* U = ns.get_solution().get_entries();
+  const double* P = U + 2*n_u;
+  const double* Ud = ud.get_entries();
+  std::vector<double> phi(MaxN_BaseFunctions2D), dxi(MaxN_BaseFunctions2D),
+                      deta(MaxN_BaseFunctions2D), psi(MaxN_BaseFunctions2D);
+  std::vector<double> cbuf(20);
+  double* cptr[1] = {cbuf.data()};
+  double Fx = 0., Fy = 0.;
+  TDatabase::TimeDB->CURRENTTIME = t;
+  for(int i = 0; i < n_cells; ++i)
+  {
+    const FiniteElement& fe = vspace->get_fe(i);
+    const int n_loc = fe.GetN_DOF();
+    const int* DOF = vspace->GetGlobalDOF(i);
+    bool active = false;
+    for(int k = 0; k < n_loc && !active; ++k)
+      active = wv[DOF[k]] != 0.;
+    if(!active)
+      continue;
+    const TBaseCell* cell = coll->GetCell(i);
+    double v[6];
+    for(int k = 0; k < 3; ++k)
+    {
+      v[2*k] = cell->GetVertex(k)->GetX();
+      v[2*k+1] = cell->GetVertex(k)->GetY();
+    }
+    const double j11 = v[2]-v[0], j12 = v[4]-v[0], j21 = v[3]-v[1], j22 = v[5]-v[1];
+    const double det = j11*j22 - j12*j21;
+    const double area = 0.5*std::abs(det);
+    const BaseFunctions* bf = fe.GetBaseFunct();
+    const FiniteElement& pfe = pspace->get_fe(i);
+    const BaseFunctions* pbf = pfe.GetBaseFunct();
+    const int pn_loc = pfe.GetN_DOF();
+    const int* PDOF = pspace->GetGlobalDOF(i);
+    for(int q = 0; q < n_qp; ++q)
+    {
+      double x = v[0] + xq[q]*j11 + yq[q]*j12;
+      double y = v[1] + xq[q]*j21 + yq[q]*j22;
+      ns.get_example().get_coeffs()(1, &x, &y, nullptr, cptr);
+      const double nu = cbuf[0];
+      bf->GetDerivatives(MultiIndex2D::D00, xq[q], yq[q], phi.data());
+      bf->GetDerivatives(MultiIndex2D::D10, xq[q], yq[q], dxi.data());
+      bf->GetDerivatives(MultiIndex2D::D01, xq[q], yq[q], deta.data());
+      pbf->GetDerivatives(MultiIndex2D::D00, xq[q], yq[q], psi.data());
+      double u1 = 0., u2 = 0., u1x = 0., u1y = 0., u2x = 0., u2y = 0.;
+      double d1 = 0., d2 = 0., w = 0., wx = 0., wy = 0., p = 0.;
+      for(int k = 0; k < n_loc; ++k)
+      {
+        const double gx = ( j22*dxi[k] - j21*deta[k])/det;
+        const double gy = (-j12*dxi[k] + j11*deta[k])/det;
+        const double a = U[DOF[k]], b = U[n_u + DOF[k]], c = wv[DOF[k]];
+        u1 += a*phi[k];  u2 += b*phi[k];
+        u1x += a*gx;     u1y += a*gy;
+        u2x += b*gx;     u2y += b*gy;
+        d1 += Ud[DOF[k]]*phi[k];
+        d2 += Ud[n_u + DOF[k]]*phi[k];
+        w += c*phi[k];   wx += c*gx;   wy += c*gy;
+      }
+      for(int k = 0; k < pn_loc; ++k)
+        p += P[PDOF[k]]*psi[k];
+      const double qw = wq[q]*area/wsum;
+      Fx += qw*(d1*w + nu*(u1x*wx + u1y*wy) + (u1*u1x + u2*u1y)*w - p*wx);
+      Fy += qw*(d2*w + nu*(u2x*wx + u2y*wy) + (u1*u2x + u2*u2y)*w - p*wy);
+    }
+  }
+  cols.push_back({"drag", -scale*Fx});
+  cols.push_back({"lift", -scale*Fy});
+  if(db.contains("tnse_pdiff_x1"))
+  {
+    double a[3], b[3];
+    ns.get_pressure().FindGradient((double) db["tnse_pdiff_x1"], (double) db["tnse_pdiff_y1"], a);
+    ns.get_pressure().FindGradient((double) db["tnse_pdiff_x2"], (double) db["tnse_pdiff_y2"], b);
+    cols.push_back({"pdiff", a[0] - b[0]});
+  }
 }
 
 void TimeNavierStokesSPG::copy_time_state(const AdaptiveTimeSystem& old)

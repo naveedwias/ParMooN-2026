@@ -1,0 +1,137 @@
+// =============================================================================
+// Channel with two inlets and an obstacle (Example_TimeNSE2D 38), a
+// time-dependent Navier-Stokes example without known solution for the adaptive
+// SUPG/PSPG/grad-div program tnse2d_adaptive_spg.
+//
+// Domain and boundary components: scripts/make_two_inlets_mesh.py, default
+// (0, 5) x (0, 1) without the disk of radius 0.1 around (1, 0.75):
+//   0 bottom wall, 1 outlet x = 5 (do-nothing), 2 top wall,
+//   3, 5, 7 parts of the left wall x = 0,
+//   4 inlet A  (x = 0, y in (0.6, 0.9)),  6 inlet B  (x = 0, y in (0.1, 0.4)),
+//   8 obstacle (circle, no-slip).
+// The obstacle lies in the path of inlet A only.
+//
+// Inflow: u = (g(t) 6 s (1 - s), 0) with the parameter s in [0, 1] along the
+// inlet (mean velocity U g(t)), on
+//   inlet A: g_A(t) = U S(t / t_r) (1 - S((t - t_1)/(t_2 - t_1))),
+//   inlet B: g_B(t) = U S((t - t_1)/(t_2 - t_1)),
+//   S(tau) = tau^3 (10 - 15 tau + 6 tau^2) on [0, 1], 0 before, 1 after (C^2),
+// the same switch function as the layer-switch examples 36, 37. The flow
+// starts from rest (u_0 = 0, compatible with g_A(0) = 0), inlet A is ramped up
+// on [0, t_r]; on [t_1, t_2] inlet A is closed and inlet B opened. Both inlets
+// have the same width, so the total inflow is constant during the switch and
+// only its position changes.
+//
+// Intended behaviour (to be checked by the runs): in phase A the jet hits the
+// obstacle and vortices are shed (the step size has to resolve the shedding
+// period); in phase B the jet from inlet B passes below the obstacle, the
+// obstacle lies in slow recirculating flow, the wake is washed out and the
+// flow approaches a (nearly) steady state, so the step size can grow and the
+// refinement moves from the wake to the shear layers of jet B.
+//
+// Parameters (input file): two_inlets_velocity U (default 1), two_inlets_ramp
+// t_r (1), two_inlets_switch_start t_1 (6), two_inlets_switch_end t_2 (8);
+// nu = 1/reynolds_number (Re_D = U D / nu with D = 0.2: reynolds_number 500 gives
+// Re_D = 100). f = 0. Quantities of interest: drag and lift on component 8
+// (tnse_obstacle_component: 8).
+// =============================================================================
+
+namespace two_inlets_parameters
+{
+  double U = 1., t_r = 1., t_1 = 6., t_2 = 8.;
+}
+
+void set_two_inlets_parameters(double U, double t_r, double t_1, double t_2)
+{
+  if(t_r <= 0. || t_2 <= t_1)
+    ErrThrow("two inlets example: need two_inlets_ramp > 0 and "
+             "two_inlets_switch_end > two_inlets_switch_start");
+  two_inlets_parameters::U = U;
+  two_inlets_parameters::t_r = t_r;
+  two_inlets_parameters::t_1 = t_1;
+  two_inlets_parameters::t_2 = t_2;
+}
+
+void ExampleFile()
+{
+  using namespace two_inlets_parameters;
+  Output::print("Example: TNSE_two_inlets.h, U = ", U, ", ramp on [0, ", t_r,
+                "], switch A -> B on [", t_1, ", ", t_2, "]");
+}
+
+// S(tau), C^2 switch from 0 to 1 on [0, 1]
+double two_inlets_S(double tau)
+{
+  if(tau <= 0.)
+    return 0.;
+  if(tau >= 1.)
+    return 1.;
+  return tau*tau*tau*(10. - 15.*tau + 6.*tau*tau);
+}
+
+double inflow_factor_A(double t)
+{
+  using namespace two_inlets_parameters;
+  return U*two_inlets_S(t/t_r)*(1. - two_inlets_S((t - t_1)/(t_2 - t_1)));
+}
+
+double inflow_factor_B(double t)
+{
+  using namespace two_inlets_parameters;
+  return U*two_inlets_S((t - t_1)/(t_2 - t_1));
+}
+
+auto& ExactU1 = unknown_solution_2d;
+auto& ExactU2 = unknown_solution_2d;
+auto& ExactP = unknown_solution_2d;
+
+void InitialU1(double, double, double *values) { values[0] = 0.; }
+void InitialU2(double, double, double *values) { values[0] = 0.; }
+void InitialP(double, double, double *values) { values[0] = 0.; }
+
+void BoundCondition(int i, double, BoundCond &cond)
+{
+  cond = (i == 1) ? NEUMANN : DIRICHLET;
+}
+
+void U1BoundValue(int BdComp, double s, double &value)
+{
+  const double t = TDatabase::TimeDB->CURRENTTIME;
+  switch(BdComp)
+  {
+    case 4:
+      value = inflow_factor_A(t)*6.*s*(1. - s);
+      break;
+    case 6:
+      value = inflow_factor_B(t)*6.*s*(1. - s);
+      break;
+    case 0: case 1: case 2: case 3: case 5: case 7: case 8:
+      value = 0.;
+      break;
+    default:
+      ErrThrow("two inlets example: wrong boundary component ", BdComp);
+  }
+}
+
+void U2BoundValue(int BdComp, double, double &value)
+{
+  if(BdComp < 0 || BdComp > 8)
+    ErrThrow("two inlets example: wrong boundary component ", BdComp);
+  value = 0.;
+}
+
+void LinCoeffs(int n_points, const double *, const double *,
+               const double *const*, double **coeffs)
+{
+  const double nu = 1./TDatabase::ParamDB->RE_NR;
+  for(int i = 0; i < n_points; i++)
+  {
+    coeffs[i][0] = nu;
+    coeffs[i][1] = 0.;   // f1
+    coeffs[i][2] = 0.;   // f2
+    coeffs[i][3] = 0.;   // div u
+    coeffs[i][4] = 0.;
+    coeffs[i][5] = 0.;
+    coeffs[i][6] = 0.;
+  }
+}

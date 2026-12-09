@@ -124,6 +124,12 @@ namespace tnse_layer_switch_b        // case 37: layers x = 1, y = 1  ->  x = 1,
 #undef TNSE_LAYER_SWITCH_VARIANT
 }
 
+// channel with two inlets and an obstacle, no known solution (TNSE_two_inlets.h)
+namespace tnse_two_inlets            // case 38
+{
+#include "TNSE_2D/TNSE_two_inlets.h"
+}
+
 CoeffFct2D bdf2imex_stokes_projection_coeffs(int example)
 {
   switch(example)
@@ -702,6 +708,28 @@ Example_TimeNSE2D::Example_TimeNSE2D(
         LAYER_SWITCH_SETUP(tnse_layer_switch_b)
       }
 #undef LAYER_SWITCH_SETUP
+      break;
+    }
+    case 38: // channel with two inlets and an obstacle (TNSE_two_inlets.h)
+    {
+      const ParameterDatabase& e = example_database;
+      tnse_two_inlets::set_two_inlets_parameters(
+        e["two_inlets_velocity"], e["two_inlets_ramp"],
+        e["two_inlets_switch_start"], e["two_inlets_switch_end"]);
+      exact_solution.push_back( tnse_two_inlets::ExactU1 );
+      exact_solution.push_back( tnse_two_inlets::ExactU2 );
+      exact_solution.push_back( tnse_two_inlets::ExactP );
+      boundary_conditions.push_back( tnse_two_inlets::BoundCondition );
+      boundary_conditions.push_back( tnse_two_inlets::BoundCondition );
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );
+      boundary_data.push_back( tnse_two_inlets::U1BoundValue );
+      boundary_data.push_back( tnse_two_inlets::U2BoundValue );
+      boundary_data.push_back( BoundaryValueHomogenous );
+      problem_coefficients = tnse_two_inlets::LinCoeffs;
+      tnse_two_inlets::ExampleFile();
+      initialCondition.push_back( tnse_two_inlets::InitialU1 );
+      initialCondition.push_back( tnse_two_inlets::InitialU2 );
+      initialCondition.push_back( tnse_two_inlets::InitialP );
       break;
     }
 

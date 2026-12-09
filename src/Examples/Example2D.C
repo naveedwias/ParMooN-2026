@@ -240,6 +240,14 @@ ParameterDatabase Example2D::default_example_database()
          -1.e10, 1.e10);
   db.add("layer_switch_d2", 0.7, "boundary layers that move: end of the switch-on of "
          "NSE2", -1.e10, 1.e10);
+  db.add("two_inlets_velocity", 1.0, "channel with two inlets and an obstacle "
+         "(Example_TimeNSE2D 38; TNSE_two_inlets.h): mean inflow velocity U", 0., 1.e10);
+  db.add("two_inlets_ramp", 1.0, "two inlets: inlet A is ramped up on [0, ramp]",
+         1.e-10, 1.e10);
+  db.add("two_inlets_switch_start", 6.0, "two inlets: inlet A is closed and inlet B "
+         "opened on [switch_start, switch_end]", -1.e10, 1.e10);
+  db.add("two_inlets_switch_end", 8.0, "two inlets: end of the switch from inlet A "
+         "to inlet B", -1.e10, 1.e10);
   db.add("pressure_factor", 1.0, "Parameter used in the NSE Examples Polynomial.h,"
   	  "SinCos.h and polynomial_solution.h to scale the pressure by a certain factor ");
   return db;

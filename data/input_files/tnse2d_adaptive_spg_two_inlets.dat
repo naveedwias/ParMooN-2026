@@ -1,0 +1,71 @@
+[ transient SUPG/PSPG/grad-div Navier-Stokes, channel with two inlets and an obstacle (example 38, TNSE_two_inlets.h): inlet A ramped up on [0, 1], switched to inlet B on [6, 8]; no known solution; adaptive meshes and time steps ]
+outfile: tnse2d_adaptive_spg_two_inlets.out
+boundary_file: ../ParMooN-2026/data/mesh/two_inlets/two_inlets.PRM
+geo_file: ../ParMooN-2026/data/mesh/two_inlets/two_inlets.mesh
+refinement_n_initial_steps: 0
+conforming_closure: true
+problem_type: 5
+example: 38
+verbosity: 2
+output_write_vtk: true
+output_compute_errors: true
+output_basename: tnse_two_inlets
+space_discretization_type: supg_pspg_graddiv
+spg_delta0: 0.5
+spg_mu0: 0.5
+spg_estimator_sigma0: 0.0
+nonlinloop_maxit: 30
+nonlinloop_epsilon: 1e-10
+solver_type: direct
+direct_solver_type: umfpack
+VELOCITY_SPACE: 2
+PRESSURE_SPACE: 1
+reynolds_number: 500.0
+NSTYPE: 14
+LAPLACETYPE: 0
+NSE_NONLINEAR_FORM: 0
+time_start: 0.0
+time_end: 14.0
+time_step_length: 1.0e-3
+trab2_adaptive: true
+trab2_tolt: 1.0e-5
+trab2_dt0: 1.0e-4
+trab2_dt_max: 0.01
+adaptive_mesh: true
+adaptive_tol1: 2.5e-2
+adaptive_tol2: 1.25e-3
+adaptive_max_cell_level: 6
+# meshes (vtk/<basename>_mesh_t<time>.vtk, mesh_t<time>.ps) and solutions every 0.25
+adaptive_output_time: 0.25
+adaptive_write_mesh: true
+tnse_write_table: tnse2d_adaptive_spg_two_inlets_table.txt
+trab2_averaging: periodic
+output_write_ps: false
+output_directory: vtk
+# initial velocity: L2 projection of u_0 (manuscript, Section 2)
+tnse_initial_value: l2_projection
+# first step: backward Euler. It damps the part of U^0 that is inconsistent with
+# the discrete constraint; the trapezoidal rule alone carries it on with factor
+# ~ -1 and the pressure error then stays O(1) on fine meshes (ADAPTIVE_RUNS.md)
+trab2_first_step: backward_euler
+# the state interpolated to a new mesh is inconsistent in the same way
+trab2_be_after_mesh_change: true
+# lower bound dt >= alpha min delta_K; alpha to be calibrated (manuscript, Section 4)
+tnse_dt_alpha: 0.5
+# remesh whenever cells are marked, backward Euler step after every mesh change
+# (defaults; LAYER_SWITCH_NOTES.md 3.13, 3.14)
+adaptive_remesh_min_steps: 1
+adaptive_be_only_after_coarsening: false
+# curved boundary: affine cells (the isoparametric map of ParMooN does not
+# transform second derivatives, which SUPG/PSPG and the estimator need);
+# refinement still places new boundary vertices on the circle
+USE_ISOPARAMETRIC: 0
+# example 38: inflow, switch A -> B (absolute times); reynolds_number 500 means
+# nu = 2e-3, Re_D = U D/nu = 100 with D = 0.2
+two_inlets_velocity: 1.0
+two_inlets_ramp: 1.0
+two_inlets_switch_start: 6.0
+two_inlets_switch_end: 8.0
+# drag and lift on the obstacle (component 8), scaled to c_D, c_L = 2 F/(U^2 D)
+tnse_obstacle_component: 8
+tnse_force_scale: 10.0

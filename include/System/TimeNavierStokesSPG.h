@@ -99,6 +99,11 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     bool has_est;
     std::vector<std::pair<std::string, double>> cached_columns;
     std::vector<std::pair<std::string, double>> compute_error_columns();
+    /// @brief drag and lift on the boundary component tnse_obstacle_component
+    /// (off if absent or negative) by the volume formula with the discrete time
+    /// derivative, times tnse_force_scale; pdiff = p(x1, y1) - p(x2, y2) if
+    /// tnse_pdiff_x1, _y1, _x2, _y2 are given. Columns drag, lift (, pdiff).
+    void obstacle_quantities(std::vector<std::pair<std::string, double>>& cols);
     /// @brief quantities of interest by quadrature (degree
     /// spg_error_quad_degree), discrete and exact on the same points:
     /// kinetic energy 1/2 ||u||^2, enstrophy 1/2 ||omega||^2, ||omega_h -
