@@ -33,7 +33,12 @@ trab2_dt0: 1.0e-4
 trab2_dt_max: 0.05
 adaptive_mesh: true
 adaptive_tol1: 2.5e-2
-adaptive_tol2: 1.25e-3
+# coarsening by the predicted parent indicator: 7*sqrt(sum eta_child^2) < TOL2
+# (the measured ratio eta_parent/sqrt(sum eta_child^2) is ~5, 90 % quantile 7);
+# the old rule (eta_K < TOL2 for every child) needs TOL2 ~ TOL1/20 to avoid
+# refine/coarsen cycles (ADAPTIVE_RUNS.md)
+adaptive_tol2: 2.0e-2
+adaptive_coarsening_parent_factor: 7.0
 adaptive_max_cell_level: 6
 # meshes (vtk/<basename>_mesh_t<time>.vtk, mesh_t<time>.ps) and solutions every 0.25
 adaptive_output_time: 0.25
