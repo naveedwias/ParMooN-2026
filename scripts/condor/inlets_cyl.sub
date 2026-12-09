@@ -1,0 +1,43 @@
+# Two-inlet example (38) and Schaefer-Turek 2D-3 (7): tolerance and time-tolerance studies,
+# uniform reference of the two-inlet example; 11 jobs (scripts/run_two_inlets_cylinder_study.sh
+# runs the same on one machine).
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL,
+# next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/inlets_cyl.sub
+# Every job writes its own run store, condor_runs/inlets_cyl/<name>/. When all jobs have
+# finished (they can also be collected while others still run):
+#   python3 ../ParMooN-2026/scripts/condor/merge_runs.py tnse_two_inlets condor_runs/inlets_cyl/inlets_*
+#   python3 ../ParMooN-2026/scripts/condor/merge_runs.py tnse_cylinder_2d3 condor_runs/inlets_cyl/cyl_*
+#   python3 ../ParMooN-2026/scripts/two_inlets_cylinder_plots.py
+# Wall times (estimates from runs at TOL1 = 2.5e-2: 1.5 h for t in [0, 14]): the finer
+# tolerances and the uniform reference (inlets_ref, 39424 cells) take many hours.
+
+executable  = ../ParMooN-2026/scripts/condor/run_tnse_study.sh
+arguments   = $(args)
+environment = "PARMOON_DIR=../ParMooN-2026 CONDA_ENV=myenv"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/inlets_cyl_$(name).out
+error  = condor_logs/inlets_cyl_$(name).err
+log    = condor_logs/inlets_cyl_$(name).log
+
+queue name, mem, args from (
+  inlets_tol1_2.5e-2,  8GB,  --program tnse --base two_inlets --name tol --timeout 172800 --set adaptive_max_cell_level=8 --vary adaptive_tol1/adaptive_tol2=2.5e-2/2.0e-2 --outdir condor_runs/inlets_cyl/inlets_tol1_2.5e-2
+  inlets_tol1_1.25e-2, 8GB,  --program tnse --base two_inlets --name tol --timeout 172800 --set adaptive_max_cell_level=8 --vary adaptive_tol1/adaptive_tol2=1.25e-2/1.0e-2 --outdir condor_runs/inlets_cyl/inlets_tol1_1.25e-2
+  inlets_tol1_6.25e-3, 16GB, --program tnse --base two_inlets --name tol --timeout 172800 --set adaptive_max_cell_level=8 --vary adaptive_tol1/adaptive_tol2=6.25e-3/5.0e-3 --outdir condor_runs/inlets_cyl/inlets_tol1_6.25e-3
+  inlets_tolt_1e-5,    8GB,  --program tnse --base two_inlets --name time --timeout 172800 --set output_write_vtk=false --vary trab2_tolt=1e-5 --outdir condor_runs/inlets_cyl/inlets_tolt_1e-5
+  inlets_tolt_2.5e-6,  8GB,  --program tnse --base two_inlets --name time --timeout 172800 --set output_write_vtk=false --vary trab2_tolt=2.5e-6 --outdir condor_runs/inlets_cyl/inlets_tolt_2.5e-6
+  inlets_ref,          16GB, --program tnse --base two_inlets --name ref --timeout 172800 --set adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=3 trab2_tolt=2.5e-6 output_write_vtk=false --outdir condor_runs/inlets_cyl/inlets_ref
+  cyl_tol1_2.5e-2,     8GB,  --program tnse --base cylinder_2d3 --name tol --timeout 172800 --set adaptive_max_cell_level=8 --vary adaptive_tol1/adaptive_tol2=2.5e-2/2.0e-2 --outdir condor_runs/inlets_cyl/cyl_tol1_2.5e-2
+  cyl_tol1_1e-2,       8GB,  --program tnse --base cylinder_2d3 --name tol --timeout 172800 --set adaptive_max_cell_level=8 --vary adaptive_tol1/adaptive_tol2=1.0e-2/8.0e-3 --outdir condor_runs/inlets_cyl/cyl_tol1_1e-2
+  cyl_tol1_5e-3,       16GB, --program tnse --base cylinder_2d3 --name tol --timeout 172800 --set adaptive_max_cell_level=8 --vary adaptive_tol1/adaptive_tol2=5.0e-3/4.0e-3 --outdir condor_runs/inlets_cyl/cyl_tol1_5e-3
+  cyl_tolt_1e-5,       8GB,  --program tnse --base cylinder_2d3 --name time --timeout 172800 --set adaptive_tol1=1.0e-2 adaptive_tol2=8.0e-3 output_write_vtk=false --vary trab2_tolt=1e-5 --outdir condor_runs/inlets_cyl/cyl_tolt_1e-5
+  cyl_tolt_2.5e-6,     8GB,  --program tnse --base cylinder_2d3 --name time --timeout 172800 --set adaptive_tol1=1.0e-2 adaptive_tol2=8.0e-3 output_write_vtk=false --vary trab2_tolt=2.5e-6 --outdir condor_runs/inlets_cyl/cyl_tolt_2.5e-6
+)

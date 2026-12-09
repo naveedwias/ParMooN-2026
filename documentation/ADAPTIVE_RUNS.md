@@ -345,6 +345,31 @@ The same with adaptive steps and periodic averaging (TOLT 1e-5, n* = 10), level 
 
 The averaging is unchanged. The BE step restarts its counter, so the first averaging comes 10 TR steps after it. The two mechanisms are compatible: averaging removes the inconsistent part of the start after n* steps, and the BE step avoids it from the first step on.
 
+## Two inlets with an obstacle (example 38) and Schaefer-Turek 2D-3 (example 7)
+
+Examples without known solution: the accuracy is judged by quantities of interest
+(drag and lift on the obstacle, `tnse_obstacle_component`; for 2D-3 also the pressure
+difference, `tnse_pdiff_*`) under refinement of the tolerances, against a uniform
+reference run (two inlets) or the benchmark values (2D-3). The effectivity column of the
+table is meaningless here (the "exact" solution is zero).
+
+* Inputs: `tnse2d_adaptive_spg_two_inlets.dat` (mesh: `scripts/make_two_inlets_mesh.py`,
+  flow described in `TNSE_two_inlets.h`), `tnse2d_adaptive_spg_cylinder_2d3.dat`.
+  Both use `USE_ISOPARAMETRIC: 0` (curved boundaries, see Cost and known limitations) and
+  coarsening by the predicted parent indicator (`adaptive_coarsening_parent_factor: 7`).
+* Studies (hours per run; workstation or Condor):
+  `bash ../ParMooN-2026/scripts/run_two_inlets_cylinder_study.sh [inlets_tol inlets_time inlets_ref cyl_tol cyl_time plots]`,
+  or `condor_submit ../ParMooN-2026/scripts/condor/inlets_cyl.sub` and the merge commands
+  in that file. Figures and tables: `scripts/two_inlets_cylinder_plots.py`
+  (`<prefix>_<study>_qoi.png/.txt`: c_D, c_L, step size, cells, steps; extrema per phase
+  and the period of c_L in phase B for the two inlets; maxima and p-difference against the
+  benchmark for 2D-3).
+* The 2D-3 reference values in the plot script are quoted from memory (John 2004) and must
+  be checked against the paper.
+* Results so far (TOL1 = 2.5e-2, one run each): two inlets, c_D max 0.94-0.95, c_L max
+  0.85-0.86 in phase B, period of c_L in phase B about 1.8; 2D-3 (incomplete runs,
+  t <= 5.6): c_D max 2.903 at t = 3.935.
+
 ## Parameters to tune
 
 | parameter | meaning |

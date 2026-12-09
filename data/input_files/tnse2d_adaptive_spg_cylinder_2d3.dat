@@ -1,0 +1,89 @@
+[ Schaefer-Turek benchmark 2D-3 (example 7) with the adaptive SUPG/PSPG/grad-div program:
+  validation on a curved boundary against the reference values of the benchmark
+  (drag and lift coefficients c_D, c_L on the cylinder, pressure difference at t = 8) ]
+outfile: tnse2d_adaptive_spg_cylinder_2d3.out
+boundary_file: ../ParMooN-2026/data/mesh/flow_around_cylinder2D/flow_around_cylinder.PRM
+geo_file: ../ParMooN-2026/data/mesh/flow_around_cylinder2D/flow_around_cylinder_tria1.mesh
+refinement_n_initial_steps: 1
+conforming_closure: true
+problem_type: 5
+example: 7
+verbosity: 2
+output_write_vtk: true
+output_compute_errors: true
+output_basename: tnse_cylinder_2d3
+space_discretization_type: supg_pspg_graddiv
+spg_delta0: 0.5
+spg_mu0: 0.5
+spg_estimator_sigma0: 0.0
+nonlinloop_maxit: 30
+nonlinloop_epsilon: 1e-10
+solver_type: direct
+direct_solver_type: umfpack
+VELOCITY_SPACE: 2
+PRESSURE_SPACE: 1
+# nu = 1e-3: at nu = 1e-4 the steady layer flow amplifies perturbations (growth
+# rate about 10, LAYER_SWITCH_NOTES.md 3.8) and the errors measure that, not the method
+reynolds_number: 1.0e3
+NSTYPE: 14
+LAPLACETYPE: 0
+NSE_NONLINEAR_FORM: 0
+time_start: 0.0
+time_end: 8.0
+time_step_length: 1.0e-3
+trab2_adaptive: true
+# TOLT = 1e-5: after the layer switch the time error of 1e-4 still dominates L2(u)
+# (LAYER_SWITCH_NOTES.md, 3.12; final settings: section 4)
+# TOLT = 1e-4 with dt_max = 0.05 damps the vortex shedding completely (c_L max 0.02)
+trab2_tolt: 1.0e-5
+trab2_dt0: 1.0e-4
+trab2_dt_max: 0.01
+adaptive_mesh: true
+# TOL1 = 2.5e-2, TOL2 = TOL1/20: spatial error about 30 % below TOL1 = 5e-2 for about
+# 50 % more cells (LAYER_SWITCH_NOTES.md, 3.12; final settings: section 4)
+adaptive_tol1: 2.5e-2
+# coarsening by the predicted parent indicator 7*sqrt(sum eta_child^2) < TOL2
+# (calibrated on example 38, ADAPTIVE_RUNS.md)
+adaptive_tol2: 2.0e-2
+adaptive_coarsening_parent_factor: 7.0
+adaptive_max_cell_level: 6
+# meshes (vtk/<basename>_mesh_t<time>.vtk, mesh_t<time>.ps) and solutions every 0.05
+adaptive_output_time: 0.5
+adaptive_write_mesh: true
+tnse_write_table: tnse2d_adaptive_spg_cylinder_2d3_table.txt
+trab2_averaging: periodic
+output_write_ps: false
+output_directory: vtk
+# initial velocity: L2 projection of u_0 (manuscript, Section 2)
+tnse_initial_value: l2_projection
+# first step: backward Euler. It damps the part of U^0 that is inconsistent with
+# the discrete constraint; the trapezoidal rule alone carries it on with factor
+# ~ -1 and the pressure error then stays O(1) on fine meshes (ADAPTIVE_RUNS.md)
+trab2_first_step: backward_euler
+# the state interpolated to a new mesh is inconsistent in the same way
+trab2_be_after_mesh_change: true
+# lower bound dt >= alpha min delta_K; alpha to be calibrated (manuscript, Section 4)
+tnse_dt_alpha: 0.5
+# boundary layers that move (TNSE_layer_switch.h): NSE1 = Oseen_AAJ_layers.h with
+# lambda = kappa1/sqrt(nu) (layers at x = 1, y = 1); NSE2 with mu = kappa2/sqrt(nu), layers at
+# x = 0, y = 0; u = time1 NSE1 + time2 NSE2 with C^2 steps:
+# time1 = 1 on [0, c1], 0 after c; time2 = 0 before d, A_2 = kappa1/kappa2 after d2.
+# c = d: u = 0 at t = c (hand-over through zero); for an overlap of both layer systems
+# set e.g. layer_switch_d: 0.4 and layer_switch_c: 0.6.
+# nu = 1e-3 (reynolds_number 1e3): layer widths 1/lambda = 0.063, 1/mu = 0.042, peak velocities
+# about 4.1 (NSE1) and 4.9 (A_2 NSE2); nu = 1e-4 (stress test, unstable): 0.020, 0.013, 19.5, 20.9
+# remesh whenever cells are marked, backward Euler step after every mesh change
+# (defaults; LAYER_SWITCH_NOTES.md 3.13, 3.14)
+adaptive_remesh_min_steps: 1
+adaptive_be_only_after_coarsening: false
+# affine cells: the isoparametric map does not transform second derivatives
+# (ADAPTIVE_RUNS.md); refinement still puts new boundary vertices on the circle
+USE_ISOPARAMETRIC: 0
+# drag and lift on the cylinder (component 4), c = 2 F/(U_mean^2 D), U_mean = 1, D = 0.1
+tnse_obstacle_component: 4
+tnse_force_scale: 20.0
+# pressure difference p(0.15, 0.2) - p(0.25, 0.2)
+tnse_pdiff_x1: 0.15
+tnse_pdiff_y1: 0.2
+tnse_pdiff_x2: 0.25
+tnse_pdiff_y2: 0.2
