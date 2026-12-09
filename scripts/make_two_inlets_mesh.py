@@ -20,9 +20,9 @@ The edges of the .mesh file carry the reference component + 1 (as the gmsh
 meshes of flow_around_cylinder2D). Default geometry: L = 5, H = 1, inlets
 (0.52, 0.98) and (0.02, 0.48), i.e. the two halves of the inflow boundary
 separated by short wall pieces, obstacle at (1, 0.5) with r = 0.1 on the
-centre line. In phase A the obstacle sits in the shear layer below the
-upper stream, in phase B above the lower one, so the wake and the lift
-change side when the inflow is switched. (A first design with the obstacle
+centre line. The obstacle sits in the recirculation zone behind the closed
+inlet and records the switch in drag and lift; see TNSE_two_inlets.h for the
+observed flow. (A first design with the obstacle
 at (1, 0.75) in front of a narrow inlet A did not work: the jet bent below
 the obstacle, which then sat in a recirculation zone.)
 

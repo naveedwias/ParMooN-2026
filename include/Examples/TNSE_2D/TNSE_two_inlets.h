@@ -4,12 +4,11 @@
 // SUPG/PSPG/grad-div program tnse2d_adaptive_spg.
 //
 // Domain and boundary components: scripts/make_two_inlets_mesh.py, default
-// (0, 5) x (0, 1) without the disk of radius 0.1 around (1, 0.75):
+// (0, 5) x (0, 1) without the disk of radius 0.1 around (1, 0.5):
 //   0 bottom wall, 1 outlet x = 5 (do-nothing), 2 top wall,
-//   3, 5, 7 parts of the left wall x = 0,
-//   4 inlet A  (x = 0, y in (0.6, 0.9)),  6 inlet B  (x = 0, y in (0.1, 0.4)),
-//   8 obstacle (circle, no-slip).
-// The obstacle lies in the path of inlet A only.
+//   3, 5, 7 short parts of the left wall x = 0,
+//   4 inlet A  (x = 0, y in (0.52, 0.98)),  6 inlet B  (x = 0, y in (0.02, 0.48)),
+//   8 obstacle (circle on the centre line, no-slip).
 //
 // Inflow: u = (g(t) 6 s (1 - s), 0) with the parameter s in [0, 1] along the
 // inlet (mean velocity U g(t)), on
@@ -22,12 +21,16 @@
 // have the same width, so the total inflow is constant during the switch and
 // only its position changes.
 //
-// Intended behaviour (to be checked by the runs): in phase A the jet hits the
-// obstacle and vortices are shed (the step size has to resolve the shedding
-// period); in phase B the jet from inlet B passes below the obstacle, the
-// obstacle lies in slow recirculating flow, the wake is washed out and the
-// flow approaches a (nearly) steady state, so the step size can grow and the
-// refinement moves from the wake to the shear layers of jet B.
+// Observed behaviour (input file tnse2d_adaptive_spg_two_inlets.dat, Re_D =
+// 200): in phase A the jet from inlet A runs above the obstacle as a free
+// shear layer that rolls up into vortices and reattaches at x ~ 2.5; the half
+// of the channel behind the closed inlet acts as a backward-facing step, and
+// the obstacle sits in its recirculation zone with a trapped vortex behind it
+// (no periodic shedding off the obstacle). During the switch the jet, its
+// shear layer and the recirculation zone move to the other half of the
+// channel, which the mesh and the step size have to follow; drag and lift on
+// the obstacle record the switch. (A first design with a narrow inlet A in
+// front of the obstacle at (1, 0.75) was discarded: the jet bent below it.)
 //
 // Parameters (input file): two_inlets_velocity U (default 1), two_inlets_ramp
 // t_r (1), two_inlets_switch_start t_1 (6), two_inlets_switch_end t_2 (8);
