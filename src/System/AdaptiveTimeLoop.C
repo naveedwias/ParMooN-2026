@@ -37,6 +37,14 @@ ParameterDatabase AdaptiveTimeLoop::default_database()
   db.add("adaptive_remesh_force_factor", 0., "change the mesh before "
          "adaptive_remesh_min_steps steps have passed if a cell has eta_K > "
          "this factor * adaptive_tol1 (0: never)", 0., 1.e10);
+  db.add("adaptive_coarsening_parent_factor", 0., "if > 0: coarsen by the "
+         "predicted indicator of the parent, C*sqrt(sum of eta_K^2 over its "
+         "children) < adaptive_tol2, with C this factor (instead of eta_K < "
+         "adaptive_tol2 for every child); the coarsened cell then stays below "
+         "adaptive_tol1 if C bounds eta_parent/sqrt(sum eta_child^2) and "
+         "adaptive_tol2 < adaptive_tol1, which prevents refine/coarsen cycles. "
+         "The time loop prints this ratio for the cells refined in the "
+         "previous mesh change (calibration). 0: off", 0., 1.e10);
   db.add("adaptive_initial_mesh", true, "adapt the mesh to the initial "
          "condition before the first step (with adaptive_mesh): project u_0, "
          "estimate (Navier-Stokes: after a trial backward Euler step of "
@@ -86,6 +94,7 @@ AdaptiveTimeLoop::AdaptiveTimeLoop(TDomain& dom, const ParameterDatabase& param_
   be_only_after_coarsening = db["adaptive_be_only_after_coarsening"];
   remesh_min_steps = db["adaptive_remesh_min_steps"];
   remesh_force_factor = db["adaptive_remesh_force_factor"];
+  parent_factor = db["adaptive_coarsening_parent_factor"];
   steps_since_remesh = 0;
   initial_adaptation = db["adaptive_initial_mesh"];
   initial_max_steps = db["adaptive_initial_max_steps"];
@@ -269,6 +278,99 @@ void AdaptiveTimeLoop::write_mesh_files(double t, bool with_eta)
   Output::print<2>("mesh written to ", name);
 }
 
+namespace
+{
+// the children of a regularly refined parent, if they are all cells of the
+// collection (indices in the clipboard), else empty
+std::vector<int> leaf_children(const TBaseCell* parent, int n_cells,
+                               const TCollection* coll)
+{
+  std::vector<int> idx;
+  Refinements type = parent->GetRefDesc()->GetType();
+  if(type != TriReg && type != QuadReg)
+    return idx;
+  for(int k = 0; k < parent->GetN_Children(); ++k)
+  {
+    const TBaseCell* child = parent->GetChild(k);
+    int i = child->GetClipBoard();
+    if(child->ExistChildren() || i < 0 || i >= n_cells
+       || coll->GetCell(i) != child)
+      return {};
+    idx.push_back(i);
+  }
+  return idx;
+}
+}
+
+int AdaptiveTimeLoop::mark_coarsening_by_parent(
+  const TCollection* coll, const std::vector<bool>& refine,
+  std::vector<bool>& coarsen) const
+{
+  const int n_cells = coll->GetN_Cells();
+  for(int c = 0; c < n_cells; ++c)
+    coll->GetCell(c)->SetClipBoard(c);
+  int n = 0;
+  for(int c = 0; c < n_cells; ++c)
+  {
+    TBaseCell* cell_nc = coll->GetCell(c);
+    const TBaseCell* cell = cell_nc;
+    const TBaseCell* parent = cell->GetParent();
+    // the first child decides for all siblings
+    if(parent == nullptr || parent->GetChild(0) != cell
+       || cell_nc->GetGeoLevel() <= initial_level)
+      continue;
+    std::vector<int> idx = leaf_children(parent, n_cells, coll);
+    if(idx.empty())
+      continue;
+    double sum2 = 0.;
+    bool any_refine = false;
+    for(int i : idx)
+    {
+      double e = estimator.get_eta_K(i);
+      sum2 += e*e;
+      any_refine = any_refine || refine[i];
+    }
+    if(!any_refine && parent_factor*std::sqrt(sum2) < tol2)
+      for(int i : idx)
+      { coarsen[i] = true; ++n; }
+  }
+  return n;
+}
+
+void AdaptiveTimeLoop::report_refinement_ratio(const TCollection* coll)
+{
+  if(refined_eta.empty())
+    return;
+  const int n_cells = coll->GetN_Cells();
+  for(int c = 0; c < n_cells; ++c)
+    coll->GetCell(c)->SetClipBoard(c);
+  std::vector<double> ratio;
+  for(int c = 0; c < n_cells; ++c)
+  {
+    const TBaseCell* cell = coll->GetCell(c);
+    const TBaseCell* parent = cell->GetParent();
+    if(parent == nullptr || parent->GetChild(0) != cell)
+      continue;
+    auto it = refined_eta.find(parent);
+    if(it == refined_eta.end())
+      continue;
+    std::vector<int> idx = leaf_children(parent, n_cells, coll);
+    double sum2 = 0.;
+    for(int i : idx)
+      sum2 += estimator.get_eta_K(i)*estimator.get_eta_K(i);
+    if(!idx.empty() && sum2 > 0.)
+      ratio.push_back(it->second/std::sqrt(sum2));
+  }
+  refined_eta.clear();
+  if(ratio.empty())
+    return;
+  std::sort(ratio.begin(), ratio.end());
+  auto q = [&](double f) { return ratio[(size_t)(f*(ratio.size() - 1))]; };
+  Output::print("adaptive: eta_parent/sqrt(sum eta_child^2) of ", ratio.size(),
+                " refined cells: min ", ratio.front(), ", median ", q(0.5),
+                ", 90% ", q(0.9), ", max ", ratio.back());
+}
+
 void AdaptiveTimeLoop::run()
 {
   while(!integrator.finished())
@@ -299,9 +401,12 @@ void AdaptiveTimeLoop::run()
         double eta_K = estimator.get_eta_K(c);
         if(eta_K > tol1 && coll->GetCell(c)->GetGeoLevel() < (int) max_level)
         { marks_refine[c] = true; n_marked++; }
-        else if(coarsening && eta_K < tol2)
+        else if(coarsening && parent_factor <= 0. && eta_K < tol2)
         { marks_coarsen[c] = true; n_coarsen++; }
       }
+      if(coarsening && parent_factor > 0.)
+        n_coarsen = mark_coarsening_by_parent(coll, marks_refine, marks_coarsen);
+      report_refinement_ratio(coll);
     }
     table << std::scientific << std::setprecision(6) << t << " " << k_eff << " "
           << n_cells << " " << system->get_n_dofs() << " " << eta << " " << error
@@ -356,6 +461,10 @@ void AdaptiveTimeLoop::run()
     if(adaptive && remesh)
     {
       auto state = system->record_state();
+      refined_eta.clear();
+      for(int c = 0; c < n_cells; ++c)
+        if(marks_refine[c])
+          refined_eta[coll->GetCell(c)] = estimator.get_eta_K(c);
       int n_derefined = domain.RefineAndCoarsen(marks_refine, marks_coarsen,
                                                 initial_level);
       // the system is rebuilt even if no cell changed: RefineAndCoarsen

@@ -28,6 +28,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -112,7 +113,17 @@ class AdaptiveTimeLoop
     /// with the cell data level, diameter and eta_K if adaptive_write_mesh)
     void write_mesh_files(double t, bool with_eta);
     double tol1, tol2, output_every, next_output, coarsen_fraction,
-           remesh_force_factor;
+           remesh_force_factor, parent_factor;
+    /// @brief with adaptive_coarsening_parent_factor C > 0: mark the children
+    /// of a regularly refined parent for coarsening if C*sqrt(sum eta_K^2)
+    /// < tol2 and none is marked for refinement; returns the number marked
+    int mark_coarsening_by_parent(const TCollection* coll,
+                                  const std::vector<bool>& refine,
+                                  std::vector<bool>& coarsen) const;
+    /// @brief eta_K of the cells refined in the last mesh change (as parents)
+    std::unordered_map<const TBaseCell*, double> refined_eta;
+    /// @brief print eta_parent/sqrt(sum eta_child^2) for those cells
+    void report_refinement_ratio(const TCollection* coll);
     size_t remesh_min_steps, steps_since_remesh;
     int initial_level, output_index;
     size_t max_level;
