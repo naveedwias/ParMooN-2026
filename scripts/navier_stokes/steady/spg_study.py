@@ -65,12 +65,18 @@ STUDIES = {
                  initial=1, levels=6, title="Example 4.1 (Oseen, smooth)"),
     "ex42": dict(example=22, problem_type=3, sigma0=0.0, uniform=False,
                  initial=1, levels=16, title="Example 4.2 (Oseen, layers)"),
+    # two further Oseen examples (not in the paper), for fitting the estimator constants
+    "ex43": dict(example=23, problem_type=3, sigma0=0.0, uniform=False,
+                 initial=1, levels=16, title="Oseen, interior layer (example 23)"),
+    "ex44": dict(example=24, problem_type=3, sigma0=0.0, uniform=False,
+                 initial=1, levels=16, title="Oseen, rotating convection (example 24)"),
     "ex51": dict(example=21, problem_type=5, sigma0=0.0, uniform=True,
                  initial=2, levels=4, title="Example 5.1 (Navier-Stokes, smooth)"),
     "ex52": dict(example=22, problem_type=5, sigma0=0.0, uniform=False,
                  initial=1, levels=12, title="Example 5.2 (Navier-Stokes, layers)"),
 }
 DEFAULT_NU = {"ex41": [1e-3, 1e-4, 1e-5, 1e-6], "ex42": [1e-3, 1e-4, 1e-5, 1e-6],
+              "ex43": [1e-3, 1e-4, 1e-5, 1e-6], "ex44": [1e-3, 1e-4, 1e-5, 1e-6],
               "ex51": [1e-2, 2.5e-3], "ex52": [1e-2]}
 DEFAULT_PAIRS = ["1/1", "2/1", "2/2", "3/2", "3/3"]
 
@@ -209,6 +215,10 @@ def run_one(args, store, study, pair, nu):
         # per-cell/per-facet estimator data of every level, <pre>_LL_cells.csv and
         # <pre>_LL_facets.csv, kept in <prefix>_files/<run>/ (spg_fit_constants.py)
         dat += f"spg_write_cells: {pre}\n"
+    if args.div_local:
+        # local delta_K instead of max_K delta_K in eta_{K,div} (weighted form of
+        # hypothesis (26), see NSE_SPG_ErrorEstimator)
+        dat += "spg_div_local: true\n"
     exe = os.path.abspath(args.exe)
     print(f"  {name}: running ({pair_label(pair)}, nu = {nu:g}, {levels} levels, "
           f"initial refinement {initial}) ...",
@@ -376,6 +386,9 @@ def main():
     ap.add_argument("--write-cells", action="store_true",
                     help="write and keep the per-cell and per-facet estimator data of every level "
                          "(input to the cellwise fit of the estimator constants)")
+    ap.add_argument("--div-local", action="store_true",
+                    help="estimator with the local delta_K in eta_{K,div} instead of max_K delta_K "
+                         "(parameter spg_div_local; use a separate --outdir)")
     ap.add_argument("--ps", action="store_true",
                     help="write PostScript files of the adaptive meshes")
     ap.add_argument("--format", default="pdf", choices=["pdf", "png"])

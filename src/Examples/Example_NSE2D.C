@@ -119,6 +119,16 @@ namespace oseen_aaj_layers
 #include "NSE_2D/Oseen_AAJ_layers.h"
 }
 
+namespace oseen_interior_layer
+{
+#include "NSE_2D/Oseen_interior_layer.h"
+}
+
+namespace oseen_rotating_layer
+{
+#include "NSE_2D/Oseen_rotating_layer.h"
+}
+
 //============================================================================
 
 Example_NSE2D::Example_NSE2D(const ParameterDatabase& user_input_parameter_db) 
@@ -718,6 +728,34 @@ case 7:
     oseen_aaj_layers::ExampleFile();
     break;
 
+  case 23: // Oseen, interior layer, b = (1,-1/2) (estimator-constant study)
+    exact_solution.push_back( oseen_interior_layer::ExactU1 );
+    exact_solution.push_back( oseen_interior_layer::ExactU2 );
+    exact_solution.push_back( oseen_interior_layer::ExactP );
+    boundary_conditions.push_back( oseen_interior_layer::BoundCondition );
+    boundary_conditions.push_back( oseen_interior_layer::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( oseen_interior_layer::U1BoundValue );
+    boundary_data.push_back( oseen_interior_layer::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = oseen_interior_layer::LinCoeffs;
+    oseen_interior_layer::ExampleFile();
+    break;
+
+  case 24: // Oseen, boundary layer at y = 1, rotating b (estimator-constant study)
+    exact_solution.push_back( oseen_rotating_layer::ExactU1 );
+    exact_solution.push_back( oseen_rotating_layer::ExactU2 );
+    exact_solution.push_back( oseen_rotating_layer::ExactP );
+    boundary_conditions.push_back( oseen_rotating_layer::BoundCondition );
+    boundary_conditions.push_back( oseen_rotating_layer::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( oseen_rotating_layer::U1BoundValue );
+    boundary_data.push_back( oseen_rotating_layer::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = oseen_rotating_layer::LinCoeffs;
+    oseen_rotating_layer::ExampleFile();
+    break;
+
   case 29: // verification of the SUPG/PSPG/grad-div method: (u,p) in P2/P1
     exact_solution.push_back( oseen_spg_polynomial::ExactU1 );
     exact_solution.push_back( oseen_spg_polynomial::ExactU2 );
@@ -794,6 +832,8 @@ double Example_NSE2D::get_nu() const
   case 18:
   case 21:
   case 22:
+  case 23:
+  case 24:
   case 29:
   case 33:
     {
