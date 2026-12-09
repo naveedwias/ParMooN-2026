@@ -369,6 +369,16 @@ table is meaningless here (the "exact" solution is zero).
 * Results so far (TOL1 = 2.5e-2, one run each): two inlets, c_D max 0.94-0.95, c_L max
   0.85-0.86 in phase B, period of c_L in phase B about 1.8; 2D-3 (incomplete runs,
   t <= 5.6): c_D max 2.903 at t = 3.935.
+* Limiting the remesh frequency (`adaptive_remesh_min_steps: 5`,
+  `adaptive_remesh_force_factor: 2`, two inlets, t <= 14) does not pay: 17% fewer mesh
+  changes and 18% fewer backward Euler steps, but 29% more accepted steps (4730 vs 3681)
+  and 67% more rejections (764 vs 458); same drag and lift within 1-2%. Not recommended.
+* Inlet B open from the start (`two_inlets_switch_start: 0`, `_end: 1`, t <= 8): the jet
+  stays attached below the obstacle, c_L decays to about 0.1 and there is no roll-up over
+  the obstacle in t <= 8; only the far wake starts to meander. The periodic phase B of the
+  standard run is therefore inherited from phase A (the recirculation above the obstacle
+  left by inlet A), at least on this time scale; whether the attached state is stable for
+  t > 8 is open.
 
 ## Parameters to tune
 
