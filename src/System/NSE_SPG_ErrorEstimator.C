@@ -123,6 +123,10 @@ ParameterDatabase NSE_SPG_ErrorEstimator::default_spg_estimator_database()
            "delta_K} for res, 40 delta_K for delta, 160 max delta for div, "
            "40/|b|^2 for F, 40 d mu^2/delta^alpha for mu; transient 320, 160, "
            "640, 320, 320); <= 0: the value of the paper", -1., 1.e10);
+  db.add("spg_div_local", false, "experimental: use the local delta_K instead "
+         "of max_K delta_K in eta_{K,div} (equal order: c_div delta_K, inf-sup "
+         "stable: c_div delta_K/h_K^2); false reproduces Theorem 1. Not covered "
+         "by the reliability proof of the paper.");
   return db;
 }
 
@@ -139,6 +143,7 @@ NSE_SPG_ErrorEstimator::NSE_SPG_ErrorEstimator(const ParameterDatabase& param_db
   error_quad_degree = local_db["spg_error_quad_degree"];
   C_out = {{local_db["spg_C_res"], local_db["spg_C_div"], local_db["spg_C_F"],
             local_db["spg_C_delta"], local_db["spg_C_mu"]}};
+  div_local = local_db["spg_div_local"];
   c_in = {{local_db["spg_c_res"], local_db["spg_c_delta"], local_db["spg_c_div"],
            local_db["spg_c_F"], local_db["spg_c_mu"]}};
   is_nse = local_db["problem_type"].is(5);
@@ -648,7 +653,13 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
     double w_res = min_positive(min_positive((sigma_0 > 0.) ? 1./sigma_0 : 0.,
                                              hK*hK/nu), c_res*deltaK);
     double eta_res2 = C_res * w_res * res_K;
-    double eta_div2 = C_div * div_factor * divu_K;
+    double div_w = div_factor;
+    if(div_local)
+    {
+      const double hKa = cell->Get_hK(TDatabase::ParamDB->CELL_MEASURE);
+      div_w = equal_order ? c_div*deltaK : c_div*deltaK/(hKa*hKa);
+    }
+    double eta_div2 = C_div * div_w * divu_K;
     double eta_delta2 = C_delta * c_delta * deltaK * res_K;
     double w_mu = min_positive(c_mu*dim*muK*muK / ((alpha == 1) ? deltaK : 1.),
                                dim*muK*muK/nu);
@@ -732,7 +743,7 @@ void NSE_SPG_ErrorEstimator::write_cell_data(const std::string& prefix) const
     << " c_F=" << rec_c[3] << " c_mu=" << rec_c[4]
     << " C_res=" << C_out[0] << " C_div=" << C_out[1] << " C_F=" << C_out[2]
     << " C_delta=" << C_out[3] << " C_mu=" << C_out[4]
-    << " delta0=" << delta0 << " mu0=" << mu0 << "\n";
+    << " delta0=" << delta0 << " mu0=" << mu0 << " div_local=" << div_local << "\n";
   c << "cell,xc,yc,hK,hK_assembly,area,deltaK,muK,b_max_K,sigma_max_K,res_K,"
        "divu_K,rF_K,eta2_res,eta2_div,eta2_F,eta2_delta,eta2_mu,"
        "err2_grad,err2_sigma,err2_div,err2_supg,err2_p,"

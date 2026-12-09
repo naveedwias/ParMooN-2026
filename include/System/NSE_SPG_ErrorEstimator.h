@@ -131,6 +131,8 @@ class NSE_SPG_ErrorEstimator : public ErrorEstimator<2>
     /// a value <= 0 means the value of the paper (steady 40, 40, 160, 40, 40;
     /// transient 320, 160, 640, 320, 320)
     std::array<double, 5> c_in;
+    /// parameter 'spg_div_local': local delta_K in eta_{K,div} (experimental)
+    bool div_local = false;
     bool record_cells = false;
     /// recorded data, see write_cell_data(); one row per cell / visited facet
     std::vector<std::array<double, 29>> cell_rows;
