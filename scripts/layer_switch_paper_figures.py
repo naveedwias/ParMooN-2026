@@ -234,25 +234,60 @@ def fig1():
     save(fig, 'fig1_pairs_errors')
 
 
+def eff_ti(t):
+    """time-integrated effectivity (sum dt eta^2)^(1/2) / (sum dt error^2)^(1/2)
+    (the definition of layer_switch_convergence.py)"""
+    return np.sqrt(np.sum(t['dt']*t['eta']**2)/np.sum(t['dt']*t['error']**2))
+
+
+def eff_levels(ax, items, cols):
+    """dashed horizontal line at eff_ti of each run, over the run's time interval"""
+    done = set()
+    for (l, t), c in zip(items, cols):
+        e = eff_ti(t)
+        t0, t1 = t['time'][0], t['time'][-1]
+        ax.plot([t0, t1], [e, e], color=c, lw=1.1, ls=(0, (5, 2.5)), zorder=3)
+        print(f'fig2: eff_ti {l}: {e:.1f}')
+        if f'{e:.1f}' in done:      # equal levels (P2/P1 and P3/P2): one label
+            continue
+        done.add(f'{e:.1f}')
+        x, ha = (1.01, 'left') if t1 > 0.99 else (t1 + 0.01, 'left')
+        ax.text(x, e, f'{e:.1f}', color=c, fontsize=7.5, ha=ha, va='center', zorder=4,
+                transform=ax.get_yaxis_transform() if t1 > 0.99 else ax.transData,
+                bbox=dict(fc=SURF, ec='none', pad=0.6))
+
+
+def eff_axis(a):
+    a.set_yscale('log')
+    a.set_ylim(2, 60)
+    a.set_yticks([2, 5, 10, 20, 50])
+    a.set_yticklabels(['2', '5', '10', '20', '50'])
+    a.minorticks_off()
+
+
 def fig2():
     pairs, V = pairs1(), viscosities()
     fig, ax = plt.subplots(1, 3, figsize=(12, 3.9))
     series(ax[0], pairs, 'eff', SER, log=False, title='(a) pairs, nu = 1e-3')
-    ax[0].legend(loc='upper right', ncol=2)
+    eff_levels(ax[0], pairs, SER)
     ax[0].set_ylabel('eta / error')
     series(ax[1], V, 'eff', VCOL, log=False, title='(b) P2/P1, three viscosities')
-    ax[1].legend(loc='upper right')
+    eff_levels(ax[1], V, VCOL)
     for (re, l), c in zip([('1.0e2', 'nu = 1e-2'), ('1.0e3', 'nu = 1e-3'), ('1.0e4', 'nu = 1e-4')], VCOL):
         e = [eff_uniform(lev, re)['effectivity'][-1] for lev in [3, 4, 5, 6]]
         ax[2].semilogx(HS, e, 'o-', color=c, lw=1.4, ms=5, label=l)
     ax[2].set_title('(c) uniform meshes, t = 0.02', loc='left', fontsize=9.5)
     ax[2].set_xlabel('h (uniform mesh)')
     h_axis(ax[2])
-    ax[2].legend(loc='upper right')
     for a in ax[:2]:
         a.set_xlabel('time t')
     for a in ax:
-        a.set_ylim(0, 55)
+        eff_axis(a)
+    ti = Line2D([], [], color=MUTED, lw=1.1, ls=(0, (5, 2.5)), label='time-integrated')
+    for a, n in [(ax[0], 2), (ax[1], 1)]:
+        h, lab = a.get_legend_handles_labels()
+        a.legend(h + [ti], lab + [ti.get_label()], loc='lower left', ncol=n, fontsize=7.5)
+    ax[2].legend(loc='lower left')
     save(fig, 'fig2_effectivity')
 
 
