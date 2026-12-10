@@ -6,7 +6,8 @@ run, one column per time, the triangles drawn as thin lines.
 Reads the mesh files of ex20_vtk_exact.py (<run>_mesh.pvd). Needs numpy and matplotlib.
 
 Usage: python3 ex20_mesh_plots.py <paraview folder> <out.png> [--runs a,b] [--times t1,t2,...]
-                                  [--labels "A,B"]
+                                  [--labels "A,B"] [--transparent]
+       --transparent: transparent background (PNG and PDF), e.g. for slides
        (default times pi/2, pi, 3 pi/2, 2 pi); also writes <out>.pdf and the number of cells
 """
 import argparse
@@ -33,6 +34,7 @@ def main():
     ap.add_argument("--runs", default="")
     ap.add_argument("--times", default=",".join(f"{k * math.pi / 2:.10f}" for k in (1, 2, 3, 4)))
     ap.add_argument("--labels", default="", help="titles of the rows, comma separated (default: run names)")
+    ap.add_argument("--transparent", action="store_true", help="transparent background of the PNG and PDF")
     a = ap.parse_args()
     runs = a.runs.split(",") if a.runs else sorted(
         f[:-9] for f in os.listdir(a.folder) if f.endswith("_mesh.pvd"))
@@ -56,8 +58,8 @@ def main():
             ax[i, j].set_title(f"{labels[i]}\nt = {ts:.4f}, {len(v['tri'])} cells", fontsize=8)
             print(f"{run} t = {ts:.4f}: {len(v['tri'])} cells, {len(v['xy'])} vertices")
     fig.tight_layout()
-    fig.savefig(a.out, dpi=250)
-    fig.savefig(os.path.splitext(a.out)[0] + ".pdf")
+    fig.savefig(a.out, dpi=250, transparent=a.transparent)
+    fig.savefig(os.path.splitext(a.out)[0] + ".pdf", transparent=a.transparent)
     print("written:", a.out)
 
 

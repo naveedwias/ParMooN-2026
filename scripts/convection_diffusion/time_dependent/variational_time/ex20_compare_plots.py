@@ -17,7 +17,7 @@ Usage:
   python3 ex20_compare_plots.py <paraview folder> <out folder> --set p2     (SUPG P2 dG(1), dG(2), cGP(2))
   python3 ex20_compare_plots.py <paraview folder> <out folder> --runs a,b --labels "A,B" --name mine
 Options: --time (default 2 pi = 6.2831853, the snapshot closest to it), --range r (error colours in
-[-r, r], default 0.8), --cmap (default jet), --style mesh|surface, --no-edges, --format png,pdf.
+[-r, r], default 0.8), --transparent (transparent background of the single mesh pictures only), --cmap (default jet), --style mesh|surface, --no-edges, --format png,pdf.
 Writes <out>/<name>.{png,pdf} and <out>/<name>_<run>_{solution,mesh,error}.{png,pdf}.
 """
 import argparse
@@ -54,9 +54,10 @@ def mesh(ax, tri):
     ax.tick_params(labelsize=7)
 
 
-def save(fig, base, formats):
+def save(fig, base, formats, transparent=False):
     for fmt in formats:
-        fig.savefig(f"{base}.{fmt}", dpi=200, bbox_inches="tight", pad_inches=0.05)
+        fig.savefig(f"{base}.{fmt}", dpi=200, bbox_inches="tight", pad_inches=0.05,
+                    transparent=transparent)
     plt.close(fig)
 
 
@@ -74,6 +75,8 @@ def main():
     ap.add_argument("--style", default="mesh", choices=["mesh", "surface"])
     ap.add_argument("--no-edges", action="store_true")
     ap.add_argument("--format", default="png,pdf")
+    ap.add_argument("--transparent", action="store_true",
+                    help="transparent background for the single mesh pictures <name>_<run>_mesh only")
     a = ap.parse_args()
     if a.set:
         name, runs, labels = SETS[a.set]
@@ -129,7 +132,7 @@ def main():
         mesh(ax, tri)
         ax.set_title(f"{lab}, {tri.triangles.shape[0]} cells", fontsize=9)
         fig.tight_layout()
-        save(fig, base + "_mesh", fmts)
+        save(fig, base + "_mesh", fmts, a.transparent)
         fig, ax = plt.subplots(figsize=(5.4, 4.6))
         c = difference(ax, tri, e, a.range, a.cmap, edges)
         fig.colorbar(c, ax=ax, fraction=0.046, pad=0.04)
