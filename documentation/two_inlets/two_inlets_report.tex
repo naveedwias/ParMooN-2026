@@ -326,6 +326,27 @@ channel, so no region becomes quiet \status{plausible}. Figure~\ref{fig:flow} sh
 of size 5--10 in most of the channel downstream of the obstacle, so the estimator has good
 reason not to coarsen.
 
+\paragraph{Meshes} \status{checked}
+Figure~\ref{fig:meshstd} shows the adaptive meshes of the standard run. The refinement level
+counts the refinements of an initial cell. Since the initial mesh is already graded towards the
+obstacle (zoom at $t=0$), a low level there does not mean a coarse cell.
+\begin{itemize}
+  \item At $t=1$, refinement follows the jet of inlet A with its shear layers, the boundary
+    layers on both walls, and a ring around the obstacle. In the lower half near the inlets
+    ($x<0.8$, $y<0.5$) the mean level is 1.05.
+  \item In phase A ($t=4$), the refinement covers the obstacle, the recirculation zone below
+    and behind it, and the reattaching shear layer up to $x\approx2.5$. In the core of the channel at
+    $x\in(3,4)$ the cells are still at level 0 or 1 (56 of 57).
+  \item During the switch ($t=7$), the refined region spreads downstream along the deflected
+    jet.
+  \item In phase B ($t=11,14$), the mean level is 2.0--2.35 in every part of the channel
+    downstream of the obstacle, which agrees with the vortices filling the channel.
+  \item The highest level is reached by only 8 cells: level 5 at $t=1$ and level 6 from phase A
+    on. They sit at the ends of the inlets, where the inflow profile meets the wall and the
+    derivative of the boundary data jumps. This is a corner effect of the data, not a flow
+    feature \status{plausible}.
+\end{itemize}
+
 \paragraph{Step size} \status{checked}
 \begin{itemize}
   \item $\Delta t$ alternates between about $10^{-3}$ and $10^{-2}$ in all phases.
@@ -348,6 +369,16 @@ Euler steps by 18\%. But it increases the accepted steps by 29\% and the rejecte
 The explanation \status{plausible}: while the mesh lags behind the flow, the spatial error
 grows, and the step size control, which sees the total error, reacts with rejections and
 smaller steps. The limit is therefore not used.
+
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_mesh_std.pdf}
+\caption{Standard run: adaptive meshes at $t=0$ (initial mesh), $1$ (end of the ramp), $4$
+(phase A), $7$ (switch), $11$ and $14$ (phase B). The cells are tinted by refinement level
+(white: level 0). Right: zoom on $[0.6,1.8]\times[0.1,0.9]$ (dashed box).}
+\label{fig:meshstd}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -433,6 +464,14 @@ both switches end at $t=1$.
     decreases to \nBstFinalCells{} at $t=20$ (12\%), in steps at $t\approx15$, 16, 17 and 19.
   \item $\eta$ decreases from 0.36 at $t=10$ to 0.29 at $t=20$.
 \end{itemize}
+Figure~\ref{fig:meshB} shows where it does so. Between $t=14$ and $t=20$:
+\begin{itemize}
+  \item in the upper half of the channel at $x\in(2,4)$, where the meandering wake has died
+    out, the cells drop from 903 to 536 and the mean level from 2.17 to 1.84;
+  \item near the outlet ($x>4$), the cells drop from 960 to 806;
+  \item around the obstacle ($x\in(0.8,1.2)$, $y\in(0.3,0.7)$) and in the lower half
+    downstream ($x\in(2,4)$), little changes (783 to 783 and 606 to 581 cells).
+\end{itemize}
 This is the only run in which the coarsening releases a substantial part of the mesh. It does
 so once the flow becomes nearly steady, which supports the view that the absence of release in
 the standard run is due to the flow and not to the coarsening rule \status{plausible}.
@@ -469,6 +508,15 @@ $-7$ (switch on $[-1,1]$): drag, lift and number of cells.}
 \caption{Inlet B open from the start: speed with the mesh, and vorticity, at $t=2,4,6,8$, and
 the standard run at $t=12$ (phase B) for comparison.}
 \label{fig:inletBflow}
+\end{figure}
+
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_mesh_bstart.pdf}
+\caption{Inlet B open from the start: adaptive meshes at $t=4$, $10$, $14$ (maximum number of
+cells), $17$ and $20$. The cells are tinted by refinement level; right: zoom on the obstacle.}
+\label{fig:meshB}
 \end{figure}
 
 \begin{figure}[p]
@@ -532,6 +580,8 @@ $t=10,14,17,20$. Number of cells 4926, 5050, 4631, 4423.}
   \item Mesh: \code{scripts/make\_two\_inlets\_mesh.py}.
   \item Figures and the numbers in this note:
     \code{scripts/two\_inlets\_report\_figures.py --std .. --old .. --lim .. --bstart .. --out documentation/two\_inlets/fig}.
+  \item Meshes: \code{scripts/two\_inlets\_mesh\_figures.py OUT.pdf RUNDIR t1 t2 ...}, from the
+    mesh files \code{vtk/*\_mesh\_t<time>.vtk} written every 0.25.
   \item Flow pictures: from the vtk output, every 0.25.
   \item The run settings are listed in \code{documentation/TWO\_INLETS\_EXAMPLE.md}.
 \end{itemize}
