@@ -347,7 +347,7 @@ The averaging is unchanged. The BE step restarts its counter, so the first avera
 
 ## Two inlets with an obstacle (example 38) and Schaefer-Turek 2D-3 (example 7)
 
-Setup, flow, all two-inlet runs with figures: [TWO_INLETS_EXAMPLE.md](TWO_INLETS_EXAMPLE.md).
+Setup, flow, all two-inlet runs with figures: [TWO_INLETS_EXAMPLE.md](TWO_INLETS_EXAMPLE.md); LaTeX report: `documentation/two_inlets/two_inlets_report.{tex,pdf}`.
 
 Examples without known solution: the accuracy is judged by quantities of interest
 (drag and lift on the obstacle, `tnse_obstacle_component`; for 2D-3 also the pressure

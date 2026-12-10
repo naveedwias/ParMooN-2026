@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,patterns}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{cA}{HTML}{257DE0}
+\definecolor{cB}{HTML}{F47230}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\status}[1]{\textsf{\small[#1]}}
+\input{fig/numbers.tex}
+
+\title{A channel with two inlets and an obstacle:\\ an adaptive SUPG/PSPG/grad-div test case with a moving flow structure}
+\author{ParMooN, \code{tnse2d\_adaptive\_spg}, Example\_TimeNSE2D 38}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The inflow of a channel is switched from its upper to its lower half while the flow passes a
+circular obstacle. The jet, its shear layers and the recirculation zones move to the other half
+of the channel, so space and time adaptivity must follow a structure that changes position.
+The example has no known solution. Accuracy is therefore judged by the drag and lift
+coefficients of the obstacle, and the effectivity index cannot be computed.
+This note describes the setup and the discretization, and reports four single runs at one
+tolerance. They show the flow phases, the effect of the coarsening rule and of limiting the
+remesh frequency, and the dependence of the flow after the switch on its history.
+Each statement is marked \status{checked} (read off the output),
+\status{plausible} (interpretation not tested separately) or \status{open}.
+\end{abstract}
+
+\section{Problem setting}
+
+\paragraph{Equations.}
+Find the velocity $u$ and the pressure $p$ with
+\begin{equation}\label{eq:nse}
+  \partial_t u - \nu\Delta u + (u\cdot\nabla)u + \nabla p = 0,\qquad
+  \nabla\cdot u = 0 \quad\text{in } \Omega\times(0,T],\qquad u(\cdot,0)=0,
+\end{equation}
+where $\nu = 10^{-3}$ and $T=14$. The flow starts from rest.
+
+\paragraph{Domain and boundary conditions.}
+The domain is $\Omega = (0,5)\times(0,1)\setminus \overline{B_{0.1}(1,0.5)}$: a channel with a
+circular obstacle of diameter $D=0.2$ on its centre line (Figure~\ref{fig:setup}).
+The left wall $x=0$ contains two inlets of equal width 0.46:
+\[
+  \Gamma_A = \{0\}\times(0.52,0.98), \qquad \Gamma_B = \{0\}\times(0.02,0.48).
+\]
+The boundary conditions are:
+\begin{itemize}
+  \item on the outlet $\Gamma_{\rm out}=\{5\}\times(0,1)$, the do-nothing condition
+    $(\nu\nabla u - pI)n = 0$;
+  \item on $\Gamma_A$ and $\Gamma_B$, prescribed inflow;
+  \item on the walls $y=0$ and $y=1$, the remaining parts of $x=0$, and the obstacle, no-slip $u=0$.
+\end{itemize}
+
+\paragraph{Inflow.}
+Let $s\in[0,1]$ be the parameter along an inlet. The inflow is
+\[
+  u = \bigl(6\,g_i(t)\,s(1-s),\,0\bigr)\ \text{on }\Gamma_i\ (i=A,B),\qquad
+  g_A(t) = U\,S\!\left(\tfrac{t}{t_r}\right)\Bigl(1-S\!\left(\tfrac{t-t_1}{t_2-t_1}\right)\Bigr),\qquad
+  g_B(t) = U\,S\!\left(\tfrac{t-t_1}{t_2-t_1}\right),
+\]
+with the $C^2$ switch function
+\[
+  S(\tau)=\tau^3(10-15\tau+6\tau^2) \text{ on } [0,1],\qquad S=0 \text{ for } \tau<0,\qquad S=1 \text{ for } \tau>1 .
+\]
+The parameters are $U=1$ (mean inflow velocity), $t_r=1$, $t_1=6$ and $t_2=8$.
+Inlet A is ramped up on $[0,1]$. On $[6,8]$ inlet A closes while inlet B opens.
+Since $g_A+g_B=U$ for $t\ge t_r$, the total inflow stays constant and only its position changes
+(Figure~\ref{fig:setup}, bottom).
+The Reynolds number based on the obstacle is $Re_D = UD/\nu = 200$.
+This splits the run into three parts:
+\begin{itemize}
+  \item phase A, $t\in[1,6]$;
+  \item the switch, $t\in[6,8]$;
+  \item phase B, $t\in[8,14]$.
+\end{itemize}
+
+\paragraph{Quantities of interest.}
+The drag and lift coefficients on the obstacle are
+\[
+  c_D = \frac{2F_D}{U^2D},\qquad c_L=\frac{2F_L}{U^2D},
+\]
+where $(F_D,F_L)$ is the force exerted by the fluid on the obstacle (density 1).
+Further quantities are the extrema of $c_D$ and $c_L$ per phase and the period of $c_L$ in phase B.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=2.35cm,y=2.35cm,>=Stealth]
+
+  \fill[gray!8] (0,0) rectangle (5,1);
+  \draw[very thick] (0,0) -- (5,0) node[midway,below=1pt]{\small no-slip};
+  \draw[very thick] (0,1) -- (5,1) node[midway,above=1pt]{\small no-slip};
+  \draw[very thick] (0,0) -- (0,0.02); \draw[very thick] (0,0.48) -- (0,0.52); \draw[very thick] (0,0.98) -- (0,1);
+  \draw[dashed,thick] (5,0) -- (5,1) node[midway,left,align=right]{\small $\Gamma_{\rm out}$\\[-1pt]\small do-nothing};
+
+  \draw[thick,cA] (0,0.52) -- (0,0.98);
+  \draw[thick,cB] (0,0.02) -- (0,0.48);
+  \foreach \s in {0.1,0.2,...,0.95} {
+    \pgfmathsetmacro{\v}{0.6*4*\s*(1-\s)}
+    \draw[->,cA,thin] (0,0.52+0.46*\s) -- (\v,0.52+0.46*\s);
+    \draw[->,cB,thin] (0,0.02+0.46*\s) -- (\v,0.02+0.46*\s);
+  }
+  \node[cA,left] at (0,0.75) {\small $\Gamma_A$: $g_A(t)$};
+  \node[cB,left] at (0,0.25) {\small $\Gamma_B$: $g_B(t)$};
+
+  \fill[white] (1,0.5) circle (0.1); \draw[thick] (1,0.5) circle (0.1);
+  \draw[<->] (0.9,0.5) -- (1.1,0.5); \node[above] at (1,0.6) {\small $D=0.2$};
+  \node[below] at (1,0.4) {\small $(1,0.5)$};
+  \node at (1.0,0.25) {};
+
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-0.3) -- (5,-0.3) node[midway,below=4pt]{\small 5};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (5.08,1) -- (5.08,0) node[midway,right=4pt]{\small 1};
+  \node[align=left,anchor=west] at (2.0,0.5) {\small $\nu=10^{-3}$, $Re_D=200$\\\small $c_D$, $c_L$ on the obstacle};
+\end{tikzpicture}
+
+\vspace{2mm}
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth,height=3.6cm,xmin=0,xmax=14,ymin=-0.05,ymax=1.15,
+    xlabel={$t$},ylabel={$g/U$},legend style={draw=none,font=\small,at={(1.02,0.5)},anchor=west},
+    tick label style={font=\small},label style={font=\small},xtick={0,1,2,4,6,8,10,12,14}]
+  \fill[gray!12] (axis cs:6,-0.05) rectangle (axis cs:8,1.15);
+  \addplot[cA,thick,domain=0:14,samples=400]
+    {(x<1 ? x^3*(10-15*x+6*x^2) : 1)*(1-(x<6 ? 0 : (x>8 ? 1 : ((x-6)/2)^3*(10-15*(x-6)/2+6*((x-6)/2)^2))))};
+  \addlegendentry{$g_A$}
+  \addplot[cB,thick,domain=0:14,samples=400]
+    {(x<6 ? 0 : (x>8 ? 1 : ((x-6)/2)^3*(10-15*(x-6)/2+6*((x-6)/2)^2)))};
+  \addlegendentry{$g_B$}
+  \node[font=\small] at (axis cs:3.5,0.5) {phase A};
+  \node[font=\small] at (axis cs:7,0.5) {switch};
+  \node[font=\small] at (axis cs:11,0.5) {phase B};
+\end{axis}
+\end{tikzpicture}
+\caption{Setup. Top: domain, inlets with the parabolic inflow profile, outlet and obstacle
+(to scale). Bottom: mean inflow velocities of the two inlets.}
+\label{fig:setup}
+\end{figure}
+
+\section{Discretization and adaptivity}
+
+\paragraph{Space and time.}
+Space is discretized with P2/P1 elements and the SUPG/PSPG/grad-div stabilization of
+\cite{draft,AAJ27}:
+\[
+  \delta_K=\delta_0h_K^2,\qquad \mu_K=\mu_0,\qquad \delta_0=\mu_0=0.5 .
+\]
+The obstacle is approximated by a polygon whose vertices lie on the circle. New boundary
+vertices are placed on the circle at each refinement; isoparametric cells are switched off.
+Time is discretized with the TR-AB2 scheme with adaptive step size \cite{GGS08}:
+\[
+  \mathrm{tol}_t = 10^{-5},\qquad \Delta t\le 0.05 .
+\]
+A backward Euler step follows every mesh change, to damp the error that the transfer of the
+solution introduces.
+
+\paragraph{Estimator and marking.}
+The residual estimator of \cite{AAJ27}, extended to the transient problem, gives for each cell
+\[
+  \eta_K^2 = \eta_{{\rm res},K}^2 + \eta_{{\rm div},K}^2 + \eta_{F,K}^2 + \eta_{\delta,K}^2 + \eta_{\mu,K}^2 .
+\]
+The terms are, in order:
+\begin{itemize}
+  \item the cell residual of the momentum equation;
+  \item the divergence;
+  \item the jumps of the normal stress across facets, and its residual on the outlet;
+  \item the SUPG/PSPG term;
+  \item the grad-div term.
+\end{itemize}
+They are weighted as in \cite[Theorem~1]{AAJ27} with constant 1, and
+$\eta=(\sum_K\eta_K^2)^{1/2}$.
+A cell is refined (red refinement plus conforming closure) if $\eta_K>\mathrm{tol}_1=2.5\cdot10^{-2}$,
+up to level 6. The initial mesh has 616 triangles.
+
+\paragraph{Coarsening by the predicted parent indicator.}
+The standard rule coarsens a parent whose children all satisfy $\eta_K<\mathrm{tol}_2$.
+With $\mathrm{tol}_2=\mathrm{tol}_1/4$ it produced refine/coarsen cycles at almost every
+step \status{checked}: up to $t=6.15$ there were 6761 mesh changes in 7449 steps.
+The reason is that the indicator of a coarsened parent is not $(\sum\eta_{\rm child}^2)^{1/2}$
+but a multiple of it. For the cells that the next step refined again, the program measured
+\[
+  \frac{\eta_{\rm parent}}{(\sum\eta_{\rm child}^2)^{1/2}} \approx 5 \qquad (90\%\text{ quantile } 7),
+\]
+against about 2 for cells refined because the flow is under-resolved \status{checked}.
+Hence the rule used here coarsens a regular parent whose children are all leaves if
+\[
+  C\Bigl(\sum_{\rm children}\eta_{\rm child}^2\Bigr)^{1/2} < \mathrm{tol}_2,\qquad C = 7,\quad \mathrm{tol}_2 = 0.8\,\mathrm{tol}_1,
+\]
+subject to the 1-irregularity and closure constraints.
+\begin{itemize}
+  \item For four children of equal indicator, this is $\eta_{\rm child}<\mathrm{tol}_1/17.5$.
+  \item $C=3$ still cycled; $C=7$ did not \status{checked}.
+\end{itemize}
+The mesh is changed in every step in which a cell is marked for refinement, or in which at
+least 5\% of the cells can be coarsened.
+
+\section{Numerical results}
+
+Four runs were made, all with the parameters above except for the changes listed in
+Table~\ref{tab:runs}. Each is a single run at one tolerance. Studies under refinement of
+$\mathrm{tol}_1$ and $\mathrm{tol}_t$, and a uniform reference run, are prepared but not run.
+The numbers below therefore show behaviour, not converged values.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+run & change & $T$ & acc./rej. & BE & mesh ch. & cells max/final & mean & wall [s]\\
+\midrule
+standard & -- & \nStdTend & \nStdAcc/\nStdRej & \nStdBE & \nStdChanges & \nStdMaxCells/\nStdFinalCells & \nStdMeanCells & \nStdWall\\
+old rule & $C=0$, $\mathrm{tol}_2=\mathrm{tol}_1/20$ & \nOldTend & \nOldAcc/\nOldRej & \nOldBE & \nOldChanges & \nOldMaxCells/\nOldFinalCells & \nOldMeanCells & \nOldWall\\
+remesh limit & remesh $\ge$ 5 steps apart$^a$ & \nLimTend & \nLimAcc/\nLimRej & \nLimBE & \nLimChanges & \nLimMaxCells/\nLimFinalCells & \nLimMeanCells & \nLimWall$^b$\\
+B from start & $t_1=0$, $t_2=1$ & \nBstTend & \nBstAcc/\nBstRej & \nBstBE & \nBstChanges & \nBstMaxCells/\nBstFinalCells & \nBstMeanCells & \nBstWall\\
+\bottomrule
+\end{tabular}
+\caption{Runs and their cost: accepted/rejected TR-AB2 steps, backward Euler (BE) steps,
+number of mesh changes, number of cells, and the time average of the number of cells.
+$^a$\,\code{adaptive\_remesh\_min\_steps 5}; the mesh is changed earlier if an indicator
+exceeds $2\,\mathrm{tol}_1$. $^b$\,This run shared the machine with another one, so its wall
+time is not comparable.
+The standard run has at most \nStdMaxDofs{} degrees of freedom.}
+\label{tab:runs}
+\end{table}
+
+\subsection{Flow}
+
+Figure~\ref{fig:flow} shows the flow of the standard run.
+
+\paragraph{Phase A} \status{checked}
+\begin{itemize}
+  \item The jet from inlet A runs above the obstacle as a free shear layer. It rolls up into
+    vortices and reattaches at $x\approx2.5$.
+  \item The lower half of the channel acts as a backward-facing step, and the obstacle lies in
+    its recirculation zone.
+  \item Nothing is shed periodically off the obstacle, and $c_L<0$
+    (minimum \nStdCLminA{} at $t\approx2.2$).
+\end{itemize}
+
+\paragraph{The switch} \status{checked}
+\begin{itemize}
+  \item The jet, the shear layer and the recirculation zone move to the other half of the channel.
+  \item $c_L$ changes sign, from \nStdCLminSw{} to \nStdCLmaxSw{}.
+\end{itemize}
+
+\paragraph{Phase B} \status{checked}
+\begin{itemize}
+  \item This phase is not the mirror image of phase A. Jet B passes close below the obstacle,
+    and vortices roll up over its top and are carried downstream.
+  \item Drag and lift oscillate. The main maxima of $c_L$ are \nStdPeriodB{} apart and those of
+    $c_D$ \nStdPeriodBdrag{} apart (averages over 3 maxima, i.e.\ only two periods).
+\end{itemize}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.86\textwidth]{flow_standard.png}
+\caption{Standard run: speed $|u_h|$ with the mesh, and vorticity, at $t=4$ (phase A),
+$t=7$ (switch), $t=11$ and $t=14$ (phase B).}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Quantities of interest}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{phase A, $t\in[2,6]$} & \multicolumn{2}{c}{switch, $t\in[6,8]$} & \multicolumn{2}{c}{phase B, $t\in[10,14]$}\\
+run & $c_D$ & $c_L$ & $c_D$ & $c_L$ & $c_D$ & $c_L$\\
+\midrule
+standard & \nStdCDminA--\nStdCDmaxA & \nStdCLminA--\nStdCLmaxA & \nStdCDminSw--\nStdCDmaxSw & \nStdCLminSw--\nStdCLmaxSw & \nStdCDminB--\nStdCDmaxB & \nStdCLminB--\nStdCLmaxB\\
+old rule & \nOldCDminA--\nOldCDmaxA & \nOldCLminA--\nOldCLmaxA & \nOldCDminSw--\nOldCDmaxSw & \nOldCLminSw--\nOldCLmaxSw & \nOldCDminB--\nOldCDmaxB & \nOldCLminB--\nOldCLmaxB\\
+remesh limit & \nLimCDminA--\nLimCDmaxA & \nLimCLminA--\nLimCLmaxA & \nLimCDminSw--\nLimCDmaxSw & \nLimCLminSw--\nLimCLmaxSw & \nLimCDminB--\nLimCDmaxB & \nLimCLminB--\nLimCLmaxB\\
+\bottomrule
+\end{tabular}
+\caption{Ranges (minimum--maximum) of $c_D$ and $c_L$ per phase.
+Distance of the main maxima of $c_L$ in phase B: \nStdPeriodB{} (standard), \nOldPeriodB{} (old rule),
+\nLimPeriodB{} (remesh limit).}
+\label{tab:qoi}
+\end{table}
+
+Table~\ref{tab:qoi} and Figure~\ref{fig:qoi} compare the three runs \status{checked}.
+\begin{itemize}
+  \item The three runs agree to two digits in every phase.
+  \item The difference in $c_L$ between them is below 0.015 up to $t=8$. In phase B it grows to
+    about 0.025 (3\% of the amplitude).
+  \item The old rule and the remesh limit stay closer to each other than to the standard run.
+\end{itemize}
+This spread is a lower bound for the discretization error of the quantities of interest at this
+tolerance, not an estimate of it \status{plausible}. Runs with smaller $\mathrm{tol}_1$ are needed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_qoi.pdf}
+\caption{Drag and lift of the three runs with the standard inflow (switch shaded), and the
+difference of $c_L$ to the standard run.}
+\label{fig:qoi}
+\end{figure}
+
+\subsection{Adaptivity}
+
+Figure~\ref{fig:adapt} and Table~\ref{tab:runs} show how the mesh and the step size evolve.
+
+\paragraph{Mesh} \status{checked}
+\begin{itemize}
+  \item The number of cells grows from 616 to about 2700 while inlet A ramps up, to about 4400
+    in phase A, and to about 6200 in phase B. It does not decrease after the switch.
+  \item The estimator stays between \nStdEtaMinLate{} and \nStdEtaMaxLate{} for $t>1$ and
+    rises by about 25\% in phase B.
+  \item There are two isolated spikes of $\eta$ (1.24 and 2.22 at $t\approx0.84$). In the
+    standard run, the spike follows a mesh change that coarsened during the ramp (2549 to 2458
+    cells). $\eta$ is back at 0.3 after five steps, during which the mesh is refined to about
+    3360 cells. This is the one place in these runs where coarsening was premature
+    \status{plausible}.
+\end{itemize}
+The mesh does not release the region of the old jet because in phase B vortices fill the whole
+channel, so no region becomes quiet \status{plausible}. Figure~\ref{fig:flow} shows vorticity
+of size 5--10 in most of the channel downstream of the obstacle, so the estimator has good
+reason not to coarsen.
+
+\paragraph{Step size} \status{checked}
+\begin{itemize}
+  \item $\Delta t$ alternates between about $10^{-3}$ and $10^{-2}$ in all phases.
+  \item Each mesh change is followed by a backward Euler step and a reduced step.
+  \item About 20\% of the steps are backward Euler steps.
+\end{itemize}
+
+\paragraph{Coarsening rule} \status{checked}
+\begin{itemize}
+  \item Compared with the old rule ($\mathrm{tol}_2=\mathrm{tol}_1/20$, which does not cycle),
+    the predicted parent indicator ends with 9\% fewer cells (\nStdFinalCells{} against
+    \nOldFinalCells).
+  \item It needs 6\% more steps (\nStdAcc{} against \nOldAcc) and 9\% less wall time.
+  \item The quantities of interest agree.
+\end{itemize}
+
+\paragraph{Remesh limit} \status{checked}
+Allowing a mesh change at most every 5 steps reduces the mesh changes by 17\% and the backward
+Euler steps by 18\%. But it increases the accepted steps by 29\% and the rejected steps by 67\%.
+The explanation \status{plausible}: while the mesh lags behind the flow, the spatial error
+grows, and the step size control, which sees the total error, reacts with rejections and
+smaller steps. The limit is therefore not used.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_adapt.pdf}
+\caption{Global estimator $\eta(t)$ (axis cut at 0.8; the values of the two spikes are
+annotated), number of cells, and the median of the step size over windows of length 0.1.}
+\label{fig:adapt}
+\end{figure}
+
+\subsection{Effectivity index}
+
+The effectivity index $\eta/\|e\|$, with $e$ the error in the norm of the estimator, cannot be
+computed: the solution is unknown.
+\begin{itemize}
+  \item The program evaluates the error against the exact solution of the example, which is
+    set to zero. Its ``error'' is therefore the norm of the discrete solution itself, and its
+    ``effectivity'' is $\eta/\|u_h\|$.
+  \item In the standard run this ratio lies between \nStdEffMinLate{} and \nStdEffMaxLate{}
+    for $t>1$ (Figure~\ref{fig:eff}). This value says nothing about the estimator: it only
+    states that the estimate is of the size of the solution.
+\end{itemize}
+For an effectivity index, one of the following is needed:
+\begin{enumerate}
+  \item A reference solution, from a uniform run on a mesh several levels finer with a much
+    smaller $\mathrm{tol}_t$, together with an evaluation of $u_h-u_{\rm ref}$ across
+    different meshes. ParMooN has no such evaluation yet.
+  \item A manufactured solution with the same features, such as a jet that changes position.
+    This is a different example.
+\end{enumerate}
+For orientation \status{checked, other examples}: in the examples of this program with known
+solutions, the effectivity of the same estimator with P2/P1 elements is about 20 on uniform
+meshes and between 3 and 13 on adaptive ones. So a ratio of 1--2 here should not be read as
+evidence of an accurate estimate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_eff.pdf}
+\caption{Standard run: estimator, the ``error'' column of the program (the norm of $u_h$, since
+the exact solution is set to zero), and their ratio. The ratio is not an effectivity index.}
+\label{fig:eff}
+\end{figure}
+
+\subsection{Path dependence: inlet B open from the start}
+
+Is the oscillation of phase B a property of the geometry with inlet B open, or is it
+inherited from phase A? To test this, the switch was moved to $[t_1,t_2]=[0,1]$. Inlet B
+then opens with the same $C^2$ ramp, and inlet A carries at most a small transient flow
+(at most $0.25U$).
+Figure~\ref{fig:inletB} compares this run with phase B of the standard run, shifted so that
+both switches end at $t=1$.
+
+\paragraph{Results to $t=8$} \status{checked}
+\begin{itemize}
+  \item Jet B stays attached below the obstacle (Figure~\ref{fig:inletBflow}).
+  \item $c_L$ peaks at \nBstCLmaxA{} at $t\approx2.2$ and then decays to about 0.1.
+    $c_D$ settles between 0.45 and 0.5.
+  \item Nothing rolls up over the obstacle. Only the far wake ($x\approx3$--$5$) begins to
+    meander by $t=8$.
+  \item Over the same time after its switch, the standard run oscillates with $c_L$ between
+    \nStdCLminB{} and \nStdCLmaxB.
+\end{itemize}
+So, at least on this time scale, the oscillation of phase B is inherited from the flow that
+phase A leaves behind. The likely seed is the recirculation zone above the obstacle, formed
+while inlet A was open \status{plausible}.
+Whether the attached state persists, or whether the meandering wake eventually locks onto the
+obstacle, is \status{open}. A run to $t=20$ is under way.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_inletB.pdf}
+\caption{Inlet B open from the start (switch on $[0,1]$) against the standard run shifted by
+$-7$ (switch on $[-1,1]$): drag, lift and number of cells.}
+\label{fig:inletB}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[height=0.86\textheight]{inletB_from_start_flow.png}
+\caption{Inlet B open from the start: speed with the mesh, and vorticity, at $t=2,4,6,8$, and
+the standard run at $t=12$ (phase B) for comparison.}
+\label{fig:inletBflow}
+\end{figure}
+
+\section{Discussion}
+
+\begin{enumerate}
+\item \textbf{The example does what it was designed for} \status{checked}. The switch moves the
+  jet, the shear layers and the recirculation zones across the channel, and $c_L$ changes sign.
+  Phases A and B are qualitatively different (steady recirculation against periodic roll-up), so
+  the switch is a meaningful quantity of interest, and phase B is a demanding transient for both
+  space and time adaptivity.
+
+\item \textbf{The example does not test mesh release after the switch} \status{plausible}.
+  Because vortices fill the channel in phase B, no region becomes quiet, and the estimator
+  correctly keeps the refinement. To test how fast an adaptive method coarsens behind a moving
+  structure, an example is needed in which the old region becomes quiet. The translating vortex
+  (Example 32) or a lower Reynolds number are candidates; this has not been checked.
+
+\item \textbf{Coarsening by the predicted parent indicator removes the refine/coarsen cycles}
+  \status{checked}, at a constant $C$ that has to be calibrated per example. The ratio
+  $\eta_{\rm parent}/(\sum\eta_{\rm child}^2)^{1/2}$ is about 2 on under-resolved cells and
+  about 5--7 on resolved ones. So $C$ is not universal, and a rule that predicts the parent
+  indicator from the solution itself, e.g.\ by evaluating the estimator on the coarsened patch,
+  would remove the parameter \status{open}.
+
+\item \textbf{Limiting the remesh frequency does not pay} \status{checked}. Fewer backward Euler
+  steps are outweighed by more rejected and smaller steps. The backward Euler step after a mesh
+  change costs about 20\% of the steps. Whether it is needed at all with the SUPG/PSPG/grad-div
+  pressure has not been tested \status{open}.
+
+\item \textbf{The flow after the switch depends on its history} \status{checked up to $t=8$}.
+  This makes the example sensitive. Small differences in the phase-A solution, for example
+  from a different tolerance, may change the onset and the phase of the oscillation in phase B.
+  This would show up in the tolerance study as a spread in the phase of $c_L$ rather than in
+  its amplitude \status{plausible}.
+
+\item \textbf{What is missing for quantitative statements}:
+  \begin{itemize}
+    \item the tolerance study ($\mathrm{tol}_1$ divided by 2 and 4, $\mathrm{tol}_t$ divided by 4);
+    \item a uniform reference run;
+    \item an effectivity index from a reference solution or from a manufactured problem with a
+      moving jet.
+  \end{itemize}
+  The campaign is prepared (\code{scripts/run\_two\_inlets\_cylinder\_study.sh}).
+\end{enumerate}
+
+\paragraph{Reproduction.}
+\begin{itemize}
+  \item Input file: \code{data/input\_files/tnse2d\_adaptive\_spg\_two\_inlets.dat}.
+  \item Mesh: \code{scripts/make\_two\_inlets\_mesh.py}.
+  \item Figures and the numbers in this note:
+    \code{scripts/two\_inlets\_report\_figures.py --std .. --old .. --lim .. --bstart .. --out documentation/two\_inlets/fig}.
+  \item Flow pictures: from the vtk output, every 0.25.
+  \item The run settings are listed in \code{documentation/TWO\_INLETS\_EXAMPLE.md}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{draft} An adaptive SUPG/PSPG/grad-div method for the time-dependent incompressible
+  Navier--Stokes equations, manuscript.
+\bibitem{AAJ27} M.~Afzal, N.~Ahmed, V.~John, A robust a posteriori error estimator for the Oseen
+  problem, Comput.\ Math.\ Appl.\ 223 (2026) 467--486.
+\bibitem{GGS08} P.~M.~Gresho, D.~F.~Griffiths, D.~J.~Silvester, Adaptive time-stepping for
+  incompressible flow. I. Scalar advection--diffusion, SIAM J.\ Sci.\ Comput.\ 30 (2008) 2018--2054.
+\end{thebibliography}
+
+\end{document}
