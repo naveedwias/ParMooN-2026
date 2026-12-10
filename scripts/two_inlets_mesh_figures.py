@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adaptive meshes of the two-inlet example (38), coloured by refinement level.
+"""Adaptive meshes of the two-inlet example (38): black edges on white, no colouring.
 
 python3 two_inlets_mesh_figures.py OUT.pdf RUNDIR t1 [t2 ...] [--zoom x0 x1 y0 y1] [--label TEXT]
 
@@ -15,12 +15,9 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
-from matplotlib.colors import ListedColormap, BoundaryNorm
 
-# light one-hue tint by refinement level (white = level 0), the edges carry the mesh
-RAMP = ['#ffffff', '#e6f1fe', '#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1']
-INK = '#333333'
-plt.rcParams.update({'font.size': 8, 'axes.edgecolor': '#999999', 'xtick.color': INK,
+INK = 'black'
+plt.rcParams.update({'font.size': 8, 'axes.edgecolor': 'black', 'xtick.color': INK,
                      'ytick.color': INK, 'savefig.bbox': 'tight'})
 
 
@@ -54,7 +51,6 @@ def main():
     if '--label' in a:
         k = a.index('--label'); label = a[k + 1]; del a[k:k + 2]
     out, rundir, times = a[0], a[1], [float(v) for v in a[2:]]
-    cmap, norm = ListedColormap(RAMP), BoundaryNorm(np.arange(-0.5, 7.5), 7)
     zw = (zoom[1] - zoom[0]) / (zoom[3] - zoom[2])
     fig, ax = plt.subplots(len(times), 2, figsize=(7.0, 1.45*len(times)),
                            gridspec_kw={'width_ratios': [5, zw], 'wspace': 0.04, 'hspace': 0.45},
@@ -64,19 +60,16 @@ def main():
         polys, lev, _ = read_mesh(f)
         for c, (x0, x1, y0, y1) in enumerate([(0, 5, 0, 1), zoom]):
             x = ax[r][c]
-            pc = PolyCollection(polys, array=lev, cmap=cmap, norm=norm, edgecolors='#2b2b2b',
+            pc = PolyCollection(polys, facecolors='white', edgecolors='black',
                                 linewidths=0.08 if c == 0 else 0.15, rasterized=True)
             x.add_collection(pc)
             x.set_xlim(x0, x1); x.set_ylim(y0, y1); x.set_aspect('equal')
             x.set_xticks([] if c else [0, 1, 2, 3, 4, 5]); x.set_yticks([] if c else [0, 1])
             x.tick_params(length=2, labelsize=6)
         ax[r][0].add_patch(plt.Rectangle((zoom[0], zoom[2]), zoom[1] - zoom[0], zoom[3] - zoom[2],
-                                         fill=False, ec=INK, lw=0.5, ls='--'))
+                                         fill=False, ec='black', lw=0.6, ls='--'))
         ax[r][0].set_title(f'{label}$t = {tf:.2f}$: {len(lev)} cells, levels {lev.min()}-{lev.max()}',
-                           loc='left', fontsize=7, color=INK, pad=2)
-    cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, ticks=range(7),
-                      fraction=0.02, pad=0.01, aspect=40)
-    cb.set_label('refinement level', fontsize=7); cb.ax.tick_params(labelsize=6)
+                           loc='left', fontsize=7, color='black', pad=2)
     fig.savefig(out, dpi=300)
     print(out)
 
