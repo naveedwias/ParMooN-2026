@@ -17,7 +17,7 @@ Usage:
   python3 ex20_compare_plots.py <paraview folder> <out folder> --set p2     (SUPG P2 dG(1), dG(2), cGP(2))
   python3 ex20_compare_plots.py <paraview folder> <out folder> --runs a,b --labels "A,B" --name mine
 Options: --time (default 2 pi = 6.2831853, the snapshot closest to it), --range r (error colours in
-[-r, r], default 0.8), --transparent (transparent background of the single mesh pictures only), --cmap (default jet), --style mesh|surface, --no-edges, --format png,pdf.
+[-r, r], default 0.8), --no-error (only solution and mesh), --transparent (transparent background of the single mesh pictures only), --cmap (default jet), --style mesh|surface, --no-edges, --format png,pdf.
 Writes <out>/<name>.{png,pdf} and <out>/<name>_<run>_{solution,mesh,error}.{png,pdf}.
 """
 import argparse
@@ -75,6 +75,7 @@ def main():
     ap.add_argument("--style", default="mesh", choices=["mesh", "surface"])
     ap.add_argument("--no-edges", action="store_true")
     ap.add_argument("--format", default="png,pdf")
+    ap.add_argument("--no-error", action="store_true", help="only the solution and the mesh (no error column)")
     ap.add_argument("--transparent", action="store_true",
                     help="transparent background for the single mesh pictures <name>_<run>_mesh only")
     a = ap.parse_args()
@@ -102,8 +103,10 @@ def main():
 
     # one figure: a row per run, columns solution, mesh, error
     n = len(data)
-    fig = plt.figure(figsize=(14.0, 4.3 * n))
-    gs = fig.add_gridspec(n, 3, width_ratios=[1.25, 1.0, 1.0], wspace=0.15, hspace=0.3,
+    nc = 2 if a.no_error else 3
+    fig = plt.figure(figsize=(14.0 if nc == 3 else 8.6, 4.3 * n))
+    gs = fig.add_gridspec(n, nc, width_ratios=[1.25, 1.0, 1.0][:nc], wspace=0.15 if nc == 3 else -0.05,
+                          hspace=0.3,
                           left=0.0, right=0.96, top=1 - 0.35 / n, bottom=0.25 / n)
     for i, ((run, t, tri, u, e), lab) in enumerate(zip(data, labels)):
         ax = fig.add_subplot(gs[i, 0], projection="3d")
@@ -112,6 +115,8 @@ def main():
         ax = fig.add_subplot(gs[i, 1])
         mesh(ax, tri)
         ax.set_title(f"{lab}: mesh, {tri.triangles.shape[0]} cells", fontsize=9)
+        if a.no_error:
+            continue
         ax = fig.add_subplot(gs[i, 2])
         c = difference(ax, tri, e, a.range, a.cmap, edges)
         fig.colorbar(c, ax=ax, fraction=0.046, pad=0.04)
@@ -133,6 +138,9 @@ def main():
         ax.set_title(f"{lab}, {tri.triangles.shape[0]} cells", fontsize=9)
         fig.tight_layout()
         save(fig, base + "_mesh", fmts, a.transparent)
+        if a.no_error:
+            print("written:", base + "_{solution,mesh}.{" + ",".join(fmts) + "}")
+            continue
         fig, ax = plt.subplots(figsize=(5.4, 4.6))
         c = difference(ax, tri, e, a.range, a.cmap, edges)
         fig.colorbar(c, ax=ax, fraction=0.046, pad=0.04)
