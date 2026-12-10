@@ -30,13 +30,15 @@
 // switch the jet, its shear layer and the recirculation zone move to the
 // other half of the channel and c_L changes sign. Phase B is not the mirror
 // image of phase A: jet B passes close below the obstacle, vortices roll up
-// over its top, and drag and lift oscillate with period ~ 1.7 (c_L between
+// over its top, and drag and lift oscillate with period ~ 1.8 (c_L between
 // about 0 and 0.86 for t in (10, 14)). The step size varies between ~6e-4 and
 // ~2e-2 throughout; the number of cells grows from 616 to ~6200 (coarsening
 // by the predicted parent indicator, 6900 with the old rule) and the mesh does
 // not release the region of the old jet: in phase B vortices fill the whole
 // channel, so no region becomes quiet after the switch. (A first design with a narrow inlet A in
 // front of the obstacle at (1, 0.75) was discarded: the jet bent below it.)
+//
+// Setup and results of all runs with figures: documentation/TWO_INLETS_EXAMPLE.md.
 //
 // Parameters (input file): two_inlets_velocity U (default 1), two_inlets_ramp
 // t_r (1), two_inlets_switch_start t_1 (6), two_inlets_switch_end t_2 (8);
