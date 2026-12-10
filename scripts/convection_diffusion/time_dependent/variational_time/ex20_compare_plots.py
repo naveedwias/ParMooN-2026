@@ -17,8 +17,7 @@ Usage:
   python3 ex20_compare_plots.py <paraview folder> <out folder> --set p2     (SUPG P2 dG(1), dG(2), cGP(2))
   python3 ex20_compare_plots.py <paraview folder> <out folder> --runs a,b --labels "A,B" --name mine
 Options: --time (default 2 pi = 6.2831853, the snapshot closest to it), --range r (error colours in
-[-r, r], default 0.8), --cmap (default jet), --style mesh|surface|wire (wire: transparent faces, mesh lines in one
-dark colour, no colouring), --no-edges, --format png,pdf.
+[-r, r], default 0.8), --cmap (default jet), --style mesh|surface, --no-edges, --format png,pdf.
 Writes <out>/<name>.{png,pdf} and <out>/<name>_<run>_{solution,mesh,error}.{png,pdf}.
 """
 import argparse
@@ -35,7 +34,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ex20_fig7_plots import read_vtk, snapshots, surface, difference   # noqa: E402
 
 plt.rcParams.update({"font.size": 9})
-MESHCOL = "#1f3b73"
 
 # the runs of fgjn14_p2.sub and fgjn14_afc.sub (condor_runs/fgjn14_example4/paraview)
 SETS = {
@@ -46,8 +44,8 @@ SETS = {
 }
 
 
-def mesh(ax, tri, color="#1f3b73"):
-    ax.triplot(tri, color=color, lw=0.12)
+def mesh(ax, tri):
+    ax.triplot(tri, color="#1f3b73", lw=0.12)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")
@@ -73,7 +71,7 @@ def main():
     ap.add_argument("--time", type=float, default=6.2831853)
     ap.add_argument("--range", type=float, default=0.8)
     ap.add_argument("--cmap", default="jet")
-    ap.add_argument("--style", default="mesh", choices=["mesh", "surface", "wire"])
+    ap.add_argument("--style", default="mesh", choices=["mesh", "surface"])
     ap.add_argument("--no-edges", action="store_true")
     ap.add_argument("--format", default="png,pdf")
     a = ap.parse_args()
@@ -89,8 +87,6 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     fmts = a.format.split(",")
     edges = not a.no_edges
-    global MESHCOL
-    MESHCOL = "#191919" if a.style == "wire" else "#1f3b73"   # wire: no colouring at all
 
     data = []
     for run in runs:
@@ -111,7 +107,7 @@ def main():
         surface(ax, tri, u, a.cmap, edges, a.style)
         ax.set_title(f"{lab}: $u_h$, t = {t:.4f}\nmin {u.min():.3f}, max {u.max():.3f}", fontsize=9)
         ax = fig.add_subplot(gs[i, 1])
-        mesh(ax, tri, MESHCOL)
+        mesh(ax, tri)
         ax.set_title(f"{lab}: mesh, {tri.triangles.shape[0]} cells", fontsize=9)
         ax = fig.add_subplot(gs[i, 2])
         c = difference(ax, tri, e, a.range, a.cmap, edges)
@@ -130,7 +126,7 @@ def main():
         fig.tight_layout()
         save(fig, base + "_solution", fmts)
         fig, ax = plt.subplots(figsize=(4.8, 4.6))
-        mesh(ax, tri, MESHCOL)
+        mesh(ax, tri)
         ax.set_title(f"{lab}, {tri.triangles.shape[0]} cells", fontsize=9)
         fig.tight_layout()
         save(fig, base + "_mesh", fmts)
