@@ -200,7 +200,33 @@ switch.*
 So on this time scale, the oscillation of phase B is inherited from phase A (plausible:
 the recirculation above the obstacle that inlet A leaves behind seeds the roll-up).
 
-*Results to t = 20*: see the section "Long run" below.
+*Results to t = 20*:
+- Checked:
+  - The run was repeated from t = 0. Up to t = 8 it reproduces the first run to 1e-7 in c_L.
+  - After t ~ 8 the flow approaches a nearly steady attached jet. The jet turns upwards only
+    near the outlet.
+  - On [16, 20], c_D lies in [0.386, 0.390] and c_L in [0.198, 0.204].
+  - A weak oscillation of c_L remains, with maxima 1.43 apart. Its peak-to-peak size falls
+    from 0.030 at t ~ 10 to 0.004 at t ~ 19 and is still falling at t = 20.
+  - The mean of c_L still drifts (0.18 to 0.20), so the flow is not yet steady.
+- Mesh release (checked):
+  - The cell count peaks at 5050 at t ~ 13.6, then falls to 4423 at t = 20 (12%).
+  - eta falls from 0.36 to 0.29.
+  - This is the only run in which a substantial part of the mesh is released. It happens once
+    the flow calms down, which supports the view that the standard run keeps its cells because
+    of the flow, not because of the coarsening rule (plausible).
+- Interpretation:
+  - The boundary data are the same after the switch, yet the two runs reach different states:
+    nearly steady with c_L ~ 0.20, or periodic roll-up with c_L in [-0.08, 0.85] and period 1.8.
+  - So the state after the switch depends on the flow that phase A leaves behind (checked for
+    these two runs).
+  - Bistability or a long transient of the standard run: open. A standard run to T ~ 26
+    (about 3 h) would settle it.
+
+![inlet B from the start, late flow](two_inlets/inletB_from_start_flow_late.png)
+
+Cost to t = 20: 3055 accepted / 330 rejected steps, 474 backward Euler steps, 463 mesh changes,
+maximum 5050 cells, wall time 3978 s.
 
 Cost to t = 8: 1859 accepted / 224 rejected steps, 385 backward Euler steps, 378 mesh
 changes, 616 -> 4620 cells, wall time 2352 s.

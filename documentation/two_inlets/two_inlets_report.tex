@@ -409,11 +409,51 @@ both switches end at $t=1$.
   \item Over the same time after its switch, the standard run oscillates with $c_L$ between
     \nStdCLminB{} and \nStdCLmaxB.
 \end{itemize}
-So, at least on this time scale, the oscillation of phase B is inherited from the flow that
-phase A leaves behind. The likely seed is the recirculation zone above the obstacle, formed
-while inlet A was open \status{plausible}.
-Whether the attached state persists, or whether the meandering wake eventually locks onto the
-obstacle, is \status{open}. A run to $t=20$ is under way.
+\paragraph{Results to $t=20$} \status{checked}
+\begin{itemize}
+  \item The run was repeated from $t=0$ with $T=20$. Up to $t=8$ it reproduces the first run
+    to $10^{-7}$ in $c_L$.
+  \item After $t\approx8$ the flow approaches a nearly steady state (Figures~\ref{fig:inletB}
+    and~\ref{fig:inletBlate}). Jet B stays attached below the obstacle and turns upwards only
+    near the outlet ($x\approx4$--$5$).
+  \item On $[16,20]$, $c_D$ lies in \nBstCDminEnd--\nBstCDmaxEnd{} and $c_L$ in
+    \nBstCLminEnd--\nBstCLmaxEnd.
+  \item A small oscillation of $c_L$ remains, with maxima \nBstPeriodLate{} apart (7 maxima
+    after $t=10$). Its peak-to-peak size decreases from 0.030 at $t\approx10$ to 0.004 at
+    $t\approx19$, and is still decreasing at $T=20$. The mean of $c_L$ still drifts slowly
+    (0.18 at $t\approx10$, 0.20 at $t\approx19$), so the steady state is not yet reached.
+  \item The standard run oscillates over the same time after its switch, with $c_L$ between
+    \nStdCLminB{} and \nStdCLmaxB{} (period 1.8), and its amplitude does not decrease up to
+    $T=14$.
+\end{itemize}
+
+\paragraph{Mesh release} \status{checked}
+\begin{itemize}
+  \item The number of cells reaches its maximum of \nBstMaxCells{} at $t\approx13.6$ and then
+    decreases to \nBstFinalCells{} at $t=20$ (12\%), in steps at $t\approx15$, 16, 17 and 19.
+  \item $\eta$ decreases from 0.36 at $t=10$ to 0.29 at $t=20$.
+\end{itemize}
+This is the only run in which the coarsening releases a substantial part of the mesh. It does
+so once the flow becomes nearly steady, which supports the view that the absence of release in
+the standard run is due to the flow and not to the coarsening rule \status{plausible}.
+
+\paragraph{Interpretation}
+With the same boundary data for $t\ge8$ (standard run) and $t\ge1$ (this run), the two runs
+reach different states:
+\begin{itemize}
+  \item a nearly steady attached jet with a weak oscillation of period 1.4;
+  \item a strongly oscillating roll-up over the obstacle with period 1.8.
+\end{itemize}
+The difference is therefore caused by the initial state at the end of the switch, i.e.\ by the
+flow that phase A leaves behind \status{checked for these two runs}. Two explanations remain,
+and these runs cannot distinguish them \status{open}:
+\begin{enumerate}
+  \item The flow is bistable: both states are attractors.
+  \item The oscillation of the standard run is a long transient that would eventually decay
+    to the attached state.
+\end{enumerate}
+A run of the standard case to $T\approx26$, i.e.\ 18 time units after the switch, would
+settle this. It would take about 3 hours on one core.
 
 \begin{figure}[t]
 \centering
@@ -431,6 +471,14 @@ the standard run at $t=12$ (phase B) for comparison.}
 \label{fig:inletBflow}
 \end{figure}
 
+\begin{figure}[p]
+\centering
+\includegraphics[height=0.8\textheight]{inletB_from_start_flow_late.png}
+\caption{Inlet B open from the start, late times: speed with the mesh, and vorticity, at
+$t=10,14,17,20$. Number of cells 4926, 5050, 4631, 4423.}
+\label{fig:inletBlate}
+\end{figure}
+
 \section{Discussion}
 
 \begin{enumerate}
@@ -440,11 +488,13 @@ the standard run at $t=12$ (phase B) for comparison.}
   the switch is a meaningful quantity of interest, and phase B is a demanding transient for both
   space and time adaptivity.
 
-\item \textbf{The example does not test mesh release after the switch} \status{plausible}.
+\item \textbf{The standard run does not test mesh release after the switch} \status{plausible}.
   Because vortices fill the channel in phase B, no region becomes quiet, and the estimator
-  correctly keeps the refinement. To test how fast an adaptive method coarsens behind a moving
-  structure, an example is needed in which the old region becomes quiet. The translating vortex
-  (Example 32) or a lower Reynolds number are candidates; this has not been checked.
+  correctly keeps the refinement. When the flow does become nearly steady (inlet B open from the
+  start, $t>14$), the same rule releases 12\% of the cells \status{checked}. To test how fast
+  coarsening follows a moving structure, the standard case is the wrong setting. Better choices
+  are an example in which the old region becomes quiet, such as the translating vortex
+  (Example~32) or the switch at a lower Reynolds number, which has not been tried.
 
 \item \textbf{Coarsening by the predicted parent indicator removes the refine/coarsen cycles}
   \status{checked}, at a constant $C$ that has to be calibrated per example. The ratio
@@ -458,8 +508,10 @@ the standard run at $t=12$ (phase B) for comparison.}
   change costs about 20\% of the steps. Whether it is needed at all with the SUPG/PSPG/grad-div
   pressure has not been tested \status{open}.
 
-\item \textbf{The flow after the switch depends on its history} \status{checked up to $t=8$}.
-  This makes the example sensitive. Small differences in the phase-A solution, for example
+\item \textbf{The flow after the switch depends on its history} \status{checked to $t=20$}.
+  With inlet B open from the start, the flow becomes nearly steady with $c_L\approx0.20$. After
+  the switch from inlet A, it oscillates with $c_L$ between $-0.08$ and $0.85$. Whether this is
+  bistability or a long transient is \status{open}. This makes the example sensitive. Small differences in the phase-A solution, for example
   from a different tolerance, may change the onset and the phase of the oscillation in phase B.
   This would show up in the tolerance study as a spread in the phase of $c_L$ rather than in
   its amplitude \status{plausible}.
