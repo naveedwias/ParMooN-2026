@@ -16,7 +16,8 @@ Usage:
   --range   colour range [-r, r] of the difference (default 0.8, as in Fig. 7)
   --cmap    colour map (default jet, as in Fig. 7; e.g. viridis for the surface)
   --style   mesh (default, as in Fig. 7: white faces, mesh lines coloured by height, the base a
-            light grid) or surface (faces coloured by height)
+            light grid), surface (faces coloured by height) or wire (transparent faces, all mesh
+            lines in one dark colour, no colouring)
 Writes <out>/fig7_<run>_t<time>.{png,pdf}, and <out>/fig7_<run>_t<time>_{surface,difference}.png
 as single panels.
 """
@@ -66,8 +67,14 @@ def snapshots(folder, run):
 def surface(ax, tri, u, cmap, edges, style="mesh"):
     """u_h over the square. style "mesh" (as in Fig. 7): white faces, the mesh lines coloured by
     the height, so that the flat base shows as a light grid; style "surface": faces coloured by
-    the height"""
-    if style == "mesh":
+    the height; style "wire": transparent faces and all mesh lines in one dark colour (no colouring)"""
+    if style == "wire":
+        xyz = np.c_[tri.x, tri.y, u]
+        pc = Poly3DCollection(xyz[tri.triangles], facecolors=(1, 1, 1, 0), edgecolors=(0.1, 0.1, 0.1, 0.8),
+                              linewidths=0.3)
+        ax.add_collection3d(pc)
+        s = pc
+    elif style == "mesh":
         xyz = np.c_[tri.x, tri.y, u]
         polys = xyz[tri.triangles]
         cm = matplotlib.colormaps[cmap] if hasattr(matplotlib, "colormaps") else plt.get_cmap(cmap)
@@ -115,7 +122,7 @@ def main():
     ap.add_argument("--range", type=float, default=0.8)
     ap.add_argument("--cmap", default="jet")
     ap.add_argument("--no-edges", action="store_true")
-    ap.add_argument("--style", default="mesh", choices=["mesh", "surface"])
+    ap.add_argument("--style", default="mesh", choices=["mesh", "surface", "wire"])
     ap.add_argument("--format", default="png,pdf")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
