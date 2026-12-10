@@ -41,6 +41,7 @@ status is in `condor_logs/fgjn14_*` and in the `meta.txt` of the run.
 | `fgjn14_eff_sweep.sub` | 24 | effectivity on one interval (0.5, 0.5 + τ], τ = 0.1/2^m, m = 0..5, P1-SUPG h = 1/64, fixed mesh (fig:eff, tab:eff) | `eff_sweep/` |
 | `fgjn14_eff_full.sub` | 12 | effectivity along whole adaptive runs, TOLT = 10⁻², 10⁻³, 10⁻⁴ (fig:effull) | `eff_full/` |
 | `fgjn14_time_study.sub` | 1 (4 cores) | time error at T = 1.6, reference cGP(3) with 6400 steps, uniform n = 25..1600 and adaptive TOLT = 10⁻²..10⁻⁶ (`run_time_study.sh`; fig:timestudy, tab:timestudy) | `time_study/A/` |
+| `fgjn14_time_study_T2pi.sub` | 1 (4 cores) | the same time study at T = 2π (one revolution): reference cGP(3) with 25133 steps, uniform n = 98 ... 6283; not part of the DAG, submit on its own | `time_study_T2pi/A/` |
 | `fgjn14_same_mesh.sub` | 9 | identical mesh h = 1/128, TOLT = 10⁻³: SUPG with the four schemes, dG(1) with TOLT halved twice, dG(2) δ₀ = 0.1, AFC S2-MR and S2 dG(1) (tab:samemesh) | `same_mesh/` |
 | `fgjn14_adaptive.sub` | 24 | adaptive meshes, SUPG and AFC with dG(1)/dG(2), TOL₁ series, level 7 and 8; δ₀ = 0.25, 0.1 and AFC TOLT = 3·10⁻⁴ on level 8 (fig:equalcost, tab:tuned) | `adaptive/` |
 | `fgjn14_vtk.sub` | 12 | VTK files at t = 0, π/2, π, 3π/2, 2π: dG(1), dG(2), cGP(2), cGP(3) × SUPG P1, SUPG P2 (δ₀ = 1/2, TOL₁ = 3.75·10⁻⁴), AFC S2-MR P1 (TOL₁ = 3·10⁻³); level 8, TOLT = 10⁻³ (fig:solT, fig:meshes) | `vtk/<run>/vtk/` |

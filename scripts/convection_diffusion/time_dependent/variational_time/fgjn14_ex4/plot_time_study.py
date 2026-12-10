@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""FGJN14 Example 4: time error at T = 1.6 (as fig:timestudy and tab:timestudy of the paper).
+"""FGJN14 Example 4: time error at the final time T of the runs (T = 1.6 as fig:timestudy and
+tab:timestudy of the paper, or T = 2 pi with T=6.283185307179586 run_time_study.sh).
 P1-SUPG, h = 1/32, fixed mesh; time error ||u_{h,tau}(T) - u_{h,ref}(T)||_L2 against a cGP(3)
 reference with 6400 steps on the same mesh (runs of run_time_study.sh / condor/fgjn14_time_study.sub).
 
@@ -44,8 +45,21 @@ P.table = _table_above_floor
 _save = plt.Figure.savefig
 
 
+def _final_time():
+    """time_end of the reference run (the final time of the study), 1.6 if unknown"""
+    src = sys.argv[1] if len(sys.argv) > 1 else ""
+    for f in (os.path.join(src, "A", "ref", "input.dat"), os.path.join(src, "ref", "input.dat")):
+        if os.path.exists(f):
+            for line in open(f):
+                if line.startswith("time_end:"):
+                    return float(line.split(":")[1])
+    return 1.6
+
+
 def _titled(fig, *a, **k):
-    fig.suptitle(r"FGJN14 Example 4, $P_1$-SUPG, $h=1/32$, fixed mesh, time error at $T=1.6$",
+    T = _final_time()
+    tt = r"2\pi" if abs(T - 2 * 3.141592653589793) < 1e-6 else f"{T:g}"
+    fig.suptitle(rf"FGJN14 Example 4, $P_1$-SUPG, $h=1/32$, fixed mesh, time error at $T={tt}$",
                  fontsize=10)
     fig.tight_layout()
     return _save(fig, *a, **k)
