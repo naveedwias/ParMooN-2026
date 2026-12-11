@@ -48,8 +48,14 @@ def load(run):
 
 
 def main():
+    # --errors: a third row with the SUPG-norm and L2 error against u0 over t (not in the paper's
+    # fig:3d-transfer, whose errors are given in tab:3d-transfer)
+    errors = "--errors" in sys.argv
+    if errors:
+        sys.argv.remove("--errors")
     out = sys.argv[1]
-    fig, ax = plt.subplots(3, 2, figsize=(12, 10.5), layout="constrained")
+    nr = 3 if errors else 2
+    fig, ax = plt.subplots(nr, 2, figsize=(12, 3.5 * nr), layout="constrained")
     md = ["| run | steps (rej.) | median tau | remeshings | median mismatch interp. | median "
           "mismatch after Ritz | median tau, 1st slab after remesh / others | median eff., 1st "
           "slab / others | min eff. | L2(T) | mean L2 | SUPG(T) | mean SUPG | wall (s) |",
@@ -83,8 +89,9 @@ def main():
             effmin = ck[:, 6].min()
         else:
             eff1 = eff2 = effmin = np.nan
-        ax[2, 0].semilogy(T, t[:, 8], "-", color=c, lw=1.0, label=lab)
-        ax[2, 1].semilogy(T, t[:, 6], "-", color=c, lw=1.0, label=lab)
+        if errors:
+            ax[2, 0].semilogy(T, t[:, 8], "-", color=c, lw=1.0, label=lab)
+            ax[2, 1].semilogy(T, t[:, 6], "-", color=c, lw=1.0, label=lab)
         dt = np.diff(np.r_[0.0, T])
         tau1 = np.median(tau[first]) if first.any() else np.nan
         tau2 = np.median(tau[~first]) if (~first).any() else np.nan
@@ -94,19 +101,23 @@ def main():
                   f"{mr:.3g} | {tau1:.3g} / {tau2:.3g} | {eff1:.2f} / {eff2:.2f} | {effmin:.2f} | "
                   f"{t[-1, 6]:.4f} | {np.sum(dt * t[:, 6]) / T[-1]:.4f} | {t[-1, 8]:.4f} | "
                   f"{np.sum(dt * t[:, 8]) / T[-1]:.4f} | {wall:.0f} |")
-    ax[0, 0].set_ylabel(r"$\tau$ (dots: first time interval after a mesh change)")
-    ax[0, 1].set_ylabel(r"$\|M^{-1}(F-Au_0)-d_{tr}\| / \|d_{tr}\|$")
-    ax[0, 1].set_title("(1) mismatch of the start value: o interpolation, s Ritz", fontsize=9)
+    ax[0, 0].set_ylabel(r"$\tau$")
+    ax[0, 0].set_title("step (dots: first interval after a change)", fontsize=9)
+    ax[0, 1].set_ylabel("mismatch")
+    ax[0, 1].set_title("mismatch (circles: interpolation, squares: Ritz)", fontsize=9)
     ax[1, 0].set_xlabel(r"$\tau$")
-    ax[1, 0].set_ylabel("checked local time error of the time interval")
-    ax[1, 0].set_title("(2) local time error against the step", fontsize=9)
-    ax[1, 1].set_ylabel(r"effectivity $I_{\mathrm{eff},n}=r_n/e_n$")
-    ax[1, 1].set_title("filled: first time interval after a mesh change, open: others", fontsize=9)
+    ax[1, 0].set_ylabel("local time error")
+    ax[1, 0].set_title(r"local time error against $\tau$", fontsize=9)
+    ax[1, 1].set_ylabel(r"$I_{\mathrm{eff},n}=r_n/e_n$")
+    ax[1, 1].set_title("effectivity (filled: first interval after a change)", fontsize=9)
     ax[1, 1].axhline(1, color="#191919", lw=0.6)
-    ax[2, 0].set_ylabel(r"$\|u^0-u_h\|_{\mathrm{SUPG}}$")
-    ax[2, 1].set_ylabel(r"$\|u^0-u_h\|_{L^2}$")
-    for a in (ax[0, 0], ax[0, 1], ax[1, 1], ax[2, 0], ax[2, 1]):
-        a.set_xlabel("t")
+    tlab = [ax[0, 0], ax[0, 1], ax[1, 1]]
+    if errors:
+        ax[2, 0].set_ylabel(r"$\|u^0-u_h\|_{\mathrm{SUPG}}$")
+        ax[2, 1].set_ylabel(r"$\|u^0-u_h\|_{L^2}$")
+        tlab += [ax[2, 0], ax[2, 1]]
+    for a in tlab:
+        a.set_xlabel("$t$")
     for a in ax.flat:
         a.grid(True, color="#e6e6e6", lw=0.6)
     h, l = ax[0, 0].get_legend_handles_labels()
