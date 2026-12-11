@@ -1,0 +1,27 @@
+# 3D inlet example (sec:3d-transfer): decay of the remeshing transient. The transfer runs tr_* of
+# tcd3d_paper.sub (setting of tab:3d-transfer: TOLT 1e-3, tau_max 0.1, h_min 1/64, bulk marking with
+# adaptive_bulk_tol 2.3, local time error checked on every interval) with the mesh adapted after every
+# 10th step instead of every 2nd, so that the local time error can be followed over 10 intervals
+# after each mesh change. cGP(2) and dG(2), interpolation and the damped Ritz start value. 4 jobs.
+# Question (draft note in sec:3d-transfer): does dG(2) damp the transient within the first interval
+# after a change (strong A-stability) while cGP(2) carries it over?
+# Output: condor_runs/tcd3d/tr10_*/. From the build folder (3D program built, gmsh python as for
+# tcd3d_paper.sub):
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/tcd3d_transfer_decay.sub
+# Analysis: python3 ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/transfer_decay.py condor_runs/tcd3d/tr10_cgp2_interp condor_runs/tcd3d/tr10_cgp2_ritz condor_runs/tcd3d/tr10_dg2_interp condor_runs/tcd3d/tr10_dg2_ritz
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_tcd3d.sh
+arguments   = "condor_runs/tcd3d/$(name) adaptive $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+getenv = True
+request_cpus   = 1
+request_memory = $(mem)
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/tcd3d_$(name).out
+error  = condor_logs/tcd3d_$(name).err
+log    = condor_logs/tcd3d_$(name).log
+queue name, mem, args from (
+  tr10_cgp2_interp, 4GB, mesh=16 vtsupg_tau_max=0.1 adaptive_mesh_every=10 adaptive_bulk_tol=2.3 adaptive3d_hmin=0.015625 vtsupg_check_time_error=true vtsupg_check_every=1 vtsupg_check_substeps=10 vtsupg_scheme=cgp2 vtsupg_transfer=interpolation
+  tr10_cgp2_ritz, 4GB, mesh=16 vtsupg_tau_max=0.1 adaptive_mesh_every=10 adaptive_bulk_tol=2.3 adaptive3d_hmin=0.015625 vtsupg_check_time_error=true vtsupg_check_every=1 vtsupg_check_substeps=10 vtsupg_scheme=cgp2 vtsupg_transfer=ritz
+  tr10_dg2_interp, 4GB, mesh=16 vtsupg_tau_max=0.1 adaptive_mesh_every=10 adaptive_bulk_tol=2.3 adaptive3d_hmin=0.015625 vtsupg_check_time_error=true vtsupg_check_every=1 vtsupg_check_substeps=10 vtsupg_scheme=dg2 vtsupg_transfer=interpolation
+  tr10_dg2_ritz, 4GB, mesh=16 vtsupg_tau_max=0.1 adaptive_mesh_every=10 adaptive_bulk_tol=2.3 adaptive3d_hmin=0.015625 vtsupg_check_time_error=true vtsupg_check_every=1 vtsupg_check_substeps=10 vtsupg_scheme=dg2 vtsupg_transfer=ritz
+)

@@ -62,6 +62,7 @@ The figures need numpy, scipy, matplotlib.
 | `hump_effectivity.sub` | 20 | hump (example 11): effectivity of the spatial estimator on uniform meshes that are not changed, h = 1/16 ... 1/128, eps = 1e-20 ... 1e-2 (tab:effh); table: `spatial_effectivity_table.py hump condor_runs/hump_effectivity effh.md`, and for the rotating bodies `spatial_effectivity_table.py runs condor_runs/vtadapt_equal_cost --match supg` | `condor_runs/hump_effectivity/` |
 | `tcd3d.dag` -> `build_tcd3d.sub` | 1 | builds `tcd3d_vtsupg` | build folder |
 | `tcd3d_paper.sub` | 37 | 3D: transfer (tr_*), spatial settings (set_*), four schemes E2 at TOLT 1e-3 / 1e-4 (sch_*), uniform meshes (uni16_*, uni32_*), tau_max 0.3 (tm_*) | `condor_runs/tcd3d/` |
+| `tcd3d_transfer_decay.sub` | 4 | 3D: the transfer runs of tab:3d-transfer (cGP(2), dG(2), interpolation / Ritz) with the mesh adapted every 10th step, to follow the remeshing transient over 10 intervals (draft note on the dG(2) insensitivity); analysis `transfer_decay.py` | `condor_runs/tcd3d/tr10_*` |
 | `tcd3d_split.dag` | 1 + 3 | 3D error split: run A, replay file (POST script), replays B, C, Avalid | `condor_runs/tcd3d_split/` |
 | `tcd3d_fixed_hex.sub` | 26 | 3D Q2 hexahedra h = 1/32: PC11 / PID, tau_max 0.1, TOLT down to 1e-4, reference, snapshot run | `condor_runs/tcd3d_hex/` |
 
