@@ -10,7 +10,8 @@ carries it over, it stays high. Runs: tr10_* of condor/tcd3d_transfer_decay.sub 
 10th step); the runs tr_* of tcd3d_paper.sub (every 2nd step) give positions 1 and 2 only.
 
 Usage: transfer_decay.py <run folder> [<run folder> ...] [--out decay.md] [--png decay.png]
-Reads <run>/run.log (lines "transfer t ..." and "check slab ..."). Needs numpy (matplotlib for --png).
+Reads <run>/run.log (lines "transfer t ..." and "check slab ..."); rejected attempts (repeated from the
+same start) are dropped. Needs numpy (matplotlib for --png).
 """
 import argparse
 import os
@@ -27,6 +28,11 @@ def analyse(run):
     changes = sorted(float(x) for x in re.findall(r"transfer t " + N + r" dofs", log))
     slabs = [tuple(map(float, m)) for m in
              re.findall(r"check slab \(" + N + ", " + N + r"\] tau " + N + " eta_t " + N + " error " + N, log)]
+    # rejected attempts are repeated from the same start: keep only the last (accepted) slab per start
+    last = {}
+    for i, sl in enumerate(slabs):
+        last[round(sl[0], 12)] = i
+    slabs = [sl for i, sl in enumerate(slabs) if last[round(sl[0], 12)] == i]
     name = os.path.basename(run.rstrip("/"))
     s = re.search(r"(dg\d|cgp\d)", name)
     p = ORDER[s.group(1)] if s else 3
