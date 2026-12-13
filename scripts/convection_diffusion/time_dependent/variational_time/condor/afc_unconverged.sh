@@ -41,7 +41,7 @@ mkdir -p "$(dirname "$out")"
       ov=$(sed -n 's/.*overshoot \([^,]*\),.*/\1/p' <<<"$b")
       un=$(sed -n 's/.*undershoot \([^ ]*\) .*/\1/p' <<<"$b")
       echo "| $run | $nc | $rm | ${ov:--} | ${un:--} |"
-    done < <(find "$d" -name run.log | sort)
+    done < <(find -L "$d" -name run.log | sort)
   done
   if [ ${#missing[@]} -gt 0 ]; then
     echo
