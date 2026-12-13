@@ -1,35 +1,66 @@
-"""3D inlet example: model error delta(t) = ||u^0 - u^eps||_L2.
-Compares eq. (3d-delta) of the paper (faces only) with the product-erf model
-u^eps ~ e^{-x} u_in(t-x) p(eta) p(zeta), which resolves edges and corners of the cross-section.
-Usage: python3 ex3d_model_error.py   (eps = 1e-6)"""
+"""3D inlet example: model estimate of delta(t) = ||u^0(t) - u^eps(t)||_L2 (eps = 1e-6).
+
+Model: a particle that reaches x entered the inlet a time x earlier. Its transverse coordinates
+(eta, zeta) = (y + x/4, z + x/8) are displaced by a Gaussian with covariance
+    Sigma(x) = 2 eps x C,   C = [[17/16, 1/32], [1/32, 65/64]],
+because the physical diffusion is isotropic in (x, y, z) and eta, zeta also depend on x.
+    u^eps ~ e^{-x} u_in(t - x) (1_sq * G_Sigma)(eta, zeta),   sq = (5/8, 6/8)^2, w = 1/8.
+For sigma_i << w:  int int (1_sq - 1_sq * G_Sigma)^2 = w (2 - sqrt 2) sqrt(2/pi) (sigma_1 + sigma_2)
+(the cross term of Sigma cancels). Hence
+    delta(t)^2 = (2 - sqrt 2)(k1 + k2)/(4 sqrt pi) sqrt(eps) int_0^min(t,1) e^{-2x} u_in(t-x)^2 sqrt(x) dx,
+k1 = sqrt(17)/4, k2 = sqrt(65)/8. k1 = k2 = 1 gives the isotropic (faces-only) estimate of the
+first revision. The script prints both and checks the closed form against a 2D convolution.
+Usage: python3 ex3d_model_error.py
+"""
 import numpy as np
-from scipy.special import erf, erfc
 from scipy.integrate import quad
-eps=1e-6; w=1/8.
+from scipy.signal import fftconvolve
+
+eps, w = 1e-6, 1 / 8.0
+C = np.array([[17 / 16, 1 / 32], [1 / 32, 65 / 64]])
+k1, k2 = np.sqrt(C[0, 0]), np.sqrt(C[1, 1])
+
+
 def uin(s):
-    if s<0: return 0.0
-    if s<=1: return np.sin(np.pi*s/2)
-    if s<=2: return 1.0
-    return np.sin(np.pi*(s-1)/2)
-def inner(x):
-    # p(eta) for a slab of width w, Gaussian variance 2 eps x per direction
-    if x<=0: return 0.0
-    s=2*np.sqrt(eps*x)
-    L=12*s
-    eta=np.linspace(-L, w+L, 40001)
-    p=0.5*(erf((eta)/s)-erf((eta-w)/s))
-    one=((eta>0)&(eta<w)).astype(float)
-    de=eta[1]-eta[0]
-    B=np.sum(one*p)*de; C=np.sum(p*p)*de
-    prod=w*w-2*B*B+C*C          # int int (1x1 - p p)^2
-    side=2*w*(w-2*B+C)          # faces only: 2 directions? (asymptotic analogue below)
-    return prod
-def asym(x):
-    # eq:3d-delta integrand without e^{-2x}u^2: perimeter 4w * sqrt(eps x)*2*(2-sqrt2)/sqrt(pi)/2 ...
-    return (2-np.sqrt(2))/(2*np.sqrt(np.pi))*np.sqrt(eps)*np.sqrt(x)
-for t in [0.5,1.0,1.5,2.0,2.5,3.0]:
-    f=lambda x: np.exp(-2*x)*uin(t-x)**2*inner(x)
-    g=lambda x: np.exp(-2*x)*uin(t-x)**2*asym(x)
-    a=min(t,1.0)
-    d=np.sqrt(quad(f,0,a,limit=200)[0]); da=np.sqrt(quad(g,0,a,limit=200)[0])
-    print(f"t={t}: product model {d:.4e}  eq(3d-delta) {da:.4e}  ratio {d/da:.4f}")
+    if s < 0:
+        return 0.0
+    if s <= 1:
+        return np.sin(np.pi * s / 2)
+    if s <= 2:
+        return 1.0
+    return np.sin(np.pi * (s - 1) / 2)
+
+
+def delta(t, ka, kb):
+    c = (2 - np.sqrt(2)) * (ka + kb) / (4 * np.sqrt(np.pi)) * np.sqrt(eps)
+    pts = [p for p in (t - 2, t - 1) if 0 < p < min(t, 1)]
+    val = quad(lambda x: np.exp(-2 * x) * uin(t - x) ** 2 * np.sqrt(x), 0, min(t, 1),
+               points=pts or None, limit=200)[0]
+    return np.sqrt(c * val)
+
+
+def check_closed_form(x=0.64):
+    S = 2 * eps * x * C
+    s1, s2 = np.sqrt(S[0, 0]), np.sqrt(S[1, 1])
+    h, L = s1 / 12, 10 * max(s1, s2)
+    g = np.arange(-L, w + L, h)
+    X, Y = np.meshgrid(g, g, indexing="ij")
+    one = ((X > 0) & (X < w) & (Y > 0) & (Y < w)).astype(float)
+    k = np.arange(-8 * s1, 8 * s1 + h, h)
+    KX, KY = np.meshgrid(k, k, indexing="ij")
+    Si = np.linalg.inv(S)
+    G = np.exp(-0.5 * (Si[0, 0] * KX ** 2 + 2 * Si[0, 1] * KX * KY + Si[1, 1] * KY ** 2))
+    p = fftconvolve(one, G / G.sum(), mode="same")
+    num = np.sum((one - p) ** 2) * h * h
+    closed = w * (2 - np.sqrt(2)) * np.sqrt(2 / np.pi) * (s1 + s2)
+    return num, closed
+
+
+if __name__ == "__main__":
+    num, closed = check_closed_form()
+    print(f"closed form check at x = 0.64: 2D convolution {num:.5e}, closed form {closed:.5e}, "
+          f"ratio {num / closed:.4f}")
+    print("   t   delta (tensor)   delta (isotropic)   ratio")
+    for t in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]:
+        a, b = delta(t, k1, k2), delta(t, 1.0, 1.0)
+        print(f" {t:.1f}   {a:.4e}       {b:.4e}          {a / b:.5f}")
