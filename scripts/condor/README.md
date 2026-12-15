@@ -17,7 +17,7 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 | `ls_overlap.sub` | overlapping switch intervals, both examples (2 jobs, pilot) |
 | `merge_runs.py` | merges the run stores of the jobs into one store per study |
 | `collect_layer_switch.sh` | merges everything and draws the figures |
-| `../layer_switch_paper_figures.py` | Figures 1-11 of the manuscript from the merged stores |
+| (galerkit-latex) `navier_stokes/adaptive_supg_nse/scripts/layer_switch_paper_figures.py` | Figures 1-11 of the manuscript from the merged stores |
 
 The rotating-bodies runs with space-time adaptive SUPG and AFC (Newton against Anderson) have
 their own files (`build_vtadapt.sub`, `vtadapt.sub`, `vtadapt.dag`, `run_vtadapt.sh`,
@@ -175,10 +175,12 @@ python3 ../ParMooN-2026/scripts/condor/merge_runs.py nu1e-3/tnse_layer_switch_x0
 
 ## Figures of the manuscript
 
-The last part of `collect_layer_switch.sh` runs
+The plotting script is kept in the galerkit-latex repository (with the manuscript), not here.
+With galerkit-latex cloned next to ParMooN-2026 (or `GALERKIT_DIR` set), the last part of
+`collect_layer_switch.sh` runs
 
 ```bash
-python3 ../ParMooN-2026/scripts/layer_switch_paper_figures.py --root . --out paper_figures
+python3 ../galerkit-latex/navier_stokes/adaptive_supg_nse/scripts/layer_switch_paper_figures.py --root . --out paper_figures
 ```
 
 which draws Figures 1-11 of the manuscript from the merged stores into `paper_figures/`.

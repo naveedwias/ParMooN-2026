@@ -13,11 +13,14 @@
 #   checks   uniform_short/, first_step/             eff_* runs (t <= 0.02), pressure_* runs
 #   overlap  overlap/                                overlap runs of both examples
 #   figures  paper_figures/                          Figures 1-11 of the manuscript
-#            (scripts/layer_switch_paper_figures.py; figures whose runs are missing are skipped)
+#            (plotting script in galerkit-latex: navier_stokes/adaptive_supg_nse/scripts/
+#            layer_switch_paper_figures.py, found via GALERKIT_DIR, default ../galerkit-latex;
+#            figures whose runs are missing are skipped)
 # <prefix> is tnse_layer_switch_x0y0 (Example 1) or tnse_layer_switch_x1y0 (Example 2).
 shopt -s nullglob
 R=${PARMOON_DIR:-../ParMooN-2026}
 P=$R/scripts
+GL=${GALERKIT_DIR:-../galerkit-latex}
 M="python3 $R/scripts/condor/merge_runs.py"
 C=condor_runs
 PARTS=${*:-space pairs time checks overlap figures}
@@ -78,7 +81,12 @@ for part in $PARTS; do
     fi
     ;;
   figures)
-    python3 $P/layer_switch_paper_figures.py --root . --out paper_figures
+    F=$GL/navier_stokes/adaptive_supg_nse/scripts/layer_switch_paper_figures.py
+    if [ -f "$F" ]; then
+      python3 "$F" --root . --out paper_figures
+    else
+      echo "figures: $F not found (clone galerkit-latex next to ParMooN-2026 or set GALERKIT_DIR)"
+    fi
     ;;
   *)
     echo "unknown part '$part' (space, pairs, time, checks, overlap, figures)"; exit 1 ;;

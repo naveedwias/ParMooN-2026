@@ -1,8 +1,10 @@
 # Channel with two inlets and an obstacle (Example_TimeNSE2D 38)
 
 A LaTeX version with the problem setting, a diagram of the setup, the results and a discussion:
-`two_inlets/two_inlets_report.tex` (PDF next to it; figures and numbers from
-`scripts/two_inlets_report_figures.py`).
+`two_inlets/two_inlets_report.tex` (PDF next to it). The plotting scripts (figures, meshes, flow pictures, `numbers.tex`) and the
+run data they read are in the galerkit-latex repository, `navier_stokes/two_inlets/`
+(`make figures` there); the running side (program, input file, mesh generator
+`scripts/make_two_inlets_mesh.py`) stays here.
 
 This is a time-dependent Navier-Stokes example with no known solution, run with the
 adaptive SUPG/PSPG/grad-div program `tnse2d_adaptive_spg` (P2/P1, TR-AB2 adaptive
