@@ -8,6 +8,8 @@
 #   "-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt", i.e. the
 #   configuration  cmake -D PETSC_DIR=... -D PETSC_ARCH=... ../ParMooN-2026/ )
 # A fresh configuration: remove CMakeCache.txt in the build folder and submit again.
+# Writes parmoon_build_info.txt (commit, local changes, md5 sums of the programs; provenance.sh),
+# which the run scripts copy into the meta.txt of every job.
 
 echo "Starting build on $(hostname)"
 echo "Date: $(date)"
@@ -57,5 +59,6 @@ for t in $TARGETS; do
   if [ -n "$missing" ]; then echo "LIBS    $exe: $missing"; status=1
   else echo "ok      $exe ($(date -r "$exe"))"; fi
 done
+. "$R/scripts/condor/provenance.sh" && write_build_info "$(cd "$R" && pwd)" $TARGETS
 echo "Finished: $(date), exit status $status"
 exit $status

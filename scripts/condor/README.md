@@ -15,6 +15,10 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 | `ls_time.sub` | time tolerance, nu = 1e-4, backward Euler step after mesh changes, Example 1 (6 jobs) |
 | `ls_checks.sub` | uniform meshes for t <= 0.02, first step on the smooth example (18 jobs) |
 | `ls_overlap.sub` | overlapping switch intervals, both examples (2 jobs, pilot) |
+| `two_inlets.sub` | the four runs of the two-inlet example of the paper (std, old, lim, bstart; 4 jobs) |
+| `run_input.sh` | job script: one program run on an input file with `key=value` changes, in its own folder |
+| `collect_two_inlets.sh` | copies the files the figures need from `condor_runs/two_inlets/` into galerkit-latex |
+| `provenance.sh` | writes `parmoon_build_info.txt` (build) and `meta.txt` (every job), see below |
 | `merge_runs.py` | merges the run stores of the jobs into one store per study |
 | `collect_layer_switch.sh` | merges everything and draws the figures |
 | (galerkit-latex) `navier_stokes/adaptive_supg_nse/scripts/layer_switch_paper_figures.py` | Figures 1-11 of the manuscript from the merged stores |
@@ -244,3 +248,18 @@ A job whose simulation failed has a nonzero exit status (see `condor_logs/<group
 the reason in the `.jsonl` (`"failed": true, "reason": ...`), and the last lines of ParMooN's
 output in `<prefix>_failed.log`. To repeat it, submit the same line again with
 `--retry-failed` added, or remove its folder in `condor_runs/` and submit it again.
+
+## Provenance of builds and runs
+
+`build_parmoon.sh` (`build.sub`) writes `parmoon_build_info.txt` into the build folder: the commit
+the programs were built from, whether the working tree had local changes (number of files and an
+md5 sum of `git diff HEAD`), host, date, build type, PETSc, and the md5 sum of each program.
+Every job of `run_tnse_study.sh` (into its `--outdir`), `run_vtadapt.sh` and `run_input.sh` writes
+`meta.txt` into its output folder: name, host, CPU, Condor job id, submit file (`JOB_SUBMIT` in the
+submit file's `environment`), the commit of the repository at run time, the program with its md5
+sum and the build commit from `parmoon_build_info.txt` (with a warning if the md5 sums differ,
+i.e. the program was rebuilt by hand), the input file with its md5 sum, the arguments, start,
+end, wall time and exit status. The build commit is the one that produced the results; the commit
+at run time can be newer. A program built by hand (not with `build.sub`) has no build record:
+the job then writes `build_commit unknown`. `meta.txt` is copied with the run data into
+galerkit-latex (`collect_two_inlets.sh`), so the figures there can be traced to a commit.

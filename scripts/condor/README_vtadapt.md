@@ -117,7 +117,7 @@ Each run folder `condor_runs/vtadapt/<name>/` has:
 | `final.nodal` | `x y u m` per vertex at T (`m` the lumped mass weight) |
 | `vtk/<name>_NNNN.vtk` | mesh, `u` (vertices), `eta_K` and `level` (cells) at t = j·2π/16, j = 0..16 (the first accepted step at or after each time; the exact time is in the file) |
 | `vtk/<name>.pvd` | the time series for ParaView (File, Open, `<name>.pvd`) |
-| `meta.txt` | host, CPU model, commit, start, wall time, exit status |
+| `meta.txt` | host, CPU model, build commit and md5 sums, Condor job id, submit file, start, end, wall time, exit status (`provenance.sh`, see `README.md`) |
 
 Condor's own logs are `condor_logs/vtadapt_<name>.{out,err,log}`. The VTK files are written by
 the program itself (`vtadapt_vtk: true`, `vtadapt_vtk_dir`, `vtadapt_vtk_name`,

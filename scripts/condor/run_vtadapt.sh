@@ -8,7 +8,7 @@
 # Output in <outdir> (relative to the build folder): input.dat, run.log (ParMooN's output),
 #   table.txt (one line per accepted step, see README_vtadapt.md), final.nodal (x y u m at T),
 #   vtk/<name>_NNNN.vtk + vtk/<name>.pvd (mesh, u_h, eta_K, level; ParaView), meta.txt (host,
-#   CPU, commit, wall time, exit status).
+#   CPU, build commit, Condor job id, submit file, md5 sums, wall time, exit status; provenance.sh).
 # Settings (environment, from the submit file): PARMOON_DIR (default ../ParMooN-2026),
 #   EXE (default ./parMooN_tcd2d_vtsupg_SEQUENTIAL), TIMEOUT (seconds, default 86400).
 # Needs no Python; the figures are drawn afterwards on the submit machine (collect_vtadapt.sh).
@@ -21,6 +21,8 @@ echo "Arguments: $@"
 R=${PARMOON_DIR:-../ParMooN-2026}
 EXE=${EXE:-./parMooN_tcd2d_vtsupg_SEQUENTIAL}
 TIMEOUT=${TIMEOUT:-86400}
+. "$R/scripts/condor/provenance.sh" || { echo "provenance.sh not found in $R/scripts/condor (set PARMOON_DIR)"; exit 1; }
+repo=$(cd "$R" && pwd)
 [ $# -ge 2 ] || { echo "usage: run_vtadapt.sh <outdir> <base> [key=value ...]"; exit 2; }
 out=$1; base=$2; shift 2
 [ -f "$base" ] || base="$R/data/input_files/tcd2d_vtadapt_rotating_$base.dat"
@@ -54,21 +56,13 @@ set_key "$out/input.dat" vtadapt_vtk_name "$name"
 
 cd "$out"
 rm -rf vtk table.txt final.nodal run.log meta.txt
-{
-  echo "name $name"
-  echo "host $(hostname)"
-  echo "cpu $(grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //')"
-  echo "commit $(cd "$OLDPWD/$R" 2>/dev/null && git log --oneline -1 2>/dev/null)"
-  echo "start $(date -Iseconds)"
-  echo "arguments $base $*"
-} > meta.txt
+write_job_meta meta.txt "$repo" "$exe" "$base" "$base" "$@"
 t0=$(date +%s.%N)
 timeout "$TIMEOUT" "$exe" input.dat > run.log 2>&1
 status=$?
 t1=$(date +%s.%N)
 wall=$(echo "$t1 - $t0" | bc 2>/dev/null || awk -v a="$t0" -v b="$t1" 'BEGIN{print b-a}')
-echo "wall $wall" >> meta.txt
-echo "status $status" >> meta.txt
+finish_job_meta meta.txt "$wall" "$status"
 grep -E "result at t|  L2  |min u|steps .* accepted|AFC: |solve time" run.log
 echo "Finished: $(date), exit status $status, wall time $wall s"
 exit $status

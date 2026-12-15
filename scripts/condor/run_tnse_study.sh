@@ -10,6 +10,8 @@
 #                the build folder)
 #   CONDA_SH     conda setup script (default: the institute's Intel Python)
 #   CONDA_ENV    conda environment (default myenv)
+# Provenance: meta.txt in the --outdir folder (commit the program was built from, host, Condor
+#   job id, submit file from JOB_SUBMIT, md5 sums, arguments, wall time, exit status; provenance.sh).
 # Short input names: "--base layer_switch_a" stands for
 #   $PARMOON_DIR/data/input_files/tnse2d_adaptive_spg_layer_switch_a.dat
 
@@ -30,6 +32,8 @@ export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 
+. "$R/scripts/condor/provenance.sh" || { echo "provenance.sh not found in $R/scripts/condor (set PARMOON_DIR)"; exit 1; }
+
 if [ ! -f "$R/scripts/transient_study.py" ]; then
   echo "transient_study.py not found in $R/scripts (set PARMOON_DIR)"; exit 1
 fi
@@ -38,12 +42,15 @@ fi
 args=()
 prev=""
 exe=./parMooN_tnse2d_adaptive_spg_SEQUENTIAL
+outdir=""; input=""
 for a in "$@"; do
   if [ "$prev" = "--base" ] && [ ! -f "$a" ]; then
     a="$R/data/input_files/tnse2d_adaptive_spg_$a.dat"
     [ -f "$a" ] || { echo "input file $a not found"; exit 1; }
   fi
   [ "$prev" = "--exe" ] && exe="$a"
+  [ "$prev" = "--outdir" ] && outdir="$a"
+  [ "$prev" = "--base" ] && input="$a"
   args+=("$a")
   prev="$a"
 done
@@ -52,7 +59,15 @@ done
 missing=$(ldd "$exe" 2>/dev/null | grep "not found")
 [ -z "$missing" ] || { echo "libraries of $exe not found on $(hostname):"; echo "$missing"; exit 1; }
 
+meta=""
+if [ -n "$outdir" ]; then
+  mkdir -p "$outdir" && meta=$outdir/meta.txt
+  write_job_meta "$meta" "$(cd "$R" && pwd)" "$exe" "$input" "${args[@]}"
+fi
+t0=$(date +%s.%N)
 python3 "$R/scripts/transient_study.py" "${args[@]}"
 status=$?
+wall=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b-a}')
+[ -n "$meta" ] && finish_job_meta "$meta" "$wall" "$status"
 echo "Finished: $(date), exit status $status"
 exit $status
