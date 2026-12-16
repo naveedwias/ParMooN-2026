@@ -838,6 +838,10 @@ void TimeNavierStokesSPG::obstacle_quantities(
     return;
   const double scale = db.contains("tnse_force_scale")
                        ? (double) db["tnse_force_scale"] : 1.;
+  // an obstacle made of several boundary components (e.g. the four sides of a
+  // square): components comp, ..., comp + n_comp - 1
+  const int n_comp = db.contains("tnse_obstacle_n_components")
+                     ? (int) db["tnse_obstacle_n_components"] : 1;
   auto vspace = ns.get_velocity_space();
   auto pspace = ns.get_pressure_space();
   const TCollection* coll = vspace->GetCollection();
@@ -855,7 +859,8 @@ void TimeNavierStokesSPG::obstacle_quantities(
       const TJoint* joint = cell->GetJoint(e);
       if(joint->GetType() != BoundaryEdge && joint->GetType() != IsoBoundEdge)
         continue;
-      if(static_cast<const TBoundEdge*>(joint)->GetBoundComp()->GetID() != comp)
+      const int id = static_cast<const TBoundEdge*>(joint)->GetBoundComp()->GetID();
+      if(id < comp || id >= comp + n_comp)
         continue;
       const int* jdof = fe.GetFEDesc()->GetJointDOF(e);
       for(int k = 0; k < fe.GetFEDesc()->GetN_JointDOF(); ++k)

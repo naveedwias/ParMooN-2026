@@ -248,6 +248,14 @@ ParameterDatabase Example2D::default_example_database()
          "opened on [switch_start, switch_end]", -1.e10, 1.e10);
   db.add("two_inlets_switch_end", 8.0, "two inlets: end of the switch from inlet A "
          "to inlet B", -1.e10, 1.e10);
+  db.add("cross_channel_velocity", 1.0, "cross channel with a square obstacle "
+         "(Example_TimeNSE2D 39; TNSE_cross_channel.h): maximum inflow velocity U", 0., 1.e10);
+  db.add("cross_channel_ramp", 0.0, "cross channel: inlet 1 is ramped up on [0, ramp] "
+         "(0: no ramp, inflow switched on at t = 0 as in the sketch)", 0., 1.e10);
+  db.add("cross_channel_switch_start", 0.5, "cross channel: inlet 1 is closed and "
+         "inlet 2 opened on [switch_start, switch_end] (cos^2 / sin^2)", -1.e10, 1.e10);
+  db.add("cross_channel_switch_end", 1.5, "cross channel: end of the switch from "
+         "inlet 1 to inlet 2", -1.e10, 1.e10);
   db.add("pressure_factor", 1.0, "Parameter used in the NSE Examples Polynomial.h,"
   	  "SinCos.h and polynomial_solution.h to scale the pressure by a certain factor ");
   return db;

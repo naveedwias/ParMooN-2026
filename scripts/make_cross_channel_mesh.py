@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Cross-shaped channel with a square obstacle and two switched inlets
 (geometry and data transcribed from the hand sketch "tnse_example.pdf",
-DAEDALUS RTG 2433).
+DAEDALUS RTG 2433). ParMooN example: include/Examples/TNSE_2D/TNSE_cross_channel.h
+(Example_TimeNSE2D 39), input file data/input_files/tnse2d_adaptive_spg_cross_channel.dat,
+mesh data/mesh/cross_channel/ (written by this script with --h 0.4 --h_obstacle 0.1).
 
 Domain (default w = 1, a = 3, s = 0.25):
 

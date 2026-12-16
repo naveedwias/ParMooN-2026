@@ -130,6 +130,13 @@ namespace tnse_two_inlets            // case 38
 #include "TNSE_2D/TNSE_two_inlets.h"
 }
 
+// cross channel with a square obstacle and two switched inlets, no known solution
+// (TNSE_cross_channel.h)
+namespace tnse_cross_channel         // case 39
+{
+#include "TNSE_2D/TNSE_cross_channel.h"
+}
+
 CoeffFct2D bdf2imex_stokes_projection_coeffs(int example)
 {
   switch(example)
@@ -730,6 +737,28 @@ Example_TimeNSE2D::Example_TimeNSE2D(
       initialCondition.push_back( tnse_two_inlets::InitialU1 );
       initialCondition.push_back( tnse_two_inlets::InitialU2 );
       initialCondition.push_back( tnse_two_inlets::InitialP );
+      break;
+    }
+    case 39: // cross channel with a square obstacle (TNSE_cross_channel.h)
+    {
+      const ParameterDatabase& e = example_database;
+      tnse_cross_channel::set_cross_channel_parameters(
+        e["cross_channel_velocity"], e["cross_channel_ramp"],
+        e["cross_channel_switch_start"], e["cross_channel_switch_end"]);
+      exact_solution.push_back( tnse_cross_channel::ExactU1 );
+      exact_solution.push_back( tnse_cross_channel::ExactU2 );
+      exact_solution.push_back( tnse_cross_channel::ExactP );
+      boundary_conditions.push_back( tnse_cross_channel::BoundCondition );
+      boundary_conditions.push_back( tnse_cross_channel::BoundCondition );
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );
+      boundary_data.push_back( tnse_cross_channel::U1BoundValue );
+      boundary_data.push_back( tnse_cross_channel::U2BoundValue );
+      boundary_data.push_back( BoundaryValueHomogenous );
+      problem_coefficients = tnse_cross_channel::LinCoeffs;
+      tnse_cross_channel::ExampleFile();
+      initialCondition.push_back( tnse_cross_channel::InitialU1 );
+      initialCondition.push_back( tnse_cross_channel::InitialU2 );
+      initialCondition.push_back( tnse_cross_channel::InitialP );
       break;
     }
 
