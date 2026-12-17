@@ -1,0 +1,44 @@
+# Cross-channel example (Example_TimeNSE2D 39): the runs of galerkit-latex
+# navier_stokes/cross_channel (setup: cross_channel_setup.tex); 4 jobs, P2/P1, Re = 100 (nu = 0.01).
+#   std      input file of the repository: arms of length 3, ramp of inlet 1 on [0, 0.25],
+#            switch inlet 1 -> inlet 2 on [0.5, 1.5], T = 2, output every 0.05
+#   long     time scales stretched: ramp on [0, 1], switch on [10, 13], T = 20, output every 0.5,
+#            dt_max 0.05 (backflow at both outlets: arms too short)
+#   a8       as long on the mesh with arms of length 8, T = 30 (no backflow; state at t = 10
+#            not yet steady, so the mirror check is not exact)
+#   a8_long  as a8 with the switch on [25, 28] and T = 50: steady state before the switch,
+#            for the mirror check
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL and
+# parmoon_build_info.txt, i.e. built with build.sub; next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/run_input.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/cross_channel.sub
+# One job only (e.g. a8_long): comment out the other lines of the queue block below.
+# Every job writes condor_runs/cross_channel/<name>/ (ti.dat, run.log, table, vtk/, meta.txt).
+# When the jobs have finished, copy what the figures need into galerkit-latex:
+#   bash ../ParMooN-2026/scripts/condor/collect_cross_channel.sh
+# and run  make figures  in galerkit-latex/navier_stokes/cross_channel.
+# Wall times (one core, cloud container): std 22 min, long 35 min, a8 87 min; a8_long about 2.5 h.
+# Memory: below 1 GB with the ramp; without a ramp (cross_channel_ramp 0) the first adaptation
+# refines the whole domain and needs much more (killed at 114692 cells).
+
+executable  = ../ParMooN-2026/scripts/condor/run_input.sh
+arguments   = "condor_runs/cross_channel/$(name) cross_channel $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026 JOB_SUBMIT=cross_channel.sub TIMEOUT=172800"
+
+request_cpus   = 1
+request_memory = 4GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/cross_channel_$(name).out
+error  = condor_logs/cross_channel_$(name).err
+log    = condor_logs/cross_channel_$(name).log
+
+queue name, args from (
+  std,     time_end=2.0
+  long,    cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=10.0 cross_channel_switch_end=13.0 time_end=20.0
+  a8,      boundary_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.PRM geo_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.mesh cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=10.0 cross_channel_switch_end=13.0 time_end=30.0
+  a8_long, boundary_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.PRM geo_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.mesh cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=25.0 cross_channel_switch_end=28.0 time_end=50.0
+)

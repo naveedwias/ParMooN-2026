@@ -16,8 +16,10 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 | `ls_checks.sub` | uniform meshes for t <= 0.02, first step on the smooth example (18 jobs) |
 | `ls_overlap.sub` | overlapping switch intervals, both examples (2 jobs, pilot) |
 | `two_inlets.sub` | the four runs of the two-inlet example of the paper (std, old, lim, bstart; 4 jobs) |
+| `cross_channel.sub` | the runs of the cross-channel example (std, long, a8, a8_long; 4 jobs) |
 | `run_input.sh` | job script: one program run on an input file with `key=value` changes, in its own folder |
 | `collect_two_inlets.sh` | copies the files the figures need from `condor_runs/two_inlets/` into galerkit-latex |
+| `collect_cross_channel.sh` | same for `condor_runs/cross_channel/`; also writes `outlet_fluxes.txt` from all solution files (galerkit plotting script, `--fluxes_only`) before the vtk files are thinned out |
 | `provenance.sh` | writes `parmoon_build_info.txt` (build) and `meta.txt` (every job), see below |
 | `merge_runs.py` | merges the run stores of the jobs into one store per study |
 | `collect_layer_switch.sh` | merges everything and draws the figures |
@@ -262,4 +264,4 @@ i.e. the program was rebuilt by hand), the input file with its md5 sum, the argu
 end, wall time and exit status. The build commit is the one that produced the results; the commit
 at run time can be newer. A program built by hand (not with `build.sub`) has no build record:
 the job then writes `build_commit unknown`. `meta.txt` is copied with the run data into
-galerkit-latex (`collect_two_inlets.sh`), so the figures there can be traced to a commit.
+galerkit-latex (`collect_two_inlets.sh`, `collect_cross_channel.sh`), so the figures there can be traced to a commit.

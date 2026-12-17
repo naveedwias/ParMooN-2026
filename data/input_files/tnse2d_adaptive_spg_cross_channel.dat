@@ -1,4 +1,4 @@
-[ transient SUPG/PSPG/grad-div Navier-Stokes, cross channel with a square obstacle (example 39, TNSE_cross_channel.h): inlet 1 (left) switched to inlet 2 (top) on [0.5, 1.5] (cos^2 / sin^2); outlets right and bottom (do nothing); no known solution; adaptive meshes and time steps ]
+[ transient SUPG/PSPG/grad-div Navier-Stokes, cross channel with a square obstacle (example 39, TNSE_cross_channel.h): inlet 1 (left) switched to inlet 2 (top) on [cross_channel_switch_start, cross_channel_switch_end] (cos^2 / sin^2); outlets right and bottom (do nothing); no known solution; adaptive meshes and time steps ]
 outfile: tnse2d_adaptive_spg_cross_channel.out
 boundary_file: ../ParMooN-2026/data/mesh/cross_channel/cross_channel.PRM
 geo_file: ../ParMooN-2026/data/mesh/cross_channel/cross_channel.mesh
