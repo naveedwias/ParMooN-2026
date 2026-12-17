@@ -1,6 +1,6 @@
 # SUPG with cGP(k) / dG(k) in time, adaptive in space and time (program tcd2d_vtsupg).
 # Rotating bodies (example 3), start mesh h = 1/32, at most 3 more refinement levels;
-# run adC of the comparison with AFC (scripts/vtafc/README.md): cGP(2), TOLT = TOL1 = 1e-3.
+# run adC of the comparison with AFC (scripts/convection_diffusion/time_dependent/variational_time/README.md): cGP(2), TOLT = TOL1 = 1e-3.
 [ ParMooN database: SUPG + cGP/dG, adaptive in space and time ]
 outfile: tcd2d_vtsupg.out
 boundary_file: Default_UnitSquare

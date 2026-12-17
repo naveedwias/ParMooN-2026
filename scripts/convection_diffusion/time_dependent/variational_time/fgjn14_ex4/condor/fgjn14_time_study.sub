@@ -1,0 +1,14 @@
+# FGJN14 Example 4 (de Frutos, Garcia-Archilla, John, Novo, CMAME 273 (2014), ParMooN example 15):
+# rotating three bodies, clockwise, eps = 1e-6, T = 2 pi (one revolution).
+# Time error at T = 1.6 (as fig:timestudy / tab:timestudy): run_time_study.sh, 64 runs + reference
+# on 4 cores. Output: condor_runs/fgjn14_ex4/time_study/A/<run>/.
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/run_time_study.sh
+arguments   = "condor_runs/fgjn14_ex4/time_study"
+environment = "PARMOON_DIR=../ParMooN-2026 NPROC=4"
+request_cpus   = 4
+request_memory = 12GB
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_time_study.out
+error  = condor_logs/fgjn14_time_study.err
+log    = condor_logs/fgjn14_time_study.log
+queue

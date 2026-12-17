@@ -1,4 +1,4 @@
-[ BDF2-IMEX with CIP, Scott-Vogelius: periodic Taylor-Green vortex (example 35) on (0, 2 pi)^2, exact solution; nu = 1e-6; variants: see scripts/run_tgv_bdf2_studies.sh ]
+[ BDF2-IMEX with CIP, Scott-Vogelius: periodic Taylor-Green vortex (example 35) on (0, 2 pi)^2, exact solution; nu = 1e-6; variants: see scripts/navier_stokes/time_dependent/run_tgv_bdf2_studies.sh ]
 outfile: tnse2d_bdf2imex_tgv.out
 boundary_file: ../ParMooN-2026/data/mesh/SquareTwoPi.PRM
 geo_file: ../ParMooN-2026/data/mesh/SquareTwoPi4x4_tria.GEO

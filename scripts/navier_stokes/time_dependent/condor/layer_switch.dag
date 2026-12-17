@@ -1,0 +1,18 @@
+# Build first, then all layer-switch jobs (DAGMan starts the runs only if the build succeeded).
+# Submit from the build folder:
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/*.sh
+#   condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/layer_switch.dag
+#   condor_q -dag
+# The paths of the submit files are relative to the folder condor_submit_dag is run from.
+# DAGMan writes its own files next to this file's name in that folder (layer_switch.dag.*).
+# Remove nodes you do not want (e.g. the overlap line) from a copy of this file.
+
+JOB build   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/build.sub
+JOB space   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_space.sub
+JOB pairs   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs.sub
+JOB time    ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_time.sub
+JOB checks  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_checks.sub
+JOB overlap ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_overlap.sub
+
+PARENT build CHILD space pairs time checks overlap

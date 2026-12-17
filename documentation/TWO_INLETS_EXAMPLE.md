@@ -4,8 +4,8 @@ A LaTeX version with the problem setting, a diagram of the setup, the results an
 `two_inlets/two_inlets_report.tex` (PDF next to it). The plotting scripts (figures, meshes, flow pictures, `numbers.tex`) and the
 run data they read are in the galerkit-latex repository, `navier_stokes/two_inlets/`
 (`make figures` there); the running side (program, input file, mesh generator
-`scripts/make_two_inlets_mesh.py`) stays here. The four runs of the report and the paper
-(std, old, lim, bstart) are `scripts/condor/two_inlets.sub`; `scripts/condor/collect_two_inlets.sh`
+`scripts/navier_stokes/time_dependent/make_two_inlets_mesh.py`) stays here. The four runs of the report and the paper
+(std, old, lim, bstart) are `scripts/navier_stokes/time_dependent/condor/two_inlets.sub`; `scripts/navier_stokes/time_dependent/condor/collect_two_inlets.sh`
 copies their results (with `meta.txt`, the provenance record) into galerkit-latex.
 
 This is a time-dependent Navier-Stokes example with no known solution, run with the
@@ -19,7 +19,7 @@ and lift coefficients on the obstacle.
 
 The code is in `include/Examples/TNSE_2D/TNSE_two_inlets.h`. The input file is
 `data/input_files/tnse2d_adaptive_spg_two_inlets.dat`. The mesh comes from
-`scripts/make_two_inlets_mesh.py` (`data/mesh/two_inlets/two_inlets.{PRM,mesh}`).
+`scripts/navier_stokes/time_dependent/make_two_inlets_mesh.py` (`data/mesh/two_inlets/two_inlets.{PRM,mesh}`).
 
 Status of the claims below:
 - *checked*: read off the run tables, logs or vtk files.
@@ -244,13 +244,13 @@ These are needed before any figure of this example is used as evidence of accura
 The campaign is prepared:
 
 ```bash
-bash ../ParMooN-2026/scripts/run_two_inlets_cylinder_study.sh inlets_tol inlets_time inlets_ref plots
+bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/run_two_inlets_cylinder_study.sh inlets_tol inlets_time inlets_ref plots
 ```
 
-On Condor, use `condor_submit ../ParMooN-2026/scripts/condor/inlets_cyl.sub` and the
+On Condor, use `condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/inlets_cyl.sub` and the
 merge commands in that file.
 
-The figures and tables come from `scripts/two_inlets_cylinder_plots.py --inlets`. For
+The figures and tables come from `scripts/navier_stokes/time_dependent/two_inlets_cylinder_plots.py --inlets`. For
 each phase they give the extrema of c_D and c_L, and the period of c_L in phase B.
 
 ## 7. Reproducing the runs above
@@ -270,4 +270,4 @@ an empty directory:
 The figures were made with scratch scripts that read the table
 `tnse2d_adaptive_spg_two_inlets_table.txt` (time, dt, cells, drag, lift) and the vtk
 files written every 0.25. The committed equivalent for studies is
-`scripts/two_inlets_cylinder_plots.py`.
+`scripts/navier_stokes/time_dependent/two_inlets_cylinder_plots.py`.

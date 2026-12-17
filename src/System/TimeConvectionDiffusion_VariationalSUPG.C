@@ -1,7 +1,13 @@
 #include "TimeConvectionDiffusion_VariationalSUPG.h"
 #include <cstdlib>
+#ifdef __3D__
+#include "Assemble3D.h"
+#include "SquareMatrix3D.h"
+#else
 #include "Assemble2D.h"
 #include "AuxParam2D.h"
+#include "SquareMatrix2D.h"
+#endif
 #include "BaseCell.h"
 #include "BlockFEMatrix.h"
 #include "BlockVector.h"
@@ -10,17 +16,17 @@
 #include "Database.h"
 #include "LocalAssembling.h"
 #include "MooNMD_Io.h"
-#include "SquareMatrix2D.h"
+#include "VariationalSlabSolver.h"
 
 #include <algorithm>
+#include <array>
+#include <map>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
 
-#ifdef __2D__
-
 using SpaceTimeAFC::Csr;
-using SpaceTimeAFC::SparseLU;
+using VariationalSlab::Solver;
 
 ParameterDatabase TimeConvectionDiffusion_VariationalSUPG::default_database()
 {
@@ -45,6 +51,20 @@ ParameterDatabase TimeConvectionDiffusion_VariationalSUPG::default_database()
          "(tau the last step): fast modes get the Ritz value, slow modes and the kernel of A "
          "keep the transferred u_tr; 0: pure Ritz projection (singular for closed streamlines)",
          0., 1e10);
+  db.add("vtsupg_solver", "direct",
+         "slab and mass solves: direct (UMFPACK on the assembled block matrix) or gmres "
+         "(restarted GMRES on the block operator, block Gauss-Seidel / ILU(0) preconditioner; "
+         "for 3D, where the LU of the block matrix does not fit into memory)",
+         {"direct", "gmres"});
+  db.add("vtsupg_gmres_tol", 1e-10, "vtsupg_solver gmres: relative residual", 0., 1.);
+  db.add("vtsupg_gmres_restart", 50u, "vtsupg_solver gmres: restart length", 1u, 10000u);
+  db.add("vtsupg_gmres_maxit", 2000u, "vtsupg_solver gmres: maximal iterations", 1u, 1000000u);
+  db.add("vtsupg_probe", false,
+         "write u_h at the point (vtsupg_probe_x, vtsupg_probe_y, vtsupg_probe_z) into the "
+         "table of the accepted steps (last column)");
+  db.add("vtsupg_probe_x", 0.0, "vtsupg_probe: x", -1e10, 1e10);
+  db.add("vtsupg_probe_y", 0.0, "vtsupg_probe: y", -1e10, 1e10);
+  db.add("vtsupg_probe_z", 0.0, "vtsupg_probe: z (3D)", -1e10, 1e10);
   db.add("vtsupg_check_time_error", false,
          "verification: compute the root-mean-square error over every slab against the exact "
          "solution (3-point Gauss rule in time) and print it with eta_t");
@@ -78,18 +98,20 @@ Csr to_csr(const FEMatrix& Mat)
 } // namespace
 
 TimeConvectionDiffusion_VariationalSUPG::TimeConvectionDiffusion_VariationalSUPG(
-  const TDomain& domain, const ParameterDatabase& param_db, const Example_TimeCD2D& ex,
+  const TDomain& domain, const ParameterDatabase& param_db, const ExampleTimeD& ex,
   const VariationalTimeScheme& scheme)
- : space(new TFESpace2D(domain.GetCollection(It_Finest, 0), "space", ex.get_bc(0),
-                        TDatabase::ParamDB->ANSATZ_ORDER)),
+ : space(new FESpaceD(domain.GetCollection(It_Finest, 0), "space", ex.get_bc(0),
+                      TDatabase::ParamDB->ANSATZ_ORDER)),
    example(ex),
+#ifdef __2D__
    steady_example(ex.get_exact(),
                   std::vector<BoundCondFunct2D*>(ex.get_bc(), ex.get_bc() + 1),
                   std::vector<BoundValueFunct2D*>(ex.get_bd(), ex.get_bd() + 1),
                   ex.get_coeffs()),
+#endif
    db(default_database()), sch(scheme)
 {
-  db.merge(LocalAssembling<2>::default_local_assembling_database(), true);
+  db.merge(LocalAssembling<VT_DIM>::default_local_assembling_database(), true);
   db.merge(param_db, true);
   N = space->get_n_dof();
   isfree.assign(N, 0);
@@ -98,8 +120,9 @@ TimeConvectionDiffusion_VariationalSUPG::TimeConvectionDiffusion_VariationalSUPG
   fi.reset(new SpaceTimeAFC::FreeIndex(isfree));
   u.assign(N, 0.0);
   d.assign(N, 0.0);
-  u_fct.reset(new TFEFunction2D(space, "u", u.data()));
-  d_fct.reset(new TFEFunction2D(space, "dt_u", d.data()));
+  u_fct.reset(new FEFunctionD(space, "u", u.data()));
+  d_fct.reset(new FEFunctionD(space, "dt_u", d.data()));
+  iterative = db["vtsupg_solver"].is("gmres");
   static_rhs = db["vtsupg_f_zero"];
   paper_mass = db["vtsupg_paper_mass_form"];
   ritz_transfer = db["vtsupg_transfer"].is("ritz");
@@ -117,23 +140,39 @@ void TimeConvectionDiffusion_VariationalSUPG::assemble(double time, Csr* Mo, Csr
   TDatabase::TimeDB->CURRENTTIME = time;
   TDatabase::TimeDB->THETA1 = 1.;
   TDatabase::TimeDB->CURRENTTIMESTEPLENGTH = 1.;
+#ifdef __3D__
+  BlockFEMatrix Am = BlockFEMatrix::CD3D(space), Mm = BlockFEMatrix::CD3D(space);
+  using SquareMatrixD = TSquareMatrix3D;
+  using BoundCondD = BoundCondFunct3D;
+  using BoundValueD = BoundValueFunct3D;
+#else
   BlockFEMatrix Am = BlockFEMatrix::CD2D(space), Mm = BlockFEMatrix::CD2D(space);
+  using SquareMatrixD = TSquareMatrix2D;
+  using BoundCondD = BoundCondFunct2D;
+  using BoundValueD = BoundValueFunct2D;
+#endif
   BlockVector rhs(Am, true), sol(Am, false);
-  TFEFunction2D fct(space, "w", sol.get_entries());
-  std::vector<const TFEFunction2D*> fcts = {&fct};
-  LocalAssembling<2> la(db, LocalAssembling_type::TCDStiffMassRhs, fcts, example.get_coeffs());
+  FEFunctionD fct(space, "w", sol.get_entries());
+  std::vector<const FEFunctionD*> fcts = {&fct};
+  LocalAssembling<VT_DIM> la(db, LocalAssembling_type::TCDStiffMassRhs, fcts,
+                             example.get_coeffs());
   auto A_block = Am.get_blocks_uniquely()[0].get();
   auto M_block = Mm.get_blocks_uniquely()[0].get();
-  TSquareMatrix2D* sq[2] = {reinterpret_cast<TSquareMatrix2D*>(A_block),
-                            reinterpret_cast<TSquareMatrix2D*>(M_block)};
+  SquareMatrixD* sq[2] = {reinterpret_cast<SquareMatrixD*>(A_block),
+                          reinterpret_cast<SquareMatrixD*>(M_block)};
   sq[0]->reset();
   sq[1]->reset();
   double* rhs_entries = rhs.get_entries();
-  const TFESpace2D* sp = space.get();
-  BoundCondFunct2D* bc = space->get_boundary_condition();
-  BoundValueFunct2D* bd = example.get_bd(0);
+  const FESpaceD* sp = space.get();
+  BoundCondD* bc = space->get_boundary_condition();
+  BoundValueD* bd = example.get_bd(0);
   // natural boundary conditions on all rows (the Dirichlet rows are dropped below)
-  Assemble2D(1, &sp, 2, sq, 0, nullptr, 1, &rhs_entries, &sp, &bc, &bd, la, true);
+#ifdef __3D__
+  Assemble3D(
+#else
+  Assemble2D(
+#endif
+1, &sp, 2, sq, 0, nullptr, 1, &rhs_entries, &sp, &bc, &bd, la, true);
   if(Ao)
     *Ao = to_csr(*A_block);
   if(Mo)
@@ -157,7 +196,7 @@ void TimeConvectionDiffusion_VariationalSUPG::dirichlet_values(double time,
   std::vector<double> g(N, 0.0);
   double t_old = TDatabase::TimeDB->CURRENTTIME;
   TDatabase::TimeDB->CURRENTTIME = time;
-  TFEFunction2D f(space, "g", g.data());
+  FEFunctionD f(space, "g", g.data());
   f.SetDirichletBC(example.get_bc(0), example.get_bd(0));
   TDatabase::TimeDB->CURRENTTIME = t_old;
   for(int i = 0; i < N; ++i)
@@ -192,16 +231,22 @@ void TimeConvectionDiffusion_VariationalSUPG::mass_solve(const Csr& Mx,
                                                          std::vector<double>& x)
 {
   int nf = fi->nf();
-  std::shared_ptr<SparseLU> lu = (&Mx == &M) ? mass_lu : nullptr;
+  std::shared_ptr<Solver> lu = (&Mx == &M) ? mass_lu : nullptr;
   if(!lu)
   {
-    std::vector<std::vector<const Csr*>> blocks(1, std::vector<const Csr*>(1, &Mx));
-    std::vector<std::vector<double>> coef(1, std::vector<double>(1, 1.0));
-    std::vector<std::vector<const std::vector<double>*>> diag(
-      1, std::vector<const std::vector<double>*>(1, nullptr));
-    lu = std::make_shared<SparseLU>(SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
-    if(!lu->ok())
-      ErrThrow("VariationalSUPG: the mass matrix is singular");
+    auto Mf = std::make_shared<Csr>(restricted(Mx));
+    if(iterative)
+      lu = std::make_shared<VariationalSlab::BlockGMRES>(
+        1, nf, std::vector<VariationalSlab::BlockGMRES::Term>{{0, 0, Mf, 1.0}},
+        std::vector<Csr>{*Mf}, (double)db["vtsupg_gmres_tol"],
+        (int)(size_t)db["vtsupg_gmres_restart"], (int)(size_t)db["vtsupg_gmres_maxit"]);
+    else
+    {
+      auto dlu = std::make_shared<VariationalSlab::Direct>(*Mf);
+      if(!dlu->ok())
+        ErrThrow("VariationalSUPG: the mass matrix is singular");
+      lu = dlu;
+    }
     if(&Mx == &M)
       mass_lu = lu;
   }
@@ -213,8 +258,13 @@ void TimeConvectionDiffusion_VariationalSUPG::mass_solve(const Csr& Mx,
   Mx.mult(xD.data(), MxD.data());
   std::vector<double> b(nf), y(nf);
   for(int p = 0; p < nf; ++p)
+  {
     b[p] = r[fi->idx[p]] - MxD[fi->idx[p]];
-  lu->solve(b.data(), y.data());
+    y[p] = x[fi->idx[p]];   // initial guess of the iterative solver
+  }
+  if(!lu->solve(b.data(), y.data()))
+    ErrThrow("VariationalSUPG: mass solve failed (relative residual ", lu->last_residual, ")");
+  n_gmres += lu->last_iterations;
   for(int p = 0; p < nf; ++p)
     x[fi->idx[p]] = y[p];
 }
@@ -222,7 +272,7 @@ void TimeConvectionDiffusion_VariationalSUPG::mass_solve(const Csr& Mx,
 double TimeConvectionDiffusion_VariationalSUPG::l2_norm(const std::vector<double>& v) const
 {
   std::vector<double> w(v);
-  TFEFunction2D f(space, "e", w.data());
+  FEFunctionD f(space, "e", w.data());
   return f.get_L2_norm();
 }
 
@@ -248,7 +298,16 @@ void TimeConvectionDiffusion_VariationalSUPG::node_data(const VariationalTimeSch
   }
 }
 
-std::shared_ptr<SparseLU> TimeConvectionDiffusion_VariationalSUPG::slab_matrix(
+Csr TimeConvectionDiffusion_VariationalSUPG::restricted(const Csr& C) const
+{
+  std::vector<std::vector<const Csr*>> blocks(1, std::vector<const Csr*>(1, &C));
+  std::vector<std::vector<double>> coef(1, std::vector<double>(1, 1.0));
+  std::vector<std::vector<const std::vector<double>*>> diag(
+    1, std::vector<const std::vector<double>*>(1, nullptr));
+  return SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi);
+}
+
+std::shared_ptr<Solver> TimeConvectionDiffusion_VariationalSUPG::slab_matrix(
   const VariationalTimeScheme& sc, double tau, const NodeData& nd)
 {
   // block (i, j) = D1_ij M(t_i) + D0_ij M(t_0) + delta_ij tau/2 A(t_i); with constant
@@ -279,7 +338,43 @@ std::shared_ptr<SparseLU> TimeConvectionDiffusion_VariationalSUPG::slab_matrix(
         coef[i - 1][j - 1] = sc.alpha(i, j);
       }
     }
-  auto lu = std::make_shared<SparseLU>(SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
+  if(iterative)
+  {
+    // matrix-free block operator: one term per block (shared restricted M, A if constant)
+    using Term = VariationalSlab::BlockGMRES::Term;
+    std::vector<Term> terms;
+    std::vector<Csr> diag_blocks(q);
+    if(!time_dep)
+    {
+      if(!Mf_shared)
+      {
+        Mf_shared = std::make_shared<Csr>(restricted(M));
+        Af_shared = std::make_shared<Csr>(restricted(A));
+      }
+      for(int i = 0; i < q; ++i)
+      {
+        for(int j = 0; j < q; ++j)
+          terms.push_back({i, j, Mf_shared, sc.alpha(i + 1, j + 1)});
+        terms.push_back({i, i, Af_shared, 0.5 * tau});
+        diag_blocks[i] = SpaceTimeAFC::add(*Mf_shared, sc.alpha(i + 1, i + 1), *Af_shared,
+                                           0.5 * tau);
+      }
+    }
+    else
+      for(int i = 0; i < q; ++i)
+        for(int j = 0; j < q; ++j)
+        {
+          auto Bf = std::make_shared<Csr>(restricted(*blocks[i][j]));
+          terms.push_back({i, j, Bf, coef[i][j]});
+          if(i == j)
+            diag_blocks[i] = *Bf;
+        }
+    return std::make_shared<VariationalSlab::BlockGMRES>(
+      q, fi->nf(), std::move(terms), diag_blocks, (double)db["vtsupg_gmres_tol"],
+      (int)(size_t)db["vtsupg_gmres_restart"], (int)(size_t)db["vtsupg_gmres_maxit"]);
+  }
+  auto lu = std::make_shared<VariationalSlab::Direct>(
+    SpaceTimeAFC::restrict_blocks(blocks, coef, diag, *fi));
   if(!lu->ok())
     ErrThrow("VariationalSUPG: the slab matrix is singular");
   return lu;
@@ -287,7 +382,7 @@ std::shared_ptr<SparseLU> TimeConvectionDiffusion_VariationalSUPG::slab_matrix(
 
 void TimeConvectionDiffusion_VariationalSUPG::solve_levels(const VariationalTimeScheme& sc,
                                                            double t0, double tau,
-                                                           const NodeData& nd, SparseLU& lu,
+                                                           const NodeData& nd, Solver& lu,
                                                            std::vector<std::vector<double>>& V)
 {
   const int q = sc.q(), nf = fi->nf();
@@ -346,10 +441,17 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_levels(const VariationalTime
       }
     }
     for(int p = 0; p < nf; ++p)
+    {
       b[(i - 1) * nf + p] = r[fi->idx[p]];
+      x[(i - 1) * nf + p] = V[0][fi->idx[p]];   // initial guess (iterative solver): U^0
+    }
   }
   if(!lu.solve(b.data(), x.data()))
-    ErrThrow("VariationalSUPG: slab solve failed");
+    ErrThrow("VariationalSUPG: slab solve failed (relative residual ", lu.last_residual, ")");
+  n_gmres += lu.last_iterations;
+  if(iterative)
+    Output::print<3>("  slab solve: ", lu.last_iterations, " GMRES iterations, residual ",
+                     lu.last_residual);
   for(int j = 1; j <= q; ++j)
     for(int p = 0; p < nf; ++p)
       V[j][fi->idx[p]] = x[(j - 1) * nf + p];
@@ -362,7 +464,7 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau
   tau_last = tau;
   NodeData nd;
   node_data(sch, t, tau, nd);
-  std::shared_ptr<SparseLU> lu;
+  std::shared_ptr<Solver> lu;
   if(time_dep)
     lu = slab_matrix(sch, tau, nd);
   else
@@ -370,7 +472,8 @@ void TimeConvectionDiffusion_VariationalSUPG::solve_slab(double time, double tau
     long long key = std::llround(tau * 1e14);
     if(!slab_lu.count(key))
     {
-      if(slab_lu.size() > 8)
+      // the iterative solver (3D) keeps only the current step length: its ILU factors are large
+      if(slab_lu.size() > (iterative ? 0u : 8u))
         slab_lu.clear();
       slab_lu[key] = slab_matrix(sch, tau, nd);
     }
@@ -462,7 +565,7 @@ std::vector<double> TimeConvectionDiffusion_VariationalSUPG::levels_with(
 {
   // nsub slabs of the scheme sc from w at t0 (no caching: verification only)
   double tau = length / nsub;
-  std::shared_ptr<SparseLU> lu;
+  std::shared_ptr<Solver> lu;
   for(int n = 0; n < nsub; ++n)
   {
     double ts = t0 + n * tau;
@@ -499,8 +602,23 @@ void TimeConvectionDiffusion_VariationalSUPG::compute_time_derivative()
   mass_solve(time_dep ? Mt : M, r, d);
 }
 
-void TimeConvectionDiffusion_VariationalSUPG::estimate(ErrorEstimator<2>& estimator)
+void TimeConvectionDiffusion_VariationalSUPG::estimate(ErrorEstimator<VT_DIM>& estimator)
 {
+#ifdef __3D__
+  auto* te = dynamic_cast<TetSUPGEstimator*>(&estimator);
+  if(te == nullptr)
+    ErrThrow("TimeConvectionDiffusion_VariationalSUPG::estimate (3D) needs a TetSUPGEstimator");
+  compute_time_derivative();
+  TDatabase::TimeDB->CURRENTTIME = t;
+  BoundCondFunct3D* bc = example.get_bc(0);
+  te->estimate(tet_mesh(), u, d, example.get_coeffs(),
+               [bc](const double* x)
+               {
+                 BoundCond cond;
+                 bc(0, x[0], x[1], x[2], cond);
+                 return cond == NEUMANN;
+               });
+#else
   auto* cd = dynamic_cast<CDErrorEstimator<2>*>(&estimator);
   if(cd == nullptr)
     ErrThrow("TimeConvectionDiffusion_VariationalSUPG::estimate needs a CDErrorEstimator");
@@ -509,6 +627,7 @@ void TimeConvectionDiffusion_VariationalSUPG::estimate(ErrorEstimator<2>& estima
   cd->set_time_derivative(d_fct.get());
   cd->estimate(steady_example, *u_fct);
   cd->set_time_derivative(nullptr);
+#endif
 }
 
 const TCollection* TimeConvectionDiffusion_VariationalSUPG::get_collection() const
@@ -519,14 +638,22 @@ const TCollection* TimeConvectionDiffusion_VariationalSUPG::get_collection() con
 std::vector<SolutionTransfer::Snapshot>
 TimeConvectionDiffusion_VariationalSUPG::record_state() const
 {
+#ifdef __3D__
+  ErrThrow("VariationalSUPG: no solution transfer in 3D (fixed mesh only)");
+#else
   // u and its discrete time derivative d (from the last estimate; used by vtsupg_transfer ritz)
   return {SolutionTransfer::record(*u_fct), SolutionTransfer::record(*d_fct)};
+#endif
 }
 
 void TimeConvectionDiffusion_VariationalSUPG::apply_state(
   const std::vector<SolutionTransfer::Snapshot>& maps, double time)
 {
   t = time;
+#ifdef __3D__
+  (void)maps;
+  ErrThrow("VariationalSUPG: no solution transfer in 3D (fixed mesh only)");
+#else
   SolutionTransfer::apply(*u_fct, maps.at(0));
   dirichlet_values(t, u);
   if(ritz_transfer && maps.size() > 1)
@@ -559,12 +686,14 @@ void TimeConvectionDiffusion_VariationalSUPG::apply_state(
     else
       mass_solve(Ax, r, u);
   }
+#endif
 }
 
 std::array<double, 6> TimeConvectionDiffusion_VariationalSUPG::errors() const
 {
   std::array<double, 6> out = {-1, -1, -1, 0, 0, 0};
   TDatabase::TimeDB->CURRENTTIME = t;
+#ifdef __2D__
   if(!example.get_exact().empty() && example.get_exact(0) != nullptr)
   {
     TAuxParam2D aux;
@@ -578,6 +707,23 @@ std::array<double, 6> TimeConvectionDiffusion_VariationalSUPG::errors() const
     out[1] = err[1];
     out[2] = err[2];
   }
+#else
+  // 3D: errors against the exact solution of the example on tetrahedral meshes (P1 / P2), by
+  // quadrature (TetP2::error_norms; exact solutions with jumps are resolved by a finer rule on
+  // the cut cells); otherwise the L2 norm of u_h in the place of the L2 error
+  bool tets = space->GetCollection()->GetCell(0)->GetN_Vertices() == 4;
+  if(tets && (bool)db["output_compute_errors"] && !example.get_exact().empty()
+     && example.get_exact(0) != nullptr)
+  {
+    auto en = TetP2::error_norms(tet_mesh(), u, example.get_exact(0), example.get_coeffs());
+    out[0] = en[0];
+    out[1] = en[1];
+    out[2] = en[2];
+    last_streamline_error = en[3];
+  }
+  else
+    out[0] = u_fct->get_L2_norm();
+#endif
   out[3] = *std::min_element(u.begin(), u.end());
   out[4] = *std::max_element(u.begin(), u.end());
   // integral: sum over cells of area * mean of the vertex values (P1)
@@ -607,6 +753,15 @@ void zero_function(double, double, double* values)
 
 double TimeConvectionDiffusion_VariationalSUPG::estimator_norm() const
 {
+#ifdef __3D__
+  // SUPG norm of u_h on tetrahedral meshes (the errors against the zero function)
+  if(space->GetCollection()->GetCell(0)->GetN_Vertices() != 4)
+    return -1.0;
+  TDatabase::TimeDB->CURRENTTIME = t;
+  auto zero = [](double, double, double, double* v) { v[0] = v[1] = v[2] = v[3] = v[4] = 0.0; };
+  static DoubleFunct3D* zf = zero;
+  return TetP2::error_norms(tet_mesh(), u, zf, example.get_coeffs())[2];
+#else
   // the SUPG part of conv_diff_l2_h1_linf_error with the exact solution 0
   TDatabase::TimeDB->CURRENTTIME = t;
   TAuxParam2D aux;
@@ -617,6 +772,7 @@ double TimeConvectionDiffusion_VariationalSUPG::estimator_norm() const
                    example.get_coeffs(), &aux, 1, &sp, err.data(), false,
                    [](const TBaseCell*, int) { return false; }, db);
   return err[2];
+#endif
 }
 
 std::array<double, 2> TimeConvectionDiffusion_VariationalSUPG::difference_norms(
@@ -625,6 +781,12 @@ std::array<double, 2> TimeConvectionDiffusion_VariationalSUPG::difference_norms(
   // L2 and SUPG norm of u_h - v (v on the same mesh, same numbering of the dofs)
   if((int)v.size() != N)
     ErrThrow("difference_norms: ", v.size(), " values for ", N, " dofs");
+#ifdef __3D__
+  std::vector<double> w(N);
+  for(int i = 0; i < N; ++i)
+    w[i] = u[i] - v[i];
+  return {l2_norm(w), -1.0};
+#else
   std::vector<double> w(N);
   for(int i = 0; i < N; ++i)
     w[i] = u[i] - v[i];
@@ -637,20 +799,27 @@ std::array<double, 2> TimeConvectionDiffusion_VariationalSUPG::difference_norms(
   e.GetErrors(zero_function, 3, der, 5, conv_diff_l2_h1_linf_error<2>, example.get_coeffs(),
               &aux, 1, &sp, err.data(), false, [](const TBaseCell*, int) { return false; }, db);
   return {err[0], err[2]};
+#endif
 }
 
 double TimeConvectionDiffusion_VariationalSUPG::convection_max(double time) const
 {
   // the coefficient function at all vertices of the mesh at the given time
   const TCollection* coll = space->GetCollection();
-  std::vector<double> X, Y;
+  std::vector<double> X, Y, Z;
   for(int c = 0; c < coll->GetN_Cells(); ++c)
   {
     const TBaseCell* cell = coll->GetCell(c);
     for(int v = 0; v < cell->GetN_Vertices(); ++v)
     {
+#ifdef __3D__
+      double x, y, z;
+      cell->GetVertex(v)->GetCoords(x, y, z);
+      Z.push_back(z);
+#else
       double x, y;
       cell->GetVertex(v)->GetCoords(x, y);
+#endif
       X.push_back(x);
       Y.push_back(y);
     }
@@ -662,12 +831,22 @@ double TimeConvectionDiffusion_VariationalSUPG::convection_max(double time) cons
     coeffs[i] = &store[20 * i];
   double t_old = TDatabase::TimeDB->CURRENTTIME;
   TDatabase::TimeDB->CURRENTTIME = time;
+#ifdef __3D__
+  example.get_coeffs()(n, X.data(), Y.data(), Z.data(), nullptr, coeffs.data());
+  double bmax = 0.0;
+  for(int i = 0; i < n; ++i)
+    bmax = std::max(bmax, std::sqrt(coeffs[i][1] * coeffs[i][1] + coeffs[i][2] * coeffs[i][2]
+                                    + coeffs[i][3] * coeffs[i][3]));
+  TDatabase::TimeDB->CURRENTTIME = t_old;
+  return bmax;
+#else
   example.get_coeffs()(n, X.data(), Y.data(), nullptr, coeffs.data());
   TDatabase::TimeDB->CURRENTTIME = t_old;
   double bmax = 0.0;
   for(int i = 0; i < n; ++i)
     bmax = std::max(bmax, std::hypot(coeffs[i][1], coeffs[i][2]));
   return bmax;
+#endif
 }
 
 void TimeConvectionDiffusion_VariationalSUPG::write_nodal(const std::string& file) const
@@ -684,13 +863,254 @@ void TimeConvectionDiffusion_VariationalSUPG::write_nodal(const std::string& fil
       m[dof[k]] += area / nl;
   }
   std::ofstream os(file);
-  os << std::setprecision(17);
+  os << std::setprecision(VT_DIM == 3 ? 9 : 17);   // 3D: 10^5 - 10^6 dofs per file
   for(int i = 0; i < N; ++i)
   {
+#ifdef __3D__
+    double x, y, z;
+    space->GetDOFPosition(i, x, y, z);
+    os << x << " " << y << " " << z << " " << u[i] << " " << m[i] << "\n";
+#else
     double x, y;
     space->GetDOFPosition(i, x, y);
     os << x << " " << y << " " << u[i] << " " << m[i] << "\n";
+#endif
   }
 }
 
-#endif // __2D__
+double TimeConvectionDiffusion_VariationalSUPG::point_value(const std::array<double, 3>& x) const
+{
+#ifdef __3D__
+  std::vector<double> v(4, 0.0);
+  if(!u_fct->FindGradient(x[0], x[1], x[2], v))
+    return std::numeric_limits<double>::quiet_NaN();
+  return v[0];
+#else
+  double v[3] = {0.0, 0.0, 0.0};
+  u_fct->FindGradient(x[0], x[1], v);
+  return v[0];
+#endif
+}
+
+
+
+#ifdef __3D__
+const TetP2::Mesh& TimeConvectionDiffusion_VariationalSUPG::tet_mesh() const
+{
+  if(!tmesh)
+  {
+    tmesh.reset(new TetP2::Mesh());
+    tmesh->build(*space);
+  }
+  return *tmesh;
+}
+
+const TetP2::Locator& TimeConvectionDiffusion_VariationalSUPG::tet_locator() const
+{
+  if(!tlocator)
+    tlocator.reset(new TetP2::Locator(tet_mesh()));
+  return *tlocator;
+}
+#endif
+
+void TimeConvectionDiffusion_VariationalSUPG::transfer_from(const AdaptiveVariationalSystem& o,
+                                                            double time)
+{
+#ifdef __3D__
+  auto* old = dynamic_cast<const TimeConvectionDiffusion_VariationalSUPG*>(&o);
+  if(old == nullptr)
+    ErrThrow("transfer_from: the old system is not a TimeConvectionDiffusion_VariationalSUPG");
+  t = time;
+  const TetP2::Mesh& om = old->tet_mesh();
+  const TetP2::Locator& loc = old->tet_locator();
+  // interpolation of u_h and of its discrete time derivative d (computed by estimate() on the
+  // old mesh before the marking)
+  int lost = 0;
+  std::vector<double> d_tr(N, 0.0);
+  for(int i = 0; i < N; ++i)
+  {
+    double x[3], l[4];
+    space->GetDOFPosition(i, x[0], x[1], x[2]);
+    int c = loc.find(x, l);
+    if(c < 0)
+    {
+      lost++;
+      u[i] = 0.0;
+      continue;
+    }
+    u[i] = om.eval(c, l, old->u.data());
+    d_tr[i] = om.eval(c, l, old->d.data());
+  }
+  if(lost > 0)
+    Output::warn("transfer_from", lost, " dofs not found in the old mesh (set to 0)");
+  dirichlet_values(t, u);
+  // diagnostics: mismatch of the discrete time derivative of the start value,
+  // || M^{-1} (F - A u) - d_tr ||_L2 / ||d_tr||_L2 (a start value consistent with the discrete
+  // problem has the transferred derivative; the interpolation error excites fast modes)
+  auto mismatch = [&]()
+  {
+    compute_time_derivative();   // d = M^{-1} (F - A u), Dirichlet rows g'(t)
+    std::vector<double> e(N);
+    for(int i = 0; i < N; ++i)
+      e[i] = d[i] - d_tr[i];
+    double nd = l2_norm(d_tr);
+    return std::array<double, 2>{l2_norm(e), nd};
+  };
+  auto m_int = mismatch();
+  std::array<double, 2> m_ritz = {-1.0, m_int[1]};
+  if(ritz_transfer)
+  {
+    // (A + sigma M) U = F - M d_tr + sigma M u_tr, sigma = vtsupg_ritz_damping / tau (as the 2D
+    // apply_state): fast modes get the discrete derivative d_tr, slow modes keep u_tr
+    std::vector<double> F = load(t), Md(N), Mu(N), r(N);
+    const double sigma = tau_last > 0.0 ? (double)db["vtsupg_ritz_damping"] / tau_last : 0.0;
+    M.mult(d_tr.data(), Md.data());
+    M.mult(u.data(), Mu.data());
+    for(int k = 0; k < N; ++k)
+      r[k] = F[k] - Md[k] + sigma * Mu[k];
+    if(sigma > 0.0)
+    {
+      Csr S = SpaceTimeAFC::add(A, 1.0, M, sigma);
+      mass_solve(S, r, u);   // the Dirichlet values of u stay
+    }
+    else
+      mass_solve(A, r, u);
+    m_ritz = mismatch();
+  }
+  // the discrete derivative of the actual start value is kept in d (as after estimate())
+  Output::print(std::setprecision(6), "  transfer t ", t, " dofs ", N, " |d_tr| ", m_int[1],
+                " mismatch_interp ", m_int[0] / std::max(m_int[1], 1e-300), " mismatch_ritz ",
+                m_ritz[0] < 0 ? -1.0 : m_ritz[0] / std::max(m_ritz[1], 1e-300), " sigma_tau ",
+                ritz_transfer ? (double)db["vtsupg_ritz_damping"] : 0.0);
+#else
+  (void)o;
+  (void)time;
+  ErrThrow("transfer_from: 3D only (2D uses record_state / apply_state)");
+#endif
+}
+
+void TimeConvectionDiffusion_VariationalSUPG::write_samples(const std::string& file, int n) const
+{
+#ifdef __3D__
+  const TetP2::Mesh& m = tet_mesh();
+  const TetP2::Locator& loc = tet_locator();
+  std::ofstream os(file);
+  os << std::setprecision(8);
+  for(int i = 0; i < n; ++i)
+    for(int j = 0; j < n; ++j)
+      for(int k = 0; k < n; ++k)
+      {
+        double x[3] = {(double)i / (n - 1), (double)j / (n - 1), (double)k / (n - 1)}, l[4];
+        int c = loc.find(x, l);
+        double v = c < 0 ? 0.0 : m.eval(c, l, u.data());
+        os << x[0] << " " << x[1] << " " << x[2] << " " << v << " 0\n";
+      }
+#else
+  (void)file;
+  (void)n;
+#endif
+}
+
+void TimeConvectionDiffusion_VariationalSUPG::write_vtk_3d(const std::string& file,
+                                                         const std::vector<double>* eta) const
+{
+#ifdef __3D__
+  // u_h at the vertices: the dof at the position of each vertex (P1 / P2 on tetrahedra, Q1 / Q2
+  // on hexahedra have dofs at the vertices)
+  const TCollection* coll = space->GetCollection();
+  const int nc = coll->GetN_Cells();
+  auto key = [](double x, double y, double z)
+  {
+    auto r = [](double v) { return (long long)std::llround(v * 1e9); };
+    return std::array<long long, 3>{r(x), r(y), r(z)};
+  };
+  std::map<std::array<long long, 3>, int> dof_at;
+  for(int c = 0; c < nc; ++c)
+  {
+    const int* gd = space->GetGlobalDOF(c);
+    for(int l = 0; l < (int)space->get_n_local_dof(c); ++l)
+    {
+      double x, y, z;
+      space->GetDOFPosition(gd[l], x, y, z);
+      dof_at.emplace(key(x, y, z), gd[l]);
+    }
+  }
+  std::map<const TVertex*, int> vid;
+  std::vector<double> X;
+  std::vector<double> val;
+  std::vector<std::vector<int>> conn(nc);
+  std::vector<double> hmean(nc);
+  for(int c = 0; c < nc; ++c)
+  {
+    TBaseCell* cell = coll->GetCell(c);
+    const int nv = cell->GetN_Vertices();
+    std::vector<std::array<double, 3>> P(nv);
+    for(int v = 0; v < nv; ++v)
+    {
+      const TVertex* vx = cell->GetVertex(v);
+      vx->GetCoords(P[v][0], P[v][1], P[v][2]);
+      auto it = vid.find(vx);
+      if(it == vid.end())
+      {
+        it = vid.emplace(vx, (int)vid.size()).first;
+        X.insert(X.end(), {P[v][0], P[v][1], P[v][2]});
+        auto d = dof_at.find(key(P[v][0], P[v][1], P[v][2]));
+        val.push_back(d == dof_at.end() ? 0.0 : u[d->second]);
+      }
+      conn[c].push_back(it->second);
+    }
+    double s = 0.0;
+    int ne = 0;
+    for(int a = 0; a < nv; ++a)
+      for(int b = a + 1; b < nv; ++b)
+      {
+        double l = std::sqrt(std::pow(P[a][0] - P[b][0], 2) + std::pow(P[a][1] - P[b][1], 2)
+                             + std::pow(P[a][2] - P[b][2], 2));
+        if(nv == 8 && l > 1.01 * std::cbrt(cell->GetMeasure()) * 1.0)
+          continue;   // hexahedra: only the edges, not the face and space diagonals
+        s += l;
+        ne++;
+      }
+    hmean[c] = ne > 0 ? s / ne : 0.0;
+  }
+  std::ofstream os(file);
+  os << "# vtk DataFile Version 3.0\nu_h t = " << std::setprecision(17) << t << " dofs " << N
+     << "\nASCII\nDATASET UNSTRUCTURED_GRID\nFIELD FieldData 1\nTIME 1 1 double\n" << t
+     << "\n";
+  const int np = val.size();
+  os << "POINTS " << np << " double\n" << std::setprecision(10);
+  for(int i = 0; i < np; ++i)
+    os << X[3 * i] << " " << X[3 * i + 1] << " " << X[3 * i + 2] << "\n";
+  size_t total = 0;
+  for(auto& cc : conn)
+    total += cc.size() + 1;
+  os << "CELLS " << nc << " " << total << "\n";
+  for(auto& cc : conn)
+  {
+    os << cc.size();
+    for(int v : cc)
+      os << " " << v;
+    os << "\n";
+  }
+  os << "CELL_TYPES " << nc << "\n";
+  for(auto& cc : conn)
+    os << (cc.size() == 4 ? 10 : (cc.size() == 8 ? 12 : 7)) << "\n";
+  os << "CELL_DATA " << nc << "\nSCALARS h_mean double 1\nLOOKUP_TABLE default\n"
+     << std::setprecision(8);
+  for(double h : hmean)
+    os << h << "\n";
+  if(eta && (int)eta->size() == nc)
+  {
+    os << "SCALARS eta_K double 1\nLOOKUP_TABLE default\n";
+    for(double e : *eta)
+      os << e << "\n";
+  }
+  os << "POINT_DATA " << np << "\nSCALARS u double 1\nLOOKUP_TABLE default\n"
+     << std::setprecision(12);
+  for(double v : val)
+    os << v << "\n";
+#else
+  (void)file;
+  (void)eta;
+#endif
+}

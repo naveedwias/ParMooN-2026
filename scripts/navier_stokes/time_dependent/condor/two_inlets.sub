@@ -1,0 +1,44 @@
+# Two-inlet example (Example_TimeNSE2D 38): the four runs of Example 3 of the paper
+# (galerkit-latex navier_stokes/adaptive_supg_nse/adaptive_supg_nse_full.tex) and of the report
+# (navier_stokes/two_inlets/two_inlets_report.tex); 4 jobs, P2/P1, TOL1 = 2.5e-2.
+#   std     input file of the repository (coarsening by the predicted parent indicator, C_P = 7,
+#           TOL2 = 0.8 TOL1), T = 14
+#   old     coarsening rule (S): adaptive_coarsening_parent_factor = 0, TOL2 = TOL1/20
+#   lim     mesh changes at most every 5 steps (earlier if max eta_K > 2 TOL1)
+#   bstart  inlet B opened on [0, 1] instead of the switch on [6, 8], T = 20
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL and
+# parmoon_build_info.txt, i.e. built with build.sub; next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_input.sh
+#   condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/two_inlets.sub
+# Every job writes condor_runs/two_inlets/<name>/ (ti.dat, run.log, table, vtk/, meta.txt).
+# When the jobs have finished, copy what the figures need into galerkit-latex:
+#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_two_inlets.sh
+# and run  make figures  in galerkit-latex/navier_stokes/two_inlets (then  make ex3-figures
+# in navier_stokes/adaptive_supg_nse for the paper).
+# Wall times of the runs of the paper (one core, workstation): std 1.5 h, old 1.6 h,
+# bstart 1.1 h (T = 20); lim not measured (machine shared), more steps than std.
+
+# ParMooN repository, default ../ParMooN-2026; another one with  condor_submit PARMOON=<path> ...
+PM = $(PARMOON:../ParMooN-2026)
+
+executable  = $(PM)/scripts/navier_stokes/time_dependent/condor/run_input.sh
+arguments   = "condor_runs/two_inlets/$(name) two_inlets $(args)"
+environment = "PARMOON_DIR=$(PM) JOB_SUBMIT=two_inlets.sub TIMEOUT=172800"
+
+request_cpus   = 1
+request_memory = 4GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/two_inlets_$(name).out
+error  = condor_logs/two_inlets_$(name).err
+log    = condor_logs/two_inlets_$(name).log
+
+queue name, args from (
+  std,    time_end=14.0
+  old,    adaptive_coarsening_parent_factor=0 adaptive_tol2=1.25e-3
+  lim,    adaptive_remesh_min_steps=5 adaptive_remesh_force_factor=2.0
+  bstart, two_inlets_switch_start=0.0 two_inlets_switch_end=1.0 time_end=20.0
+)

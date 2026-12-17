@@ -4,7 +4,7 @@
 # refinement and coarsening) and time (post-processing indicator), one revolution.
 # Tolerances "A" (TOL1 = TOLT = 1e-3, level <= 8); "B": TOL1 = TOLT = 3e-3, TOL2 = 3e-4, level <= 7.
 # Solver: Anderson acceleration (hybrid, from the first iteration), the default of the program;
-# vtafc_solver: newton for Newton. Condor jobs: scripts/condor/vtadapt.sub (README_vtadapt.md).
+# vtafc_solver: newton for Newton. Condor jobs: scripts/convection_diffusion/time_dependent/variational_time/condor/vtadapt.sub (README_vtadapt.md).
 [ ParMooN database: AFC S2-MR + dG(1), adaptive in space and time ]
 boundary_file: Default_UnitSquare
 geo_file: TwoTriangles

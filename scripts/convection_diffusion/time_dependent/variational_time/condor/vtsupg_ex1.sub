@@ -1,0 +1,60 @@
+# Example 20 (rotating bodies with the speed 1 / (1 + 0.98 sin 4t), five revolutions), SUPG with
+# Q2 on squares h = 1/64, delta_K = 0.25 h_K, fixed mesh, adaptive time step (post-processing
+# indicator), base file tcd2d_vtsupg_ahmed_john_ex1.dat.
+# Jobs: ex1_<scheme>_<TOL> for dG(1), dG(2), cGP(2), cGP(3) and TOL = 5e-3, 1e-3, 5e-4 with the PC11
+# controller, ex1_<scheme>_5e-3_pid with the PID controller.
+# VTK files of u_h at t = j T / 20 (the first accepted step at or after; the mesh is fixed).
+# The effectivity of the time indicator is computed with P1 (vtsupg_eff_p1.sub, single slabs;
+# vtadapt_revision.sub, eff_*, whole adaptive runs), no longer with Q2 here.
+# Reproduction of the paper (README_vtadapt.md, "Known differences"):
+#   paper_mass_<scheme>_<TOL>: the SUPG mass part as printed in the paper, sum_j alpha_ij C(t_j)
+#     U^j (vtsupg_paper_mass_form; not consistent);
+#   paper_hedge_<scheme>_5e-3: delta_K = 0.25 h_K with h_K the edge length (CELL_MEASURE 2)
+#     instead of the diameter.
+# Cost (one core, Xeon 2.1 GHz): about 0.7 s per dG(1) step; the step counts are in
+# README_vtadapt.md. Submit from the build folder (after build_vtadapt.sub):
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/vtsupg_ex1.sub
+
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/vtsupg_ex1/$(name) ../ParMooN-2026/data/input_files/tcd2d_vtsupg_ahmed_john_ex1.dat $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+
+request_cpus   = 1
+request_memory = 4GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/vtsupg_$(name).out
+error  = condor_logs/vtsupg_$(name).err
+log    = condor_logs/vtsupg_$(name).log
+
+queue name, args from (
+  ex1_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_dg1_5e-4, vtsupg_scheme=dg1 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_dg2_5e-3, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_dg2_1e-3, vtsupg_scheme=dg2 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_dg2_5e-4, vtsupg_scheme=dg2 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_cgp2_5e-3, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_cgp2_5e-4, vtsupg_scheme=cgp2 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtadapt_vtk=true
+  ex1_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_tolt=1e-3 vtadapt_vtk=true
+  ex1_cgp3_5e-4, vtsupg_scheme=cgp3 vtsupg_tolt=5e-4 vtadapt_vtk=true
+  ex1_dg1_5e-3_pid, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+  ex1_dg2_5e-3_pid, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+  ex1_cgp2_5e-3_pid, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+  ex1_cgp3_5e-3_pid, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtsupg_controller=pid vtadapt_vtk=true
+  paper_mass_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_dg1_1e-3, vtsupg_scheme=dg1 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_dg1_5e-3, vtsupg_scheme=dg1 vtsupg_tolt=5e-3 CELL_MEASURE=2
+  paper_mass_dg2_5e-3, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_dg2_1e-3, vtsupg_scheme=dg2 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_dg2_5e-3, vtsupg_scheme=dg2 vtsupg_tolt=5e-3 CELL_MEASURE=2
+  paper_mass_cgp2_5e-3, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_cgp2_1e-3, vtsupg_scheme=cgp2 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_cgp2_5e-3, vtsupg_scheme=cgp2 vtsupg_tolt=5e-3 CELL_MEASURE=2
+  paper_mass_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 vtsupg_paper_mass_form=true
+  paper_mass_cgp3_1e-3, vtsupg_scheme=cgp3 vtsupg_tolt=1e-3 vtsupg_paper_mass_form=true
+  paper_hedge_cgp3_5e-3, vtsupg_scheme=cgp3 vtsupg_tolt=5e-3 CELL_MEASURE=2
+)

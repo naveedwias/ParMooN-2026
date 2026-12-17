@@ -1,0 +1,38 @@
+# 3D inlet example (example 0 of Example_TimeCD3D), dG(2), TOLT 1e-3, tau_max 0.3, Ritz start
+# value: the runs of the solution and mesh pictures, with VTK files only at the figure times
+#   t = 0     initial (uniform h = 1/16) mesh, u = 0
+#   t = 0.5   the front of the plume halfway to the outlet, inflow still rising
+#   t = 1     the front reaches the outlet, inflow at its maximum
+#   t = 2     the plume fills the reaction tube, end of the constant inflow
+#   t = 3     the inflow has decayed to 0 (T)
+# (first accepted step at or after each time; fig:3d-mesh shows 0.5, 1, 2, 3).
+#   adaptive_E2_dg2   setting E2 (fig:3d-mesh, the same run as set_E2 / sch_dg2_1e-3 without checks)
+#   adaptive_E3_dg2   setting E3 (h_min 1/128, theta 0.8): the most accurate adaptive run
+#   uniform_h32_dg2   uniform tetrahedra h = 1/32, for comparison
+# Each job writes snaps/u_NNNN.vtk (mesh, u_h, eta_K, h_mean), snaps/u_NNNN.samples (65^3 grid),
+# snaps/u.times and meshes/ into condor_runs/inlet3d_vtk/<run>/.
+# The ParaView files alone (after the runs): condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/inlet3d_paraview.sub
+# Recommended: the DAG, which builds the 3D program first and writes the ParaView files with u_h,
+# the reduced solution u0 and the error, and mesh-only files, into condor_runs/inlet3d_vtk/paraview:
+#   export PYTHON=$HOME/venvs/gmsh/bin/python      (python with gmsh for the remeshing)
+#   condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/inlet3d_vtk.dag
+
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_tcd3d.sh
+arguments   = "condor_runs/inlet3d_vtk/$(name) adaptive $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+getenv = True
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/inlet3d_vtk_$(name).out
+error  = condor_logs/inlet3d_vtk_$(name).err
+log    = condor_logs/inlet3d_vtk_$(name).log
+
+queue name, mem, args from (
+  adaptive_E2_dg2, 6GB, mesh=16 vtsupg_scheme=dg2 vtadapt_vtk_times=t0.5_1_2
+  adaptive_E3_dg2, 10GB, mesh=16 vtsupg_scheme=dg2 adaptive3d_hmin=0.0078125 adaptive_bulk_theta=0.8 vtadapt_vtk_times=t0.5_1_2
+  uniform_h32_dg2, 8GB, mesh=32 adaptive_mesh=false vtsupg_scheme=dg2 vtadapt_vtk_times=t0.5_1_2
+)

@@ -1,0 +1,19 @@
+# Number of intervals on which the AFC nonlinear solver did not reach its tolerance, for the AFC
+# runs of the paper (draft note in sec:samemesh; answer to the referee, comment 4). One short job
+# that only reads the run.log files of finished runs; no simulation is repeated.
+# Submit from the build folder, after the AFC runs have finished:
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/afc_unconverged.sub
+# Output: condor_runs/afc_unconverged.md (also in condor_logs/afc_unconverged.out)
+# Other folders: arguments = "condor_runs/afc_unconverged.md condor_runs/<folder> ..."
+
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/afc_unconverged.sh
+arguments   = "condor_runs/afc_unconverged.md"
+
+request_cpus   = 1
+request_memory = 256MB
+
+output = condor_logs/afc_unconverged.out
+error  = condor_logs/afc_unconverged.err
+log    = condor_logs/afc_unconverged.log
+
+queue

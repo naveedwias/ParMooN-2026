@@ -5,7 +5,7 @@
 // Geometry and data from the hand sketch "tnse_example.pdf" (DAEDALUS RTG 2433),
 // written out in galerkit-latex navier_stokes/cross_channel/cross_channel_setup.tex.
 //
-// Domain and boundary components: scripts/make_cross_channel_mesh.py, default
+// Domain and boundary components: scripts/navier_stokes/time_dependent/make_cross_channel_mesh.py, default
 //   Omega = ((-a, a) x (-w, w) u (-w, w) x (-a, a)) \ [-s, s]^2,  a = 3, w = 1, s = 0.25,
 // a horizontal and a vertical channel of width 2 crossing at the origin with the
 // square obstacle (side D = 0.5) in the crossing. Components (outer boundary

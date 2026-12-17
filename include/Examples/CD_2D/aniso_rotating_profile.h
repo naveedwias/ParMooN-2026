@@ -13,7 +13,7 @@
 // x = 0 and y = 1. Steep interior layers along r = 0.375 and r = 0.625, weak
 // ones along r = 0.5 and r = 0.75, 0 <= u <= 1. No exact solution (Exact
 // returns 0); the reference solution of the radial heat equation is computed
-// in the post-processing (scripts/aniso_afc).
+// in the post-processing (scripts/convection_diffusion/steady/aniso_afc).
 // ======================================================================
 double DIFFUSION;
 

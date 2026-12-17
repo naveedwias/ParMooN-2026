@@ -3,7 +3,7 @@
 // time-dependent Navier-Stokes example without known solution for the adaptive
 // SUPG/PSPG/grad-div program tnse2d_adaptive_spg.
 //
-// Domain and boundary components: scripts/make_two_inlets_mesh.py, default
+// Domain and boundary components: scripts/navier_stokes/time_dependent/make_two_inlets_mesh.py, default
 // (0, 5) x (0, 1) without the disk of radius 0.1 around (1, 0.5):
 //   0 bottom wall, 1 outlet x = 5 (do-nothing), 2 top wall,
 //   3, 5, 7 short parts of the left wall x = 0,
