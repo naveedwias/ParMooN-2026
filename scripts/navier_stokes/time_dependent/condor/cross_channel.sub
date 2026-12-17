@@ -14,7 +14,7 @@
 #   mkdir -p condor_logs
 #   chmod +x ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_input.sh
 #   condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/cross_channel.sub
-# (repository elsewhere: condor_submit PARMOON=<path> <path>/scripts/navier_stokes/time_dependent/condor/cross_channel.sub)
+# (repository elsewhere: condor_submit -append "PM = <path>" <path>/scripts/navier_stokes/time_dependent/condor/cross_channel.sub)
 # Mesh paths data/mesh/... below are taken inside the repository by run_input.sh.
 # One job only (e.g. a8_long): comment out the other lines of the queue block below.
 # Every job writes condor_runs/cross_channel/<name>/ (ti.dat, run.log, table, vtk/, meta.txt).
@@ -26,9 +26,9 @@
 # refines the whole domain and needs much more (killed at 114692 cells).
 
 # ParMooN repository (relative to the build folder), default ../ParMooN-2026; another one with
-#   condor_submit PARMOON=../ParMooN-cc ../ParMooN-cc/scripts/navier_stokes/time_dependent/condor/cross_channel.sub
+#   condor_submit -append "PM = <path>" <path>/scripts/navier_stokes/time_dependent/condor/cross_channel.sub
 # It must be the checkout the program was built from (branch with Example 39).
-PM = $(PARMOON:../ParMooN-2026)
+PM = ../ParMooN-2026
 
 executable  = $(PM)/scripts/navier_stokes/time_dependent/condor/run_input.sh
 arguments   = "condor_runs/cross_channel/$(name) cross_channel $(args)"

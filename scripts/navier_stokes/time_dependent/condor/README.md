@@ -42,7 +42,7 @@ what its line in the submit file says.
 - The conda environment `myenv` with numpy and matplotlib. Another name: change
   `CONDA_ENV=myenv` in the `environment` line of the submit files.
 - Another place of the repository: `build.sub`, `two_inlets.sub` and `cross_channel.sub` define
-  `PM = $(PARMOON:../ParMooN-2026)` take `condor_submit PARMOON=<path> <path>/scripts/...`;
+  `PM = ../ParMooN-2026` take `condor_submit -append "PM = <path>" <path>/scripts/...`;
   in the others change `PARMOON_DIR=../ParMooN-2026` and the `executable` line.
 
 ## Build (after every git pull)

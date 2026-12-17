@@ -12,8 +12,8 @@
 # Do not submit runs (ls_*.sub) while the build job is running.
 
 # ParMooN repository, default ../ParMooN-2026; another one with
-#   condor_submit PARMOON=../ParMooN-cc ../ParMooN-cc/scripts/navier_stokes/time_dependent/condor/build.sub
-PM = $(PARMOON:../ParMooN-2026)
+#   condor_submit -append "PM = <path>" <path>/scripts/navier_stokes/time_dependent/condor/build.sub
+PM = ../ParMooN-2026
 executable  = $(PM)/scripts/condor/build_parmoon.sh
 arguments   = $(request_cpus)
 # the usual configuration (cmake -D PETSC_DIR=... -D PETSC_ARCH=... ../ParMooN-2026/), used only

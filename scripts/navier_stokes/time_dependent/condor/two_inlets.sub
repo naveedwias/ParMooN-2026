@@ -20,8 +20,8 @@
 # Wall times of the runs of the paper (one core, workstation): std 1.5 h, old 1.6 h,
 # bstart 1.1 h (T = 20); lim not measured (machine shared), more steps than std.
 
-# ParMooN repository, default ../ParMooN-2026; another one with  condor_submit PARMOON=<path> ...
-PM = $(PARMOON:../ParMooN-2026)
+# ParMooN repository, default ../ParMooN-2026; another one with  condor_submit -append "PM = <path>" ...
+PM = ../ParMooN-2026
 
 executable  = $(PM)/scripts/navier_stokes/time_dependent/condor/run_input.sh
 arguments   = "condor_runs/two_inlets/$(name) two_inlets $(args)"

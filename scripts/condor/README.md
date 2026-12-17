@@ -16,6 +16,6 @@ Also shared:
   write `meta.txt` into each output folder); see the end of
   `navier_stokes/time_dependent/condor/README.md`.
 
-Build files that define `PM = $(PARMOON:../ParMooN-2026)` (`navier_stokes/time_dependent/condor/build.sub`,
+Build files that define `PM = ../ParMooN-2026` (`navier_stokes/time_dependent/condor/build.sub`,
 `cross_channel.sub`) run from a repository in another place with
-`condor_submit PARMOON=<path> <path>/scripts/...`.
+`condor_submit -append "PM = <path>" <path>/scripts/...`.
