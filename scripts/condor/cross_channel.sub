@@ -14,6 +14,8 @@
 #   mkdir -p condor_logs
 #   chmod +x ../ParMooN-2026/scripts/condor/run_input.sh
 #   condor_submit ../ParMooN-2026/scripts/condor/cross_channel.sub
+# (repository elsewhere: condor_submit PARMOON=<path> <path>/scripts/condor/cross_channel.sub)
+# Mesh paths data/mesh/... below are taken inside the repository by run_input.sh.
 # One job only (e.g. a8_long): comment out the other lines of the queue block below.
 # Every job writes condor_runs/cross_channel/<name>/ (ti.dat, run.log, table, vtk/, meta.txt).
 # When the jobs have finished, copy what the figures need into galerkit-latex:
@@ -23,9 +25,14 @@
 # Memory: below 1 GB with the ramp; without a ramp (cross_channel_ramp 0) the first adaptation
 # refines the whole domain and needs much more (killed at 114692 cells).
 
-executable  = ../ParMooN-2026/scripts/condor/run_input.sh
+# ParMooN repository (relative to the build folder), default ../ParMooN-2026; another one with
+#   condor_submit PARMOON=../ParMooN-cc ../ParMooN-cc/scripts/condor/cross_channel.sub
+# It must be the checkout the program was built from (branch with Example 39).
+PM = $(PARMOON:../ParMooN-2026)
+
+executable  = $(PM)/scripts/condor/run_input.sh
 arguments   = "condor_runs/cross_channel/$(name) cross_channel $(args)"
-environment = "PARMOON_DIR=../ParMooN-2026 JOB_SUBMIT=cross_channel.sub TIMEOUT=172800"
+environment = "PARMOON_DIR=$(PM) JOB_SUBMIT=cross_channel.sub TIMEOUT=172800"
 
 request_cpus   = 1
 request_memory = 4GB
@@ -39,6 +46,6 @@ log    = condor_logs/cross_channel_$(name).log
 queue name, args from (
   std,     time_end=2.0
   long,    cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=10.0 cross_channel_switch_end=13.0 time_end=20.0
-  a8,      boundary_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.PRM geo_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.mesh cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=10.0 cross_channel_switch_end=13.0 time_end=30.0
-  a8_long, boundary_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.PRM geo_file=../ParMooN-2026/data/mesh/cross_channel_a8/cross_channel_a8.mesh cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=25.0 cross_channel_switch_end=28.0 time_end=50.0
+  a8,      boundary_file=data/mesh/cross_channel_a8/cross_channel_a8.PRM geo_file=data/mesh/cross_channel_a8/cross_channel_a8.mesh cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=10.0 cross_channel_switch_end=13.0 time_end=30.0
+  a8_long, boundary_file=data/mesh/cross_channel_a8/cross_channel_a8.PRM geo_file=data/mesh/cross_channel_a8/cross_channel_a8.mesh cross_channel_ramp=1.0 adaptive_output_time=0.5 trab2_dt_max=0.05 cross_channel_switch_start=25.0 cross_channel_switch_end=28.0 time_end=50.0
 )

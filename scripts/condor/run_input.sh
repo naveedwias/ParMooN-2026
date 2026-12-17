@@ -10,6 +10,8 @@
 #   (ParMooN's output), the files the input file names (relative names end up in <outdir>,
 #   e.g. the table and vtk/), meta.txt (provenance: commit the program was built from, host,
 #   Condor job id, submit file, md5 sums, arguments, wall time, exit status; provenance.sh).
+# Mesh files (boundary_file, geo_file) not found relative to the build folder are looked up as
+#   $PARMOON_DIR/data/mesh/... (so the repository can live anywhere).
 # Settings (environment, from the submit file): PARMOON_DIR (default ../ParMooN-2026),
 #   EXE (default ./parMooN_tnse2d_adaptive_spg_SEQUENTIAL), TIMEOUT (seconds, default 172800),
 #   JOB_SUBMIT (name of the submit file, recorded in meta.txt).
@@ -50,9 +52,15 @@ done
 # since the program runs inside <outdir>
 for k in boundary_file geo_file; do
   v=$(sed -n "s/^$k:[[:space:]]*//p" "$out/ti.dat" | sed 's/[[:space:]]*$//')
-  if [ -n "$v" ] && [ "${v#/}" = "$v" ] && [ -f "$v" ]; then
-    set_key "$out/ti.dat" "$k" "$(cd "$(dirname "$v")" && pwd)/$(basename "$v")"
+  [ -n "$v" ] && [ "${v#/}" = "$v" ] || continue
+  # not found relative to the build folder: take the path inside the repository PARMOON_DIR
+  # (e.g. ../ParMooN-2026/data/mesh/x.PRM or data/mesh/x.PRM -> $R/data/mesh/x.PRM)
+  if [ ! -f "$v" ]; then
+    case "$v" in *data/mesh/*) w="$R/data/mesh/${v#*data/mesh/}"; [ -f "$w" ] && v=$w;; esac
   fi
+  if [ -f "$v" ]; then
+    set_key "$out/ti.dat" "$k" "$(cd "$(dirname "$v")" && pwd)/$(basename "$v")"
+  else echo "warning: $k $v not found"; fi
 done
 
 write_job_meta "$out/meta.txt" "$repo" "$exe" "$base" "$base" "$@"

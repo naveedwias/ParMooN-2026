@@ -11,11 +11,14 @@
 # git pull) only compile what has changed. A fresh configuration: rm CMakeCache.txt first.
 # Do not submit runs (ls_*.sub) while the build job is running.
 
-executable  = ../ParMooN-2026/scripts/condor/build_parmoon.sh
+# ParMooN repository, default ../ParMooN-2026; another one with
+#   condor_submit PARMOON=../ParMooN-cc ../ParMooN-cc/scripts/condor/build.sub
+PM = $(PARMOON:../ParMooN-2026)
+executable  = $(PM)/scripts/condor/build_parmoon.sh
 arguments   = $(request_cpus)
 # the usual configuration (cmake -D PETSC_DIR=... -D PETSC_ARCH=... ../ParMooN-2026/), used only
 # if the build folder has no CMakeCache.txt yet; the path is relative to the build folder
-environment = "PARMOON_DIR=../ParMooN-2026 CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
+environment = "PARMOON_DIR=$(PM) CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
 
 request_cpus   = 8
 request_memory = 8GB
