@@ -3,7 +3,7 @@
 # that example after its jobs have finished (it can be repeated; finished runs are merged again):
 #   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_paper.sh <example>
 # <example> is the name of the DAG file that was submitted:
-#   smooth         Section 5.1 (smooth.dag): merged stores smooth_nu1e-2/, smooth_nu1e-3/, smooth_nu1e-4/,
+#   smooth         Section 5.1 (smooth.dag): merged stores smooth_nu<nu>/<pair>/ with convergence.txt/.png,
 #                  first_step/
 #   layers_move    Section 5.2 (layers_move.dag): nu1e-*/tnse_layer_switch_x0y0/, pairs_nu*/, time_ex1/,
 #                  uniform_short/, paper_figures/

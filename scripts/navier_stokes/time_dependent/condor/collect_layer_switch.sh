@@ -11,7 +11,8 @@
 #   pairs    pairs_nu1e-2/, pairs_nu1e-3/            pairs_full_pair-* runs, both examples
 #   time     time_ex1/                               time_*, final_a_t03, be_* runs
 #   checks   uniform_short/, first_step/             eff_* runs (t <= 0.02), pressure_* runs
-#   smooth   smooth_nu1e-2/, smooth_nu1e-3/, smooth_nu1e-4/   smooth_* runs of aaj_smooth.sub (prefix tnse_aaj_smooth)
+#   smooth   smooth_nu<nu>/<pair>/ (nu 1e-2, 1e-3, 1e-4; pair P2P1 ...)  smooth_* runs of aaj_smooth.sub
+#            (prefix tnse_aaj_smooth), convergence.txt/.png: maxima over time against DoFs
 #   overlap  overlap/                                overlap runs of both examples
 #   figures  paper_figures/                          Figures 1-11 of the manuscript
 #            (plotting script in galerkit-latex: navier_stokes/adaptive_supg_nse/scripts/
@@ -71,8 +72,19 @@ for part in $PARTS; do
     merge first_step $C/checks/smooth_*
     ;;
   smooth)
-    # smooth solution (example 23): uniform meshes, all pairs; tables in the run stores
-    for nu in 1e-2 1e-3 1e-4; do merge smooth_nu$nu $C/smooth/nu${nu}_*; done
+    # smooth solution (example 23): uniform meshes, all pairs; one store per nu and pair (the run
+    # key holds only the level, so the pairs must not share a store), with the convergence
+    # in h of the maxima over time (layer_switch_convergence.py: x axis = mean DoFs)
+    for nu in 1e-2 1e-3 1e-4; do
+      for pr in P2P1 P3P2 P2P2 P1P1; do
+        set -- $C/smooth/nu${nu}_${pr}_L*
+        [ -e "$1" ] || continue
+        merge smooth_nu$nu/$pr "$@"
+        J=smooth_nu$nu/$pr/tnse_aaj_smooth_runs.jsonl
+        [ -f $J ] && python3 $P/layer_switch_convergence.py "$J:smooth_*" \
+            --out smooth_nu$nu/$pr/convergence | tee smooth_nu$nu/$pr/convergence.txt
+      done
+    done
     ;;
   overlap)
     merge overlap $C/overlap/*
