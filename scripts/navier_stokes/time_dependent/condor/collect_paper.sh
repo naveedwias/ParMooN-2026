@@ -4,6 +4,7 @@
 #   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_paper.sh <example>
 # <example> is the name of the DAG file that was submitted:
 #   smooth         Section 5.1 (smooth.dag): merged stores smooth_nu<nu>/<pair>/ with convergence.txt/.png,
+#                  smooth_figures/ (galerkit-latex smooth_paper_figures.py: figures, LaTeX tables),
 #                  first_step/
 #   layers_move    Section 5.2 (layers_move.dag): nu1e-*/tnse_layer_switch_x0y0/, pairs_nu*/, time_ex1/,
 #                  uniform_short/, paper_figures/
@@ -52,8 +53,15 @@ if [ -n "$LS" ]; then
   echo "== collect_layer_switch.sh $LS"
   bash $D/collect_layer_switch.sh $LS
 fi
+GL=${GALERKIT_DIR:-../galerkit-latex}
 for ex in "$@"; do
   case $ex in
+  smooth)
+    F=$GL/navier_stokes/adaptive_supg_nse/scripts/smooth_paper_figures.py
+    echo "== Section 5.1: figures and tables (smooth_figures/)"
+    if [ -f "$F" ]; then python3 "$F" --root . --out smooth_figures
+    else echo "$F not found (clone galerkit-latex next to ParMooN-2026 or set GALERKIT_DIR)"; fi
+    ;;
   two_inlets)
     echo "== Section 5.4: runs std old lim bstart"
     if has condor_runs/two_inlets/std; then
