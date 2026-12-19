@@ -10,9 +10,10 @@
 #   Example 5.4  channel with two inlets (38)        two_inlets.sub               4 jobs
 #                                                    two_inlets_coarsening.sub    2 jobs
 #                                                    two_inlets_tol.sub           6 jobs
-#   together 132 runs (one CPU each) after the build.
-# Not included (outlook of the paper only): ls_overlap.sub, the cylinder jobs of inlets_cyl.sub,
-# cross_channel.sub.
+#   cross channel (example 39), option of            cross_channel.sub            4 jobs
+#   Example 5.4 (replace or add)
+#   together 136 runs (one CPU each) after the build.
+# Not included (outlook of the paper only): ls_overlap.sub, the cylinder jobs of inlets_cyl.sub.
 #
 # Submit from the new build folder:
 #   mkdir -p condor_logs
@@ -33,5 +34,6 @@ JOB checks         ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/l
 JOB inlets         ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/two_inlets.sub
 JOB inlets_coarsen ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/two_inlets_coarsening.sub
 JOB inlets_tol     ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/two_inlets_tol.sub
+JOB cross          ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/cross_channel.sub
 
-PARENT build CHILD smooth space pairs time checks inlets inlets_coarsen inlets_tol
+PARENT build CHILD smooth space pairs time checks inlets inlets_coarsen inlets_tol cross

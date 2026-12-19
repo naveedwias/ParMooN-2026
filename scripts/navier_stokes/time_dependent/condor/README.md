@@ -17,7 +17,7 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 
 | File | Purpose |
 | --- | --- |
-| `paper.dag`, `collect_paper.sh` | **all studies of the current paper in one submission** (new build folder: build, then 132 runs of `aaj_smooth.sub`, `ls_space/pairs/time/checks.sub`, `two_inlets.sub`, `two_inlets_coarsening.sub`, `two_inlets_tol.sub`), and collecting all of them |
+| `paper.dag`, `collect_paper.sh` | **all studies of the current paper in one submission** (new build folder: build, then 136 runs of `aaj_smooth.sub`, `ls_space/pairs/time/checks.sub`, `two_inlets.sub`, `two_inlets_coarsening.sub`, `two_inlets_tol.sub`, `cross_channel.sub`), and collecting all of them |
 | `build_parmoon.sh`, `build.sub` | builds the programs as a Condor job (cmake the first time, then make) |
 | `layer_switch.dag` | DAGMan file: the build, then all `ls_*.sub` jobs |
 | `run_tnse_study.sh` | job script: prints host, date, arguments; activates the conda environment; sets `OMP_NUM_THREADS=1`; runs `transient_study.py` with the arguments of the submit file |

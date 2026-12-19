@@ -7,6 +7,8 @@
 # Example 5.4: collect_two_inlets.sh (runs std old lim bstart copied into galerkit-latex
 #   navier_stokes/two_inlets/runs/), the runs s4 and cp3 stay in condor_runs/two_inlets/,
 #   and the tolerance study is merged into tnse_two_inlets/.
+# Cross channel: collect_cross_channel.sh (runs std long a8 a8_long copied into galerkit-latex
+#   navier_stokes/cross_channel/runs/, replacing the runs there).
 # Settings: PARMOON_DIR (default ../ParMooN-2026), GALERKIT_DIR (default ../galerkit-latex).
 R=${PARMOON_DIR:-../ParMooN-2026}
 D=$R/scripts/navier_stokes/time_dependent/condor
@@ -24,3 +26,9 @@ done
 echo "== Example 5.4: tolerance study"
 set -- condor_runs/inlets_cyl/inlets_*
 if [ -e "$1" ]; then python3 $D/merge_runs.py tnse_two_inlets "$@"; else echo "condor_runs/inlets_cyl/inlets_*: no runs yet"; fi
+echo "== Cross channel: runs std long a8 a8_long"
+if ls -d condor_runs/cross_channel/std >/dev/null 2>&1; then
+  bash $D/collect_cross_channel.sh || echo "collect_cross_channel.sh failed (galerkit-latex next to ParMooN-2026? GALERKIT_DIR)"
+else
+  echo "condor_runs/cross_channel/: no runs yet"
+fi
