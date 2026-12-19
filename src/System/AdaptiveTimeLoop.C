@@ -373,6 +373,7 @@ void AdaptiveTimeLoop::report_refinement_ratio(const TCollection* coll)
 
 void AdaptiveTimeLoop::run()
 {
+  double last_mesh_t = -1.;
   while(!integrator.finished())
   {
     integrator.advance(*system);
@@ -430,6 +431,7 @@ void AdaptiveTimeLoop::run()
     {
       next_output += output_every;
       write_mesh_files(t, true);
+      last_mesh_t = t;
       system->output(output_index++);
     }
 
@@ -491,6 +493,9 @@ void AdaptiveTimeLoop::run()
                                        && n_derefined == 0));
     }
   }
+  // the mesh at the final time, if no output time fell on the last step
+  if(integrator.get_time() > last_mesh_t + 1e-12)
+    write_mesh_files(integrator.get_time(), true);
   Output::print("TR-AB2: ", integrator.n_accepted_steps(), " accepted and ",
                 integrator.n_rejected_steps(), " rejected steps (",
                 integrator.n_be_steps(), " backward Euler)");
