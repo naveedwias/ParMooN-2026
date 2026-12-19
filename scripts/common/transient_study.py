@@ -945,16 +945,23 @@ def main():
                     runs.append((label, tab))
                     run_combos.append(combo)
                     if not args.no_meshes and os.path.isdir(store.files_dir(key)):
-                        plot_meshes(args, store.files_dir(key), label)
+                        try:
+                            plot_meshes(args, store.files_dir(key), label)
+                        except ImportError as e:
+                            print(f"mesh figures skipped ({e})")
     finally:
         if store.lockfile:
             store.unlock()
     if runs:
-        plot_tables(args, runs)
-        plot_flow(args, runs)
-        spatial_summary(args, runs)
-        temporal_summary(args, runs)
-        convergence_study(args, runs, run_combos)
+        # the runs are stored at this point; without matplotlib (e.g. on a Condor execute
+        # machine) the text summaries are still written and only the figures are skipped
+        for step in (lambda: plot_tables(args, runs), lambda: plot_flow(args, runs),
+                     lambda: spatial_summary(args, runs), lambda: temporal_summary(args, runs),
+                     lambda: convergence_study(args, runs, run_combos)):
+            try:
+                step()
+            except ImportError as e:
+                print(f"figures skipped ({e})")
         res = [(label, tab["_results"]) for label, tab in runs if "_results" in tab]
         if res:
             out = os.path.join(args.outdir, f"{args.name}_results.txt")
