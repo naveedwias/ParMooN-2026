@@ -1,2 +1,23 @@
 __pycache__/
 *.pyc
+
+# HTCondor DAGMan writes its files next to the DAG file; when a DAG is submitted
+# from a build folder as ../ParMooN-2026/scripts/.../x.dag they land in the repository
+*.dag.condor.sub
+*.dag.dagman.log
+*.dag.dagman.out
+*.dag.lib.err
+*.dag.lib.out
+*.dag.metrics
+*.dag.nodes.log
+*.dag.lock
+*.dag.rescue[0-9]*
+*.sub.condor.sub
+*.sub.dagman.log
+*.sub.dagman.out
+*.sub.lib.err
+*.sub.lib.out
+*.sub.metrics
+*.sub.nodes.log
+*.sub.lock
+*.sub.rescue[0-9]*
