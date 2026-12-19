@@ -14,6 +14,7 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 | `ls_pairs.sub` | element pairs P2/P1, P3/P2, P2/P2, P1/P1, both examples (16 jobs) |
 | `ls_time.sub` | time tolerance, nu = 1e-4, backward Euler step after mesh changes, Example 1 (6 jobs) |
 | `ls_checks.sub` | uniform meshes for t <= 0.02, first step on the smooth example (18 jobs) |
+| `aaj_smooth.dag` | build (`build.sub`), then `aaj_smooth.sub`: for a new, empty build folder |
 | `aaj_smooth.sub` | smooth solution (example 23, the solution of [AAJ27, Section 4.1] times factors in t): uniform h = 1/8 ... 1/64, dt = 1e-3, T = 2, all pairs, nu = 1e-2, 1e-3, 1e-4 (48 jobs) |
 | `ls_overlap.sub` | overlapping switch intervals, both examples (2 jobs, pilot) |
 | `merge_runs.py` | merges the run stores of the jobs into one store per study |

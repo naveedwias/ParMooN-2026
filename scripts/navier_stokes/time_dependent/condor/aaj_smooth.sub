@@ -5,6 +5,7 @@
 # pairs P2/P1, P3/P2, P2/P2, P1/P1, nu = 1e-2, 1e-3, 1e-4; 48 jobs.
 # Measures (table of every run): SPG error and its parts, L2(u), L2(p), eta and its parts, effectivity.
 #
+# In a new, empty build folder use aaj_smooth.dag instead (it builds the program first).
 # Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL,
 # next to ParMooN-2026):
 #   mkdir -p condor_logs

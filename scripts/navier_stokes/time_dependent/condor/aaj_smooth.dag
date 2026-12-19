@@ -1,0 +1,15 @@
+# Smooth-solution study (example 23) in a NEW, empty build folder: first the build (cmake + make,
+# build.sub), then the 48 runs of aaj_smooth.sub. DAGMan starts the runs only if the build succeeded.
+# The build folder must be next to ParMooN-2026 (all paths are ../ParMooN-2026/...).
+# Submit from the build folder:
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/*.sh
+#   condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/aaj_smooth.dag
+#   condor_q -dag
+# DAGMan writes its own files into the build folder (aaj_smooth.dag.*). If a run fails, the rescue
+# file aaj_smooth.dag.rescue001 lets condor_submit_dag repeat only what failed (the build is not repeated).
+
+JOB build  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/build.sub
+JOB smooth ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/aaj_smooth.sub
+
+PARENT build CHILD smooth
