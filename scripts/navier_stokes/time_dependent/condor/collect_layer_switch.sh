@@ -4,13 +4,14 @@
 # Run from the build folder (where condor_submit was called) after the jobs have finished
 # (condor_q shows none of them). It can be run again at any time: finished runs are merged
 # again, new ones are added. Parts (default: all):
-#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh [space] [pairs] [time] [checks] [overlap] [figures]
+#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh [space] [pairs] [time] [checks] [smooth] [overlap] [figures]
 #
 # Merged run stores (one line per run in <prefix>_runs.jsonl, figures next to it):
 #   space    nu1e-2/<prefix>/, nu1e-3/<prefix>/      uniform_* and adaptive_* runs
 #   pairs    pairs_nu1e-2/, pairs_nu1e-3/            pairs_full_pair-* runs, both examples
 #   time     time_ex1/                               time_*, final_a_t03, be_* runs
 #   checks   uniform_short/, first_step/             eff_* runs (t <= 0.02), pressure_* runs
+#   smooth   smooth_nu1e-2/, smooth_nu1e-3/, smooth_nu1e-4/   smooth_* runs of aaj_smooth.sub (prefix tnse_aaj_smooth)
 #   overlap  overlap/                                overlap runs of both examples
 #   figures  paper_figures/                          Figures 1-11 of the manuscript
 #            (plotting script in galerkit-latex: navier_stokes/adaptive_supg_nse/scripts/
@@ -23,7 +24,7 @@ P=$R/scripts/navier_stokes/time_dependent
 GL=${GALERKIT_DIR:-../galerkit-latex}
 M="python3 $R/scripts/navier_stokes/time_dependent/condor/merge_runs.py"
 C=condor_runs
-PARTS=${*:-space pairs time checks overlap figures}
+PARTS=${*:-space pairs time checks smooth overlap figures}
 pre() { if [ "$1" = 1 ]; then echo tnse_layer_switch_x0y0; else echo tnse_layer_switch_x1y0; fi; }
 ab() { if [ "$1" = 1 ]; then echo a; else echo b; fi; }
 merge() { local dest=$1; shift; if [ $# -gt 0 ]; then $M "$dest" "$@"; else echo "$dest: no job folders yet"; fi; }
@@ -68,6 +69,10 @@ for part in $PARTS; do
   checks)
     merge uniform_short $C/checks/ex1_*
     merge first_step $C/checks/smooth_*
+    ;;
+  smooth)
+    # smooth solution (example 23): uniform meshes, all pairs; tables in the run stores
+    for nu in 1e-2 1e-3 1e-4; do merge smooth_nu$nu $C/smooth/nu${nu}_*; done
     ;;
   overlap)
     merge overlap $C/overlap/*

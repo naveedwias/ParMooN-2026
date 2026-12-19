@@ -1,0 +1,80 @@
+# Smooth solution (example 23, tnse_aaj_smooth): the solution (35)-(36) of [AAJ27] with the factors
+# 1 + sin(pi t)/2 (velocity) and 1 + cos(pi t)/2 (pressure), Omega = (0,1)^2, T = 2.
+# Uniform meshes h = 1/8 ... 1/64 (refinement_n_initial_steps = 3 ... 6), equidistant dt = 1e-3,
+# backward Euler first step (base input data/input_files/tnse2d_adaptive_spg_ex1.dat),
+# pairs P2/P1, P3/P2, P2/P2, P1/P1, nu = 1e-2, 1e-3, 1e-4; 48 jobs.
+# Measures (table of every run): SPG error and its parts, L2(u), L2(p), eta and its parts, effectivity.
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL,
+# next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
+#   condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/aaj_smooth.sub
+# Every job writes its own run store, condor_runs/smooth/<name>/tnse_aaj_smooth_runs.jsonl.
+# When all jobs have finished:
+#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh smooth
+# merges them into smooth_nu1e-2/, smooth_nu1e-3/, smooth_nu1e-4/ (README.md).
+
+executable  = ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
+arguments   = $(args)
+environment = "PARMOON_DIR=../ParMooN-2026 CONDA_ENV=myenv"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/smooth_$(name).out
+error  = condor_logs/smooth_$(name).err
+log    = condor_logs/smooth_$(name).log
+
+queue name, mem, args from (
+  nu1e-2_P2P1_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P1_L3
+  nu1e-2_P2P1_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P1_L4
+  nu1e-2_P2P1_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P1_L5
+  nu1e-2_P2P1_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P1_L6
+  nu1e-2_P3P2_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-2_P3P2_L3
+  nu1e-2_P3P2_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-2_P3P2_L4
+  nu1e-2_P3P2_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-2_P3P2_L5
+  nu1e-2_P3P2_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-2_P3P2_L6
+  nu1e-2_P2P2_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P2_L3
+  nu1e-2_P2P2_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P2_L4
+  nu1e-2_P2P2_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P2_L5
+  nu1e-2_P2P2_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-2_P2P2_L6
+  nu1e-2_P1P1_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-2_P1P1_L3
+  nu1e-2_P1P1_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-2_P1P1_L4
+  nu1e-2_P1P1_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-2_P1P1_L5
+  nu1e-2_P1P1_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e2 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-2_P1P1_L6
+  nu1e-3_P2P1_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P1_L3
+  nu1e-3_P2P1_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P1_L4
+  nu1e-3_P2P1_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P1_L5
+  nu1e-3_P2P1_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P1_L6
+  nu1e-3_P3P2_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-3_P3P2_L3
+  nu1e-3_P3P2_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-3_P3P2_L4
+  nu1e-3_P3P2_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-3_P3P2_L5
+  nu1e-3_P3P2_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-3_P3P2_L6
+  nu1e-3_P2P2_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P2_L3
+  nu1e-3_P2P2_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P2_L4
+  nu1e-3_P2P2_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P2_L5
+  nu1e-3_P2P2_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-3_P2P2_L6
+  nu1e-3_P1P1_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-3_P1P1_L3
+  nu1e-3_P1P1_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-3_P1P1_L4
+  nu1e-3_P1P1_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-3_P1P1_L5
+  nu1e-3_P1P1_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-3_P1P1_L6
+  nu1e-4_P2P1_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P1_L3
+  nu1e-4_P2P1_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P1_L4
+  nu1e-4_P2P1_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P1_L5
+  nu1e-4_P2P1_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P1_L6
+  nu1e-4_P3P2_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-4_P3P2_L3
+  nu1e-4_P3P2_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-4_P3P2_L4
+  nu1e-4_P3P2_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-4_P3P2_L5
+  nu1e-4_P3P2_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=3 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-4_P3P2_L6
+  nu1e-4_P2P2_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P2_L3
+  nu1e-4_P2P2_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P2_L4
+  nu1e-4_P2P2_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P2_L5
+  nu1e-4_P2P2_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-4_P2P2_L6
+  nu1e-4_P1P1_L3,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=3 --no-meshes --outdir condor_runs/smooth/nu1e-4_P1P1_L3
+  nu1e-4_P1P1_L4,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=4 --no-meshes --outdir condor_runs/smooth/nu1e-4_P1P1_L4
+  nu1e-4_P1P1_L5,    4GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=5 --no-meshes --outdir condor_runs/smooth/nu1e-4_P1P1_L5
+  nu1e-4_P1P1_L6,    8GB,  --program tnse --base ex1 --name smooth --set time_end=2.0 output_write_vtk=false reynolds_number=1.0e4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 --vary refinement_n_initial_steps=6 --no-meshes --outdir condor_runs/smooth/nu1e-4_P1P1_L6
+)

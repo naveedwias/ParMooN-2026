@@ -13,6 +13,7 @@ JOB space   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_space
 JOB pairs   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs.sub
 JOB time    ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_time.sub
 JOB checks  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_checks.sub
+JOB smooth  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/aaj_smooth.sub
 JOB overlap ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_overlap.sub
 
-PARENT build CHILD space pairs time checks overlap
+PARENT build CHILD space pairs time checks smooth overlap

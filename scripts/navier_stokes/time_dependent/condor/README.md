@@ -14,6 +14,7 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 | `ls_pairs.sub` | element pairs P2/P1, P3/P2, P2/P2, P1/P1, both examples (16 jobs) |
 | `ls_time.sub` | time tolerance, nu = 1e-4, backward Euler step after mesh changes, Example 1 (6 jobs) |
 | `ls_checks.sub` | uniform meshes for t <= 0.02, first step on the smooth example (18 jobs) |
+| `aaj_smooth.sub` | smooth solution (example 23, the solution of [AAJ27, Section 4.1] times factors in t): uniform h = 1/8 ... 1/64, dt = 1e-3, T = 2, all pairs, nu = 1e-2, 1e-3, 1e-4 (48 jobs) |
 | `ls_overlap.sub` | overlapping switch intervals, both examples (2 jobs, pilot) |
 | `merge_runs.py` | merges the run stores of the jobs into one store per study |
 | `collect_layer_switch.sh` | merges everything and draws the figures |
@@ -146,9 +147,9 @@ All paths are relative to the build folder.
 | Condor logs of a job | `condor_logs/<group>_<name>.out`, `.err`, `.log` (stdout of ParMooN, errors, Condor events) |
 | Run store of a job | `condor_runs/<group>/<name>/<prefix>_runs.jsonl` (parameters, input file, per-time table, wall time, status), `_runs.csv`, `_failed.log`, and `<prefix>_files/<run>/` (mesh files `vtk/*mesh_t*.vtk` with `eta_K` and `error_K`) |
 
-`<group>` is `space`, `pairs`, `time`, `checks` or `overlap`, `<name>` the first column of the
+`<group>` is `space`, `pairs`, `time`, `checks`, `smooth` or `overlap`, `<name>` the first column of the
 queue list in the submit file, and `<prefix>` `tnse_layer_switch_x0y0` (Example 1),
-`tnse_layer_switch_x1y0` (Example 2) or `tnse_aaj_smooth` (smooth example of `ls_checks.sub`).
+`tnse_layer_switch_x1y0` (Example 2) or `tnse_aaj_smooth` (smooth example of `ls_checks.sub` and `aaj_smooth.sub`).
 Every job has its own folder. Two jobs on different machines must not write the same run
 store, and the lock of `scripts/common/run_store.py` refuses a folder locked on another machine.
 
@@ -168,6 +169,7 @@ It merges the job folders into one run store per study and draws the figures.
 | `pairs` | `pairs_nu1e-2/`, `pairs_nu1e-3/` (both examples) | `<prefix>_pairs_time.png`, `<prefix>_pairs_maxt.png/.txt`, `indicator_check.txt` |
 | `time` | `time_ex1/` | `time_tolt.png`, `time_tolt_maxt.png/.txt` |
 | `checks` | `uniform_short/`, `first_step/` | (tables only, in the run stores) |
+| `smooth` | `smooth_nu1e-2/`, `smooth_nu1e-3/`, `smooth_nu1e-4/` | (tables only, in the run stores) |
 | `overlap` | `overlap/` | `overlap_time.png`, `overlap_maxt.png/.txt`, `indicator_check.txt` |
 | `figures` | `paper_figures/` | the PNG files of Figures 1-11 of the manuscript, under the file names of its `\includegraphics` |
 
