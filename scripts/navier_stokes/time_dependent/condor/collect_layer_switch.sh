@@ -53,7 +53,7 @@ for part in $PARTS; do
             --out pairs_nu$nu/$(pre $e)_pairs_maxt | tee pairs_nu$nu/$(pre $e)_pairs_maxt.txt
       done
       # local indicator against local error from the mesh files (t = 0.5 and 1)
-      python3 $P/layer_switch_indicator_check.py pairs_nu$nu | tee pairs_nu$nu/indicator_check.txt
+      [ -d pairs_nu$nu ] && python3 $P/layer_switch_indicator_check.py pairs_nu$nu | tee pairs_nu$nu/indicator_check.txt
     done
     ;;
   time)
