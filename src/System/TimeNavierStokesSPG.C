@@ -726,6 +726,26 @@ std::vector<std::pair<std::string, double>> TimeNavierStokesSPG::compute_error_c
       cols.push_back({n, 0.});
   else
     cols.insert(cols.end(), last_contributions.begin(), last_contributions.end());
+  // interpolation error of the exact velocity, ||u - I_h u||_L2 and |u - I_h u|_H1,
+  // I_h the nodal interpolation into the velocity space (cf. the comparison with
+  // ||u - I_h^V u|| in [AAJ27, Fig. 5]); last columns, so that the older ones keep
+  // their positions
+  {
+    std::vector<double> iu(vspace->get_n_dof(), 0.);
+    TFEFunction2D ih(ns.get_velocity_space(), "Ihu", iu.data());
+    double l2i = 0., h1i = 0.;
+    for(int c = 0; c < 2; ++c)
+    {
+      ih.Interpolate(example.get_exact(c));
+      double e[4] = {0., 0., 0., 0.};
+      ih.GetErrors(example.get_exact(c), 3, derivs, 2, L2H1Errors,
+                   example.get_coeffs(), &aux, 1, &vspace, e);
+      l2i += e[0]*e[0];
+      h1i += e[1]*e[1];
+    }
+    cols.push_back({"L2(u-Ihu)", std::sqrt(l2i)});
+    cols.push_back({"H1(u-Ihu)", std::sqrt(h1i)});
+  }
   return cols;
 }
 
