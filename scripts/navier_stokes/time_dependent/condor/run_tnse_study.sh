@@ -64,10 +64,25 @@ if [ -n "$outdir" ]; then
   mkdir -p "$outdir" && meta=$outdir/meta.txt
   write_job_meta "$meta" "$(cd "$R" && pwd)" "$exe" "$input" "${args[@]}"
 fi
+# Every job has its own --outdir, so a lock there was left by an earlier job of the same name
+# that was removed or evicted (condor_rm kills it before it can unlock): take it over.
+if [ -n "$outdir" ] && [ -f "$outdir/.lock" ]; then
+  echo "removing the lock of an earlier job: $(cat "$outdir/.lock")"
+  rm -f "$outdir/.lock"
+fi
+[ -n "$outdir" ] && rm -f "$outdir/JOB_FAILED"
 t0=$(date +%s.%N)
 python3 "$R/scripts/common/transient_study.py" "${args[@]}"
 status=$?
 wall=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b-a}')
 [ -n "$meta" ] && finish_job_meta "$meta" "$wall" "$status"
 echo "Finished: $(date), exit status $status"
-exit $status
+# DAGMan treats all jobs of one submit file as one node: one job with a nonzero exit status
+# makes it remove all other jobs of that file, also the long runs. So a failure of this run is
+# recorded (JOB_FAILED in the run folder, status in meta.txt, this .out file) and the job ends
+# with 0; collect_paper.sh lists the failed runs. STRICT_EXIT=1 returns the real status.
+if [ $status -ne 0 ]; then
+  [ -n "$outdir" ] && echo "exit status $status on $(hostname), $(date); see condor_logs/*.err" > "$outdir/JOB_FAILED"
+  [ "${STRICT_EXIT:-0}" = 1 ] && exit $status
+fi
+exit 0

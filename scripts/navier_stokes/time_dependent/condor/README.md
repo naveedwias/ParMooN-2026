@@ -6,8 +6,15 @@
 ```bash
 mkdir -p condor_logs
 chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/*.sh
-condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/<example>.dag
+cp ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/<example>.dag .
+condor_submit_dag <example>.dag
 ```
+
+(DAGMan writes its files, `<example>.dag.dagman.out`, the lock and the rescue file, next to the DAG
+file; with the copy they stay in the build folder. After a failure, submit the same command again:
+DAGMan reads the rescue file itself, finished runs are skipped. A job whose run failed ends with
+status 0 and leaves `JOB_FAILED` in its run folder, so that DAGMan does not remove the other jobs of
+the same submit file; `collect_paper.sh` lists these runs.)
 
 and, when its jobs have finished, in the same folder:
 

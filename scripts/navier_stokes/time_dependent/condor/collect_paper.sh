@@ -29,6 +29,12 @@ if [ $# -eq 0 ]; then
   has condor_runs/cross_channel && set -- "$@" cross_channel
   [ $# -eq 0 ] && { echo "no runs in condor_runs/ yet"; exit 0; }
 fi
+# runs whose job failed (the jobs end with 0 so that DAGMan does not remove the others)
+failed=$(ls condor_runs/*/*/JOB_FAILED 2>/dev/null)
+if [ -n "$failed" ]; then
+  echo "== FAILED runs (resubmit the DAG: finished runs are skipped):"
+  for f in $failed; do echo "  $(dirname $f): $(cat $f)"; done
+fi
 LS=""   # parts of collect_layer_switch.sh
 for ex in "$@"; do
   case $ex in

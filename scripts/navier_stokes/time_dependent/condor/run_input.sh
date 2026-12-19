@@ -38,6 +38,7 @@ repo=$(cd "$R" && pwd)
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 mkdir -p "$out" || exit 1
+rm -f "$out/JOB_FAILED"
 set_key() {  # set_key file key value
   if grep -q "^$2:" "$1"; then
     awk -v k="$2" -v v="$3" 'BEGIN{FS=":"} $1==k {print k ": " v; next} {print}' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
@@ -75,4 +76,10 @@ wall=$(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%.1f", b-a}')
 finish_job_meta meta.txt "$wall" "$status"
 grep -E "accepted and .* rejected steps|time for entire ParMooN program" run.log
 echo "Finished: $(date), exit status $status, wall time $wall s"
-exit $status
+# DAGMan removes all jobs of a submit file when one of them fails: record the failure
+# (JOB_FAILED in the run folder, status in meta.txt) and end with 0 (STRICT_EXIT=1: real status)
+if [ $status -ne 0 ]; then
+  echo "exit status $status on $(hostname), $(date)" > "$out/JOB_FAILED"
+  [ "${STRICT_EXIT:-0}" = 1 ] && exit $status
+fi
+exit 0
