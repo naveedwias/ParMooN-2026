@@ -1,0 +1,10 @@
+# FGJN14 Example 4 (rotating three bodies, clockwise, eps = 1e-6, one revolution): build the 2D
+# program, run SUPG dG(1) and cGP(2) with TOLT 1e-5 and 1e-4 (fgjn14_example4.sub), then write the
+# ParaView files (fgjn14_example4_paraview.sub). Submit from the build folder:
+#   condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/fgjn14_example4.dag
+#   condor_q -dag
+JOB build ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/build_vtadapt.sub
+JOB runs ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/fgjn14_example4.sub
+JOB paraview ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/fgjn14_example4_paraview.sub
+PARENT build CHILD runs
+PARENT runs CHILD paraview

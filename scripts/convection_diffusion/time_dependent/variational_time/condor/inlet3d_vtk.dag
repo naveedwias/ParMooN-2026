@@ -1,0 +1,12 @@
+# 3D inlet example: build the 3D program, run the solution and mesh runs with VTK files at the
+# figure times (inlet3d_vtk.sub), then a Condor job writes the ParaView files with u_h, the reduced solution u0,
+# the error and mesh-only files (ex3d_vtk_exact.py) into condor_runs/inlet3d_vtk/paraview.
+# Submit from the build folder, with the python environment that has gmsh:
+#   export PYTHON=$HOME/venvs/gmsh/bin/python
+#   condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/inlet3d_vtk.dag
+#   condor_q -dag
+JOB build ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/build_tcd3d.sub
+JOB runs ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/inlet3d_vtk.sub
+JOB paraview ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/inlet3d_paraview.sub
+PARENT build CHILD runs
+PARENT runs CHILD paraview

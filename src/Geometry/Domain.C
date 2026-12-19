@@ -5,6 +5,7 @@
 
 #include <Database.h>
 #include <Domain.h>
+#include <unordered_set>
 #include <JointEqN.h>
 #include <MacroCell.h>
 #include <MooNMD_Io.h>
@@ -1205,6 +1206,182 @@ void TDomain::RefineByRefinementStrategy(RefinementStrategy<d>& strategy)
   }
   gridCollections.push_front(this->GetCollection(It_Finest, 0));
 }
+std::vector<TBaseCell*> TDomain::derefinable_parents(
+  TCollection* collection, const std::vector<bool>& refine,
+  const std::vector<bool>& coarsen, int min_level)
+{
+  const int n_cells = collection->GetN_Cells();
+  // index of each cell in the finest collection, used to identify siblings
+  for(int k = 0; k < n_cells; k++)
+    collection->GetCell(k)->SetClipBoard(k);
+
+  // find parents which can be derefined
+  const bool conforming = db["conforming_closure"];
+  std::vector<TBaseCell*> to_derefine;
+  for(int k = 0; k < n_cells; k++)
+  {
+    TBaseCell* cell = collection->GetCell(k);
+    if(!coarsen[k] || refine[k])
+      continue;
+    TBaseCell* parent = cell->GetParent();
+    if(parent == nullptr || cell->GetGeoLevel() <= min_level)
+      continue;
+    // only regularly refined parents; closure refinements are handled by
+    // MakeConfClosure
+    Refinements type = parent->GetRefDesc()->GetType();
+    if(type != TriReg && type != QuadReg)
+      continue;
+    // the first child does the check for all siblings
+    if(parent->GetChild(0) != cell)
+      continue;
+    bool all_coarsen = true;
+    for(int c = 0; c < parent->GetN_Children(); c++)
+    {
+      TBaseCell* child = parent->GetChild(c);
+      int idx = child->GetClipBoard();
+      if(child->ExistChildren() || idx < 0 || idx >= n_cells
+         || collection->GetCell(idx) != child || !coarsen[idx] || refine[idx])
+      {
+        all_coarsen = false;
+        break;
+      }
+    }
+    if(all_coarsen)
+      to_derefine.push_back(parent);
+  }
+
+  // Remove the parents whose derefinement the closure would undo at once.
+  // Neighbours that are derefined in the same pass do not count, so the check
+  // is repeated until the set of parents does not change (otherwise the
+  // inside of a refined region could never be coarsened).
+  std::unordered_set<const TBaseCell*> set(to_derefine.begin(), to_derefine.end());
+  auto marked_leaf = [&](const TBaseCell* c)
+  {
+    const int i = c->GetClipBoard();
+    return i >= 0 && i < n_cells && collection->GetCell(i) == c && refine[i];
+  };
+  // refined after this pass: refined now and not derefined, or marked
+  auto stays_refined = [&](const TBaseCell* c)
+  { return c->ExistChildren() ? set.count(c) == 0 : marked_leaf(c); };
+  auto blocked = [&](TBaseCell* parent)
+  {
+    // 1-irregularity: a child next to a cell that stays refined would leave
+    // the parent next to cells two levels finer
+    for(int c = 0; c < parent->GetN_Children(); c++)
+    {
+      const TBaseCell* child = parent->GetChild(c);
+      for(int j = 0; j < child->GetN_Joints(); j++)
+      {
+        const TJoint* joint = child->GetJoint(j);
+        const TBaseCell* nb = joint ? joint->GetNeighbour(child) : nullptr;
+        if(nb != nullptr && nb->GetParent() != parent && stays_refined(nb))
+          return true;
+      }
+    }
+    // conforming closure: a cell with two or more regularly refined
+    // neighbours is refined regularly again
+    if(conforming)
+    {
+      int n_refined = 0;
+      for(int j = 0; j < parent->GetN_Joints(); j++)
+      {
+        const TJoint* joint = parent->GetJoint(j);
+        const TBaseCell* nb = joint ? joint->GetNeighbour(parent) : nullptr;
+        if(nb == nullptr)
+          continue;
+        bool refined;
+        if(nb->ExistChildren())
+        {
+          Refinements t = nb->GetRefDesc()->GetType();
+          refined = (t == TriReg || t == QuadReg) && set.count(nb) == 0;
+        }
+        else
+          refined = marked_leaf(nb);
+        if(refined && ++n_refined >= 2)
+          return true;
+      }
+    }
+    return false;
+  };
+  bool changed = true;
+  while(changed)
+  {
+    changed = false;
+    std::vector<TBaseCell*> kept;
+    for(TBaseCell* parent : to_derefine)
+    {
+      if(blocked(parent))
+      {
+        set.erase(parent);
+        changed = true;
+      }
+      else
+        kept.push_back(parent);
+    }
+    to_derefine.swap(kept);
+  }
+  return to_derefine;
+}
+
+int TDomain::N_DerefinableParents(const std::vector<bool>& refine,
+                                  const std::vector<bool>& coarsen, int min_level)
+{
+  TCollection* collection = this->GetCollection(It_Finest, 0);
+  if((int) refine.size() != collection->GetN_Cells()
+     || (int) coarsen.size() != collection->GetN_Cells())
+    ErrThrow("TDomain::N_DerefinableParents: marker vectors have wrong length");
+  const int n = (int) derefinable_parents(collection, refine, coarsen,
+                                          min_level).size();
+  delete collection;
+  return n;
+}
+
+int TDomain::RefineAndCoarsen(const std::vector<bool>& refine,
+                              const std::vector<bool>& coarsen, int min_level)
+{
+  TCollection* collection = this->GetCollection(It_Finest, 0);
+  int n_cells = collection->GetN_Cells();
+  if((int) refine.size() != n_cells || (int) coarsen.size() != n_cells)
+    ErrThrow("TDomain::RefineAndCoarsen: marker vectors have wrong length");
+  std::vector<TBaseCell*> to_derefine
+    = derefinable_parents(collection, refine, coarsen, min_level);
+
+  // the shape is read before the derefinement: afterwards the collection may
+  // point to deleted cells (e.g. cell 0, if its parent is derefined)
+  const Shapes shape = collection->GetCell(0)->GetShapeDesc()->GetType();
+  // set refinement marks on the remaining cells
+  for(int k = 0; k < n_cells; k++)
+  {
+    if(refine[k])
+      collection->GetCell(k)->SetRegRefine();
+    else
+      collection->GetCell(k)->SetNoRefinement();
+  }
+  // derefine
+  for(TBaseCell* parent : to_derefine)
+  {
+    parent->Derefine();
+    parent->SetNoRefinement();
+  }
+  if(db["conforming_closure"] && (shape == Hexahedron || shape == Brick))
+  {
+    ErrThrow("Conforming closure with Hexahedrons is not possible with this"
+             " code.");
+  }
+  delete collection;
+  if(db["conforming_closure"])
+  {
+    MakeConfClosure();
+  }
+  else
+  {
+    Refine();
+    Gen1RegGrid();
+  }
+  gridCollections.push_front(this->GetCollection(It_Finest, 0));
+  return (int) to_derefine.size();
+}
+
 #ifdef __3D__
 template void TDomain::RefineByRefinementStrategy(
   RefinementStrategy<3>& strategy);
@@ -1437,7 +1614,7 @@ int TDomain::CloseGrid(int level)
   {
     for (i=0;i<N_Edges;i++)
       {
-        if(Cell->GetClipBoard() & (std::pow(2, i) == 0))
+        if(!((Cell->GetClipBoard() >> i) & 1))   // was: clip & (2^i == 0), i.e. never
     continue;
 
         LocEdge = i;

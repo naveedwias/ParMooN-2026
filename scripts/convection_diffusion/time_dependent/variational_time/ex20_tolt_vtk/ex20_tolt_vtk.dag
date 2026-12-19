@@ -1,0 +1,9 @@
+# Example 20: build, the 18 runs of ex20_tolt_vtk.sub, then the ParaView files. From the build folder:
+#   mkdir -p condor_logs && condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_tolt_vtk/ex20_tolt_vtk.dag
+JOB build    ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/build_vtadapt.sub
+JOB runs     ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_tolt_vtk/ex20_tolt_vtk.sub
+JOB paraview ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_tolt_vtk/ex20_tolt_vtk_paraview.sub
+PARENT build CHILD runs
+PARENT runs CHILD paraview
+# a failed run must not stop the ParaView job, which skips runs without VTK files
+SCRIPT POST runs /bin/true

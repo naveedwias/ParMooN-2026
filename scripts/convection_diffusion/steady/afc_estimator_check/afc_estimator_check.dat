@@ -1,0 +1,21 @@
+[ AFC estimator check ]
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 3
+problem_type: 1
+example: 8
+diffusion_coefficient: 1e-2
+space_discretization_type: galerkin
+ANSATZ_ORDER: 1
+algebraic_flux_correction: afc
+afc_limiter: kuzmin
+afc_iteration_scheme: fixed_point_rhs
+afc_nonlinloop_maxit: 2000
+afc_nonlinloop_epsilon: 1e-10
+afc_nonlinloop_anderson_acc: yes
+output_compute_errors: true
+output_write_vtk: false
+SDFEM_TYPE: 10
+DELTA0: 0.25
+DELTA1: 0.0
+outfile: run.out

@@ -35,6 +35,16 @@ ParameterDatabase Example2D::default_example_database()
       "Diffusion coefficient: a factor in front of the diffusion term.",
       0., 1.);
   
+  db.add("translating_sigma", 0.1,
+         "width sigma of the Gaussian of the Time_CD2D examples translating_gaussian (17) and "
+         "corner_heat_kernel (19), and of the bump of flat_top (18, use 0.15)", 1e-10, 1e10);
+  db.add("hump_layer_eps", 0.0,
+         "Time_CD2D example 11 (hump changing its height): width parameter of the circular "
+         "layer, d = 2 / sqrt(hump_layer_eps); 0: the diffusion coefficient (original "
+         "example); set it for a small diffusion coefficient, e.g. 1e-4 with eps = 1e-20",
+         0., 1e10);
+  db.add("flat_top_power", 2.0, "exponent p of the Time_CD2D example flat_top (18)", 0.1, 100.0);
+
   db.add("diffusion_coefficient_D11", 1.0,
          "Term D11 in symmetric, positive definite diffusion matrix D", 0.0, 1.0e10);
   db.add("diffusion_coefficient_D12", 0.0,
@@ -192,6 +202,60 @@ ParameterDatabase Example2D::default_example_database()
       "order of RT functions, e.g. degree_polynomial = 0 is a polynomial of "
       "degree 1 and in RT0. ");
       
+  db.add("vortex_radius", 0.15, "translating vortex (Example_TimeNSE2D 32): "
+         "radius R of the support", 0., 1.);
+  db.add("vortex_exponent", 4, "translating vortex: exponent m of "
+         "h = A (1 - r^2/R^2)^m (m >= 3)", 3, 20);
+  db.add("vortex_max_swirl", 1.0, "translating vortex: maximal swirl speed "
+         "(determines A)", 0., 1.e10);
+  db.add("vortex_center_x", 0.25, "translating vortex: x of the centre at t = 0",
+         -1.e10, 1.e10);
+  db.add("vortex_center_y", 0.5, "translating vortex: y of the centre at t = 0",
+         -1.e10, 1.e10);
+  db.add("vortex_velocity_x", 1.0, "translating vortex: x component of the "
+         "translation velocity U0", -1.e10, 1.e10);
+  db.add("vortex_velocity_y", 0.0, "translating vortex: y component of U0",
+         -1.e10, 1.e10);
+  db.add("tgv_length", 6.283185307179586, "Taylor-Green vortex (Example_TimeNSE2D "
+         "35): side length L of the square (0, L)^2; must match the mesh",
+         0., 1.e10);
+  db.add("tgv_wavenumber", 1.0, "Taylor-Green vortex: wavenumber k", 0., 1.e10);
+  db.add("tgv_amplitude", 1.0, "Taylor-Green vortex: amplitude A", -1.e10, 1.e10);
+  db.add("tgv_periodic", true, "Taylor-Green vortex: periodic boundary "
+         "conditions (needs periodic_translations and k L a multiple of 2 pi; "
+         "no adaptive meshes), otherwise Dirichlet data from the exact solution");
+  db.add("layer_switch_kappa1", 0.5, "boundary layers that move (Example_TimeNSE2D "
+         "36, 37; TNSE_layer_switch.h): lambda = kappa1/sqrt(nu) of NSE1 (layers at "
+         "x = 1, y = 1)", 1.e-10, 1.e10);
+  db.add("layer_switch_kappa2", 0.75, "boundary layers that move: mu = kappa2/sqrt(nu) "
+         "of NSE2 (36: layers at x = 0, y = 0; 37: at x = 1, y = 0)", 1.e-10, 1.e10);
+  db.add("layer_switch_scale_nse2", true, "boundary layers that move: scale NSE2 by "
+         "kappa1/kappa2, so that both parts have about the same peak velocity");
+  db.add("layer_switch_c1", 0.3, "boundary layers that move: NSE1 is switched off "
+         "on [c1, c] (absolute times)", -1.e10, 1.e10);
+  db.add("layer_switch_c", 0.5, "boundary layers that move: end of the switch-off of "
+         "NSE1 (time1 = 0 for t >= c)", -1.e10, 1.e10);
+  db.add("layer_switch_d", 0.5, "boundary layers that move: NSE2 is switched on on "
+         "[d, d2] (time2 = 0 for t <= d; c = d: u = 0 at t = c; c > d: overlap)",
+         -1.e10, 1.e10);
+  db.add("layer_switch_d2", 0.7, "boundary layers that move: end of the switch-on of "
+         "NSE2", -1.e10, 1.e10);
+  db.add("two_inlets_velocity", 1.0, "channel with two inlets and an obstacle "
+         "(Example_TimeNSE2D 38; TNSE_two_inlets.h): mean inflow velocity U", 0., 1.e10);
+  db.add("two_inlets_ramp", 1.0, "two inlets: inlet A is ramped up on [0, ramp]",
+         1.e-10, 1.e10);
+  db.add("two_inlets_switch_start", 6.0, "two inlets: inlet A is closed and inlet B "
+         "opened on [switch_start, switch_end]", -1.e10, 1.e10);
+  db.add("two_inlets_switch_end", 8.0, "two inlets: end of the switch from inlet A "
+         "to inlet B", -1.e10, 1.e10);
+  db.add("cross_channel_velocity", 1.0, "cross channel with a square obstacle "
+         "(Example_TimeNSE2D 39; TNSE_cross_channel.h): maximum inflow velocity U", 0., 1.e10);
+  db.add("cross_channel_ramp", 0.0, "cross channel: inlet 1 is ramped up on [0, ramp] "
+         "(0: no ramp, inflow switched on at t = 0 as in the sketch)", 0., 1.e10);
+  db.add("cross_channel_switch_start", 0.5, "cross channel: inlet 1 is closed and "
+         "inlet 2 opened on [switch_start, switch_end] (cos^2 / sin^2)", -1.e10, 1.e10);
+  db.add("cross_channel_switch_end", 1.5, "cross channel: end of the switch from "
+         "inlet 1 to inlet 2", -1.e10, 1.e10);
   db.add("pressure_factor", 1.0, "Parameter used in the NSE Examples Polynomial.h,"
   	  "SinCos.h and polynomial_solution.h to scale the pressure by a certain factor ");
   return db;

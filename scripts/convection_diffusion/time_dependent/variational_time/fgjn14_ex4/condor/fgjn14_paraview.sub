@@ -1,0 +1,14 @@
+# FGJN14 Example 4 (de Frutos, Garcia-Archilla, John, Novo, CMAME 273 (2014), ParMooN example 15):
+# rotating three bodies, clockwise, eps = 1e-6, T = 2 pi (one revolution).
+# ParaView files of the 12 VTK runs of fgjn14_vtk.sub (u_h, exact solution, error u_h - u, mesh-only
+# files; ex20_vtk_exact.py --fgjn14) in condor_runs/fgjn14_ex4/vtk/paraview.
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/post_python.sh
+arguments   = "../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex20_vtk_exact.py --fgjn14 condor_runs/fgjn14_ex4/vtk/paraview supg_p1_dg1:condor_runs/fgjn14_ex4/vtk/supg_p1_dg1 supg_p1_dg2:condor_runs/fgjn14_ex4/vtk/supg_p1_dg2 supg_p1_cgp2:condor_runs/fgjn14_ex4/vtk/supg_p1_cgp2 supg_p1_cgp3:condor_runs/fgjn14_ex4/vtk/supg_p1_cgp3 supg_p2_dg1:condor_runs/fgjn14_ex4/vtk/supg_p2_dg1 supg_p2_dg2:condor_runs/fgjn14_ex4/vtk/supg_p2_dg2 supg_p2_cgp2:condor_runs/fgjn14_ex4/vtk/supg_p2_cgp2 supg_p2_cgp3:condor_runs/fgjn14_ex4/vtk/supg_p2_cgp3 afc_p1_dg1:condor_runs/fgjn14_ex4/vtk/afc_p1_dg1 afc_p1_dg2:condor_runs/fgjn14_ex4/vtk/afc_p1_dg2 afc_p1_cgp2:condor_runs/fgjn14_ex4/vtk/afc_p1_cgp2 afc_p1_cgp3:condor_runs/fgjn14_ex4/vtk/afc_p1_cgp3"
+getenv = True
+request_cpus   = 1
+request_memory = 4GB
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_paraview.out
+error  = condor_logs/fgjn14_paraview.err
+log    = condor_logs/fgjn14_paraview.log
+queue
