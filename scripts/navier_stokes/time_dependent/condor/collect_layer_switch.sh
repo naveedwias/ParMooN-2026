@@ -76,7 +76,7 @@ for part in $PARTS; do
     # key holds only the level, so the pairs must not share a store), with the convergence
     # in h of the maxima over time (layer_switch_convergence.py: x axis = mean DoFs)
     for nu in 1e-2 1e-3 1e-4; do
-      for pr in P2P1 P3P2 P2P2 P1P1; do
+      for pr in P2P1 P3P2 P2P2 P3P3 P1P1; do
         set -- $C/smooth/nu${nu}_${pr}_L*
         [ -e "$1" ] || continue
         merge smooth_nu$nu/$pr "$@"

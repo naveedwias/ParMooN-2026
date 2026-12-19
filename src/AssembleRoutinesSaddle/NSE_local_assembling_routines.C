@@ -1935,6 +1935,10 @@ template void NSRightHandSideSUPG<3>(
 ///////////////////////////////////////////////////////////////////////////////
 // SUPG/PSPG/grad-div method (Afzal, Ahmed, John 2026), Eqs. (7)-(8)
 ///////////////////////////////////////////////////////////////////////////////
+namespace { double spg_delta_cap = 0.; }
+void set_SPG_delta_cap(double cap) { spg_delta_cap = cap; }
+double get_SPG_delta_cap() { return spg_delta_cap; }
+
 void compute_SPG_parameters(double hK, double nu, double delta0, double mu0,
                             bool equal_order, double& deltaK, double& muK)
 {
@@ -1948,6 +1952,8 @@ void compute_SPG_parameters(double hK, double nu, double delta0, double mu0,
     deltaK = delta0 * hK * hK;
     muK = mu0;
   }
+  if(spg_delta_cap > 0. && deltaK > spg_delta_cap)
+    deltaK = spg_delta_cap;
 }
 
 namespace

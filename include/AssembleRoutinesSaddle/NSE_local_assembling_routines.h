@@ -296,8 +296,16 @@ void NSParamsVelocityGradient(const double *in, double *out);
 ///   inf-sup stable pairs : delta_K = delta_0 h_K^2, mu_K = mu_0
 ///   equal order pairs    : delta_K = delta_0 h_K (nu < h_K), delta_0 h_K^2 else
 ///                          mu_K    = mu_0 h_K
+///   with set_SPG_delta_cap(c), c > 0 (spg_delta_dt_limit, time-dependent
+///   problems: c = spg_delta_dt_factor * dt), delta_K = min(delta_K, c)
 void compute_SPG_parameters(double hK, double nu, double delta0, double mu0,
                             bool equal_order, double& deltaK, double& muK);
+
+/// @brief upper bound of delta_K in compute_SPG_parameters (<= 0: no bound).
+/// One value for the whole program; TimeNavierStokesSPG sets it to
+/// spg_delta_dt_factor * dt before every step if spg_delta_dt_limit is true.
+void set_SPG_delta_cap(double cap);
+double get_SPG_delta_cap();
 
 /// @brief velocity-velocity blocks A11, A12, A21, A22 (Galerkin, SUPG, grad-div)
 template <int d>

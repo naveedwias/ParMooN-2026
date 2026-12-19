@@ -98,6 +98,11 @@ ParameterDatabase NSE_SPG_ErrorEstimator::default_spg_estimator_database()
   ParameterDatabase db("default SUPG/PSPG/grad-div estimator database");
   db.add("spg_delta0", 0.5, "SUPG/PSPG parameter delta_0, see LocalAssembling",
          0., 100.);
+  db.add("spg_delta_dt_limit", false, "time-dependent problems: delta_K = "
+         "min(delta_K, spg_delta_dt_factor * dt) with the length dt of the "
+         "current step (all pairs; default false: delta_K from spg_delta0 only)");
+  db.add("spg_delta_dt_factor", 0.25, "factor of dt in the bound of delta_K "
+         "(spg_delta_dt_limit)", 0., 100.);
   db.add("spg_mu0", 0.5, "grad-div parameter mu_0, see LocalAssembling",
          0., 100.);
   db.add("spg_estimator_sigma0", 0.,

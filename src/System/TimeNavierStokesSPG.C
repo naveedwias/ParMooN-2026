@@ -510,6 +510,10 @@ void TimeNavierStokesSPG::implicit_step(double time, double k, bool be)
   for(size_t i = 0; i < n_p; ++i)
     w.get_entries()[2*n_u + i] = 0.;
   TDatabase::TimeDB->CURRENTTIME = time + k;
+  // delta_K <= spg_delta_dt_factor * k (spg_delta_dt_limit); the bound stays set
+  // after the step, so that the estimator uses the delta_K of this step
+  if(db.contains("spg_delta_dt_limit") && (bool) db["spg_delta_dt_limit"])
+    set_SPG_delta_cap((double) db["spg_delta_dt_factor"] * k);
   // Picard iteration, starting from the predictor
   for(size_t i = 0; i < 2*n_u; ++i)
     sol.get_entries()[i] = u_pred.get_entries()[i];
