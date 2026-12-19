@@ -9,11 +9,14 @@
 # Remove nodes you do not want (e.g. the overlap line) from a copy of this file.
 
 JOB build   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/build.sub
-JOB space   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_space.sub
-JOB pairs   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs.sub
+JOB space1  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_space_ex1.sub
+JOB space2  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_space_ex2.sub
+JOB pairs1  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs_ex1.sub
+JOB pairs2  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs_ex2.sub
 JOB time    ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_time.sub
 JOB checks  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_checks.sub
 JOB smooth  ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/aaj_smooth.sub
+JOB first   ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/smooth_first_step.sub
 JOB overlap ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_overlap.sub
 
-PARENT build CHILD space pairs time checks smooth overlap
+PARENT build CHILD space1 space2 pairs1 pairs2 time checks smooth first overlap

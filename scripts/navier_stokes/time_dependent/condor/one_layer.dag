@@ -1,0 +1,16 @@
+# Paper Section 5.3, one layer moves, one stays (layer_switch_b, example 37): 16 + 8 runs.
+# One example per submission, in a NEW, empty build folder next to ParMooN-2026: first the build
+# (cmake + make, build.sub), then the runs. DAGMan starts the runs only if the build succeeded.
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/*.sh
+#   condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/one_layer.dag
+#   condor_q -dag
+# When all jobs have finished:
+#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_paper.sh one_layer
+# If a run fails, condor_submit_dag one_layer.dag.rescue001 repeats only what failed (not the build).
+
+JOB build    ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/build.sub
+JOB space    ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_space_ex2.sub
+JOB pairs    ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs_ex2.sub
+
+PARENT build CHILD space pairs

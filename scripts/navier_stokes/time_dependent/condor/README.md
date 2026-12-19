@@ -1,14 +1,31 @@
 # Adaptive time-dependent Navier-Stokes runs on the institute's Condor pool
 
-**Current paper, everything at once** (new, empty build folder next to `ParMooN-2026`):
+**Current paper, one example per submission.** For each example, a new, empty build folder next to
+`ParMooN-2026`; the DAG builds the programs first (`build.sub`) and then starts that example's runs:
 
 ```bash
 mkdir -p condor_logs
 chmod +x ../ParMooN-2026/scripts/condor/*.sh ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/*.sh
-condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/paper.dag
+condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/<example>.dag
 ```
 
-and, when all jobs have finished, `bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_paper.sh`.
+and, when its jobs have finished, in the same folder:
+
+```bash
+bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_paper.sh <example>
+```
+
+| `<example>` | Paper | Submit files (runs) |
+| --- | --- | --- |
+| `smooth` | 5.1 smooth solution (example 23) | `aaj_smooth.sub` (48), `smooth_first_step.sub` (6) |
+| `layers_move` | 5.2 layers move (`layer_switch_a`, example 36) | `ls_space_ex1.sub` (16), `ls_pairs_ex1.sub` (8), `ls_time.sub` (6), `ls_checks.sub` (12) |
+| `one_layer` | 5.3 one layer moves (`layer_switch_b`, example 37) | `ls_space_ex2.sub` (16), `ls_pairs_ex2.sub` (8) |
+| `two_inlets` | 5.4 channel with two inlets (example 38) | `two_inlets.sub` (4), `two_inlets_coarsening.sub` (2), `two_inlets_tol.sub` (6) |
+| `cross_channel` | cross channel (example 39), option for 5.4 | `cross_channel.sub` (4) |
+
+The figures that compare Examples 5.2 and 5.3 need both in one folder: copy `condor_runs/` of one
+build folder into the other and run `collect_paper.sh layers_move one_layer` there.
+Not in any of these DAGs (outlook only): `ls_overlap.sub`, the cylinder jobs of `inlets_cyl.sub`.
 
 The layer-switch studies of the manuscript (adaptive SUPG/PSPG/grad-div method for the
 time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each job runs
@@ -17,15 +34,16 @@ time-dependent Navier-Stokes equations, Examples 1 and 2) as Condor jobs. Each j
 
 | File | Purpose |
 | --- | --- |
-| `paper.dag`, `collect_paper.sh` | **all studies of the current paper in one submission** (new build folder: build, then 136 runs of `aaj_smooth.sub`, `ls_space/pairs/time/checks.sub`, `two_inlets.sub`, `two_inlets_coarsening.sub`, `two_inlets_tol.sub`, `cross_channel.sub`), and collecting all of them |
+| `smooth.dag`, `layers_move.dag`, `one_layer.dag`, `two_inlets.dag`, `cross_channel.dag`, `collect_paper.sh` | **one example of the current paper per submission** (new build folder: build, then the runs of that example), and collecting it (table above) |
 | `build_parmoon.sh`, `build.sub` | builds the programs as a Condor job (cmake the first time, then make) |
-| `layer_switch.dag` | DAGMan file: the build, then all `ls_*.sub` jobs |
+| `layer_switch.dag` | DAGMan file: the build, then all `ls_*.sub` jobs, `aaj_smooth.sub` and `smooth_first_step.sub` (both layer examples together) |
 | `run_tnse_study.sh` | job script: prints host, date, arguments; activates the conda environment; sets `OMP_NUM_THREADS=1`; runs `transient_study.py` with the arguments of the submit file |
-| `ls_space.sub` | adaptive against uniform meshes, both examples (32 jobs) |
-| `ls_pairs.sub` | element pairs P2/P1, P3/P2, P2/P2, P1/P1, both examples (16 jobs) |
+| `ls_space_ex1.sub`, `ls_space_ex2.sub` | adaptive against uniform meshes, Example 1 / Example 2 (16 jobs each) |
+| `ls_pairs_ex1.sub`, `ls_pairs_ex2.sub` | element pairs P2/P1, P3/P2, P2/P2, P1/P1, Example 1 / Example 2 (8 jobs each) |
 | `ls_time.sub` | time tolerance, nu = 1e-4, backward Euler step after mesh changes, Example 1 (6 jobs) |
-| `ls_checks.sub` | uniform meshes for t <= 0.02, first step on the smooth example (18 jobs) |
-| `aaj_smooth.dag` | build (`build.sub`), then `aaj_smooth.sub`: for a new, empty build folder |
+| `ls_checks.sub` | uniform meshes for t <= 0.02, Example 1 (12 jobs) |
+| `smooth_first_step.sub` | first step on the smooth example 23, semidiscrete or backward Euler (6 jobs) |
+| `smooth.dag` | build (`build.sub`), then `aaj_smooth.sub` and `smooth_first_step.sub`: for a new, empty build folder |
 | `aaj_smooth.sub` | smooth solution (example 23, the solution of [AAJ27, Section 4.1] times factors in t): uniform h = 1/8 ... 1/64, dt = 1e-3, T = 2, all pairs, nu = 1e-2, 1e-3, 1e-4 (48 jobs) |
 | `ls_overlap.sub` | overlapping switch intervals, both examples (2 jobs, pilot) |
 | `merge_runs.py` | merges the run stores of the jobs into one store per study |
@@ -134,7 +152,7 @@ condor_submit_dag ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/la
 condor_q -dag
 ```
 
-`layer_switch.dag` builds first and then submits all five `ls_*.sub` files. If the build fails,
+`layer_switch.dag` builds first and then submits all `ls_*.sub` files, `aaj_smooth.sub` and `smooth_first_step.sub`. If the build fails,
 no run starts. To leave out a study, remove its line from a copy of the file.
 
 ## Submit
@@ -144,11 +162,11 @@ From the build folder:
 ```bash
 mkdir -p condor_logs
 chmod +x ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
-condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs.sub
+condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs_ex1.sub
 condor_q
 ```
 
-Submit the other files in the same way (`ls_space.sub`, `ls_time.sub`, `ls_checks.sub`,
+Submit the other files in the same way (`ls_space_ex1.sub`, `ls_space_ex2.sub`, `ls_pairs_ex2.sub`, `ls_time.sub`, `ls_checks.sub`,
 `ls_overlap.sub`), all at once or one after the other. `condor_q` lists the jobs, and
 `condor_rm <id>` removes one.
 
@@ -163,7 +181,7 @@ All paths are relative to the build folder.
 
 `<group>` is `space`, `pairs`, `time`, `checks`, `smooth` or `overlap`, `<name>` the first column of the
 queue list in the submit file, and `<prefix>` `tnse_layer_switch_x0y0` (Example 1),
-`tnse_layer_switch_x1y0` (Example 2) or `tnse_aaj_smooth` (smooth example of `ls_checks.sub` and `aaj_smooth.sub`).
+`tnse_layer_switch_x1y0` (Example 2) or `tnse_aaj_smooth` (smooth example of `smooth_first_step.sub` and `aaj_smooth.sub`).
 Every job has its own folder. Two jobs on different machines must not write the same run
 store, and the lock of `scripts/common/run_store.py` refuses a folder locked on another machine.
 
@@ -211,14 +229,14 @@ the LaTeX source, so no `\includegraphics` changes. Which figure needs which job
 
 | Figure | Jobs |
 | --- | --- |
-| 1, 3, 6a, 7 | `ls_pairs.sub` (nu = 1e-3, Example 1, with the mesh files) |
-| 2 | `ls_pairs.sub`, `ls_time.sub`, `ls_checks.sub` |
-| 4, 5 | `ls_pairs.sub` (nu = 1e-2 and 1e-3), `ls_time.sub` (nu = 1e-4) |
-| 6b | `ls_pairs.sub` (P2/P1, nu = 1e-2 and 1e-3), `ls_time.sub` (nu = 1e-4), mesh files |
+| 1, 3, 6a, 7 | `ls_pairs_ex*.sub` (nu = 1e-3, Example 1, with the mesh files) |
+| 2 | `ls_pairs_ex1.sub`, `ls_time.sub`, `ls_checks.sub`, `smooth_first_step.sub` |
+| 4, 5 | `ls_pairs_ex*.sub` (nu = 1e-2 and 1e-3), `ls_time.sub` (nu = 1e-4) |
+| 6b | `ls_pairs_ex*.sub` (P2/P1, nu = 1e-2 and 1e-3), `ls_time.sub` (nu = 1e-4), mesh files |
 | 8 | `ls_checks.sub` |
-| 9 | `ls_pairs.sub`, `ls_time.sub` |
-| 10 | `ls_space.sub` |
-| 11 | `ls_pairs.sub` (both examples, nu = 1e-2 and 1e-3) |
+| 9 | `ls_pairs_ex*.sub`, `ls_time.sub` |
+| 10 | `ls_space_ex1.sub`, `ls_space_ex2.sub` |
+| 11 | `ls_pairs_ex1.sub`, `ls_pairs_ex2.sub` (nu = 1e-2 and 1e-3) |
 
 A figure whose runs are missing is skipped with a message, so the script can run while
 jobs are still running. One figure only: `layer_switch_paper_figures.py fig10b`

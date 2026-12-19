@@ -1,0 +1,31 @@
+# Smooth solution (example 23, paper Section 5.1): the first step (Remark 2.3)
+# P2/P1, nu = 1e-2, dt = 1e-3, t <= 0.006, first step semidiscrete or backward Euler, h = 1/16, 1/32, 1/64; 6 jobs.
+#
+# Part of smooth.dag (build first, then the runs); alone, from a build folder that already has the
+# programs (next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/smooth_first_step.sub
+# Every job runs one simulation and writes its own run store under condor_runs/; collect with
+#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_paper.sh smooth
+
+executable  = ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
+arguments   = $(args)
+environment = "PARMOON_DIR=../ParMooN-2026 CONDA_ENV=myenv"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/first_step_$(name).out
+error  = condor_logs/first_step_$(name).err
+log    = condor_logs/first_step_$(name).log
+
+queue name, mem, args from (
+  smooth_L4_semidiscrete,   4GB,  --program tnse --base ex1 --name pressure --set time_end=0.006 output_write_vtk=false --vary refinement_n_initial_steps=4 trab2_first_step=semidiscrete --no-meshes --outdir condor_runs/checks/smooth_L4_semidiscrete
+  smooth_L4_backward_euler, 4GB,  --program tnse --base ex1 --name pressure --set time_end=0.006 output_write_vtk=false --vary refinement_n_initial_steps=4 trab2_first_step=backward_euler --no-meshes --outdir condor_runs/checks/smooth_L4_backward_euler
+  smooth_L5_semidiscrete,   4GB,  --program tnse --base ex1 --name pressure --set time_end=0.006 output_write_vtk=false --vary refinement_n_initial_steps=5 trab2_first_step=semidiscrete --no-meshes --outdir condor_runs/checks/smooth_L5_semidiscrete
+  smooth_L5_backward_euler, 4GB,  --program tnse --base ex1 --name pressure --set time_end=0.006 output_write_vtk=false --vary refinement_n_initial_steps=5 trab2_first_step=backward_euler --no-meshes --outdir condor_runs/checks/smooth_L5_backward_euler
+  smooth_L6_semidiscrete,   8GB,  --program tnse --base ex1 --name pressure --set time_end=0.006 output_write_vtk=false --vary refinement_n_initial_steps=6 trab2_first_step=semidiscrete --no-meshes --outdir condor_runs/checks/smooth_L6_semidiscrete
+  smooth_L6_backward_euler, 8GB,  --program tnse --base ex1 --name pressure --set time_end=0.006 output_write_vtk=false --vary refinement_n_initial_steps=6 trab2_first_step=backward_euler --no-meshes --outdir condor_runs/checks/smooth_L6_backward_euler
+)
