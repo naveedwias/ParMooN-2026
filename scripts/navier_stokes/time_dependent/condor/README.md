@@ -32,6 +32,18 @@ bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_paper.s
 
 The figures that compare Examples 5.2 and 5.3 need both in one folder: copy `condor_runs/` of one
 build folder into the other and run `collect_paper.sh layers_move one_layer` there.
+To postprocess on another machine (laptop), clone galerkit-latex next to ParMooN-2026 on the server
+and publish the collected results into it (run stores, mesh files and tables only, under
+`navier_stokes/adaptive_supg_nse/runs/server/`; the repository is public, so the script stops on files
+with the home folder, user or host name, or larger than 50 MB):
+
+```bash
+bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/publish_results.sh <example>
+```
+
+then `git pull` on the laptop and draw the figures there with `--root navier_stokes/adaptive_supg_nse/runs/server/<smooth|layer_switch>`.
+`DRY_RUN=1` lists the files, `NO_PUSH=1` commits without pushing.
+
 Not in any of these DAGs (outlook only): `ls_overlap.sub`, the cylinder jobs of `inlets_cyl.sub`.
 
 The layer-switch studies of the manuscript (adaptive SUPG/PSPG/grad-div method for the
