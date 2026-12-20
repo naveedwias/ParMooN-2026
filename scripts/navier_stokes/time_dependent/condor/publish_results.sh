@@ -15,6 +15,7 @@
 # drawn again on the other machine:  python3 navier_stokes/adaptive_supg_nse/scripts/... --root runs/server/<dest>).
 # galerkit-latex is a PUBLIC repository: the script stops if a copied file contains the home folder,
 # the user name or the host name, or if a file is larger than 50 MB.
+# Mesh files: only those nearest to the times MESH_TIMES (default "0.25 0.5 1.0 2.0", "all" = every file).
 # Settings: GALERKIT_DIR (default ../galerkit-latex), NO_PUSH=1 (copy and commit only), DRY_RUN=1 (list only).
 set -u
 GL=${GALERKIT_DIR:-../galerkit-latex}
@@ -23,26 +24,39 @@ GL=${GALERKIT_DIR:-../galerkit-latex}
 RUNS=navier_stokes/adaptive_supg_nse/runs/server
 # copies the files *_runs.jsonl, *mesh_t*.vtk, *.txt, *.tex below the source folders (python: no rsync needed)
 pycopy() {
-  python3 - "$@" <<'PY'
-import fnmatch, os, shutil, sys
+  MESH_TIMES="${MESH_TIMES:-0.25 0.5 1.0 2.0}" python3 - "$@" <<'PY'
+import fnmatch, os, re, shutil, sys
+from collections import defaultdict
 dry, dest, srcs = sys.argv[1] == '10', sys.argv[2], sys.argv[3:]
 keep = ['*_runs.jsonl', '*mesh_t*.vtk', '*.txt', '*.tex']
-n = 0
+mt = os.environ['MESH_TIMES'].split()
+targets = None if mt == ['all'] else [float(t) for t in mt]
+n = skipped = 0
 for s in srcs:
     base = os.path.dirname(os.path.abspath(s))
     for root, dirs, files in os.walk(s):
         dirs[:] = [d for d in dirs if not d.startswith('.')]
+        files = [f for f in files if any(fnmatch.fnmatch(f, k) for k in keep)]
+        if targets is not None:      # per folder: only the mesh file nearest to each target time (within 0.03)
+            ms = [(f, re.search(r'mesh_t([0-9.]+?)\.vtk$', f)) for f in files]
+            meshes = dict((f, float(m.group(1))) for f, m in ms if m)
+            chosen = set()
+            for t in targets:
+                near = [(abs(tt - t), f) for f, tt in meshes.items() if abs(tt - t) <= 0.03]
+                if near:
+                    chosen.add(min(near)[1])
+            skipped += len(meshes) - len(chosen)
+            files = [f for f in files if f not in meshes or f in chosen]
         for f in files:
-            if any(fnmatch.fnmatch(f, k) for k in keep):
-                src = os.path.join(root, f)
-                dst = os.path.join(dest, os.path.relpath(os.path.abspath(src), base))
-                n += 1
-                if dry:
-                    print('   ', os.path.relpath(dst, dest))
-                    continue
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copy2(src, dst)
-print(f'    {n} files' + (' (dry run)' if dry else ''))
+            src = os.path.join(root, f)
+            dst = os.path.join(dest, os.path.relpath(os.path.abspath(src), base))
+            n += 1
+            if dry:
+                print('   ', os.path.relpath(dst, dest))
+                continue
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
+print(f'    {n} files' + (' (dry run)' if dry else '') + (f', {skipped} mesh files at other times left out' if skipped else ''))
 PY
 }
 paths=()
