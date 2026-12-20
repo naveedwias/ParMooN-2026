@@ -15,22 +15,24 @@
 # drawn again on the other machine:  python3 navier_stokes/adaptive_supg_nse/scripts/... --root runs/server/<dest>).
 # galerkit-latex is a PUBLIC repository: the script stops if a copied file contains the home folder,
 # the user name or the host name, or if a file is larger than 50 MB.
-# Mesh files: only those nearest to the times MESH_TIMES (default "0.25 0.5 1.0 2.0", "all" = every file).
+# Mesh files: only those nearest to the times MESH_TIMES (default "0.25 0.5 1.0 2.0", "all" = every file,
+# "none" = no mesh files); smooth: never (uniform meshes, no figure uses them).
 # Settings: GALERKIT_DIR (default ../galerkit-latex), NO_PUSH=1 (copy and commit only), DRY_RUN=1 (list only).
 set -u
 GL=${GALERKIT_DIR:-../galerkit-latex}
 [ -d "$GL/.git" ] || { echo "no git clone at $GL (git clone https://github.com/naveedwias/galerkit-latex.git next to ParMooN-2026, or set GALERKIT_DIR)"; exit 1; }
 [ $# -gt 0 ] || { echo "usage: publish_results.sh <example> [...] (smooth layers_move one_layer two_inlets cross_channel)"; exit 1; }
 RUNS=navier_stokes/adaptive_supg_nse/runs/server
-# copies the files *_runs.jsonl, *mesh_t*.vtk, *.txt, *.tex below the source folders (python: no rsync needed)
+# copies the files *_runs.jsonl, *.txt, *.tex (and *mesh_t*.vtk unless "none") below the source folders (python: no rsync needed)
 pycopy() {
-  MESH_TIMES="${MESH_TIMES:-0.25 0.5 1.0 2.0}" python3 - "$@" <<'PY'
+  local mt=$1; shift
+  MESH_TIMES="$mt" python3 - "$@" <<'PY'
 import fnmatch, os, re, shutil, sys
 from collections import defaultdict
 dry, dest, srcs = sys.argv[1] == '10', sys.argv[2], sys.argv[3:]
-keep = ['*_runs.jsonl', '*mesh_t*.vtk', '*.txt', '*.tex']
 mt = os.environ['MESH_TIMES'].split()
-targets = None if mt == ['all'] else [float(t) for t in mt]
+keep = ['*_runs.jsonl', '*.txt', '*.tex'] + ([] if mt == ['none'] else ['*mesh_t*.vtk'])
+targets = None if mt in (['all'], ['none']) else [float(t) for t in mt]
 n = skipped = 0
 for s in srcs:
     base = os.path.dirname(os.path.abspath(s))
@@ -60,21 +62,22 @@ print(f'    {n} files' + (' (dry run)' if dry else '') + (f', {skipped} mesh fil
 PY
 }
 paths=()
-copy() {   # copy <dest> <folder> ...
-  local dest=$1; shift
+copy() {   # copy <mesh times> <dest> <folder> ...
+  local mt=$1 dest=$2; shift 2
   local src=()
   for f in "$@"; do [ -e "$f" ] && src+=("$f"); done
   if [ ${#src[@]} -eq 0 ]; then echo "  $dest: nothing collected yet ($*)"; return; fi
   echo "  ${src[*]} -> $RUNS/$dest/"
-  pycopy "${DRY_RUN:+1}0" "$GL/$RUNS/$dest" "${src[@]}"
+  pycopy "$mt" "${DRY_RUN:+1}0" "$GL/$RUNS/$dest" "${src[@]}"
   paths+=("$RUNS/$dest")
 }
+M=${MESH_TIMES:-0.25 0.5 1.0 2.0}
 echo "== copy into $GL"
 for ex in "$@"; do
   case $ex in
-  smooth)      copy smooth smooth_nu* first_step smooth_figures ;;
-  layers_move) copy layer_switch nu1e-* pairs_nu* time_ex1 uniform_short ;;
-  one_layer)   copy layer_switch nu1e-* pairs_nu* ;;
+  smooth)      copy none smooth smooth_nu* first_step smooth_figures ;;
+  layers_move) copy "$M" layer_switch nu1e-* pairs_nu* time_ex1 uniform_short ;;
+  one_layer)   copy "$M" layer_switch nu1e-* pairs_nu* ;;
   two_inlets)  paths+=(navier_stokes/two_inlets/runs) ;;
   cross_channel) paths+=(navier_stokes/cross_channel/runs) ;;
   *) echo "unknown example '$ex' (smooth layers_move one_layer two_inlets cross_channel)"; exit 1 ;;
