@@ -5,7 +5,8 @@ of cells, time indicator and L2 errors over time, one panel per quantity, one li
 usage: plot_adaptive.py <out.pdf|png> <label>=<columns file> [<label>=<columns file> ...]
        [--tolt TOLT] [--title TEXT] [--mark t1,t2,...]
 --mark draws dotted vertical lines at these times (e.g. the switch times 0.3,0.5,0.7 of the
-layer-switch examples 36 / 37)."""
+layer-switch examples 36 / 37). In the step panel, open circles mark the steps of cGP runs
+that were dG(k) restart slabs (column dg_restart)."""
 import sys
 import matplotlib
 matplotlib.use("Agg")
@@ -49,6 +50,11 @@ for ax, (key, title, log) in zip(axes.flat, panels):
         if key not in d:
             continue
         ax.plot(d["t"], d[key], color=COLORS[k % 6], lw=2, label=lab)
+        if key == "tau" and any(d.get("dg_restart", [])):
+            # steps of a cGP run that were dG(k) restart slabs (column dg_restart)
+            ri = [i for i, v in enumerate(d["dg_restart"]) if v > 0]
+            ax.plot([d["t"][i] for i in ri], [d["tau"][i] for i in ri], ls="none", marker="o",
+                    ms=3, mfc="none", mec=COLORS[k % 6], mew=0.8)
         ax.annotate(lab, (d["t"][-1], d[key][-1]), xytext=(4, 0), textcoords="offset points",
                     va="center", fontsize=8, color="#333333")
     if key == "eta_t" and tolt:

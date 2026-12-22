@@ -10,10 +10,10 @@ Convergence study: <root>/vtnse_conv/<series>_<scheme>_<tau>/run.log -> per seri
   of successive halvings), conv_<series>.txt (table), conv_<series>.png
   (plot_time_convergence.py).
 Adaptive runs: <root>/vtnse_vortex/<name>/columns.txt -> vortex_summary.txt and
-  vortex_schemes.png / vortex_fine.png / vortex_stopping.png / vortex_fixes.png
-  (plot_adaptive.py).
+  vortex_schemes.png / vortex_fine.png / vortex_stopping.png / vortex_fixes.png /
+  vortex_restart.png (plot_adaptive.py).
 Layer switch (examples 36 / 37): <root>/vtnse_layer_switch/<a|b>/<study>/<run>/columns.txt ->
-  layer_switch_<a|b>_summary.txt, layer_switch_<a|b>_schemes|tolt|overlap|fixes.png.
+  layer_switch_<a|b>_summary.txt, layer_switch_<a|b>_schemes|tolt|overlap|fixes|restart|restart_k.png.
 Runs without meta.txt "status 0" are marked (running / failed / timeout)."""
 import argparse, csv, glob, math, os, re, subprocess, sys
 
@@ -172,7 +172,9 @@ def vortex(root, out):
              ("vortex_stopping.png", ["dg1", "dg1_defect", "cgp2", "cgp2_defect",
                                       "cgp2_kappa1e-3"]),
              ("vortex_fixes.png", ["dg1", "dg1_notrial", "cgp2", "cgp2_notrial", "cgp2_restart1",
-                                   "cgp2_fixed3"])], 1e-4)
+                                   "cgp2_pslab"]),
+             ("vortex_restart.png", ["cgp2", "cgp2_fixed3", "cgp2_restart1", "cgp3", "cgp3_fixed3",
+                                     "dg2"])], 1e-4)
 
 
 LS_MARKS = [0.3, 0.5, 0.7]
@@ -187,7 +189,11 @@ def layer_switch_figures(prefix=""):
             (f"{prefix}overlap.png", ["overlap/dg1", "overlap/cgp2", "schemes/dg1", "schemes/cgp2",
                                       "fresh/cgp2"]),
             (f"{prefix}fixes.png", ["schemes/dg1", "fixes/dg1_notrial", "schemes/cgp2",
-                                    "fixes/cgp2_notrial", "fixes/cgp2_restart1", "fixes/cgp2_fixed3"])]
+                                    "fixes/cgp2_notrial", "fixes/cgp2_restart1", "fixes/cgp2_pslab"]),
+            (f"{prefix}restart.png", ["schemes/cgp2", "restart/cgp2_fixed3", "restart/cgp2_theta0.3",
+                                      "restart/cgp2_theta0.03", "fixes/cgp2_restart1", "schemes/dg2"]),
+            (f"{prefix}restart_k.png", ["schemes/cgp1", "restart/cgp1_fixed3", "schemes/cgp3",
+                                        "restart/cgp3_fixed3", "schemes/dg1", "schemes/dg2"])]
 
 
 def layer_switch(root, out):

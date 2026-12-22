@@ -6,7 +6,8 @@
 # Reads condor_runs/vtnse_conv/*/, vtnse_vortex/*/, vtnse_layer_switch/*/ and writes vtnse_figures/:
 #   conv_<series>.csv, conv_<series>.txt (errors and rates), conv_<series>.png,
 #   vortex_summary.txt, vortex_schemes.png, vortex_fine.png, vortex_stopping.png,
-#   vortex_fixes.png; layer_switch_<a|b>_summary.txt and _schemes|tolt|overlap|fixes.png.
+#   vortex_fixes.png, vortex_restart.png; layer_switch_<a|b>_summary.txt and
+#   _schemes|tolt|overlap|fixes|restart|restart_k.png.
 # Can be run while jobs are still running (unfinished runs are marked). Needs numpy-free
 # Python 3 and matplotlib: the conda environment CONDA_ENV (default myenv) is activated if
 # conda is there.

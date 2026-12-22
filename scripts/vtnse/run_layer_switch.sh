@@ -5,7 +5,7 @@
 #
 # Run from the build folder next to ParMooN-2026 (after make tnse2d_vt):
 #   bash ../ParMooN-2026/scripts/vtnse/run_layer_switch.sh [part ...]
-# parts (default: schemes tolt overlap fresh fixes plots):
+# parts (default: schemes tolt overlap fresh fixes restart plots):
 #   schemes   dg1 cgp1 cgp2 dg2 cgp3 with the settings of the input file
 #             (TOLT = 1e-4, TOL1 = 2.5e-2, TOL2 = 1.25e-3, level <= 9)
 #   tolt      dg1 and cgp2 with TOLT = 1e-3 and 1e-5 (with the TOLT = 1e-4 runs of
@@ -16,10 +16,11 @@
 #             adaptation (the steady solution after the switch without the mesh history)
 #   fixes     each fix of December 2026 switched off once: dg1 and cgp2 with
 #             vtnse_initial_trial_step=false (initial mesh adapted at u_0, ~17k cells),
-#             cgp2 with one and with three fixed restart slabs, cgp2 with
-#             vtnse_cgp_pressure_output=slab
+#             cgp2 with one fixed restart slab, cgp2 with vtnse_cgp_pressure_output=slab
+#   restart   the restart count of cGP: cgp1, cgp2, cgp3 with three fixed slabs (the old
+#             default), cgp2 with theta = 0.3 and 0.03 (default 0.1)
 #   plots     <OUT>/summary.txt (all runs) and <OUT>/schemes.png, tolt.png, overlap.png,
-#             fixes.png
+#             fixes.png, restart.png
 #             (step, cells, eta_t, L2 errors over time; collect_condor.py --adaptive)
 # Settings (environment variables):
 #   EX=a (example 36: layers x = 1, y = 1 -> x = 0, y = 0; default) or EX=b (example 37:
@@ -44,7 +45,7 @@ case $EX in a|b) ;; *) echo "EX must be a or b"; exit 2 ;; esac
 OUT=${OUT:-vtnse_layer_switch_$EX}
 BASE=layer_switch_$EX                 # data/input_files/tnse2d_vt_layer_switch_<EX>.dat
 RUN=$R/scripts/condor/run_vtnse.sh
-PARTS=${*:-schemes tolt overlap fresh fixes plots}
+PARTS=${*:-schemes tolt overlap fresh fixes restart plots}
 mkdir -p "$OUT"
 
 # job list: lines "<study>/<run> key=value ..."
@@ -69,10 +70,16 @@ for part in $PARTS; do
       add "fixes/${s}_notrial vtnse_scheme=$s vtnse_initial_trial_step=false vtadapt_vtk=false"
     done
     add "fixes/cgp2_restart1 vtnse_scheme=cgp2 vtnse_cgp_restart_rule=fixed vtnse_cgp_restart_slabs=1 vtadapt_vtk=false"
-    add "fixes/cgp2_fixed3 vtnse_scheme=cgp2 vtnse_cgp_restart_rule=fixed vtnse_cgp_restart_slabs=3 vtadapt_vtk=false"
     add "fixes/cgp2_pslab vtnse_scheme=cgp2 vtnse_cgp_pressure_output=slab vtadapt_vtk=false" ;;
+  restart)
+    for s in cgp1 cgp2 cgp3; do
+      add "restart/${s}_fixed3 vtnse_scheme=$s vtnse_cgp_restart_rule=fixed vtnse_cgp_restart_slabs=3 vtadapt_vtk=false"
+    done
+    for th in 0.3 0.03; do
+      add "restart/cgp2_theta$th vtnse_scheme=cgp2 vtnse_cgp_restart_theta=$th vtadapt_vtk=false"
+    done ;;
   plots) ;;
-  *) echo "unknown part '$part' (schemes, tolt, overlap, fresh, fixes, plots)"; exit 2 ;;
+  *) echo "unknown part '$part' (schemes, tolt, overlap, fresh, fixes, restart, plots)"; exit 2 ;;
   esac
 done
 
@@ -96,7 +103,7 @@ done | xargs -0 -n 1 -P "$JOBS" bash -c 'run_one "$0"'
 
 case " $PARTS " in
 *" plots "*)
-  # summary.txt and schemes.png / tolt.png / overlap.png / fixes.png (plot_adaptive.py; dotted lines at
+  # summary.txt and schemes.png / tolt.png / overlap.png / fixes.png / restart.png (plot_adaptive.py; dotted lines at
   # the switch times 0.3, 0.5, 0.7; the tolt figure takes the TOLT = 1e-4 runs from schemes/)
   python3 "$R/scripts/vtnse/collect_condor.py" --adaptive "$OUT" --out "$OUT" --example "$EX"
   ;;
