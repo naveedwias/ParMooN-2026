@@ -23,7 +23,7 @@ declare -A FLUX=(  [std]=0                    [long]=1               [a8]=1     
 
 # Example 5.4 of the paper (galerkit-latex adaptive_supg_nse/main_condensed.tex): coarse initial grid
 # data/mesh/cross_channel_a8_coarse, times as a8_long; names: collect_cross_channel.sh c_tol5e-2 ...
-for n in c_tol5e-2 c_tol2.5e-2 c_tol1.25e-2 c_tol2.5e-2_tolt1e-6; do
+for n in c_tol5e-2 c_tol2.5e-2 c_tol1.25e-2 c_tol2.5e-2_tolt1e-6 c_nu5e-3; do
   DT[$n]=${DT[a8_long]}; TIMES[$n]=${TIMES[a8_long]}; FLUX[$n]=1
 done
 
