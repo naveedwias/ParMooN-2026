@@ -5,7 +5,7 @@
 # runs with a mirror check) and the vtk files of the snapshot times of the Makefile there
 # (solutions and the mesh files nearest to these times). Run from the build folder after the jobs
 # have finished:
-#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_cross_channel.sh [name ...]   (default: all four)
+#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_cross_channel.sh [name ...]   (default: std long a8 a8_long)
 # Settings: GALERKIT_DIR (default ../galerkit-latex), SRC (default condor_runs/cross_channel).
 # Then: cd $GALERKIT_DIR/navier_stokes/cross_channel && make figures
 set -euo pipefail
@@ -20,6 +20,12 @@ TABLE=tnse2d_adaptive_spg_cross_channel_table.txt
 declare -A DT=(    [std]=0.05                 [long]=0.5             [a8]=0.5                  [a8_long]=0.5 )
 declare -A TIMES=( [std]="0.25 0.5 1 1.5 2"   [long]="5 10 11.5 13 20" [a8]="5 10 11.5 13 20 30" [a8_long]="10 25 26.5 28 35 50" )
 declare -A FLUX=(  [std]=0                    [long]=1               [a8]=1                    [a8_long]=1 )
+
+# Example 5.4 of the paper (galerkit-latex adaptive_supg_nse/main_condensed.tex): coarse initial grid
+# data/mesh/cross_channel_a8_coarse, times as a8_long; names: collect_cross_channel.sh c_tol5e-2 ...
+for n in c_tol5e-2 c_tol2.5e-2 c_tol1.25e-2 c_tol2.5e-2_tolt1e-6; do
+  DT[$n]=${DT[a8_long]}; TIMES[$n]=${TIMES[a8_long]}; FLUX[$n]=1
+done
 
 nearest_mesh() {  # dir t -> mesh file with the time nearest to t
   ls "$1"/vtk/*_mesh_t*.vtk 2>/dev/null | awk -v t="$2" '{
