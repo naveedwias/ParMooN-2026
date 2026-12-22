@@ -308,6 +308,24 @@ shared), not to the time discretisation.
    three dG restart slabs instead of one remove the plateau (eta_t 1-9e-6, steps to tau_max,
    L2(p) 8.0e-4), ten reduce eta_t further to 1-2e-6. Default now `vtnse_cgp_restart_slabs` = 3;
    five gave L2(p) 3.6e-3 instead of 3.8e-3 at the same cost.
+   Why several slabs (checked: stability functions computed from the coefficients of
+   `VariationalTimeScheme`): for u' = -a u, z = tau a, cGP(k) has the diagonal Pade function
+   R_{k,k}(z) (|R| -> 1 as z -> infinity; cGP(2): R = 0.30, 0.67, 0.89, 0.99 at z = 10, 30,
+   100, 1000), dG(k) the subdiagonal R_{k,k+1}(z) (dG(2): 0.05, 0.06, 0.03, 0.003). One dG
+   restart slab leaves ~5 % of the transfer error in modes with z ~ 10-100, which cGP then
+   carries almost undamped; three slabs leave ~1e-4 (that the relevant modes have z in this
+   range: plausible, not measured).
+   **Tried instead and rejected (December 2026):** a discrete Leray projection of the start value
+   after every mesh change and at t_0 (`vtnse_start_projection divfree`: L2-closest velocity with
+   Galerkin divergence B U = 0 and the Dirichlet data). Example 36, full runs (checked):
+   cGP(2) with projection and one restart slab 125 steps (one slab alone: 123, three slabs: 70),
+   the same plateau; with projection and no restart slab the steps collapse to ~6e-5 and L2(p)
+   reaches 1 within t < 0.02 (initial mesh 12.7k cells, since the trial slab is then a cGP
+   slab); dG(1) with projection 159 steps but a pressure spike 7.7e-3 at t = 0.60 after a mesh
+   change (without: max 2.6e-3 for t > 0.05). Explanation (plausible): B U = 0 is not the slow
+   manifold of the PSPG system, on which B U = O(delta R) with R the strong residual, so the
+   projection itself puts an O(delta R) component into the fast modes, which reaches pi as
+   O(R); and the modes cGP does not damp are not only divergence modes. The restart slabs stay.
 3. **cGP pressure output.** The tables, results and snapshots of cGP now report the pressure of
    the semidiscrete problem at U(t_{n+1}) (`vtnse_cgp_pressure_output semidiscrete`; it was
    computed for the time indicator anyway, and the estimator already used it) instead of the node

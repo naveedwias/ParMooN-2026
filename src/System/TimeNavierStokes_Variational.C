@@ -135,6 +135,20 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "velocity at the node) or slab (the node value of the P_{k-1} pressure of the slab, "
          "which has a time error O(tau^k) with the constant of d_t^k p)",
          {"semidiscrete", "slab"});
+  db.add("vtnse_start_projection", "none",
+         "start value after the initialisation and after every change of the mesh: none, or "
+         "divfree (replaced by its discrete Leray projection: the L2-closest velocity whose "
+         "Galerkin divergence vanishes, B U = 0 tested with the pressure space, with the "
+         "Dirichlet data at the time; one saddle point solve). With PSPG and an enclosed "
+         "flow the semidiscrete pressure solves C pi = L_p - S_p U - M_pu d, C ~ delta "
+         "(grad p, grad q), so a divergence defect of the start value reaches pi amplified "
+         "by 1/delta. Tested as a replacement of the dG restart slabs on example 36 (cGP(2)) and "
+         "rejected: with one restart slab it changes nothing (125 steps against 123, the same "
+         "plateau), without restart slabs the steps collapse to ~6e-5 and L2(p) reaches 1; "
+         "with dG(1) it creates a pressure spike after a mesh change (7.7e-3 against 2.6e-3). "
+         "B U = 0 is not the slow manifold of the PSPG system (there B U = O(delta R), R the "
+         "strong residual), and the modes that cGP fails to damp are of moderate stiffness, "
+         "not only the divergence; kept for reproduction, not recommended", {"none", "divfree"});
   db.add("vtnse_cgp_restart", "dg",
          "cGP: slab after the initialisation and after every change of the mesh: dg (one slab "
          "of dG(k), which damps the part of the start value inconsistent with the discrete "
@@ -232,6 +246,7 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   check_global = db["vtnse_check_global"];
   restart_dg = sch.is_cgp() && db["vtnse_cgp_restart"].is("dg");
   restart_slabs = (int)(size_t)db["vtnse_cgp_restart_slabs"];
+  start_projection = db["vtnse_start_projection"].is("divfree");
   if(restart_dg)
     dg_scheme.reset(new VariationalTimeScheme(false, sch.degree()));
   krylov = db["vtnse_slab_solver"].is("fgmres");
@@ -317,6 +332,11 @@ void TimeNavierStokes_Variational::initialize(double time)
   d_time = t;
   restart_pending = true;
   restart_left = restart_slabs;
+  if(start_projection)
+  {
+    project_divergence_free(t);
+    time_derivative(X, t);
+  }
 }
 
 namespace
@@ -1188,6 +1208,106 @@ void TimeNavierStokes_Variational::apply_state(
   d_time = -1e300;   // the transferred d does not belong to the new mesh's problem
   restart_pending = true;
   restart_left = restart_slabs;
+  if(start_projection)
+    project_divergence_free(time);
+}
+
+void TimeNavierStokes_Variational::project_divergence_free(double time)
+{
+  // [M_uu  B^T] [U     ]   [M_uu U_t]
+  // [B     0  ] [lambda] = [0       ],  Dirichlet rows U = g(time), fixed pressure row
+  // lambda = 0; M_uu the Galerkin mass matrix, B the Galerkin divergence (as for the
+  // differentiated constraint of time_derivative)
+  const double tw = SpaceTimeAFC::wall_time();
+  if(!have_bgal)
+  {
+    bgal = core->galerkin_divergence();
+    have_bgal = true;
+  }
+  ParameterDatabase db0(core->get_db());
+  db0["spg_delta0"] = 0.;
+  to_ns(X);
+  core->assemble_mass(core->mass(), db0);
+  Csr Mg = to_csr(*core->mass().get_combined_matrix());
+  auto& ns = core->get_navier_stokes();
+  BlockVector gv(ns.get_solution());
+  gv.reset();
+  core->set_dirichlet_values(time, gv);
+  const double* g = gv.get_entries();
+  const size_t nv = 2 * n_u;
+  std::vector<int> rr, cc;
+  std::vector<double> vv;
+  std::vector<double> b(Nn, 0.0);
+  // B^T: the transpose of the pressure rows of bgal
+  std::vector<std::vector<std::pair<int, double>>> bt(nv);
+  for(size_t r = nv; r < Nn; ++r)
+    for(int k = bgal.ptr[r]; k < bgal.ptr[r + 1]; ++k)
+      if((size_t)bgal.col[k] < nv)
+        bt[bgal.col[k]].push_back({(int)r, bgal.val[k]});
+  for(size_t r = 0; r < Nn; ++r)
+  {
+    if(is_dirichlet(r) || is_fixed(r))
+    {
+      rr.push_back((int)r);
+      cc.push_back((int)r);
+      vv.push_back(1.0);
+      b[r] = is_dirichlet(r) ? g[r] : 0.0;
+    }
+    else if(r < nv)
+    {
+      double s = 0.0;
+      for(int k = Mg.ptr[r]; k < Mg.ptr[r + 1]; ++k)
+        if((size_t)Mg.col[k] < nv)
+        {
+          rr.push_back((int)r);
+          cc.push_back(Mg.col[k]);
+          vv.push_back(Mg.val[k]);
+          s += Mg.val[k] * X[Mg.col[k]];
+        }
+      b[r] = s;
+      for(auto& e : bt[r])
+      {
+        rr.push_back((int)r);
+        cc.push_back(e.first);
+        vv.push_back(e.second);
+      }
+    }
+    else
+      for(int k = bgal.ptr[r]; k < bgal.ptr[r + 1]; ++k)
+        if((size_t)bgal.col[k] < nv)
+        {
+          rr.push_back((int)r);
+          cc.push_back(bgal.col[k]);
+          vv.push_back(bgal.val[k]);
+        }
+  }
+  auto lu = SlabKrylov::make_lu(Csr::from_triplets((int)Nn, (int)Nn, rr, cc, vv));
+  std::vector<double> y(Nn, 0.0);
+  lu->apply(b.data(), y.data());
+  // divergence before and after (Euclidean norm of B U over the pressure rows)
+  auto div = [&](const double* u)
+  {
+    std::vector<double> x(Nn, 0.0), z(Nn, 0.0);
+    std::copy(u, u + nv, x.begin());
+    bgal.mult(x.data(), z.data());
+    double s = 0.0;
+    for(size_t r = nv; r < Nn; ++r)
+      if(!is_fixed(r))
+        s += z[r] * z[r];
+    return std::sqrt(s);
+  };
+  const double d0 = div(X.data()), d1 = div(y.data());
+  std::vector<double> du(nv);
+  for(size_t r = 0; r < nv; ++r)
+    du[r] = y[r] - X[r];
+  last_projection_change = l2_velocity(du.data());
+  std::copy(y.begin(), y.begin() + nv, X.begin());
+  to_ns(X);
+  d_time = -1e300;
+  n_projections++;
+  Output::print<2>("  start projection at t = ", time, ": |B U| ", d0, " -> ", d1,
+                   ", |U - PU|_L2 ", last_projection_change, " (", SpaceTimeAFC::wall_time() - tw,
+                   " s)");
 }
 
 void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& old)
@@ -1210,6 +1330,7 @@ void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& ol
     n_nodes_assembled = o->n_nodes_assembled;
     n_nodes_reused = o->n_nodes_reused;
     n_derivative = o->n_derivative;
+    n_projections += o->n_projections;
     n_dkrylov = o->n_dkrylov;
     n_dfactor = o->n_dfactor;
     tm_derivative = o->tm_derivative;
@@ -1303,6 +1424,9 @@ void TimeNavierStokes_Variational::print_statistics() const
   Output::print("node matrices: ", n_nodes_assembled, " assembled, ", n_nodes_reused,
                 " reused; time derivative: ", n_derivative, " solves, ", n_dfactor,
                 " factorisations, ", n_dkrylov, " fgmres iterations, ", tm_derivative, " s");
+  if(start_projection)
+    Output::print("start projection: ", n_projections, " (last |U - PU|_L2 ",
+                  last_projection_change, ")");
   if(check_global)
     Output::print(std::setprecision(10), "global velocity errors: L2L2(u_h) ", std::sqrt(gl_uh2),
                   " L2L2(Pi_u) ", std::sqrt(gl_pu2), " Linf(u_h) ", gl_uh_max, " Linf(Pi_u) ",

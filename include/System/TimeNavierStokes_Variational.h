@@ -208,6 +208,13 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     bool restart_dg = false, restart_pending = false;
     int restart_slabs = 1;          ///< vtnse_cgp_restart_slabs
     int restart_left = 0;           ///< dG slabs still to take in the current restart
+    /// vtnse_start_projection divfree: the start value after initialize / apply_state is
+    /// replaced by its discrete Leray projection (L2-closest velocity with B_gal U = 0 and the
+    /// Dirichlet data at the time)
+    bool start_projection = false;
+    void project_divergence_free(double time);
+    double last_projection_change = 0.0;  ///< |U - U_projected|_L2 of the last projection
+    long n_projections = 0;
     std::unique_ptr<VariationalTimeScheme> dg_scheme;
     /// vtnse_check_global: sums / maxima over the Gauss points of the slabs
     bool check_global = false;

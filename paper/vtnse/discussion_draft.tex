@@ -195,13 +195,33 @@ slab \status{plausible, not checked}. Three restart slabs remove the plateau
 reduce $\eta_t$ to $1$--$2\cdot10^{-6}$, five give $3.6\cdot10^{-3}$ instead of $3.8\cdot10^{-3}$
 for the maximal pressure error at the same cost \status{checked}.
 
-\paragraph{Assessment of the remedy (6/10).} Three restart slabs work on all runs so far and cost
-little (dG($k$) and cGP($k$) slabs of the same $k$ have $k+1$ resp.\ $k$ levels), but the number is
-empirical and treats the symptom. Removing the cause would be better: after a mesh transfer, project
-the velocity onto the discrete constraint (and make the PSPG residual consistent) before cGP takes
-over, as the Ritz-type start value of the convection--diffusion programs does. This is
-\status{open}; it would make the number of restart slabs irrelevant and should be tried before the
-method is published with a fixed count.
+\paragraph{Why several slabs: the stability functions.} For $u'=-au$, $z=\tau a$, the
+coefficients of the schemes give exactly the diagonal Pad\'e function $R_{k,k}(-z)$ for cGP($k$) and
+the subdiagonal $R_{k,k+1}(-z)$ for dG($k$) (difference $<5\cdot10^{-16}$ for cGP(2) and dG(1) over
+$z\in[10^{-2},10^{4}]$) \status{checked numerically; the identification is classical, reference to be
+added}. Hence $|R_{\mathrm{cGP}(k)}(z)|\to1$ as $z\to\infty$ (cGP(2): 0.30, 0.67, 0.89, 0.99 at $z=10$,
+30, 100, 1000), while dG(2) gives 0.05, 0.06, 0.03, 0.003. One dG restart slab leaves about 5\,\% of the
+transfer error in modes with $z\sim10$--$100$, which cGP then carries almost undamped; three slabs leave
+about $10^{-4}$. This matches the observations \status{plausible: that the relevant modes have $z$ in
+this range is not measured}. Lemma~\ref{lem:residual} is the limit $z\to\infty$ of this picture.
+
+\paragraph{A projection does not replace the restart slabs.} We tried to remove the cause instead:
+after every mesh change (and at $t_0$) the start velocity was replaced by its discrete Leray projection,
+the $L^2$-closest velocity with Galerkin divergence $BU=0$ and the Dirichlet data
+(\texttt{vtnse\_start\_projection divfree}). On example 36 \status{checked}: cGP(2) with projection and
+one restart slab took 125 steps (one slab alone 123, three slabs 70) with the same plateau; with
+projection and no restart slab the steps collapsed to $\approx6\cdot10^{-5}$ and $L^2(p)$ reached 1 before
+$t=0.02$; dG(1) with projection produced a pressure spike of $7.7\cdot10^{-3}$ after a mesh change at
+$t=0.60$ (without: maximum $2.6\cdot10^{-3}$ for $t>0.05$). Two reasons \status{plausible}: $BU=0$ is not
+the slow manifold of the PSPG system, on which $BU=O(\delta R)$ with $R$ the strong residual, so the
+projection itself excites the fast modes by $O(\delta R)$, which reach $\pi$ as $O(R)$; and the modes that
+cGP fails to damp are not only divergence modes but every mode with large $z$. A projection onto the true
+slow manifold is not algebraic and is in effect what the dG slabs compute.
+
+\paragraph{Assessment of the remedy (7/10).} The restart slabs now have a rationale (damping
+$|R_{k,k+1}(z)|^m$ before cGP takes over) and the obvious alternative failed. What remains empirical
+is $m=3$. A choice of $m$ from the data (e.g.\ from the ratio of the cGP time indicator to its value
+before the mesh change) is \status{open}.
 
 \pending{\texttt{cgp2\_restart1} (vortex, examples 36/37): whether the plateau and the step stall
 appear over the full runs and on the vortex as well.}
@@ -322,7 +342,8 @@ Global order $k+1$, post-processed order $\min(k+2,\text{nodal})$ for all six sc
 Nodal superconvergence for dG(1), cGP(1), cGP(2); not for dG(2), cGP(3); PSPG explains half an order & checked; rest open\\
 cGP constraint residual propagates with $L_k(s_j)/L_k(-1)$, end factor $(-1)^k$; dG zeroes it & proved (rows without PSPG)\\
 This residual causes the plateau of $\eta_t$, the step stall and the pressure spikes & checked (mechanism plausible)\\
-Three restart slabs remove it & checked, empirical\\
+Three restart slabs remove it; damping $|R_{k,k+1}(z)|^m$ explains why & checked; count empirical\\
+Discrete Leray projection of the start value instead of restart slabs & checked: fails\\
 Semidiscrete pressure $\pi$ has the nodal order of the velocity in $\tau$ & checked (ex.\ 28); proof sketch only\\
 Trial slab: 3--3.6x smaller initial mesh, 25--40\,\% less time, same errors after the switch & checked\\
 Same accuracy as TR-AB2 with 12--14\,\% fewer unknowns, 3--7x fewer steps & checked (2 schemes)\\
