@@ -1,0 +1,356 @@
+% Draft: discussion of the tnse2d_vt results (cGP(k)/dG(k) in time, adaptive in space and time,
+% P2/P1 with SUPG/PSPG/grad-div). Parts that wait for the Condor runs
+% (scripts/condor/vtnse.dag) are marked \pending{...}. Every claim carries a status:
+% proved (proof given here), checked (computed, numbers in the text), plausible (argument or
+% partial evidence, not checked), open.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newcommand{\status}[1]{\textsf{\small\color{teal}[#1]}}
+\newcommand{\pending}[1]{\par\smallskip\noindent\fbox{\parbox{0.97\linewidth}{\small\color{red!60!black}
+  \textbf{Pending (Condor):} #1}}\par\smallskip}
+\newcommand{\tol}{\mathrm{TOL}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{Variational time discretizations for the incompressible Navier--Stokes equations with
+space-time adaptivity: discussion of the results\\[2pt]\large Draft, December 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status of this draft.} Sections~\ref{sec:verification}--\ref{sec:initial}
+(temporal orders, the pressure of cGP, the constraint residual of cGP, the initial mesh)
+rest on runs that are complete and are not expected to change. Sections~\ref{sec:layer}--\ref{sec:vortex}
+(adaptive comparisons) rest on full runs of dG(1) and cGP(2) on two examples and on a vortex
+run cut at $t=0.05$; the parts that need the three-level schemes, the full vortex runs and the
+runs with each fix switched off are boxed. Labels: \status{proved} proof given here;
+\status{checked} computed, numbers given; \status{plausible} argument or partial evidence;
+\status{open}.
+
+% ---------------------------------------------------------------------------------------
+\section{Setting}\label{sec:setting}
+
+P2/P1 Taylor--Hood elements with SUPG/PSPG/grad-div stabilization in space; in time cGP($k$)
+(velocity in $P_k$, pressure in $P_{k-1}$, Gauss--Lobatto nodes $s_0=-1<\dots<s_k=1$) and
+dG($k$) (velocity and pressure in $P_k$, right Radau nodes) in the quadrature form of
+\cite{MS11,AM15,AM16}. The nonlinear slab system is solved by a Picard iteration over all
+time levels of the slab, stopped when the estimated nonlinear error $\rho/(1-\rho)\,\|\delta
+u\|$ falls below $0.01\,\tol_t$; the linear systems by FGMRES with a block preconditioner.
+The time indicator is the post-processing indicator of \cite{AM16}; for cGP it uses
+$a=d(t_{n+1})-u_h'(t_{n+1})$, where $d$ is the time derivative of the \emph{semidiscrete} problem
+at $U(t_{n+1})$, computed together with a pressure $\pi(t_{n+1})$. The spatial estimator is that
+of \cite{AAJ27} in transient form; marking by tolerances ($\eta_K>\tol_1$ refine,
+$\eta_K<\tol_2$ coarsen), step control PC11. The comparison method is TR-AB2 with the same
+spatial discretization, estimator and marking (\texttt{tnse2d\_adaptive\_spg}, manuscript
+\cite{TRAB2}).
+
+% ---------------------------------------------------------------------------------------
+\section{Temporal orders (example 28)}\label{sec:verification}
+
+Example 28 has a solution in $P_2\times P_1$ in space, so with 32 cells and fixed steps the
+errors are pure time errors. $T=0.75$, because at $T=1$ the time derivative of the pressure
+vanishes and hides the order of the cGP pressure. The rates of the last halving
+($\tau=1/32\to1/64$) are in Table~\ref{tab:orders} \status{checked}.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Example 28, observed rates of the last halving. Pressure: cGP with the semidiscrete
+pressure $\pi(T)$ (default; with the slab pressure in brackets), dG with the slab pressure.
+Expected values of the linear parabolic theory in the last column. Rows cGP(2), cGP(3): runs of
+December 2026 (current solver, one restart slab); other rows: earlier runs
+(\texttt{scripts/vtnse/results/time\_convergence.csv}), whose cGP(3) velocity reached a floor near
+$10^{-11}$ (rate 4.79 at this halving).}\label{tab:orders}
+\begin{tabular}{lccccc}\toprule
+scheme & $u_h(T)$ & $\|u-u_h\|_{L^2(L^2)}$ & $\|u-\Pi u\|_{L^2(L^2)}$ & $p(T)$ & expected (node / $u_h$ / $\Pi u$ / $p$)\\\midrule
+dG(0)  & 0.99 & 1.00 & 1.04 & 1.02 & 1 / 1 / 1 / 1\\
+dG(1)  & 2.55 & 2.00 & 2.90 & 1.82 & 3 / 2 / 3 / 2\\
+dG(2)  & 3.86 & 3.00 & 3.82 & 3.11 & 5 / 3 / 4 / 3\\
+cGP(1) & 2.00 & 2.00 & 2.06 & -- (1.04) & 2 / 2 / 2 / 1\\
+cGP(2) & 4.06 & 2.99 & 4.35 & 4.24 (1.96) & 4 / 3 / 4 / 2\\
+cGP(3) & 5.19 & 4.00 & 4.97 & 5.21 (3.04) & 6 / 4 / 5 / 3\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item The global order $k+1$ of $u_h$ and the order $\min(k+2,\text{nodal order})$ of the
+post-processed $\Pi u$ are observed for all six schemes \status{checked}.
+\item The nodal superconvergence of the velocity is observed for dG(1) (rising towards 3), cGP(1)
+and cGP(2), but not for dG(2) (3.9 against 5) and only partly for cGP(3) (4.4--5.2 against 6)
+\status{checked}. Without SUPG/PSPG ($\delta_0=0$) the rates rise to about 4.5 and 5.3, so PSPG
+accounts for about half an order \status{checked}; the rest is \status{open}. Candidates: the
+time-dependent Dirichlet data of example 28 (order reduction of the kind known for
+Runge--Kutta methods with time-dependent boundary data) and the index-2 structure. An example
+with homogeneous, time-independent Dirichlet data, an exact solution and a consistent initial
+value would decide it; such an example is not yet available.
+\item Rates of nodal superconvergence for Galerkin time discretizations are discussed in
+\cite{AMN11} for ODEs and parabolic problems; whether a result covers stabilized saddle point
+systems with PSPG is not known to us \status{open; reference not verified in detail}.
+\end{itemize}
+
+\pending{the rate table with one more halving (\texttt{vtnse\_conv.sub}, series \texttt{pspg},
+\texttt{nopspg}, \texttt{pslab}); dG(1) down to $\tau=2^{-9}$, whether its nodal rate reaches 3.}
+
+% ---------------------------------------------------------------------------------------
+\section{Which pressure to report for cGP}\label{sec:pressure}
+
+The pressure of cGP($k$) lies in $P_{k-1}$ on each slab; its value at $t_{n+1}$ has the order
+$k$, one less than the velocity in $L^2(L^2)$ and $k$ less than the velocity at the nodes. The
+observed slab-pressure rates 1.96 (cGP(2)) and 3.04 (cGP(3)) confirm this
+(Fig.~\ref{fig:ex28}) \status{checked}.
+
+The program computes, for the time indicator, the pair $(d,\pi)$ of the semidiscrete problem
+at the nodal velocity $U(t_{n+1})$ anyway. Reporting $\pi(t_{n+1})$ instead of the slab pressure
+costs nothing and raises the observed pressure rate to 4.24 (cGP(2)) and 5.21 (cGP(3)),
+i.e.\ to the nodal order of the velocity, with the velocity unchanged \status{checked}. The gain
+comes from the choice of output alone: with one and with three dG restart slabs the slab
+pressure keeps the rates 1.76--1.96 and 3.04--3.11, and the restart count changes the errors
+only for $\tau\ge 1/8$, where three restart slabs make most of the run dG \status{checked}.
+
+\begin{proposition}[sketch]\label{prop:pi}
+Let $(u_h,p_h)$ be the exact solution of the semidiscrete problem and $\pi=\Phi(t,U)$ the
+pressure that the semidiscrete problem assigns to a velocity $U$ at time $t$. Then
+$\|p_h(t_{n+1})-\pi(t_{n+1})\|\le L_\Phi\,\|u_h(t_{n+1})-U(t_{n+1})\|_\ast$, with $L_\Phi$ the
+Lipschitz constant of $\Phi$ in a norm $\|\cdot\|_\ast$ that controls the stiffness term
+(an $H^1$-type norm).
+\end{proposition}
+
+\noindent\emph{Status: plausible, not proved.} For Stokes without stabilization
+\[\Phi(t,U)=(BM^{-1}B^T)^{-1}\big(BM^{-1}(F-AU)-g'\big),\]
+which is affine in $U$, so the estimate holds with $\|\cdot\|_\ast=\|M^{-1/2}A\,\cdot\|$; the constant is uniform in $\tau$
+but may grow like $h^{-1}$ or $h^{-2}$ relative to the $L^2$ norm. The nodal $H^1$ rate of the
+velocity (4.20 for cGP(2)) is consistent with the observed pressure rate. A proof for the
+SUPG/PSPG system (where $\Phi$ depends on $U$ through the convection and the stabilization
+weights) is not attempted here. Two consequences worth stating:
+(i) the gain is in $\tau$, not in $h$; on adaptive meshes the $h$-dependence of $L_\Phi$ may
+matter, and (ii) $\pi$ sees whatever part of $U(t_{n+1})$ violates the discrete constraint, which
+the slab pressure does not --- this is the channel of Section~\ref{sec:residual}.
+
+\noindent\emph{Is this the best track?} The alternative is a post-processed pressure of order
+$k+1$ built from the slab polynomial (as $\Pi u$ is for the velocity). $\pi$ is cheaper (already
+computed) and reaches a higher order on example 28, so we keep it. Whether the same
+reconstruction raises the dG pressure (dG(1): 1.82 against a nodal velocity rate of 2.55) is
+\status{open} and cheap to test.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{figures/ex28_cgp_pressure.png}
+\caption{Example 28, fixed steps, one dG restart slab: velocity at $T$ (left) and pressure at $T$
+(right) for the slab pressure (dashed) and the semidiscrete pressure $\pi(T)$ (solid).}\label{fig:ex28}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------
+\section{The constraint residual of cGP is not damped}\label{sec:residual}
+
+The pressure rows of cGP($k$) are tested with $P_{k-1}$ in time in the same quadrature form as the
+velocity rows. For the incompressibility rows (without PSPG) this has an exact consequence.
+
+\begin{lemma}\label{lem:residual}
+Let $r_j = BU^j-g(t_j)$, $j=0,\dots,k$, be the residuals of a linear constraint at the
+Gauss--Lobatto nodes of a slab, and let the cGP($k$) constraint rows read
+$\sum_{j=0}^k w_j\,\psi(s_j)\,r_j=0$ for all $\psi\in P_{k-1}$ ($w_j$ the Lobatto weights).
+Then $r_j = r_0\,L_k(s_j)/L_k(-1)$, with $L_k$ the Legendre polynomial of degree $k$. In
+particular $r_k=(-1)^k r_0$ and $\max_j|r_j|=|r_0|$. For dG($k$), whose constraint rows read
+$\sum_{j=1}^{k+1}w_j^R\psi(s_j)r_j=0$ for all $\psi\in P_k$ (no term at $t_n$, the constraint has no
+time derivative), $r_j=0$ for all $j\ge1$.
+\end{lemma}
+
+\begin{proof}
+Let $q\in P_k$ interpolate $r_j$ (componentwise) at the $k+1$ Lobatto nodes. For
+$\psi\in P_{k-1}$, $q\psi\in P_{2k-1}$, which the $(k+1)$-point Lobatto rule integrates
+exactly, so $\int_{-1}^1 q\psi\,ds=\sum_j w_j\psi(s_j)r_j=0$. Hence $q$ is orthogonal to
+$P_{k-1}$ in $L^2(-1,1)$, so $q=cL_k$, and $c=r_0/L_k(-1)$ from $q(-1)=r_0$. The values follow from
+$L_k(\pm1)=(\pm1)^k$ and $|L_k|\le1$ on $[-1,1]$. For dG the $k+1$ conditions with the Lagrange basis
+of $P_k$ at the Radau nodes as test functions give $w_j^R r_j=0$, and $w_j^R>0$.
+\end{proof}
+
+\noindent\status{proved} for the rows as stated; the code's rows have this form
+($\beta_i = w_0\psi_i(-1)/w_i$, $\beta_2=-1$ for cGP(2), consistent with $r_2=r_0$, $r_1=-r_0/2$,
+which was also checked by hand). Hypotheses: only the test space $P_{k-1}$ and the exactness of
+the Lobatto rule to degree $2k-1$; linearity of the constraint in $U$. The conclusion is sharp:
+equality, not a bound. With PSPG the pressure rows also contain $\delta(\partial_t u + \dots,\nabla q)$,
+which perturbs the factor; about $0.993$ per step was observed for cGP(2) \status{checked}. The
+property is the analogue for cGP of the well-known behaviour of the trapezoidal rule (cGP(1)) on
+the algebraic part of an index-2 system \cite{HW10}.
+
+\paragraph{Consequence.} Whatever constraint residual is present when cGP takes over is carried
+along undamped. The slab velocity and slab pressure do not show it, but $d$ and $\pi$ do,
+amplified by the stiffness (Proposition~\ref{prop:pi}). On the layer-switch examples a residual
+created by the transfer to a new mesh, with one dG restart slab, kept the cGP time indicator at
+$\approx 5\cdot10^{-5}$ independently of $\tau$ in the steady phase; the steps stalled at
+$\approx5\cdot10^{-3}$ (123 steps instead of 67) and $\pi$ showed spikes up to $5.8\cdot10^{-3}$
+\status{checked}. Checks that isolate the mechanism \status{checked}: dG(1) with the same
+semidiscrete pressure has no plateau; cGP(1) has the same plateau; the Picard tolerance has no
+influence.
+
+\paragraph{Why one dG slab is not enough.} By Lemma~\ref{lem:residual} one dG slab zeroes the pure
+constraint residual. That one slab did not suffice points to the PSPG part of the pressure rows,
+which contains $u_h'$; after a mesh transfer $u_h'$ jumps between the dG slab and the first cGP
+slab \status{plausible, not checked}. Three restart slabs remove the plateau
+($\eta_t=1$--$9\cdot10^{-6}$, steps grow to $\tau_{\max}$, max $L^2(p)=8.0\cdot10^{-4}$), ten
+reduce $\eta_t$ to $1$--$2\cdot10^{-6}$, five give $3.6\cdot10^{-3}$ instead of $3.8\cdot10^{-3}$
+for the maximal pressure error at the same cost \status{checked}.
+
+\paragraph{Assessment of the remedy (6/10).} Three restart slabs work on all runs so far and cost
+little (dG($k$) and cGP($k$) slabs of the same $k$ have $k+1$ resp.\ $k$ levels), but the number is
+empirical and treats the symptom. Removing the cause would be better: after a mesh transfer, project
+the velocity onto the discrete constraint (and make the PSPG residual consistent) before cGP takes
+over, as the Ritz-type start value of the convection--diffusion programs does. This is
+\status{open}; it would make the number of restart slabs irrelevant and should be tried before the
+method is published with a fixed count.
+
+\pending{\texttt{cgp2\_restart1} (vortex, examples 36/37): whether the plateau and the step stall
+appear over the full runs and on the vortex as well.}
+
+% ---------------------------------------------------------------------------------------
+\section{Initial mesh adaptation}\label{sec:initial}
+
+Estimating at the projected initial value $u_0$ over-refines: the part of the projection that
+is inconsistent with the discrete constraint inflates $\eta_K$ everywhere. On examples 36/37 the
+initial adaptation went from 512 to 16\,829 cells ($\eta=1.58$), which were coarsened to 7.4k
+cells in the first steps. Estimating instead after a discarded trial slab of the first step
+size (a dG slab, which damps the inconsistent part, Lemma~\ref{lem:residual}) gives 4\,618 cells
+($\eta=0.39$); the time-averaged number of unknowns falls from 19.5k to 14.7k and the wall time
+by 25--40\,\% on both examples, for dG(1) and cGP(2) \status{checked}. On the vortex the initial
+mesh shrinks from 10.8k to 3.6k cells and the run to $t=0.05$ is 2.7 times faster
+\status{checked}. The TR-AB2 program uses a backward Euler trial step for the same reason
+\cite{TRAB2}.
+
+The price: before the switch ($t<0.3$) the velocity error is $7.0\cdot10^{-4}$ instead of
+$3.3\cdot10^{-4}$ (4.6k instead of 7.4k cells). This is the error that the tolerances $\tol_1,\tol_2$
+ask for, the old mesh was finer than requested; after the switch the runs coincide
+(Fig.~\ref{fig:ex36}) \status{checked}.
+
+\pending{\texttt{*\_notrial} runs: the effect over the full vortex run.}
+
+% ---------------------------------------------------------------------------------------
+\section{Boundary layers that move (examples 36, 37)}\label{sec:layer}
+
+$u=T_1(t)u_1+T_2(t)u_2$ with steady layer solutions; $T_1$ switches $u_1$ off on $[0.3,0.5]$,
+$T_2$ switches $u_2$ on on $[0.5,0.7]$ (C$^2$), so $u=0$ at $t=0.5$; $\nu=10^{-3}$, $T=1$,
+$\tol_t=10^{-4}$, $\tol_1=2.5\cdot10^{-2}$, $\tol_2=1.25\cdot10^{-3}$, level $\le9$.
+Table~\ref{tab:ls} compares with TR-AB2 in the quantities of \cite{TRAB2}.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Examples 36/37. $N$: time-averaged number of unknowns; SPG: error in the estimator
+norm; maxima over the run, for $L^2(p)$ over $[0.5,1]$; $\mathrm{eff}_{ti}$: time-integrated
+effectivity. TR-AB2 from \cite{TRAB2} ($\tol_t=10^{-5}$ with its own indicator). Wall times on one
+core, Xeon 2.1 GHz; the TR-AB2 time was measured on another machine.}\label{tab:ls}
+\begin{tabular}{lrrcccccr}\toprule
+run & $N$ & steps & SPG max & SPG($T$) & $L^2(u)$ max & $L^2(p)$ max & $\mathrm{eff}_{ti}$ & wall\\\midrule
+36 TR-AB2 & 17\,051 & 498 & 3.5e-2 & 3.3e-2 & 4.5e-3 & -- & 14.0 & --\\
+36 dG(1)  & 14\,704 & 157 & 3.8e-2 & 3.8e-2 & 4.9e-3 & 2.6e-3 & 14.0 & 214 s\\
+36 cGP(2) & 14\,660 &  70 & 3.8e-2 & 3.6e-2 & 4.5e-3 & 3.8e-3 & 15.5 & 205 s\\\midrule
+37 TR-AB2 & 16\,542 & 501 & 3.4e-2 & -- & 3.9e-3 & 3.9e-3 & 14.3 & (1267 s)\\
+37 dG(1)  & 14\,258 & 155 & 3.7e-2 & 3.4e-2 & 3.8e-3 & 1.7e-3 & 15.2 & 200 s\\
+37 cGP(2) & 14\,438 &  67 & 3.6e-2 & 3.4e-2 & 4.0e-3 & 4.3e-3 & 16.1 & 192 s\\\bottomrule
+\end{tabular}
+\end{table}
+
+What the data support \status{checked unless stated}:
+\begin{enumerate}
+\item \emph{Against TR-AB2:} with 12--14\,\% fewer unknowns the error in the estimator norm is
+3--10\,\% larger, $L^2(u)$ is the same within 10\,\%, and the variational schemes need 3--7 times
+fewer steps. The effectivities agree (14--16 against 14.0/14.3): the estimate is dominated by the
+spatial part and the time discretization does not change it. The step counts compare costs, not
+tolerances, because the two time indicators differ.
+\item \emph{cGP(2) against dG(1):} 2.2--2.3 times fewer steps (3.6--3.7 times fewer in $[0.3,0.7]$),
+45--47\,\% fewer Picard solves, at the same errors --- but only 4\,\% less wall time. The step advantage does not
+become a time advantage on these examples. dG(1) and cGP(2) have the same number of levels per slab
+($q=2$), so the per-slab cost is comparable; the remaining time goes to mesh adaptation, estimation and,
+for cGP, the semidiscrete solve for $d$ and $\pi$. Where exactly is \status{open: needs a profile}.
+This is the most important qualification of an efficiency claim for cGP(2).
+\item \emph{Pressure of cGP(2) on example 37:} the maximum $4.3\cdot10^{-3}$ (against $3.9\cdot10^{-3}$
+for TR-AB2) sits at $t\approx0.53$ on the $\approx600$ cells of the hand-over, where $L^2(u)$ rises
+as well. cGP(2) takes 3.5 times larger steps there and the mesh is adapted once per step, so it lags
+the growing layers more \status{plausible, not checked}. A run with $\tau_{\max}$ limited on
+$[0.5,0.6]$ would decide it.
+\end{enumerate}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{figures/ex36_layer_switch.png}
+\caption{Example 36: dG(1), cGP(2), and cGP(2) before the fixes of
+Sections~\ref{sec:residual}--\ref{sec:initial} (initial mesh at $u_0$, one restart slab, slab
+pressure). Dotted: switch times 0.3, 0.5, 0.7.}\label{fig:ex36}
+\end{figure}
+
+\paragraph{The error after the switch.} After the switch $L^2(u)$ is about 6 times its level before
+(13 times with the old initial mesh), in both programs: $4.5\cdot10^{-3}$ against $7.0\cdot10^{-4}$
+(TR-AB2: $4.5\cdot10^{-3}$ against $5\cdot10^{-4}$) \status{checked}. It is a spatial error:
+$\eta_t\le10^{-4}$, and the same steady solution started at $t=0.75$ with a fresh initial adaptation
+has $L^2(u)=3.3\cdot10^{-4}$ on 9.8k cells against 2.5k cells with the mesh history \status{checked}.
+Ruled out: the hand-over through $u=0$ (overlapping switches give $4.6\cdot10^{-3}$) and excessive
+coarsening ($\tol_2$ five times smaller gives $4.2\cdot10^{-3}$) \status{checked}. Two candidate
+mechanisms remain \status{open}: (i) the dead band $\tol_2<\eta_K<\tol_1$ --- a mesh refined from
+coarse stops when all $\eta_K<\tol_1$, a mesh coarsened from fine stops at $\tol_2$, and the two
+equilibria may differ by up to $\tol_1/\tol_2=20$ per cell; (ii) error made on the coarse mesh at
+$t\approx0.5$ that is transported and decays only on the viscous time scale and is not seen by the
+residual estimator (a run started at $t=0.75$ on a coarse mesh without initial adaptation stays at
+$L^2(u)\approx0.1$ although the mesh is refined to 8k cells \status{checked}). Since the effect is the
+same for TR-AB2, it belongs to the estimator and marking, not to the time discretization. A run with
+$\tol_1$ lowered after $t=0.5$ would separate (i) from (ii).
+
+\pending{the five schemes on both examples (does the step advantage grow with $k$? cGP(3) and dG(2)
+have $q=3$ levels), $\tol_t=10^{-3}$ and $10^{-5}$ (is the time error below the spatial error during
+the switch?), the overlap and \texttt{fresh} runs, and \texttt{fixes/*}.}
+
+% ---------------------------------------------------------------------------------------
+\section{Translating vortex (example 32)}\label{sec:vortex}
+
+Runs before the fixes, cut at $t\approx0.43$ by a session limit: up to $t=0.35$ cGP(2) took 29 steps
+against 111 for dG(1) (mean step 3.8 times larger) at about the same velocity error ($6.2\cdot10^{-4}$
+against $5.6\cdot10^{-4}$), with two pressure spikes of $7.7\cdot10^{-4}$ in the first steps
+\status{checked}. With the fixes, up to $t=0.05$: initial mesh 3.6k instead of 10.8k cells, dG(1) 49 s,
+cGP(2) 42 s, no pressure spikes, cGP(2) $L^2(p)=2.5\cdot10^{-4}$ \status{checked}. Effectivity in the
+earlier runs $\approx15$--20, as for TR-AB2 \status{checked}.
+
+\pending{all five schemes to $T=0.5$; the fine tolerances (does the step advantage of cGP(2) survive
+when the spatial error is halved?); balanced against defect-based Picard stopping over the full run;
+\texttt{*\_notrial}, \texttt{cgp2\_restart1}, \texttt{cgp2\_pslab}.}
+
+% ---------------------------------------------------------------------------------------
+\section{Summary of claims}\label{sec:claims}
+
+\begin{center}\small
+\begin{tabular}{p{0.62\linewidth}p{0.3\linewidth}}\toprule
+claim & status\\\midrule
+Global order $k+1$, post-processed order $\min(k+2,\text{nodal})$ for all six schemes (ex.\ 28) & checked\\
+Nodal superconvergence for dG(1), cGP(1), cGP(2); not for dG(2), cGP(3); PSPG explains half an order & checked; rest open\\
+cGP constraint residual propagates with $L_k(s_j)/L_k(-1)$, end factor $(-1)^k$; dG zeroes it & proved (rows without PSPG)\\
+This residual causes the plateau of $\eta_t$, the step stall and the pressure spikes & checked (mechanism plausible)\\
+Three restart slabs remove it & checked, empirical\\
+Semidiscrete pressure $\pi$ has the nodal order of the velocity in $\tau$ & checked (ex.\ 28); proof sketch only\\
+Trial slab: 3--3.6x smaller initial mesh, 25--40\,\% less time, same errors after the switch & checked\\
+Same accuracy as TR-AB2 with 12--14\,\% fewer unknowns, 3--7x fewer steps & checked (2 schemes)\\
+cGP(2) needs 2.2x fewer steps than dG(1) but only 4\,\% less time & checked; cause open\\
+Error after the switch is spatial and common to both programs & checked; mechanism open\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{MS11} G.~Matthies, F.~Schieweck, Higher order variational time discretizations for nonlinear
+systems of ordinary differential equations, Preprint 23/2011, Otto-von-Guericke-Universit\"at
+Magdeburg, 2011. \status{checked in paper/main.tex}
+\bibitem{AM15} N.~Ahmed, G.~Matthies, Higher order continuous Galerkin--Petrov time stepping schemes for
+transient convection--diffusion--reaction equations, ESAIM Math.\ Model.\ Numer.\ Anal.\ 49 (2015)
+1429--1450. \status{checked, last page to verify}
+\bibitem{AM16} N.~Ahmed, G.~Matthies, Numerical study of SUPG and LPS methods combined with higher order
+variational time discretization schemes applied to time-dependent linear convection--diffusion--reaction
+equations, J.\ Sci.\ Comput.\ 67 (2016) 988--1018. \status{checked}
+\bibitem{AAJ27} M.~Afzal, N.~Ahmed, V.~John, A robust a posteriori error estimator for the Oseen problem,
+Comput.\ Math.\ Appl.\ 223 (2026) 467--486. \status{as cited in the TR-AB2 manuscript}
+\bibitem{AMN11} G.~Akrivis, C.~Makridakis, R.H.~Nochetto, Galerkin and Runge--Kutta methods: unified
+formulation, a posteriori error estimates and nodal superconvergence, Numer.\ Math.\ 118 (2011)
+429--456. \status{to verify}
+\bibitem{HW10} E.~Hairer, G.~Wanner, Solving Ordinary Differential Equations II. Stiff and
+Differential-Algebraic Problems, 2nd revised ed., Springer, Berlin, 2010. \status{book checked;
+the section on the trapezoidal rule for index-2 problems still to be located}
+\bibitem{TRAB2} Adaptive SUPG/PSPG/grad-div method with TR-AB2 for the Navier--Stokes equations,
+manuscript \texttt{paper/nse/adaptive\_supg\_nse\_combined.tex} (branch
+\texttt{claude/kind-babbage-cp1hqc}), Tables 2 and 9. \status{internal}
+\end{thebibliography}
+\end{document}
