@@ -114,7 +114,8 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "rows use the polynomial in P_{k-1}: only first order on example 28; consistent only "
          "for spg_delta0 = 0)", {"collocation", "galerkin"});
   db.add("vtnse_cgp_restart_slabs", 3u,
-         "cGP with vtnse_cgp_restart dg: number of dG(k) slabs after the initialisation and "
+         "cGP with vtnse_cgp_restart dg and vtnse_cgp_restart_rule fixed (or fixed time "
+         "steps): number of dG(k) slabs after the initialisation and "
          "after every change of the mesh. The Galerkin pressure rows of cGP carry the "
          "residual of the constraint (with PSPG: of the PSPG rows) from t_n to t_{n+1} with "
          "the factor (-1)^k (cGP(2): r(t_{n+1}) = r(t_n)), so a residual present when cGP takes "
@@ -122,6 +123,25 @@ ParameterDatabase TimeNavierStokes_Variational::default_database()
          "u_0, state transferred to a new mesh). One slab left a plateau of the time indicator "
          "and of the semidiscrete pressure on the layer-switch examples, three removed it",
          1u, 1000u);
+  db.add("vtnse_cgp_restart_rule", "indicator",
+         "cGP with vtnse_cgp_restart dg: number of dG(k) restart slabs: fixed "
+         "(vtnse_cgp_restart_slabs) or indicator: after each restart slab the indicator that "
+         "cGP would compute there at the largest step, eta_c = tau_max/2 rms(zhat_cGP) "
+         "|d(t_{n+1}) - u_h'(t_{n+1})| (d the semidiscrete derivative, u_h' that of the dG "
+         "polynomial, tau_max = vtsupg_tau_max), is compared with vtnse_cgp_restart_theta * "
+         "TOLT; cGP takes over when it is below (at least one, at most vtnse_cgp_restart_max "
+         "slabs). cGP carries the part of d - u_h' it sees at the hand-over almost undamped "
+         "(stability function R_{k,k}) and its indicator is tau/2 rms |a|, so that part becomes "
+         "eta_c once the steps have grown to tau_max (with the tau of the restart slab instead "
+         "of tau_max the criterion passed at tau = 1e-3 and the cGP indicator then grew in "
+         "proportion to tau). Needs adaptive time steps (vtsupg_tolt); with fixed steps the "
+         "fixed count is used. Examples 36 / 37 (theta 0.1): the same runs as with three fixed "
+         "slabs (70 / 67 steps, identical errors) with 35 instead of 37 dG slabs; theta 0.3: "
+         "72 steps, L2(u)(1) 5.1e-3 instead of 4.5e-3", {"fixed", "indicator"});
+  db.add("vtnse_cgp_restart_theta", 0.1,
+         "vtnse_cgp_restart_rule indicator: cGP takes over when eta_c <= theta TOLT", 0., 1.);
+  db.add("vtnse_cgp_restart_max", 10u,
+         "vtnse_cgp_restart_rule indicator: maximal number of dG slabs of one restart", 1u, 1000u);
   db.add("vtnse_initial_trial_step", true,
          "initial mesh adaptation (adaptive_initial_mesh): estimate after a trial slab of the "
          "first step size from the projected u_0, which is then discarded (as the backward "
@@ -247,6 +267,19 @@ TimeNavierStokes_Variational::TimeNavierStokes_Variational(
   restart_dg = sch.is_cgp() && db["vtnse_cgp_restart"].is("dg");
   restart_slabs = (int)(size_t)db["vtnse_cgp_restart_slabs"];
   start_projection = db["vtnse_start_projection"].is("divfree");
+  {
+    const bool adaptive_time = db.contains("vtsupg_adaptive_time")
+                               && (bool)db["vtsupg_adaptive_time"];
+    restart_adaptive = restart_dg && db["vtnse_cgp_restart_rule"].is("indicator")
+                       && adaptive_time && db.contains("vtsupg_tolt");
+    restart_theta = db["vtnse_cgp_restart_theta"];
+    restart_max = (int)(size_t)db["vtnse_cgp_restart_max"];
+    if(restart_adaptive)
+    {
+      restart_tol = restart_theta * (double)db["vtsupg_tolt"];
+      restart_tau_max = db.contains("vtsupg_tau_max") ? (double)db["vtsupg_tau_max"] : 0.0;
+    }
+  }
   if(restart_dg)
     dg_scheme.reset(new VariationalTimeScheme(false, sch.degree()));
   krylov = db["vtnse_slab_solver"].is("fgmres");
@@ -332,6 +365,7 @@ void TimeNavierStokes_Variational::initialize(double time)
   d_time = t;
   restart_pending = true;
   restart_left = restart_slabs;
+  restart_done = 0;
   if(start_projection)
   {
     project_divergence_free(t);
@@ -775,6 +809,7 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
   // cGP: one slab of dG(k) after the initialisation / a change of the mesh
   const bool restart = restart_dg && restart_pending;
   const VariationalTimeScheme& sc = restart ? *dg_scheme : sch;
+  last_slab_restart = restart;
   const int q = sc.q();
   const auto& s = sc.nodes();
   // cGP: psi_l(-1), l = 1..q, the Lagrange basis of P_{k-1} on s_1..s_k at s = -1
@@ -1126,6 +1161,22 @@ void TimeNavierStokes_Variational::solve_slab(double time, double tau)
     }
   }
   eta_t = h * l2_velocity(a.data()) * sc.pp_rms();
+  if(restart && restart_adaptive)
+  {
+    // what cGP would see here: a_c = d(t_{n+1}) - u_h'(t_{n+1}) of the dG polynomial
+    time_derivative(XS[q], t + tau);
+    std::vector<double> ac(2 * n_u);
+    for(size_t r = 0; r < 2 * n_u; ++r)
+    {
+      double up = 0.0;
+      for(int j = 1; j <= q; ++j)
+        up += sc.basis_derivative(j, 1.0) * XS[j][r];
+      ac[r] = d[r] - up / h;
+    }
+    eta_c = 0.5 * std::max(tau, restart_tau_max) * l2_velocity(ac.data()) * sch.pp_rms();
+    Output::print<2>("  restart slab ", restart_done + 1, ": eta_c ", eta_c, " (switch at ",
+                     restart_tol, ")");
+  }
   if(check_global)
   {
     // u_h(s) = sum_j phi_j(s) U^j, Pi u(s) = u_h(s) + tau/2 zhat(s) a
@@ -1163,8 +1214,25 @@ void TimeNavierStokes_Variational::accept()
 {
   X = XS.back();
   t += tau_last;
-  if(restart_pending && restart_dg && --restart_left > 0)
-    return;   // further dG slabs of the restart
+  if(restart_pending && restart_dg)
+  {
+    restart_done++;
+    n_restart_slabs++;
+    bool more;
+    if(restart_adaptive)
+    {
+      more = eta_c > restart_tol && restart_done < restart_max;
+      if(eta_c > restart_tol && !more)
+        n_restart_capped++;
+    }
+    else
+      more = --restart_left > 0;
+    if(more)
+      return;   // further dG slabs of the restart
+    n_restarts++;
+    restart_most = std::max(restart_most, restart_done);
+    restart_done = 0;
+  }
   restart_pending = false;
 }
 
@@ -1208,6 +1276,7 @@ void TimeNavierStokes_Variational::apply_state(
   d_time = -1e300;   // the transferred d does not belong to the new mesh's problem
   restart_pending = true;
   restart_left = restart_slabs;
+  restart_done = 0;
   if(start_projection)
     project_divergence_free(time);
 }
@@ -1331,6 +1400,14 @@ void TimeNavierStokes_Variational::copy_from(const AdaptiveVariationalSystem& ol
     n_nodes_reused = o->n_nodes_reused;
     n_derivative = o->n_derivative;
     n_projections += o->n_projections;
+    n_restarts += o->n_restarts;
+    n_restart_slabs += o->n_restart_slabs;
+    n_restart_capped += o->n_restart_capped;
+    n_restart_interrupted += o->n_restart_interrupted;
+    if(o->restart_pending && o->restart_dg && o->restart_done > 0)
+      n_restart_interrupted++;   // the mesh changed during a restart: it starts again
+    last_slab_restart = o->last_slab_restart;
+    restart_most = std::max(restart_most, o->restart_most);
     n_dkrylov = o->n_dkrylov;
     n_dfactor = o->n_dfactor;
     tm_derivative = o->tm_derivative;
@@ -1380,7 +1457,7 @@ std::array<double, 6> TimeNavierStokes_Variational::errors() const
       table->os << "# t tau eta_t cells dofs picard";
       for(auto& c : cols)
         table->os << " " << c.first;
-      table->os << " err_spg\n";
+      table->os << " err_spg dg_restart\n";
       table->header_written = true;
     }
     table->os << std::scientific << std::setprecision(8) << t << " " << tau_last << " "
@@ -1388,7 +1465,7 @@ std::array<double, 6> TimeNavierStokes_Variational::errors() const
               << last_iterations;
     for(auto& c : cols)
       table->os << " " << c.second;
-    table->os << " " << last_err_spg << "\n" << std::flush;
+    table->os << " " << last_err_spg << " " << (last_slab_restart ? 1 : 0) << "\n" << std::flush;
   }
   return e;
 }
@@ -1424,6 +1501,13 @@ void TimeNavierStokes_Variational::print_statistics() const
   Output::print("node matrices: ", n_nodes_assembled, " assembled, ", n_nodes_reused,
                 " reused; time derivative: ", n_derivative, " solves, ", n_dfactor,
                 " factorisations, ", n_dkrylov, " fgmres iterations, ", tm_derivative, " s");
+  if(restart_dg)
+    Output::print("cGP restarts (", restart_adaptive ? "indicator, theta " + std::to_string(restart_theta)
+                                                     : std::string("fixed"), "): ", n_restart_slabs,
+                  " accepted dG slabs; ", n_restarts, " restarts completed (at most ",
+                  restart_most, " slabs), ", n_restart_interrupted,
+                  " interrupted by a mesh change (started again), ", n_restart_capped,
+                  " stopped by vtnse_cgp_restart_max)");
   if(start_projection)
     Output::print("start projection: ", n_projections, " (last |U - PU|_L2 ",
                   last_projection_change, ")");

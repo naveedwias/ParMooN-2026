@@ -218,10 +218,28 @@ projection itself excites the fast modes by $O(\delta R)$, which reach $\pi$ as 
 cGP fails to damp are not only divergence modes but every mode with large $z$. A projection onto the true
 slow manifold is not algebraic and is in effect what the dG slabs compute.
 
-\paragraph{Assessment of the remedy (7/10).} The restart slabs now have a rationale (damping
-$|R_{k,k+1}(z)|^m$ before cGP takes over) and the obvious alternative failed. What remains empirical
-is $m=3$. A choice of $m$ from the data (e.g.\ from the ratio of the cGP time indicator to its value
-before the mesh change) is \status{open}.
+\paragraph{Restart count from the time indicator.} After each dG restart slab the program now evaluates
+the indicator that cGP would compute at that point, with the derivative of the dG polynomial,
+\[
+\eta_c=\tfrac{\tau_{\max}}{2}\,\mathrm{rms}(\hat z_{\mathrm{cGP}})\,
+\|d(t_{n+1})-u_h'(t_{n+1})\|,
+\]
+and hands over to cGP when $\eta_c\le\theta\,\tol_t$ ($\theta=0.1$; at least one, at most ten slabs).
+The factor $\tau_{\max}$ instead of the step $\tau$ of the restart slab is essential: the part of
+$d-u_h'$ that cGP does not damp is a fixed vector, and the cGP indicator is proportional to the step,
+so it reaches $\eta_c$ once the controller has grown the steps to $\tau_{\max}$. With $\tau$ instead of
+$\tau_{\max}$ the criterion was met at $\tau=10^{-3}$, and the cGP indicator afterwards grew from
+$2\cdot10^{-6}$ to $10^{-5}$ in proportion to $\tau$ \status{checked}. Results \status{checked}:
+on examples 36 and 37 the rule reproduces the runs with three fixed slabs exactly (70 and 67 steps,
+identical errors) with 35 instead of 37 dG slabs; $\theta=0.3$ gives 72 steps and
+$L^2(u)(1)=5.1\cdot10^{-3}$ instead of $4.5\cdot10^{-3}$; on the vortex up to $t=0.05$ the errors are
+identical with one dG slab fewer. The initial restart now takes 3 slabs, the later ones 1--4.
+
+\paragraph{Assessment (7/10).} The count now follows from a quantity with a meaning (the level of the
+cGP indicator after the hand-over, relative to $\tol_t$) and adapts to how strong the transfer
+perturbation is; $\theta$ is still a parameter, and on the examples so far the rule only confirms the
+fixed count. Its value is robustness on problems where three slabs would be too few or too many, which
+is not yet demonstrated.
 
 \pending{\texttt{cgp2\_restart1} (vortex, examples 36/37): whether the plateau and the step stall
 appear over the full runs and on the vortex as well.}
@@ -278,12 +296,19 @@ What the data support \status{checked unless stated}:
 fewer steps. The effectivities agree (14--16 against 14.0/14.3): the estimate is dominated by the
 spatial part and the time discretization does not change it. The step counts compare costs, not
 tolerances, because the two time indicators differ.
-\item \emph{cGP(2) against dG(1):} 2.2--2.3 times fewer steps (3.6--3.7 times fewer in $[0.3,0.7]$),
-45--47\,\% fewer Picard solves, at the same errors --- but only 4\,\% less wall time. The step advantage does not
-become a time advantage on these examples. dG(1) and cGP(2) have the same number of levels per slab
-($q=2$), so the per-slab cost is comparable; the remaining time goes to mesh adaptation, estimation and,
-for cGP, the semidiscrete solve for $d$ and $\pi$. Where exactly is \status{open: needs a profile}.
-This is the most important qualification of an efficiency claim for cGP(2).
+\item \emph{cGP(2) against dG(1) and dG(2).} cGP(2) needs 2.2--2.3 times fewer steps than dG(1)
+(3.6--3.7 times fewer in $[0.3,0.7]$) at the same errors. But during the switch the mesh changes in
+25 of the 34 steps, every change starts a restart, and 26 of the 34 accepted slabs in $[0.3,0.7]$ are
+dG(2) slabs (35 of 70 over the run) \status{checked, example 36}. The step advantage in the switch is
+therefore mostly that of the order $k=2$, not of cGP. Pure dG(2) confirms this: 70 and 68 steps (cGP(2):
+70 and 67), $L^2(u)(1)=4.0\cdot10^{-3}$ and $3.9\cdot10^{-3}$ (cGP(2): $4.5\cdot10^{-3}$, $4.0\cdot10^{-3}$),
+maximal $L^2(p)$ for $t>0.05$ $4.0\cdot10^{-3}$ and $4.2\cdot10^{-3}$ (cGP(2): $3.8\cdot10^{-3}$,
+$4.3\cdot10^{-3}$), 201 and 197 Picard solves (cGP(2): 209, 200) \status{checked}. dG(2) has three time
+levels per slab, cGP(2) two; in one batch of runs on the same machine cGP(2) took 96 and 86~s, dG(2)
+101 and 97~s, dG(1) 142 and 133~s. Wall times in this shared environment varied between batches (an
+earlier batch gave dG(1) 214~s against cGP(2) 205~s), so time ratios need the Condor runs on dedicated
+cores \status{open}. On these examples the case for cGP(2) over dG(2) is at most a 5--12\,\% saving in
+time per run, and dG(2) needs no restart logic.
 \item \emph{Pressure of cGP(2) on example 37:} the maximum $4.3\cdot10^{-3}$ (against $3.9\cdot10^{-3}$
 for TR-AB2) sits at $t\approx0.53$ on the $\approx600$ cells of the hand-over, where $L^2(u)$ rises
 as well. cGP(2) takes 3.5 times larger steps there and the mesh is adapted once per step, so it lags
@@ -314,9 +339,10 @@ $L^2(u)\approx0.1$ although the mesh is refined to 8k cells \status{checked}). S
 same for TR-AB2, it belongs to the estimator and marking, not to the time discretization. A run with
 $\tol_1$ lowered after $t=0.5$ would separate (i) from (ii).
 
-\pending{the five schemes on both examples (does the step advantage grow with $k$? cGP(3) and dG(2)
-have $q=3$ levels), $\tol_t=10^{-3}$ and $10^{-5}$ (is the time error below the spatial error during
-the switch?), the overlap and \texttt{fresh} runs, and \texttt{fixes/*}.}
+\pending{the five schemes on both examples: does the step advantage grow with $k$ (cGP(3) and dG(2)
+have $q=3$ levels), and how many cGP(3) slabs are cGP slabs (column \texttt{dg\_restart}); $\tol_t=10^{-3}$
+and $10^{-5}$ (is the time error below the spatial error during the switch?); the overlap and
+\texttt{fresh} runs; \texttt{fixes/*}; wall times on dedicated cores.}
 
 % ---------------------------------------------------------------------------------------
 \section{Translating vortex (example 32)}\label{sec:vortex}
@@ -347,7 +373,8 @@ Discrete Leray projection of the start value instead of restart slabs & checked:
 Semidiscrete pressure $\pi$ has the nodal order of the velocity in $\tau$ & checked (ex.\ 28); proof sketch only\\
 Trial slab: 3--3.6x smaller initial mesh, 25--40\,\% less time, same errors after the switch & checked\\
 Same accuracy as TR-AB2 with 12--14\,\% fewer unknowns, 3--7x fewer steps & checked (2 schemes)\\
-cGP(2) needs 2.2x fewer steps than dG(1) but only 4\,\% less time & checked; cause open\\
+cGP(2) needs 2.2x fewer steps than dG(1); dG(2) needs as few; half of the cGP(2) slabs are dG(2) restart slabs & checked (ex.\ 36/37)\\
+Restart count from the cGP indicator extrapolated to $\tau_{\max}$ reproduces three fixed slabs & checked\\
 Error after the switch is spatial and common to both programs & checked; mechanism open\\\bottomrule
 \end{tabular}
 \end{center}

@@ -208,6 +208,17 @@ class TimeNavierStokes_Variational : public AdaptiveVariationalSystem
     bool restart_dg = false, restart_pending = false;
     int restart_slabs = 1;          ///< vtnse_cgp_restart_slabs
     int restart_left = 0;           ///< dG slabs still to take in the current restart
+    /// vtnse_cgp_restart_rule indicator: end the restart when the cGP-type time indicator of
+    /// the last dG slab, extrapolated to the largest step, eta_c = tau_max/2 rms(zhat_cGP)
+    /// |d(t_{n+1}) - u_h'(t_{n+1})|, is at most restart_theta * TOLT (at least one, at most
+    /// restart_max dG slabs)
+    bool restart_adaptive = false;
+    double restart_theta = 0.1, restart_tol = 0.0, eta_c = -1.0, restart_tau_max = 0.0;
+    int restart_max = 10, restart_done = 0;
+    long n_restarts = 0, n_restart_slabs = 0, n_restart_capped = 0;
+    int restart_most = 0;
+    long n_restart_interrupted = 0;
+    bool last_slab_restart = false;  ///< the last solved slab was a dG restart slab
     /// vtnse_start_projection divfree: the start value after initialize / apply_state is
     /// replaced by its discrete Leray projection (L2-closest velocity with B_gal U = 0 and the
     /// Dirichlet data at the time)

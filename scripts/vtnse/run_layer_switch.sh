@@ -16,7 +16,8 @@
 #             adaptation (the steady solution after the switch without the mesh history)
 #   fixes     each fix of December 2026 switched off once: dg1 and cgp2 with
 #             vtnse_initial_trial_step=false (initial mesh adapted at u_0, ~17k cells),
-#             cgp2 with vtnse_cgp_restart_slabs=1, cgp2 with vtnse_cgp_pressure_output=slab
+#             cgp2 with one and with three fixed restart slabs, cgp2 with
+#             vtnse_cgp_pressure_output=slab
 #   plots     <OUT>/summary.txt (all runs) and <OUT>/schemes.png, tolt.png, overlap.png,
 #             fixes.png
 #             (step, cells, eta_t, L2 errors over time; collect_condor.py --adaptive)
@@ -67,7 +68,8 @@ for part in $PARTS; do
     for s in dg1 cgp2; do
       add "fixes/${s}_notrial vtnse_scheme=$s vtnse_initial_trial_step=false vtadapt_vtk=false"
     done
-    add "fixes/cgp2_restart1 vtnse_scheme=cgp2 vtnse_cgp_restart_slabs=1 vtadapt_vtk=false"
+    add "fixes/cgp2_restart1 vtnse_scheme=cgp2 vtnse_cgp_restart_rule=fixed vtnse_cgp_restart_slabs=1 vtadapt_vtk=false"
+    add "fixes/cgp2_fixed3 vtnse_scheme=cgp2 vtnse_cgp_restart_rule=fixed vtnse_cgp_restart_slabs=3 vtadapt_vtk=false"
     add "fixes/cgp2_pslab vtnse_scheme=cgp2 vtnse_cgp_pressure_output=slab vtadapt_vtk=false" ;;
   plots) ;;
   *) echo "unknown part '$part' (schemes, tolt, overlap, fresh, fixes, plots)"; exit 2 ;;

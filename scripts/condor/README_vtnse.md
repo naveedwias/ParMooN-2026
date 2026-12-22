@@ -19,8 +19,8 @@ condor_submit_dag ../ParMooN-2026/scripts/condor/vtnse.dag
 ```
 
 `vtnse.dag` builds `tnse2d_vt` (`build_vtnse.sub`), then submits the convergence study
-(`vtnse_conv.sub`, 80 short jobs) and the adaptive runs (`vtnse_vortex.sub`, 14 long jobs;
-`vtnse_layer_switch.sub`, examples 36 / 37, 32 jobs of a few minutes to hours).
+(`vtnse_conv.sub`, 80 short jobs) and the adaptive runs (`vtnse_vortex.sub`, 15 long jobs;
+`vtnse_layer_switch.sub`, examples 36 / 37, 34 jobs of a few minutes to hours).
 The parts can also be submitted one by one with `condor_submit <file>.sub` (build first).
 
 ## Files

@@ -114,10 +114,11 @@ def read_columns(path):
 
 def summary(dirs, root_of_names, out, fname, figures, tolt, title="", marks=None):
     """table of the adaptive runs in dirs (names relative to root_of_names) -> out/fname;
+    'dG rst': accepted steps that were dG(k) restart slabs of a cGP run;
     figures: [(png, [names])] drawn with plot_adaptive.py"""
     lines = [f"{'run':22s} {'status':12s} {'t_end':>7s} {'steps':>6s} {'mean tau':>9s} "
              f"{'cells':>13s} {'max L2(u)':>10s} {'max L2(p)':>10s} {'max eta_t':>10s} "
-             f"{'picard':>6s} {'solves':>7s} {'wall [h]':>8s}  cpu"]
+             f"{'picard':>6s} {'solves':>7s} {'dG rst':>6s} {'wall [h]':>8s}  cpu"]
     tables = {}
     for d in dirs:
         name = os.path.relpath(d, root_of_names)
@@ -132,12 +133,14 @@ def summary(dirs, root_of_names, out, fname, figures, tolt, title="", marks=None
             continue
         tables[name] = c
         n = len(tab["t"])
+        # accepted cGP steps that were dG(k) restart slabs (column of tnse2d_vt since Dec. 2026)
+        rst = f"{int(sum(tab['dg_restart']))}" if "dg_restart" in tab else "-"
         mx = lambda k: max(tab[k]) if k in tab else float("nan")
         span = tab["t"][-1] - (tab["t"][0] - tab["tau"][0] if "tau" in tab else 0.0)
         lines.append(f"{name:22s} {st:12s} {tab['t'][-1]:7.4f} {n:6d} {span / n:9.2e} "
                      f"{int(tab['cells'][0]):6d}->{int(tab['cells'][-1]):<6d} {mx('L2(u)'):10.2e} "
                      f"{mx('L2(p)'):10.2e} {mx('eta_t'):10.2e} {sum(tab['picard']) / n:6.2f} "
-                     f"{int(sum(tab['picard'])):7d} {wall:8.2f}  {cpu}")
+                     f"{int(sum(tab['picard'])):7d} {rst:>6s} {wall:8.2f}  {cpu}")
     if not tables and len(lines) == 1:
         return
     txt = "\n".join(lines) + "\n"
@@ -169,7 +172,7 @@ def vortex(root, out):
              ("vortex_stopping.png", ["dg1", "dg1_defect", "cgp2", "cgp2_defect",
                                       "cgp2_kappa1e-3"]),
              ("vortex_fixes.png", ["dg1", "dg1_notrial", "cgp2", "cgp2_notrial", "cgp2_restart1",
-                                   "cgp2_pslab"])], 1e-4)
+                                   "cgp2_fixed3"])], 1e-4)
 
 
 LS_MARKS = [0.3, 0.5, 0.7]
@@ -184,7 +187,7 @@ def layer_switch_figures(prefix=""):
             (f"{prefix}overlap.png", ["overlap/dg1", "overlap/cgp2", "schemes/dg1", "schemes/cgp2",
                                       "fresh/cgp2"]),
             (f"{prefix}fixes.png", ["schemes/dg1", "fixes/dg1_notrial", "schemes/cgp2",
-                                    "fixes/cgp2_notrial", "fixes/cgp2_restart1", "fixes/cgp2_pslab"])]
+                                    "fixes/cgp2_notrial", "fixes/cgp2_restart1", "fixes/cgp2_fixed3"])]
 
 
 def layer_switch(root, out):

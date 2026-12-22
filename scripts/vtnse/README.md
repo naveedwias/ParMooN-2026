@@ -326,6 +326,24 @@ shared), not to the time discretisation.
    manifold of the PSPG system, on which B U = O(delta R) with R the strong residual, so the
    projection itself puts an O(delta R) component into the fast modes, which reaches pi as
    O(R); and the modes cGP does not damp are not only divergence modes. The restart slabs stay.
+   **Restart count from the time indicator (default since December 2026,
+   `vtnse_cgp_restart_rule indicator`).** After each dG restart slab the indicator that cGP
+   would compute there, eta_c = tau_max/2 rms(zhat_cGP) |d(t_{n+1}) - u_h'(t_{n+1})| (u_h' of
+   the dG polynomial), is compared with `vtnse_cgp_restart_theta` (0.1) x TOLT; cGP takes over
+   below (1 to `vtnse_cgp_restart_max` = 10 slabs). tau_max, not the step of the restart slab:
+   the undamped part of d - u_h' is a fixed vector and the cGP indicator grows in proportion to
+   tau (with tau the criterion passed at tau = 1e-3 and the indicator then rose from 2e-6 to 1e-5
+   as the steps grew; checked). Examples 36 / 37: the same runs as with three fixed slabs (70 / 67
+   steps, identical errors) with 35 instead of 37 dG slabs; theta = 0.3: 72 steps, L2(u)(1)
+   5.1e-3 instead of 4.5e-3; vortex to t = 0.05: identical errors, one dG slab fewer (checked).
+   With fixed steps (no TOLT) the fixed count `vtnse_cgp_restart_slabs` is used.
+   **What the "cGP(2)" runs are (checked, example 36):** the mesh changes in 25 of the 34 steps in
+   [0.3, 0.7], each change starts a restart, and 26 of those 34 accepted slabs are dG(2) slabs
+   (35 of 70 over the run; new column `dg_restart` in columns.txt, "dG rst" in the summaries).
+   Pure dG(2) takes 70 / 68 steps (cGP(2): 70 / 67) with L2(u)(1) 4.0e-3 / 3.9e-3 (cGP(2): 4.5e-3 /
+   4.0e-3) and max L2(p) for t > 0.05 4.0e-3 / 4.2e-3 (3.8e-3 / 4.3e-3). The step advantage over
+   dG(1) is that of the order k = 2; cGP(2) was 5-12 % faster than dG(2) in one batch (96 / 86 s
+   against 101 / 97 s; wall times varied between batches in this environment).
 3. **cGP pressure output.** The tables, results and snapshots of cGP now report the pressure of
    the semidiscrete problem at U(t_{n+1}) (`vtnse_cgp_pressure_output semidiscrete`; it was
    computed for the time indicator anyway, and the estimator already used it) instead of the node
@@ -343,7 +361,8 @@ shared), not to the time discretisation.
 Earlier observations (before the fixes; the first two concern the old initial mesh):
 
 * cGP(2) needs 2.4 times fewer steps than dG(1) (3.8 times fewer during the switch) at the
-  same velocity error (unchanged with the fixes: 70 / 157); both need 3-7 times fewer steps than TR-AB2 at TOLT = 1e-5 for a
+  same velocity error (unchanged with the fixes: 70 / 157; but about half of the cGP(2) slabs
+  are dG(2) restart slabs and pure dG(2) needs 70 steps as well, see fix 2); both need 3-7 times fewer steps than TR-AB2 at TOLT = 1e-5 for a
   similar error (the time indicators differ, so this compares costs, not tolerances).
 * The mesh follows the solution: it is coarsened to ~520 cells (the initial mesh) while u
   passes through zero at t = 0.5 and refined at the new layers afterwards.
@@ -393,7 +412,7 @@ Earlier observations (before the fixes; the first two concern the old initial me
 `vtnse_kron_complex`, `vtnse_krylov_reltol`, `vtnse_krylov_restart`, `vtnse_krylov_maxit`,
 `vtnse_refactor_iterations`, `vtnse_refactor_tau_ratio`, `vtnse_derivative_reltol`,
 `vtnse_nonlin_criterion`, `vtnse_nonlin_kappa`, `vtnse_nonlin_update_tol`,
-`vtnse_initial_trial_step`, `vtnse_cgp_restart_slabs`, `vtnse_cgp_pressure_output`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
+`vtnse_initial_trial_step`, `vtnse_cgp_restart_slabs`, `vtnse_cgp_restart_rule`, `vtnse_cgp_restart_theta`, `vtnse_cgp_restart_max`, `vtnse_start_projection`, `vtnse_cgp_pressure_output`, `tnse_dt_alpha` (lower bound of adaptive steps, 0 = off);
 loop and mesh parameters `vtsupg_*`, `adaptive_*` as for `tcd2d_vtsupg`.
 
 ## Limitations
