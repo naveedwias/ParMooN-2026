@@ -17,6 +17,9 @@ TABLE=tnse2d_adaptive_spg_two_inlets_table.txt
 declare -A SOL=( [std]="16 28 44 48 56" [bstart]="8 16 24 32 40 56 68 80" [old]="" [lim]="" )
 declare -A MESH=( [std]="0 1 4 7 11 14" [bstart]="4 10 14 17 20" [old]="" [lim]="" )
 
+# tolerance runs of the paper (Example 5.3), files as for std: collect_two_inlets.sh tol1.25e-2 tolt1e-6
+for n in tol1.25e-2 tolt1e-6; do SOL[$n]=${SOL[std]}; MESH[$n]=${MESH[std]}; done
+
 nearest_mesh() {  # dir t -> mesh file with the time nearest to t
   ls "$1"/vtk/*_mesh_t*.vtk 2>/dev/null | awk -v t="$2" '{
     s=$0; sub(/.*_mesh_t/,"",s); sub(/\.vtk$/,"",s); d=(s-t)<0?t-s:s-t
