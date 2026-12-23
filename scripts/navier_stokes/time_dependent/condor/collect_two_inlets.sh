@@ -30,9 +30,12 @@ for name in ${*:-std old lim bstart}; do
   src=$SRC/$name; dst=$DEST/$name
   [ -f "$src/$TABLE" ] || { echo "$name: $src/$TABLE not found, skipped"; continue; }
   grep -q "^status 0" "$src/meta.txt" 2>/dev/null || echo "$name: warning, meta.txt has no 'status 0' (job failed or running?)"
+  # backflow at the outlet x = 5 at all output times (needs the solution files of the run)
+  python3 "$(dirname "$0")/outlet_fluxes.py" "$src" 0.25 right || echo "$name: outlet_fluxes.txt not computed"
   rm -rf "$dst"; mkdir -p "$dst"
   cp "$src/$TABLE" "$src/ti.dat" "$dst/"
   [ -f "$src/meta.txt" ] && cp "$src/meta.txt" "$dst/"
+  [ -f "$src/outlet_fluxes.txt" ] && cp "$src/outlet_fluxes.txt" "$dst/"
   # run.log: only the summary lines the scripts read (the full log is large)
   grep -E "accepted and .* rejected steps|time for entire ParMooN program" "$src/run.log" > "$dst/run.log" || true
   if [ -n "${SOL[$name]}${MESH[$name]}" ]; then

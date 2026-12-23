@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copy the results of cross_channel.sub into galerkit-latex (navier_stokes/cross_channel/runs/<name>/),
 # keeping only what the plotting script reads: the table, the run.log summary, ti.dat, meta.txt,
-# outlet_fluxes.txt (computed here from ALL solution files by the galerkit plotting script, for the
+# outlet_fluxes.txt (computed here from ALL solution files by outlet_fluxes.py, for the
 # runs with a mirror check) and the vtk files of the snapshot times of the Makefile there
 # (solutions and the mesh files nearest to these times). Run from the build folder after the jobs
 # have finished:
@@ -12,7 +12,6 @@ set -euo pipefail
 GL=${GALERKIT_DIR:-../galerkit-latex}
 SRC=${SRC:-condor_runs/cross_channel}
 DEST=$GL/navier_stokes/cross_channel/runs
-PLOT=$GL/navier_stokes/cross_channel/scripts/cross_channel_figures.py
 [ -d "$DEST" ] || { echo "$DEST not found (clone galerkit-latex next to ParMooN-2026 or set GALERKIT_DIR)"; exit 1; }
 TABLE=tnse2d_adaptive_spg_cross_channel_table.txt
 
@@ -39,10 +38,8 @@ for name in ${*:-std long a8 a8_long}; do
   [ -f "$src/$TABLE" ] || { echo "$name: $src/$TABLE not found, skipped"; continue; }
   grep -q "^status 0" "$src/meta.txt" 2>/dev/null || echo "$name: warning, meta.txt has no 'status 0' (job failed or running?)"
   if [ "${FLUX[$name]}" = 1 ]; then
-    if [ -f "$PLOT" ]; then
-      rm -f "$src/outlet_fluxes.txt"
-      python3 "$PLOT" "$src" --fluxes_only --out_dt "${DT[$name]}"
-    else echo "$name: $PLOT not found, outlet_fluxes.txt not computed (the mirror figure needs it)"; fi
+    rm -f "$src/outlet_fluxes.txt"
+    python3 "$(dirname "$0")/outlet_fluxes.py" "$src" "${DT[$name]}" right,bottom
   fi
   rm -rf "$dst"; mkdir -p "$dst/vtk"
   cp "$src/$TABLE" "$src/ti.dat" "$dst/"
