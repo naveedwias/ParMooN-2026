@@ -1,0 +1,73 @@
+F_P1P1_nu2_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P1P1_nu3_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=3 tnse_aux_check_every=50
+F_P1P1_nu4_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P2P1_nu2_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P2P1_nu3_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P2P1_nu4_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P2P2_nu2_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e2 tnse_aux_check_refinements=2 tnse_aux_check_every=50 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+F_P2P2_nu3_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e3 tnse_aux_check_refinements=2 tnse_aux_check_every=50 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+F_P2P2_nu4_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e4 tnse_aux_check_refinements=2 tnse_aux_check_every=50 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+F_P3P2_nu2_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e2 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P3P2_nu3_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e3 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P3P2_nu4_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e4 tnse_aux_check_refinements=2 tnse_aux_check_every=50
+F_P3P3_nu2_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e2 tnse_aux_check_refinements=2 tnse_aux_check_every=50 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+F_P3P3_nu3_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e3 tnse_aux_check_refinements=2 tnse_aux_check_every=50 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+F_P3P3_nu4_L3 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e4 tnse_aux_check_refinements=2 tnse_aux_check_every=50 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+c_P2P2_m2r2d0.005 refinement_n_initial_steps=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=2 tnse_aux_check_delta0=0.005
+c_P2P2_m2r2d0.05 refinement_n_initial_steps=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=2 tnse_aux_check_delta0=0.05
+c_P2P2_m2r2d0.5 refinement_n_initial_steps=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=2 tnse_aux_check_delta0=0.5
+c_P2P2_m2r3d0.05 refinement_n_initial_steps=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=3 tnse_aux_check_delta0=0.05
+c_P2P2_m3r2d0.05 refinement_n_initial_steps=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 reynolds_number=1.0e4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 tnse_aux_check_order_increment=3 tnse_aux_check_refinements=2 tnse_aux_check_delta0=0.05
+q_P1P1_nu3_m2r2 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 time_end=0.4 tnse_aux_check_every=400 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=2
+q_P1P1_nu3_m2r3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 time_end=0.4 tnse_aux_check_every=400 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=3
+q_P1P1_nu3_m2r4 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 time_end=0.4 tnse_aux_check_every=400 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=4
+q_P1P1_nu3_m3r3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 time_end=0.4 tnse_aux_check_every=400 tnse_aux_check_order_increment=3 tnse_aux_check_refinements=3
+q_P1P1_nu4_m2r2 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 time_end=0.5 tnse_aux_check_every=500 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=2
+q_P1P1_nu4_m2r3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 time_end=0.5 tnse_aux_check_every=500 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=3
+q_P1P1_nu4_m2r4 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 time_end=0.5 tnse_aux_check_every=500 tnse_aux_check_order_increment=2 tnse_aux_check_refinements=4
+q_P1P1_nu4_m3r3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 time_end=0.5 tnse_aux_check_every=500 tnse_aux_check_order_increment=3 tnse_aux_check_refinements=3
+r_P1P1_nu2_L3_r2 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu2_L3_r3 refinement_n_initial_steps=3 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu2_L4_r2 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu3_L4_r2 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu3_L4_r3 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu3_L5_r2 refinement_n_initial_steps=5 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu4_L4_r2 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu4_L4_r3 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=3 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P1P1_nu4_L5_r2 refinement_n_initial_steps=5 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P2P1_nu3_L3_r2 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P2P1_nu4_L3_r2 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P2P2_nu3_L3_r2 refinement_n_initial_steps=3 VELOCITY_SPACE=2 PRESSURE_SPACE=2 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 reynolds_number=1.0e3 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P2P2_nu4_L4_r2 refinement_n_initial_steps=4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 reynolds_number=1.0e4 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P3P2_nu4_L3_r2 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e4 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+r_P3P3_nu4_L3_r2 refinement_n_initial_steps=3 VELOCITY_SPACE=3 PRESSURE_SPACE=3 spg_delta_dt_limit=true spg_delta_dt_factor=0.25 reynolds_number=1.0e4 tnse_aux_check_refinements=2 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P1P1_nu2_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P1P1_nu2_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P1P1_nu3_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P1P1_nu3_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P1P1_nu4_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P1P1_nu4_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=1 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P2P1_nu2_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P2P1_nu2_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P2P1_nu3_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P2P1_nu3_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P2P1_nu4_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P2P1_nu4_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=2 PRESSURE_SPACE=1 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P2P2_nu2_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P2P2_nu2_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P2P2_nu3_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P2P2_nu3_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P2P2_nu4_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P2P2_nu4_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=2 PRESSURE_SPACE=2 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P3P2_nu2_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P3P2_nu2_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P3P2_nu3_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P3P2_nu3_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P3P2_nu4_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P3P2_nu4_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=3 PRESSURE_SPACE=2 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25
+w_P3P3_nu2_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P3P3_nu2_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e2 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P3P3_nu3_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P3P3_nu3_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e3 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P3P3_nu4_L4 refinement_n_initial_steps=4 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
+w_P3P3_nu4_L5 refinement_n_initial_steps=5 VELOCITY_SPACE=3 PRESSURE_SPACE=3 reynolds_number=1.0e4 tnse_aux_check_refinements=1 time_start=0.45 time_end=0.5 tnse_aux_check_every=25 spg_delta_dt_limit=true spg_delta_dt_factor=0.25
