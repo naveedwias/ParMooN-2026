@@ -1,0 +1,48 @@
+# Ahmed & John, CMAME 285 (2015), Example 2 (time-dependent inlet condition, proposed by
+# John & Schmeyer, BAIL 2008): Omega = (0,1)^3, inlet {0} x (5/8,6/8) x (5/8,6/8),
+# outlet {1} x (3/8,4/8) x (4/8,5/8) (homogeneous Neumann), b = (1, -1/4, -1/8),
+# eps = 1e-6, reaction 1 within distance 0.1 of the line through the centres of inlet and
+# outlet, f = 0, u_0 = 0, u_in(t) = sin(pi t/2) on [0,1], 1 on (1,2], sin(pi (t-1)/2) on (2,3]
+# (example 0 of Example_TimeCD3D, include/Examples/TCD_3D/concentrationOfSpecies_3d.h).
+# Q2 on the hexahedral unit cube, h = 1/32 (refinement_n_initial_steps 5), 274625 dofs incl.
+# Dirichlet; SUPG with delta_K = 0.25 h_K; PC11 controller, TOL in {5e-3, 1e-3, 5e-4};
+# measure: u_h at the centre of the outlet (1, 7/16, 9/16) (vtsupg_probe, last column of the
+# table). Program: tcd3d_vtsupg.
+[ ParMooN database: Ahmed & John 2015, Example 2 ]
+
+outfile: tcd3d_vtsupg_ex2.out
+boundary_file: Default_UnitCube
+geo_file: Default_UnitCube_Hexa
+refinement_n_initial_steps: 5
+problem_type: 2
+example: 0
+diffusion_coefficient: 1e-6
+space_discretization_type: supg
+ANSATZ_ORDER: 2
+SDFEM_TYPE: 10
+DELTA0: 0.25
+DELTA1: 0.0
+output_compute_errors: false
+output_write_vtk: false
+
+time_start: 0.0
+time_end: 3.0
+time_step_length: 1.0e-3
+
+adaptive_mesh: false
+adaptive_initial_mesh: false
+vtsupg_scheme: cgp2
+vtsupg_adaptive_time: true
+vtsupg_controller: pc11
+vtsupg_tolt: 1.0e-3
+vtsupg_tau_min: 1.0e-8
+vtsupg_tau_max: 1.0
+vtsupg_f_zero: true
+vtsupg_solver: gmres
+vtsupg_gmres_tol: 1e-10
+vtsupg_gmres_restart: 50
+vtsupg_probe: true
+vtsupg_probe_x: 1.0
+vtsupg_probe_y: 0.4375
+vtsupg_probe_z: 0.5625
+adaptive_table_file: tcd3d_vtsupg_ex2_table.txt

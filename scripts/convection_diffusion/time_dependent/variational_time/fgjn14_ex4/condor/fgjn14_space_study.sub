@@ -1,0 +1,40 @@
+# FGJN14 Example 4 (ParMooN example 15, rotating bodies, clockwise, eps = 1e-6, T = 2 pi): the space
+# study of the hump example (fig:spacestudy, tab:hump) for this example. P1-SUPG delta_0 = 1/2, cGP(2),
+# TOLT = 1e-5; uniform meshes h = 1/16 ... 1/256 (uniform_l4 ... uniform_l8) against adaptive meshes
+# (John-Novo estimator, TOL1 = 4e-3 ... 2.5e-4, TOL2 = TOL1/10, start h = 1/32, maximal level 9) that
+# are changed with interpolation after every step (adaptive_*) or every 20th step (adaptive20_*), or
+# after every step with the damped Ritz start value (ritz_*). 20 jobs.
+# Output: condor_runs/fgjn14_ex4/space_study/B/<run>/. From the build folder (program built):
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_space_study.sub
+# Figure and table: python3 ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/plot_space_study.py condor_runs/fgjn14_ex4/space_study fgjn14_ex4_figures/space_study.png
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/fgjn14_ex4/space_study/B/$(name) supg $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026 TIMEOUT=259200"
+request_cpus   = 1
+request_memory = $(mem)
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_space_$(name).out
+error  = condor_logs/fgjn14_space_$(name).err
+log    = condor_logs/fgjn14_space_$(name).log
+queue name, mem, args from (
+  uniform_l8, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=8
+  uniform_l7, 4GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=7
+  uniform_l6, 4GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=6
+  uniform_l5, 4GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=5
+  uniform_l4, 4GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 adaptive_mesh=false adaptive_initial_mesh=false refinement_n_initial_steps=4
+  adaptive_2.5e-4, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=2.5e-4 adaptive_tol2=2.5e-05
+  adaptive20_2.5e-4, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=2.5e-4 adaptive_tol2=2.5e-05 adaptive_mesh_every=20
+  ritz_2.5e-4, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=2.5e-4 adaptive_tol2=2.5e-05 vtsupg_transfer=ritz
+  adaptive_5e-4, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=5e-4 adaptive_tol2=5e-05
+  adaptive20_5e-4, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=5e-4 adaptive_tol2=5e-05 adaptive_mesh_every=20
+  ritz_5e-4, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=5e-4 adaptive_tol2=5e-05 vtsupg_transfer=ritz
+  adaptive_1e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=1e-3 adaptive_tol2=0.0001
+  adaptive20_1e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=1e-3 adaptive_tol2=0.0001 adaptive_mesh_every=20
+  ritz_1e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=1e-3 adaptive_tol2=0.0001 vtsupg_transfer=ritz
+  adaptive_2e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=2e-3 adaptive_tol2=0.0002
+  adaptive20_2e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=2e-3 adaptive_tol2=0.0002 adaptive_mesh_every=20
+  ritz_2e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=2e-3 adaptive_tol2=0.0002 vtsupg_transfer=ritz
+  adaptive_4e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=4e-3 adaptive_tol2=0.0004
+  adaptive20_4e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=4e-3 adaptive_tol2=0.0004 adaptive_mesh_every=20
+  ritz_4e-3, 8GB, example=15 diffusion_coefficient=1e-6 vtsupg_time_dependent_coefficients=false time_end=6.283185307179586 vtsupg_scheme=cgp2 vtsupg_tolt=1e-5 adaptive_tol_speed_exponent=0 tcd_estimator_mu0=0 refinement_n_initial_steps=5 adaptive_max_cell_level=9 adaptive_tol1=4e-3 adaptive_tol2=0.0004 vtsupg_transfer=ritz
+)

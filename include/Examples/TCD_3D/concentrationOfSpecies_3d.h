@@ -14,8 +14,52 @@ void ExampleFile()
   Output::print("concentrationOfSpecies_3d.h");
 }
 
-// exact solution
-auto& Exact = unknown_solution_3d;
+// inflow profile u_in(t) (0 for t < 0 and t > 3) and its derivative
+double inflow(double t, double* derivative = nullptr)
+{
+  double v = 0.0, dv = 0.0;
+  if(t >= 0 && t <= 1)
+  {
+    v = std::sin(M_PI * t / 2.0);
+    dv = M_PI / 2.0 * std::cos(M_PI * t / 2.0);
+  }
+  else if(t > 1 && t <= 2)
+    v = 1.0;
+  else if(t > 2 && t <= 3)
+  {
+    v = std::sin(M_PI * (t - 1) / 2.0);
+    dv = M_PI / 2.0 * std::cos(M_PI * (t - 1) / 2.0);
+  }
+  if(derivative)
+    *derivative = dv;
+  return v;
+}
+
+// "exact" solution: the solution of the reduced problem (eps = 0), by characteristics. The
+// characteristics are parallel to b = (1, -1/4, -1/8) and to the axis of the reaction tube; every
+// point of the inlet has distance <= sqrt(2)/16 = 0.088 < 0.1 from the axis, so sigma = 1 along
+// all characteristics from the inlet, and they leave the cube exactly through the outlet:
+//   u0(t, x, y, z) = exp(-x) u_in(t - x) if (y + x/4, z + x/8) lies in the inlet square
+//   (5/8, 6/8)^2, and 0 otherwise.
+// u0 jumps across the lateral surface of the plume (the solution for eps > 0 has a layer of width
+// about sqrt(eps x) there): the L2 error and the streamline derivative b . grad(u - u_h) (b is
+// tangent to the lateral surface) are meaningful, the gradient below is the gradient away from
+// the jump. values: u, u_x, u_y, u_z, Laplace u
+void Exact(double x, double y, double z, double* values)
+{
+  double t = TDatabase::TimeDB->CURRENTTIME;
+  double y0 = y + x / 4, z0 = z + x / 8;
+  values[0] = values[1] = values[2] = values[3] = values[4] = 0.0;
+  if(y0 > 5.0 / 8 && y0 < 6.0 / 8 && z0 > 5.0 / 8 && z0 < 6.0 / 8 && t - x >= 0)
+  {
+    double d;
+    double v = inflow(t - x, &d);
+    double e = std::exp(-x);
+    values[0] = e * v;
+    // d/dx at fixed (y, z): the inlet point moves with x, but u0 does not depend on it inside
+    values[1] = -e * v - e * d;
+  }
+}
 
 // initial conditon
 void InitialCondition(double, double, double, double *values)

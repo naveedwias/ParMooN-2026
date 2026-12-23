@@ -9,6 +9,7 @@
 #include <Domain.h>
 #include <Database.h>
 #include "ConvectionDiffusion_AFC.h"
+#include "AlgebraicStabilization.h"
 #include "ParMooN.h"
 #include <Chrono.h>
 
@@ -65,7 +66,19 @@ int main(int argc, char* argv[])
   cd2d.solve(0);
   timer.restart_and_print("initial solution");
   
-  if( cd2d.get_db()["algebraic_flux_correction"].is("afc") )
+  if( cd2d.get_db()["algebraic_flux_correction"].is("afc")
+      && AlgebraicStabilization::active(cd2d.get_db())
+      && !cd2d.get_db()["algstab_solver"].is("fixed_point") )
+  {
+    // Anderson acceleration (with safeguard) of the separate algebraic
+    // stabilizations: the whole iteration in one call
+    if(cd2d.get_db()["algstab_solver"].is("newton")
+       || cd2d.get_db()["algstab_solver"].is("newton_cont"))
+      cd2d.solve_algstab_newton();
+    else
+      cd2d.solve_algstab_anderson();
+  }
+  else if( cd2d.get_db()["algebraic_flux_correction"].is("afc") )
   {
     size_t Max_It = cd2d.get_db()["afc_nonlinloop_maxit"];
     for(unsigned int k = 1;; k++)
@@ -83,6 +96,14 @@ int main(int argc, char* argv[])
   timer.print_total_time("whole solution");
 
   cd2d.output();
+  // nodal values with 17 digits (AlgebraicStabilization)
+  const std::string nodal_file = cd2d.get_db()["algstab_write_nodal"];
+  if(!nodal_file.empty())
+  {
+    const FEMatrix& A = *cd2d.get_matrix().get_blocks().at(0);
+    AlgebraicStabilization::write_nodal_values(A,
+      cd2d.get_solution().get_entries_vector(), nodal_file);
+  }
   //=========================================================================
   parmoon::parmoon_finalize();
 } // end main

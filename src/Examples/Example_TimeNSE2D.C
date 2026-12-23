@@ -6,6 +6,7 @@
 #include "TimeNavierStokes.h"
 #include "AuxParam2D.h" // used in MixingLayerSlipSmallSquares.h
 #include "BaseCell.h"
+#include "Example_NSE2D.h"
 #include <string>
 
 namespace bsp1              // case 0
@@ -61,6 +62,97 @@ namespace poly_sin
 namespace sinsincospi
 {
 #include "TNSE_2D/SinSinCosPi.h"
+}
+
+// ---- transient examples of the adaptive SUPG/PSPG/grad-div and the BDF2-IMEX/CIP
+// ---- programs (cases 23-28; the numbers are kept from their former place in
+// ---- Example_NSE2D, so that the input files remain valid)
+namespace tnse_aaj_smooth            // case 23
+{
+#include "TNSE_2D/TNSE_AAJ_smooth.h"
+}
+namespace tnse_translating_vortex    // case 32 (Example 2 of the manuscript)
+{
+#include "TNSE_2D/TNSE_translating_vortex.h"
+}
+namespace bdf2imex_smooth            // case 25
+{
+#include "TNSE_2D/BDF2IMEX_smooth.h"
+}
+namespace bdf2imex_lake              // case 26
+{
+#include "TNSE_2D/BDF2IMEX_lake.h"
+}
+namespace bdf2imex_shearlayer        // case 27
+{
+#include "TNSE_2D/BDF2IMEX_shearlayer.h"
+}
+namespace tnse_polynomial_in_space   // case 28
+{
+#include "TNSE_2D/TNSE_polynomial_in_space.h"
+}
+
+namespace tnse_poly_quadratic_time   // case 30
+{
+#define TNSE_POLY_TIME_DEGREE 2
+#include "TNSE_2D/TNSE_polynomial_space_time.h"
+#undef TNSE_POLY_TIME_DEGREE
+}
+namespace tnse_poly_linear_time      // case 31
+{
+#define TNSE_POLY_TIME_DEGREE 1
+#include "TNSE_2D/TNSE_polynomial_space_time.h"
+#undef TNSE_POLY_TIME_DEGREE
+}
+
+namespace tnse_taylor_green          // case 35
+{
+#include "TNSE_2D/TNSE_taylor_green.h"
+}
+
+// boundary layers that move to other walls (TNSE_layer_switch.h)
+namespace tnse_layer_switch_a        // case 36: layers x = 1, y = 1  ->  x = 0, y = 0
+{
+#define TNSE_LAYER_SWITCH_VARIANT 1
+#include "TNSE_2D/TNSE_layer_switch.h"
+#undef TNSE_LAYER_SWITCH_VARIANT
+}
+namespace tnse_layer_switch_b        // case 37: layers x = 1, y = 1  ->  x = 1, y = 0
+{
+#define TNSE_LAYER_SWITCH_VARIANT 2
+#include "TNSE_2D/TNSE_layer_switch.h"
+#undef TNSE_LAYER_SWITCH_VARIANT
+}
+
+// channel with two inlets and an obstacle, no known solution (TNSE_two_inlets.h)
+namespace tnse_two_inlets            // case 38
+{
+#include "TNSE_2D/TNSE_two_inlets.h"
+}
+
+// cross channel with a square obstacle and two switched inlets, no known solution
+// (TNSE_cross_channel.h)
+namespace tnse_cross_channel         // case 39
+{
+#include "TNSE_2D/TNSE_cross_channel.h"
+}
+
+CoeffFct2D bdf2imex_stokes_projection_coeffs(int example)
+{
+  switch(example)
+  {
+    case 25: return bdf2imex_smooth::StokesProjectionCoeffs;
+    case 26: return bdf2imex_lake::StokesProjectionCoeffs;
+    case 27: return bdf2imex_shearlayer::StokesProjectionCoeffs;
+    case 28: return tnse_polynomial_in_space::StokesProjectionCoeffs;
+    case 30: return tnse_poly_quadratic_time::StokesProjectionCoeffs;
+    case 31: return tnse_poly_linear_time::StokesProjectionCoeffs;
+    case 32: return tnse_translating_vortex::StokesProjectionCoeffs;
+    case 35: return tnse_taylor_green::StokesProjectionCoeffs;
+    default:
+      ErrThrow("bdf2imex_stokes_projection_coeffs: no Stokes projection data "
+               "for example ", example, " (available: 25-28, 30-32, 35)");
+  }
 }
 
 Example_TimeNSE2D::Example_TimeNSE2D(
@@ -386,6 +478,290 @@ Example_TimeNSE2D::Example_TimeNSE2D(
 
       two_outlets::ExampleFile();
       break;
+    case 23: // transient SUPG/PSPG/grad-div Navier-Stokes, transient smooth
+    exact_solution.push_back( tnse_aaj_smooth::ExactU1 );
+    exact_solution.push_back( tnse_aaj_smooth::ExactU2 );
+    exact_solution.push_back( tnse_aaj_smooth::ExactP );
+    boundary_conditions.push_back( tnse_aaj_smooth::BoundCondition );
+    boundary_conditions.push_back( tnse_aaj_smooth::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( tnse_aaj_smooth::U1BoundValue );
+    boundary_data.push_back( tnse_aaj_smooth::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = tnse_aaj_smooth::LinCoeffs;
+    tnse_aaj_smooth::ExampleFile();
+    // initial condition: the exact solution at time_start
+    initialCondition.push_back( tnse_aaj_smooth::ExactU1 );
+    initialCondition.push_back( tnse_aaj_smooth::ExactU2 );
+    initialCondition.push_back( tnse_aaj_smooth::ExactP );
+    break;
+
+    case 28: // transient verification: u in P2, p in P1, time-dependent Dirichlet data
+    exact_solution.push_back( tnse_polynomial_in_space::ExactU1 );
+    exact_solution.push_back( tnse_polynomial_in_space::ExactU2 );
+    exact_solution.push_back( tnse_polynomial_in_space::ExactP );
+    boundary_conditions.push_back( tnse_polynomial_in_space::BoundCondition );
+    boundary_conditions.push_back( tnse_polynomial_in_space::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( tnse_polynomial_in_space::U1BoundValue );
+    boundary_data.push_back( tnse_polynomial_in_space::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = tnse_polynomial_in_space::LinCoeffs;
+    tnse_polynomial_in_space::ExampleFile();
+    // initial condition: the exact solution at time_start
+    initialCondition.push_back( tnse_polynomial_in_space::ExactU1 );
+    initialCondition.push_back( tnse_polynomial_in_space::ExactU2 );
+    initialCondition.push_back( tnse_polynomial_in_space::ExactP );
+    break;
+
+    case 25: // BDF2-IMEX / CIP / Scott-Vogelius, smooth solution
+    exact_solution.push_back( bdf2imex_smooth::ExactU1 );
+    exact_solution.push_back( bdf2imex_smooth::ExactU2 );
+    exact_solution.push_back( bdf2imex_smooth::ExactP );
+    boundary_conditions.push_back( bdf2imex_smooth::BoundCondition );
+    boundary_conditions.push_back( bdf2imex_smooth::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( bdf2imex_smooth::U1BoundValue );
+    boundary_data.push_back( bdf2imex_smooth::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = bdf2imex_smooth::LinCoeffs;
+    bdf2imex_smooth::ExampleFile();
+    // initial condition: the exact solution at time_start
+    initialCondition.push_back( bdf2imex_smooth::ExactU1 );
+    initialCondition.push_back( bdf2imex_smooth::ExactU2 );
+    initialCondition.push_back( bdf2imex_smooth::ExactP );
+    break;
+
+    case 26: // BDF2-IMEX / CIP / Scott-Vogelius, lake at rest (u = 0)
+    exact_solution.push_back( bdf2imex_lake::ExactU1 );
+    exact_solution.push_back( bdf2imex_lake::ExactU2 );
+    exact_solution.push_back( bdf2imex_lake::ExactP );
+    boundary_conditions.push_back( bdf2imex_lake::BoundCondition );
+    boundary_conditions.push_back( bdf2imex_lake::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( bdf2imex_lake::U1BoundValue );
+    boundary_data.push_back( bdf2imex_lake::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = bdf2imex_lake::LinCoeffs;
+    bdf2imex_lake::ExampleFile();
+    // initial condition: the exact solution at time_start
+    initialCondition.push_back( bdf2imex_lake::ExactU1 );
+    initialCondition.push_back( bdf2imex_lake::ExactU2 );
+    initialCondition.push_back( bdf2imex_lake::ExactP );
+    break;
+
+    case 27: // BDF2-IMEX / CIP, doubly periodic shear layer
+    exact_solution.push_back( bdf2imex_shearlayer::ExactU1 );
+    exact_solution.push_back( bdf2imex_shearlayer::ExactU2 );
+    exact_solution.push_back( bdf2imex_shearlayer::ExactP );
+    boundary_conditions.push_back( bdf2imex_shearlayer::BoundCondition );
+    boundary_conditions.push_back( bdf2imex_shearlayer::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( bdf2imex_shearlayer::U1BoundValue );
+    boundary_data.push_back( bdf2imex_shearlayer::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = bdf2imex_shearlayer::LinCoeffs;
+    bdf2imex_shearlayer::ExampleFile();
+    // initial condition: the exact solution at time_start
+    initialCondition.push_back( bdf2imex_shearlayer::ExactU1 );
+    initialCondition.push_back( bdf2imex_shearlayer::ExactU2 );
+    initialCondition.push_back( bdf2imex_shearlayer::ExactP );
+    break;
+
+    case 30: // verification: u in P2, p in P1, phi(t) quadratic (TR exact)
+    exact_solution.push_back( tnse_poly_quadratic_time::ExactU1 );
+    exact_solution.push_back( tnse_poly_quadratic_time::ExactU2 );
+    exact_solution.push_back( tnse_poly_quadratic_time::ExactP );
+    boundary_conditions.push_back( tnse_poly_quadratic_time::BoundCondition );
+    boundary_conditions.push_back( tnse_poly_quadratic_time::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( tnse_poly_quadratic_time::U1BoundValue );
+    boundary_data.push_back( tnse_poly_quadratic_time::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = tnse_poly_quadratic_time::LinCoeffs;
+    tnse_poly_quadratic_time::ExampleFile();
+    initialCondition.push_back( tnse_poly_quadratic_time::ExactU1 );
+    initialCondition.push_back( tnse_poly_quadratic_time::ExactU2 );
+    initialCondition.push_back( tnse_poly_quadratic_time::ExactP );
+    break;
+
+    case 31: // verification: u in P2, p in P1, phi(t) linear (BDF2-IMEX exact)
+    exact_solution.push_back( tnse_poly_linear_time::ExactU1 );
+    exact_solution.push_back( tnse_poly_linear_time::ExactU2 );
+    exact_solution.push_back( tnse_poly_linear_time::ExactP );
+    boundary_conditions.push_back( tnse_poly_linear_time::BoundCondition );
+    boundary_conditions.push_back( tnse_poly_linear_time::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( tnse_poly_linear_time::U1BoundValue );
+    boundary_data.push_back( tnse_poly_linear_time::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = tnse_poly_linear_time::LinCoeffs;
+    tnse_poly_linear_time::ExampleFile();
+    initialCondition.push_back( tnse_poly_linear_time::ExactU1 );
+    initialCondition.push_back( tnse_poly_linear_time::ExactU2 );
+    initialCondition.push_back( tnse_poly_linear_time::ExactP );
+    break;
+
+    case 32: // translating vortex with compact support (manuscript, Example 2)
+    {
+      using namespace tnse_translating_vortex;
+      set_vortex_parameters(example_database["vortex_radius"],
+                            example_database["vortex_exponent"],
+                            example_database["vortex_max_swirl"],
+                            example_database["vortex_center_x"],
+                            example_database["vortex_center_y"],
+                            example_database["vortex_velocity_x"],
+                            example_database["vortex_velocity_y"]);
+      // the pressure mean and the constant boundary data need the support of
+      // the vortex inside the unit square on the whole time interval
+      double t0 = user_input_parameter_db.contains("time_start")
+                  ? (double) user_input_parameter_db["time_start"] : 0.;
+      double t1 = user_input_parameter_db.contains("time_end")
+                  ? (double) user_input_parameter_db["time_end"] : t0;
+      double d = vortex_distance_to_boundary(t0, t1);
+      if(d < 0.)
+        ErrThrow("translating vortex: the vortex leaves the unit square in [",
+                 t0, ", ", t1, "] (distance ", d, ")");
+      exact_solution.push_back( ExactU1 );
+      exact_solution.push_back( ExactU2 );
+      exact_solution.push_back( ExactP );
+      boundary_conditions.push_back( BoundCondition );
+      boundary_conditions.push_back( BoundCondition );
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );
+      boundary_data.push_back( U1BoundValue );
+      boundary_data.push_back( U2BoundValue );
+      boundary_data.push_back( BoundaryValueHomogenous );
+      problem_coefficients = LinCoeffs;
+      ExampleFile();
+      initialCondition.push_back( ExactU1 );
+      initialCondition.push_back( ExactU2 );
+      initialCondition.push_back( ExactP );
+      break;
+    }
+
+    case 34: // as 30 with the exact traction on x = 1 (Neumann boundary)
+    {
+      using namespace tnse_poly_quadratic_time;
+      exact_solution.push_back( ExactU1 );
+      exact_solution.push_back( ExactU2 );
+      exact_solution.push_back( ExactP );
+      boundary_conditions.push_back( BoundConditionNeumann );
+      boundary_conditions.push_back( BoundConditionNeumann );
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );
+      boundary_data.push_back( U1BoundValueNeumann );
+      boundary_data.push_back( U2BoundValueNeumann );
+      boundary_data.push_back( BoundaryValueHomogenous );
+      problem_coefficients = LinCoeffs;
+      ExampleFile();
+      initialCondition.push_back( ExactU1 );
+      initialCondition.push_back( ExactU2 );
+      initialCondition.push_back( ExactP );
+      break;
+    }
+
+    case 35: // Taylor-Green vortex (exact, f = 0)
+    {
+      using namespace tnse_taylor_green;
+      set_tgv_parameters(example_database["tgv_length"],
+                         example_database["tgv_wavenumber"],
+                         example_database["tgv_amplitude"],
+                         example_database["tgv_periodic"]);
+      exact_solution.push_back( ExactU1 );
+      exact_solution.push_back( ExactU2 );
+      exact_solution.push_back( ExactP );
+      boundary_conditions.push_back( BoundCondition );
+      boundary_conditions.push_back( BoundCondition );
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );
+      boundary_data.push_back( U1BoundValue );
+      boundary_data.push_back( U2BoundValue );
+      boundary_data.push_back( BoundaryValueHomogenous );
+      problem_coefficients = LinCoeffs;
+      ExampleFile();
+      initialCondition.push_back( ExactU1 );
+      initialCondition.push_back( ExactU2 );
+      initialCondition.push_back( ExactP );
+      break;
+    }
+
+    case 36: // boundary layers x = 1, y = 1 switched to x = 0, y = 0 (TNSE_layer_switch.h)
+    case 37: // boundary layers x = 1, y = 1 switched to x = 1, y = 0
+    {
+      const ParameterDatabase& e = example_database;
+#define LAYER_SWITCH_SETUP(NS)                                                    \
+      NS::set_layer_switch_parameters(e["layer_switch_kappa1"], e["layer_switch_kappa2"], \
+                                      e["layer_switch_scale_nse2"],               \
+                                      e["layer_switch_c1"], e["layer_switch_c"],  \
+                                      e["layer_switch_d"], e["layer_switch_d2"]); \
+      exact_solution.push_back( NS::ExactU1 );                                    \
+      exact_solution.push_back( NS::ExactU2 );                                    \
+      exact_solution.push_back( NS::ExactP );                                     \
+      boundary_conditions.push_back( NS::BoundCondition );                        \
+      boundary_conditions.push_back( NS::BoundCondition );                        \
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );            \
+      boundary_data.push_back( NS::U1BoundValue );                                \
+      boundary_data.push_back( NS::U2BoundValue );                                \
+      boundary_data.push_back( BoundaryValueHomogenous );                         \
+      problem_coefficients = NS::LinCoeffs;                                       \
+      NS::ExampleFile();                                                          \
+      initialCondition.push_back( NS::ExactU1 );                                  \
+      initialCondition.push_back( NS::ExactU2 );                                  \
+      initialCondition.push_back( NS::ExactP );
+      if(example_code == 36)
+      {
+        LAYER_SWITCH_SETUP(tnse_layer_switch_a)
+      }
+      else
+      {
+        LAYER_SWITCH_SETUP(tnse_layer_switch_b)
+      }
+#undef LAYER_SWITCH_SETUP
+      break;
+    }
+    case 38: // channel with two inlets and an obstacle (TNSE_two_inlets.h)
+    {
+      const ParameterDatabase& e = example_database;
+      tnse_two_inlets::set_two_inlets_parameters(
+        e["two_inlets_velocity"], e["two_inlets_ramp"],
+        e["two_inlets_switch_start"], e["two_inlets_switch_end"]);
+      exact_solution.push_back( tnse_two_inlets::ExactU1 );
+      exact_solution.push_back( tnse_two_inlets::ExactU2 );
+      exact_solution.push_back( tnse_two_inlets::ExactP );
+      boundary_conditions.push_back( tnse_two_inlets::BoundCondition );
+      boundary_conditions.push_back( tnse_two_inlets::BoundCondition );
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );
+      boundary_data.push_back( tnse_two_inlets::U1BoundValue );
+      boundary_data.push_back( tnse_two_inlets::U2BoundValue );
+      boundary_data.push_back( BoundaryValueHomogenous );
+      problem_coefficients = tnse_two_inlets::LinCoeffs;
+      tnse_two_inlets::ExampleFile();
+      initialCondition.push_back( tnse_two_inlets::InitialU1 );
+      initialCondition.push_back( tnse_two_inlets::InitialU2 );
+      initialCondition.push_back( tnse_two_inlets::InitialP );
+      break;
+    }
+    case 39: // cross channel with a square obstacle (TNSE_cross_channel.h)
+    {
+      const ParameterDatabase& e = example_database;
+      tnse_cross_channel::set_cross_channel_parameters(
+        e["cross_channel_velocity"], e["cross_channel_ramp"],
+        e["cross_channel_switch_start"], e["cross_channel_switch_end"]);
+      exact_solution.push_back( tnse_cross_channel::ExactU1 );
+      exact_solution.push_back( tnse_cross_channel::ExactU2 );
+      exact_solution.push_back( tnse_cross_channel::ExactP );
+      boundary_conditions.push_back( tnse_cross_channel::BoundCondition );
+      boundary_conditions.push_back( tnse_cross_channel::BoundCondition );
+      boundary_conditions.push_back( BoundConditionNoBoundCondition );
+      boundary_data.push_back( tnse_cross_channel::U1BoundValue );
+      boundary_data.push_back( tnse_cross_channel::U2BoundValue );
+      boundary_data.push_back( BoundaryValueHomogenous );
+      problem_coefficients = tnse_cross_channel::LinCoeffs;
+      tnse_cross_channel::ExampleFile();
+      initialCondition.push_back( tnse_cross_channel::InitialU1 );
+      initialCondition.push_back( tnse_cross_channel::InitialU2 );
+      initialCondition.push_back( tnse_cross_channel::InitialP );
+      break;
+    }
+
   default:
       ErrThrow("Unknown time-dependent Example_TimeNSE2D example!");
   }
@@ -490,4 +866,12 @@ std::vector<size_t> Example_TimeNSE2D::get_windkessel_id() const
   } else {
     return empty_vector;
   }
+}
+
+Example_NSE2D Example_TimeNSE2D::get_stationary_example() const
+{
+  std::vector<BoundCondFunct2D*> bc(this->get_bc(), this->get_bc() + 3);
+  std::vector<BoundValueFunct2D*> bd(this->get_bd(), this->get_bd() + 3);
+  return Example_NSE2D(this->get_exact(), bc, bd, this->get_coeffs(),
+                       this->get_nu());
 }

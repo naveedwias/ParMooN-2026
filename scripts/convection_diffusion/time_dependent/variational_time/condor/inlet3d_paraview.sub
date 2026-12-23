@@ -1,0 +1,19 @@
+# Condor job: ParaView files of the 3D runs (inlet3d_vtk.sub) with u_h, the reduced solution u0,
+# the error and mesh-only files, written by ex3d_vtk_exact.py into condor_runs/inlet3d_vtk/paraview.
+# Child of the runs in inlet3d_vtk.dag; alone:
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/inlet3d_paraview.sub
+# Needs a python with numpy on the execute machine (post_python.sh).
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/post_python.sh
+arguments   = "../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/ex3d_vtk_exact.py condor_runs/inlet3d_vtk/paraview adaptive_E2_dg2:condor_runs/inlet3d_vtk/adaptive_E2_dg2 adaptive_E3_dg2:condor_runs/inlet3d_vtk/adaptive_E3_dg2 uniform_h32_dg2:condor_runs/inlet3d_vtk/uniform_h32_dg2"
+getenv = True
+
+request_cpus   = 1
+request_memory = 8GB
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/inlet3d_paraview.out
+error  = condor_logs/inlet3d_paraview.err
+log    = condor_logs/inlet3d_paraview.log
+
+queue

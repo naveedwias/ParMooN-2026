@@ -710,9 +710,11 @@ int TGridCell::MakeConfClosure()
       N_Edges = GetN_Edges();
       for(i=0; i<N_Edges; ++i)
         {
-    // Check if edge is marked for refinement
-    if( clip >> i) continue;
-//     if( (clip >> i) & 1 == 1) continue;
+    // Check if edge is marked for refinement (only the edges that are not refined yet make
+    // the neighbours around them close again; "clip >> i" alone skipped every edge below the
+    // highest marked one, so neighbours kept a closure that did not fit the new regular
+    // refinement: "non matching faces" in TGridCell::Refine)
+    if((clip >> i) & 1) continue;
     
     LocEdge = i;
     for(j=0; j<TmpEFMaxLen; ++j)

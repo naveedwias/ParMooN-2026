@@ -1,0 +1,25 @@
+# FGJN14 Example 4 (ParMooN example 15, rotating three bodies, clockwise, eps = 1e-6, t = 2 pi) with
+# P2 on triangles, SUPG delta_0 = 0.5, the adaptive mesh of fgjn14_example4.sub (TOL1 = 1e-3,
+# TOL2 = 5e-5, start h = 1/32, maximal level 8) and TOLT = 1e-5, time schemes dG(1), dG(2), cGP(2).
+# Also P1 dG(2) with the same settings (P1 dG(1) and cGP(2) are in fgjn14_example4.sub).
+# Q2 is not possible: the adaptive 2D loop transfers u_h between meshes on triangles only.
+# VTK files at pi/2, pi, 3 pi/2, 2 pi; for P2 they hold u_h at the mesh vertices.
+# Output: condor_runs/fgjn14_example4/<run>/.
+# Recommended: the DAG (build, runs, ParaView files):
+#   condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/fgjn14_p2.dag
+# P2 costs about 5-10 times P1, hence TIMEOUT = 3 days and 8 GB.
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/fgjn14_example4/$(name) supg $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026 TIMEOUT=259200"
+request_cpus   = 1
+request_memory = $(mem)
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_example4_$(name).out
+error  = condor_logs/fgjn14_example4_$(name).err
+log    = condor_logs/fgjn14_example4_$(name).log
+queue name, mem, args from (
+  p2_dg1_tolt1e-5, 8GB, example=15 diffusion_coefficient=1e-6 time_end=6.283185307179586 refinement_n_initial_steps=5 adaptive_tol1=1e-3 adaptive_tol2=5e-5 adaptive_max_cell_level=8 adaptive_tol_speed_exponent=0 vtadapt_vtk=true vtadapt_vtk_times=t1.5707963268_3.1415926536_4.7123889804 vtsupg_tolt=1e-5 ANSATZ_ORDER=2 vtsupg_scheme=dg1
+  p2_dg2_tolt1e-5, 8GB, example=15 diffusion_coefficient=1e-6 time_end=6.283185307179586 refinement_n_initial_steps=5 adaptive_tol1=1e-3 adaptive_tol2=5e-5 adaptive_max_cell_level=8 adaptive_tol_speed_exponent=0 vtadapt_vtk=true vtadapt_vtk_times=t1.5707963268_3.1415926536_4.7123889804 vtsupg_tolt=1e-5 ANSATZ_ORDER=2 vtsupg_scheme=dg2
+  p2_cgp2_tolt1e-5, 8GB, example=15 diffusion_coefficient=1e-6 time_end=6.283185307179586 refinement_n_initial_steps=5 adaptive_tol1=1e-3 adaptive_tol2=5e-5 adaptive_max_cell_level=8 adaptive_tol_speed_exponent=0 vtadapt_vtk=true vtadapt_vtk_times=t1.5707963268_3.1415926536_4.7123889804 vtsupg_tolt=1e-5 ANSATZ_ORDER=2 vtsupg_scheme=cgp2
+  p1_dg2_tolt1e-5, 6GB, example=15 diffusion_coefficient=1e-6 time_end=6.283185307179586 refinement_n_initial_steps=5 adaptive_tol1=1e-3 adaptive_tol2=5e-5 adaptive_max_cell_level=8 adaptive_tol_speed_exponent=0 vtadapt_vtk=true vtadapt_vtk_times=t1.5707963268_3.1415926536_4.7123889804 vtsupg_tolt=1e-5 ANSATZ_ORDER=1 vtsupg_scheme=dg2
+)

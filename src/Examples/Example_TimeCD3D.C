@@ -34,6 +34,14 @@ namespace block_xyzt_neumann
 #include "TCD_3D/block_xyzt_neumann.h"
 }
 
+namespace cube_of_ones
+{
+#include "TCD_3D/cube_of_ones.h"  // 5
+}
+namespace gaussian_3d
+{
+#include "TCD_3D/gaussian_3d.h"  // 6
+}
 namespace rotating_shapes
 {
 #include "TCD_3D/rotating_shapes.h"
@@ -122,6 +130,25 @@ Example_TimeCD3D::Example_TimeCD3D(
       initialCondtion.push_back(rotating_shapes::InitialCondition);
       rotating_shapes::print_information_about_example();
       rotating_shapes::diffCoeff = this->getDiffCoeff();
+      break;
+    case 5:
+      cube_of_ones::eps = this->example_database["diffusion_coefficient"];
+      exact_solution.push_back(cube_of_ones::Exact);
+      boundary_conditions.push_back(cube_of_ones::BoundCondition);
+      boundary_data.push_back(cube_of_ones::BoundValue);
+      problem_coefficients = cube_of_ones::BilinearCoeffs;
+      initialCondtion.push_back(cube_of_ones::InitialCondition);
+      cube_of_ones::ExampleFile();
+      break;
+    case 6:
+      gaussian_3d::eps = this->example_database["diffusion_coefficient"];
+      gaussian_3d::sigma = this->example_database["translating_sigma"];
+      exact_solution.push_back(gaussian_3d::Exact);
+      boundary_conditions.push_back(gaussian_3d::BoundCondition);
+      boundary_data.push_back(gaussian_3d::BoundValue);
+      problem_coefficients = gaussian_3d::BilinearCoeffs;
+      initialCondtion.push_back(gaussian_3d::InitialCondition);
+      gaussian_3d::ExampleFile();
       break;
     default:
       ErrThrow("Unknown Example_TimeCD3D example!");

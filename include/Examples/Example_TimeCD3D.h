@@ -72,6 +72,12 @@ public:
   //! Default destructor.
   ~Example_TimeCD3D() = default;  
 
+  /// separable convection b(x, t) = s(t) b_0(x) with c = 0 and f = 0: s(t); empty if the
+  /// coefficients are not of this form. Used by the algebraic stabilisation (SpaceTimeAFC),
+  /// which assembles the operator once: K(t) = s(t) / s(t_A) K(t_A)
+  std::function<double(double)> convection_time_factor;
+
+
 private:
   /// Function doing the post processing for a stationary example.
   /// TODO put TCD3D argument const as soon as FEFunctions can be copied properly!

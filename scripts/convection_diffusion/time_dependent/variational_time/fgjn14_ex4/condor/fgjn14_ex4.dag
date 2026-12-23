@@ -1,0 +1,28 @@
+# FGJN14 Example 4: the 2D study of the paper (variational_time_adaptive.tex, Section 5) for the
+# rotating bodies of de Frutos, Garcia-Archilla, John, Novo 2014, plus VTK files of four time schemes
+# with SUPG P1, SUPG P2 and AFC P1. Submit from the build folder:
+#   mkdir -p condor_logs
+#   condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_ex4.dag
+#   condor_q -dag
+# 1 build, 24 + 12 + 1 (4 cores) + 9 + 24 + 12 runs, 1 ParaView job, 1 figures job.
+JOB build     ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/build_vtadapt.sub
+JOB effsweep  ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_eff_sweep.sub
+JOB efffull   ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_eff_full.sub
+JOB timestudy ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_time_study.sub
+JOB samemesh  ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_same_mesh.sub
+JOB adaptive  ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_adaptive.sub
+JOB vtk       ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_vtk.sub
+JOB paraview  ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_paraview.sub
+JOB figures   ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_figures.sub
+PARENT build CHILD effsweep efffull timestudy samemesh adaptive vtk
+PARENT vtk CHILD paraview
+PARENT effsweep efffull timestudy samemesh adaptive paraview CHILD figures
+# a failed run must not stop the ParaView and figures jobs (they skip missing runs); the exit status
+# of every job stays in condor_logs/fgjn14_*.log and in condor_runs/fgjn14_ex4/*/<run>/meta.txt
+SCRIPT POST effsweep  /bin/true
+SCRIPT POST efffull   /bin/true
+SCRIPT POST timestudy /bin/true
+SCRIPT POST samemesh  /bin/true
+SCRIPT POST adaptive  /bin/true
+SCRIPT POST vtk       /bin/true
+SCRIPT POST paraview  /bin/true
