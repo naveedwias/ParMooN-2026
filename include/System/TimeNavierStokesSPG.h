@@ -17,6 +17,7 @@
 #define TIMENAVIERSTOKESSPG_H
 
 #include "AdaptiveTimeLoop.h"
+#include "AuxiliaryProblemCheck.h"
 #include "BlockFEMatrix.h"
 #include "BlockVector.h"
 #include "Example_NSE2D.h"
@@ -123,7 +124,14 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     ///   (sigma M^U + A^U)(U, P) = L^U + M^U (sigma U^n + [Ud^n for TR]),
     ///   Ud = 2/k (U - U^n) - Ud^n  or  (U - U^n)/k
     void implicit_step(double time, double k, bool be);
-    void assemble_mass(BlockFEMatrix& Mat, const ParameterDatabase& la_db);
+    void assemble_mass(BlockFEMatrix& Mat, const ParameterDatabase& la_db)
+    { assemble_mass(ns, Mat, la_db); }
+    /// @brief SUPG/PSPG mass matrix of a system for its current velocity
+    static void assemble_mass(NavierStokes<2>& sys, BlockFEMatrix& Mat,
+                              const ParameterDatabase& la_db);
+    /// numerical check of (H0) with a reference solution of the auxiliary
+    /// problem (tnse_aux_check_every > 0)
+    AuxiliaryProblemCheck aux_check;
     double l2_norm_velocity(const BlockVector& v);
     void zero_velocity_dirichlet(BlockVector& v);
     /// @brief velocity Dirichlet entries of v <- boundary data at 'time'

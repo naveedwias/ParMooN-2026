@@ -33,7 +33,10 @@ TimeNavierStokesSPG::TimeNavierStokesSPG(const TDomain& domain,
    solver(param_db), db(param_db), t(0.), last_error(-1.), n_picard(0),
    last_estimate_t(-1.), dt_alpha(0.), min_delta(0.),
    est_sol(ns.get_solution()), est_ud(ns.get_solution()), est_t(0.),
-   has_est(false)
+   has_est(false),
+   aux_check(domain, param_db, [](NavierStokes<2>& sys, BlockFEMatrix& Mat,
+                                  const ParameterDatabase& la_db)
+                               { assemble_mass(sys, Mat, la_db); })
 {
   n_u = ns.get_velocity_space()->get_n_dof();
   n_p = ns.get_pressure_space()->get_n_dof();
@@ -278,14 +281,15 @@ void TimeNavierStokesSPG::initialize()
   }
 }
 
-void TimeNavierStokesSPG::assemble_mass(BlockFEMatrix& Mat, const ParameterDatabase& la_db)
+void TimeNavierStokesSPG::assemble_mass(NavierStokes<2>& sys,
+  BlockFEMatrix& Mat, const ParameterDatabase& la_db)
 {
-  const TFEVectFunct2D& u = ns.get_velocity();
+  const TFEVectFunct2D& u = sys.get_velocity();
   auto u1 = u.GetComponent(0);
   auto u2 = u.GetComponent(1);
   std::vector<const TFEFunction2D*> fcts = {u1.get(), u2.get()};
   LocalAssembling<2> la(la_db, LocalAssembling_type::TimeNavierStokesMass,
-                        fcts, ns.get_example().get_coeffs());
+                        fcts, sys.get_example().get_coeffs());
   // block layout of NSTYPE 14 (row-major): A11 A12 B1T / A21 A22 B2T / B1 B2 C
   auto blocks = Mat.get_blocks_uniquely();
   if(blocks.size() != 9)
@@ -303,17 +307,17 @@ void TimeNavierStokesSPG::assemble_mass(BlockFEMatrix& Mat, const ParameterDatab
     reinterpret_cast<TMatrix2D*>(blocks[7].get()),
     reinterpret_cast<TMatrix2D*>(blocks[2].get()),
     reinterpret_cast<TMatrix2D*>(blocks[5].get())};
-  const TFESpace2D* spaces[2] = {ns.get_velocity_space().get(),
-                                 ns.get_pressure_space().get()};
-  BoundCondFunct2D* bc[3] = {ns.get_velocity_space()->get_boundary_condition(),
-                             ns.get_velocity_space()->get_boundary_condition(),
-                             ns.get_pressure_space()->get_boundary_condition()};
-  BoundValueFunct2D* bd[3] = {ns.get_example().get_bd(0), ns.get_example().get_bd(1),
-                              ns.get_example().get_bd(2)};
+  const TFESpace2D* spaces[2] = {sys.get_velocity_space().get(),
+                                 sys.get_pressure_space().get()};
+  BoundCondFunct2D* bc[3] = {sys.get_velocity_space()->get_boundary_condition(),
+                             sys.get_velocity_space()->get_boundary_condition(),
+                             sys.get_pressure_space()->get_boundary_condition()};
+  BoundValueFunct2D* bd[3] = {sys.get_example().get_bd(0), sys.get_example().get_bd(1),
+                              sys.get_example().get_bd(2)};
   // some LocalAssembling setups declare right-hand sides which are not
   // needed here; provide scratch vectors for them
   int n_rhs = la.get_n_rhs();
-  BlockVector scratch(ns.get_rhs());
+  BlockVector scratch(sys.get_rhs());
   scratch.reset();
   double* rhs_array[3] = {scratch.block(0), scratch.block(1), scratch.block(2)};
   const TFESpace2D* rhs_spaces[3] = {spaces[0], spaces[0], spaces[1]};
@@ -619,6 +623,9 @@ void TimeNavierStokesSPG::estimate(ErrorEstimator<2>& estimator)
   est->estimate(ns.get_example(), ns.get_velocity(), ns.get_pressure());
   est->set_transient(nullptr);
   last_error = est->get_error_spg();
+  if(aux_check.is_due())
+    aux_check.check(t, ns.get_example(), ns.get_velocity(), ns.get_pressure(),
+                    ud_fct, est->get_estimated_global_error());
   last_estimate_t = t;
   auto ep = est->get_error_parts();
   last_contributions = {

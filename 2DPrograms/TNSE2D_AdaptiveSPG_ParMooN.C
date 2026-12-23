@@ -33,6 +33,7 @@ int main(int argc, char* argv[])
   defaults.merge(NavierStokes<2>::default_nse_database(), true);
   defaults.merge(NSE_SPG_ErrorEstimator::default_spg_estimator_database(), true);
   defaults.merge(AdaptiveTimeLoop::default_database(), true);
+  defaults.merge(AuxiliaryProblemCheck::default_aux_check_database(), true);
   auto parmoon_db = parmoon::parmoon_initialize(argc, argv);
   defaults.merge(parmoon_db, true);
   parmoon_db = defaults;

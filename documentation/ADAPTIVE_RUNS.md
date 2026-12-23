@@ -487,6 +487,11 @@ Source: `src/AssembleRoutines/LocalAssembling.C, src/System/NSE_SPG_ErrorEstimat
 | `spg_mu0` | `0.5` | range [0., 100.] | grad-div parameter mu_0 of the 'supg_pspg_graddiv' method: mu_K = mu_0 for inf-sup stable pairs and mu_K = mu_0 h_K for equal order pairs. |
 | `spg_estimator_sigma0` | `0.` | range [0., 1e10] | lower bound sigma_0 of the reaction coefficient used in the minima of eta_{K,res} and eta_F; 0 means that the corresponding terms are dropped. |
 | `spg_error_quad_degree` | `19` | range [1, 19] | polynomial degree of the quadrature used for the exact error (solutions with layers need a high degree) |
+| `tnse_aux_check_every` | `0` | range [0, 1000000000] | numerical check of the condition (H0) on the auxiliary problem of the estimator with a reference solution, at every n-th call of the estimator; 0: off (AuxiliaryProblemCheck.h) |
+| `tnse_aux_check_order_increment` | `2` | range [0, 4] | m: the reference solution is computed with P_{k+m}/P_{k+m-1}; 0: the pair of the computation (self-test, the result `aux` must be round-off) |
+| `tnse_aux_check_refinements` | `0` | range [0, 5] | additional uniform refinements for the reference solution (uniform meshes only); use at least 1, and compare with one more, before the values are used |
+| `tnse_aux_check_delta0` | `0.05` | range [0., 1e10] | delta_0 for the reference solution |
+| `tnse_aux_check_file` | `tnse_aux_check.txt` | string | file for the results of the check |
 
 ### Steady Oseen/Navier-Stokes program `oseen2d_spg_adaptive`
 
