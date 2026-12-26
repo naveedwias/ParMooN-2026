@@ -950,11 +950,18 @@ def main():
         if store.lockfile:
             store.unlock()
     if runs:
-        plot_tables(args, runs)
-        plot_flow(args, runs)
-        spatial_summary(args, runs)
-        temporal_summary(args, runs)
-        convergence_study(args, runs, run_combos)
+        try:
+            import matplotlib  # noqa: F401
+        except ImportError:
+            # the runs are stored already; only the study's own plots and summaries are skipped
+            # (e.g. a Condor node whose python has no matplotlib)
+            print("matplotlib not found: plots and summaries skipped, the runs are stored")
+        else:
+            plot_tables(args, runs)
+            plot_flow(args, runs)
+            spatial_summary(args, runs)
+            temporal_summary(args, runs)
+            convergence_study(args, runs, run_combos)
         res = [(label, tab["_results"]) for label, tab in runs if "_results" in tab]
         if res:
             out = os.path.join(args.outdir, f"{args.name}_results.txt")
