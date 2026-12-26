@@ -1,30 +1,51 @@
 #!/usr/bin/env bash
 # Collect the Condor jobs of the JSC paper "Pressure-robust error estimates for a stabilized
-# BDF2-IMEX Navier-Stokes scheme" (scripts/condor/bdf2_jsc_*.sub) and write its tables and
-# figures (scripts/bdf2imex/jsc_paper_figures.py).
+# BDF2-IMEX Navier-Stokes scheme" (scripts/condor/bdf2_jsc_*.sub) and export the runs for the
+# plotting scripts, which are in galerkit-latex next to the paper
+# (navier_stokes/bdf2-sv-jsc/scripts/parmoon_figures.py).
 #
 # Run from the build folder (where condor_submit was called). It can be run again at any time,
-# also while jobs are running: finished runs are merged again, new ones are added, missing ones
-# leave gaps. Parts (default: all):
+# also while jobs are running: finished runs are merged again, new ones are added. Parts
+# (default: all):
 #   bash ../ParMooN-2026/scripts/condor/collect_bdf2_jsc.sh [conv]
 #
-#   conv   bdf2_jsc_conv.sub -> bdf2_jsc/conv/: merged run store, tab_conv.txt / .tex (Table
-#          tab:conv), tab_conv_check.txt (ParMooN against the paper), fig_conv.pdf / .png
-#          (Figure fig:conv)
+#   conv   bdf2_jsc_conv.sub -> bdf2_jsc/conv/: merged run store (merge_runs.py) and
+#          bdf2_jsc/conv/runs/<run>.txt, one file per run (parameters, per-step table, E_0 E_p D
+#          ...; scripts/bdf2imex/export_jsc_runs.py)
+#
+# If the galerkit-latex repository is found (GALERKIT_LATEX, default ../galerkit-latex, then
+# ../../galerkit-latex), the run files are also copied to
+# $GALERKIT_LATEX/navier_stokes/bdf2-sv-jsc/runs/parmoon/<part>/ (not committed: check, then
+# git add / commit / push there). Plain python3 (no numpy, no matplotlib, no conda): it runs on
+# the login machine.
 shopt -s nullglob
 R=${PARMOON_DIR:-../ParMooN-2026}
 M="python3 $R/scripts/condor/merge_runs.py"
-F="python3 $R/scripts/bdf2imex/jsc_paper_figures.py"
+X="python3 $R/scripts/bdf2imex/export_jsc_runs.py"
 C=condor_runs/bdf2_jsc
 PARTS=${*:-conv}
+G=${GALERKIT_LATEX:-}
+if [ -z "$G" ]; then
+  for g in ../galerkit-latex ../../galerkit-latex; do [ -d "$g/navier_stokes" ] && { G=$g; break; }; done
+fi
 merge() { local dest=$1; shift; if [ $# -gt 0 ]; then $M "$dest" "$@"; else echo "$dest: no job folders yet"; return 1; fi; }
 
 for part in $PARTS; do
   case $part in
-  conv)
-    merge bdf2_jsc/conv $C/conv/* && $F conv bdf2_jsc/conv
-    ;;
-  *)
-    echo "unknown part $part (conv)"; exit 1 ;;
+  conv) ;;
+  *) echo "unknown part $part (conv)"; exit 1 ;;
   esac
+  merge bdf2_jsc/$part $C/$part/* || continue
+  rm -rf bdf2_jsc/$part/runs
+  $X bdf2_jsc/$part bdf2_jsc/$part/runs || exit 1
+  if [ -n "$G" ]; then
+    D=$G/navier_stokes/bdf2-sv-jsc/runs/parmoon/$part
+    mkdir -p "$D" && for f in "$D"/*.txt; do  # old run files only, not the tables written there
+      head -1 "$f" | grep -q '^# tnse2d_bdf2imex_cip' && rm -f "$f"; done
+    cp bdf2_jsc/$part/runs/*.txt "$D"/ && \
+      echo "copied to $D (galerkit-latex: check, then git add / commit / push)"
+  else
+    echo "galerkit-latex not found (set GALERKIT_LATEX): copy bdf2_jsc/$part/runs/ to" \
+         "navier_stokes/bdf2-sv-jsc/runs/parmoon/$part/ there"
+  fi
 done

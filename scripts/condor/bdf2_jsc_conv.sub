@@ -18,7 +18,8 @@
 #   condor_submit ../ParMooN-2026/scripts/condor/bdf2_jsc_conv.sub
 # Each job writes its own run store condor_runs/bdf2_jsc/conv/<name>/. When the jobs have finished:
 #   bash ../ParMooN-2026/scripts/condor/collect_bdf2_jsc.sh conv
-# (bdf2_jsc/conv/: merged store, tab_conv.txt / .tex, fig_conv.pdf, scripts/bdf2imex/jsc_paper_figures.py).
+# (bdf2_jsc/conv/: merged store and one file per run, copied to galerkit-latex
+# navier_stokes/bdf2-sv-jsc/runs/parmoon/conv/; tables and figures: parmoon_figures.py there).
 # Measured (Xeon 2.3 GHz, one core): n = 32 SV-CIP 3 s per step and 0.55 GB (181 steps); n = 64
 # about 4x the memory and 5x the time per step (512 steps, ~2 h).
 

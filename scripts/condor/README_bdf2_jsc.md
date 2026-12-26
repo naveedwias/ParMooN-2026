@@ -11,32 +11,55 @@ below says which are done.
 | `build_bdf2_jsc.sub` | builds `tnse2d_bdf2imex_cip` (or `build.sub`, which builds it too) |
 | `run_tnse_study.sh` | job script (shared with the layer-switch studies): one run of `scripts/transient_study.py --program bdf2` |
 | `bdf2_jsc_conv.sub` | Example 1: Table tab:conv and Figure fig:conv (100 jobs) |
-| `collect_bdf2_jsc.sh` | merges the run stores (`merge_runs.py`) and writes the tables and figures |
-| `../bdf2imex/jsc_paper_figures.py` | tables, figures and the comparison with the paper's numbers |
+| `collect_bdf2_jsc.sh` | merges the run stores (`merge_runs.py`), writes one text file per run (`../bdf2imex/export_jsc_runs.py`) and copies them into galerkit-latex |
+
+Plotting is in galerkit-latex, next to the paper: `navier_stokes/bdf2-sv-jsc/scripts/parmoon_figures.py`
+reads `navier_stokes/bdf2-sv-jsc/runs/parmoon/<part>/*.txt` and writes the tables, the figures
+and the comparison with the paper's numbers (`runs/parmoon/README.md` there).
 
 Input: `data/input_files/tnse2d_bdf2imex_paper_ex1.dat` (example 25, the smooth solution of
 Example 1). A job changes only what its line in the submit file says.
 
-## Run
+## Run (bernoulli)
 
-From the build folder (with `parMooN_tnse2d_bdf2imex_cip_SEQUENTIAL`, next to `ParMooN-2026`):
+Layout: a worktree of ParMooN-2026 on this branch and the build folder next to it, in their own
+folder, so the checkout `~/work_space/ParMooN-2026` (other branch) is not touched;
+galerkit-latex in `~/work_space/galerkit-latex`:
 
-```bash
-mkdir -p condor_logs
-chmod +x ../ParMooN-2026/scripts/condor/*.sh
-condor_submit ../ParMooN-2026/scripts/condor/build_bdf2_jsc.sub
-condor_wait condor_logs/build_bdf2_jsc.log
-condor_submit ../ParMooN-2026/scripts/condor/bdf2_jsc_conv.sub
-```
+    ~/work_space/bdf2_jsc/ParMooN-2026    worktree, branch claude/sharp-hopper-6avjxr
+    ~/work_space/bdf2_jsc/build           build folder (never inside ParMooN-2026)
+    ~/work_space/galerkit-latex
 
-and, when the jobs have finished (or in between, missing runs leave gaps):
+Once:
 
 ```bash
-bash ../ParMooN-2026/scripts/condor/collect_bdf2_jsc.sh conv
+cd ~/work_space/ParMooN-2026 && git fetch origin claude/sharp-hopper-6avjxr && git worktree add ../bdf2_jsc/ParMooN-2026 FETCH_HEAD
 ```
 
-Output in `bdf2_jsc/<part>/` of the build folder; job folders in
-`condor_runs/bdf2_jsc/<part>/<job>/`, Condor logs in `condor_logs/bdf2_jsc_*`.
+Later updates: `cd ~/work_space/bdf2_jsc/ParMooN-2026 && git pull origin claude/sharp-hopper-6avjxr`
+(or `git checkout --detach FETCH_HEAD` after the fetch).
+
+Build and the jobs of one part as one DAG (PETSc path absolute, since the build folder is one
+level deeper than the usual `~/work_space/<name>`):
+
+```bash
+mkdir -p ~/work_space/bdf2_jsc/build/condor_logs && cd ~/work_space/bdf2_jsc/build && chmod +x ../ParMooN-2026/scripts/condor/*.sh && P=../ParMooN-2026/scripts/condor && sed "s#PETSC_DIR=../../Software/petsc_2025/#PETSC_DIR=$HOME/Software/petsc_2025/#" $P/build_bdf2_jsc.sub > build_bdf2_jsc.sub && cp $P/bdf2_jsc_conv.sub . && printf 'JOB build build_bdf2_jsc.sub\nJOB conv bdf2_jsc_conv.sub\nPARENT build CHILD conv\n' > bdf2_jsc_conv.dag && condor_submit_dag bdf2_jsc_conv.dag
+```
+
+Collect (any time, also while jobs run; plain python3, runs on the login machine) and push the
+run files to galerkit-latex:
+
+```bash
+cd ~/work_space/bdf2_jsc/build && (cd ../../galerkit-latex && git pull --rebase --autostash) && bash ../ParMooN-2026/scripts/condor/collect_bdf2_jsc.sh conv && cd ../../galerkit-latex && git add navier_stokes/bdf2-sv-jsc/runs/parmoon && git commit -m "bdf2-sv-jsc: ParMooN runs (conv)" && git push
+```
+
+Then, on the laptop, in galerkit-latex: `git pull` and
+`python3 navier_stokes/bdf2-sv-jsc/scripts/parmoon_figures.py conv`.
+
+In the build folder: merged stores and run files in `bdf2_jsc/<part>/`, job folders in
+`condor_runs/bdf2_jsc/<part>/<job>/`, Condor logs in `condor_logs/bdf2_jsc_*`; a failed run:
+`condor_runs/bdf2_jsc/<part>/<job>/*_failed.log`. Submitting a part again runs only the jobs
+without results.
 
 ## Settings of the paper in ParMooN
 
