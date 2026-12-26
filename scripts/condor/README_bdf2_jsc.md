@@ -11,6 +11,7 @@ below says which are done.
 | `build_bdf2_jsc.sub` | builds `tnse2d_bdf2imex_cip` (or `build.sub`, which builds it too) |
 | `run_tnse_study.sh` | job script (shared with the layer-switch studies): one run of `scripts/transient_study.py --program bdf2` |
 | `bdf2_jsc_conv.sub` | Example 1: Table tab:conv and Figure fig:conv (100 jobs) |
+| `bdf2_jsc_nu.sub` | Example 1: Figure fig:num-viscosity, the nu not in conv (48 jobs) |
 | `collect_bdf2_jsc.sh` | merges the run stores (`merge_runs.py`), writes one text file per run (`../bdf2imex/export_jsc_runs.py`) and copies them into galerkit-latex |
 
 Plotting is in galerkit-latex, next to the paper: `navier_stokes/bdf2-sv-jsc/scripts/parmoon_figures.py`
@@ -81,6 +82,8 @@ Found by reproducing Table tab:conv for n = 4, 8, 16 (December 2026):
 * dt = h^(3/2): the number of steps is rounded to the nearest integer and dt = T/steps (as in
   galerkit; n = 8, 16 agree with the paper).
 * Numbers written as `1.0e6`, not `1e6` (ParMooN reads `1e6` as an integer and stops).
+* `reynolds_number` up to 1e12 (was 1e6; nu = 1e-9 in Figure fig:num-viscosity): the program
+  must be rebuilt after this change (December 2026).
 
 ## Status, one result after the other
 
@@ -88,7 +91,7 @@ Found by reproducing Table tab:conv for n = 4, 8, 16 (December 2026):
 |---|---|---|
 | Table tab:conv, Figure fig:conv | Example 1, E_0, E_p, D of TH, TH-gd, SV-G, SV-CIP, n = 4 ... 64, dt = h^(3/2); nu = 1e-6 (table), nu = 1e-2 ... 1e-6 (figure) | **jobs ready** (`bdf2_jsc_conv.sub`); n = 4, 8, 16 at nu = 1e-6 checked locally: all 21 entries agree with the paper to the digits printed (largest deviation 3.9e-3 relative). The nu values of fig:conv are not given in the paper; the jobs cover 1e-2, 1e-3, 1e-4, 1e-5, 1e-6 |
 | comparison at equal size | TH, TH-gd on n = 64 against SV-CIP on n = 32 | from the same runs |
-| Figure fig:num-viscosity | E_0 against nu on n = 16, 32, 64 | next |
+| Figure fig:num-viscosity | E_0 against nu on n = 16, 32, 64; nu = 1e-9 ... 1e-1, one per decade (read from the paper's figure; the text does not list them) | **jobs ready** (`bdf2_jsc_nu.sub`, 48 jobs for nu = 1e-9, 1e-8, 1e-7, 1e-1; nu = 1e-2 ... 1e-6 from conv); n = 16 checked locally against the paper's figure |
 | Figure fig:num-amplitude2 | E_0 against the pressure amplitude A, n = 16, 32 | to do |
 | Figure fig:num-lake | lake at rest | to do: ParMooN's example 26 has p = A g cos(pi x) cos(pi y), the paper phi = g (x^2 - x + 1/6)(y^2 - y + 1/6) |
 | Figure fig:num-cip | the CIP terms, s = 1, 10, 100, nu = 1e-4 | to do (one term at a time: cip_delta1..3) |
