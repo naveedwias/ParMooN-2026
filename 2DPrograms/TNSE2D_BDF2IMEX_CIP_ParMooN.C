@@ -121,7 +121,7 @@ void sample_on_grid(const TFEVectFunct2D& u, int N, const std::string& file,
     }
   tv_omega /= N; // sum |grad omega| h^2 with differences / h
   std::ofstream out(file);
-  out << "# x y u1 u2 omega div   (N = " << N << ")\n";
+  out << "# x y u1 u2 omega div   (N = " << N << ")\n" << std::setprecision(15);
   for(int j = 0; j < N; ++j)
     for(int i = 0; i < N; ++i)
       out << (i+0.5)/N << " " << (j+0.5)/N << " " << U1[j*N+i] << " " << U2[j*N+i]
@@ -484,7 +484,7 @@ int main(int argc, char* argv[])
     max_u = std::max(max_u, un);
     TFEVectFunct2D b_fct(ns.get_velocity_space(), "b", b_vec.get_entries(), 2);
     table << step << " " << std::scientific << std::setprecision(6) << t << " "
-          << l2u << " " << h1u << " " << l2p << " " << divu << " "
+          << std::setprecision(10) << l2u << " " << h1u << " " << l2p << " " << divu << " "
           << max_norm(b_fct) << " " << F << "\n";
     Output::print("step ", step, ", t = ", t, ": L2(u) = ", l2u, ", H1(u) = ",
                   h1u, ", L2(p) = ", l2p, ", div = ", divu);
