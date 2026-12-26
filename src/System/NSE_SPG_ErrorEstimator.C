@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include <map>
 
 namespace
 {
@@ -83,6 +84,16 @@ namespace
     return nullptr;
   }
 
+  /// key of an edge independent of its orientation (vertex coordinates of
+  /// neighbouring cells are bit-identical in a conforming collection)
+  inline std::array<double, 4> edge_key(double xa, double ya, double xb,
+                                        double yb)
+  {
+    if(std::make_pair(xa, ya) > std::make_pair(xb, yb))
+      return {{xb, yb, xa, ya}};
+    return {{xa, ya, xb, yb}};
+  }
+
   inline double min_positive(double a, double b)
   {
     // minimum where a non-positive (or infinite) argument means "not available"
@@ -123,10 +134,25 @@ ParameterDatabase NSE_SPG_ErrorEstimator::default_spg_estimator_database()
            "delta_K} for res, 40 delta_K for delta, 160 max delta for div, "
            "40/|b|^2 for F, 40 d mu^2/delta^alpha for mu; transient 320, 160, "
            "640, 320, 320); <= 0: the value of the paper", -1., 1.e10);
+  db.add("spg_hypothesis_terms", false, "compute the interpolation-error "
+         "terms of Hypothesis 1 and of the bound (30) with the nodal "
+         "interpolant of the exact solution (Fig. 5 of the paper); needs an "
+         "exact solution");
   db.add("spg_div_local", false, "experimental: use the local delta_K instead "
          "of max_K delta_K in eta_{K,div} (equal order: c_div delta_K, inf-sup "
          "stable: c_div delta_K/h_K^2); false reproduces Theorem 1. Not covered "
          "by the reliability proof of the paper.");
+  db.add("spg_facet_convective_branch", true, "use the branch c_F/|b|_F^2 "
+         "in the weight of eta_F (needs hypothesis (24) of the paper); false: "
+         "only the branch of h_K/nu type, which the paper proves without a "
+         "hypothesis. true reproduces Theorem 1.");
+  db.add("spg_nn_model", "", "if not empty: file with learned per-cell "
+         "constants c_i(x_K) of the five terms (written by scripts/"
+         "navier_stokes/steady/spg_nn/export_model.py); the constants then "
+         "replace 'spg_C_*' in the estimate and in the marking. Needs "
+         "spg_div_local: true, all spg_C_* = 1 and the inner constants of the "
+         "paper (the setting the constants were learned in); steady Oseen "
+         "only. Not covered by the reliability proof of the paper.");
   return db;
 }
 
@@ -144,14 +170,123 @@ NSE_SPG_ErrorEstimator::NSE_SPG_ErrorEstimator(const ParameterDatabase& param_db
   C_out = {{local_db["spg_C_res"], local_db["spg_C_div"], local_db["spg_C_F"],
             local_db["spg_C_delta"], local_db["spg_C_mu"]}};
   div_local = local_db["spg_div_local"];
+  hyp_enabled = local_db["spg_hypothesis_terms"];
+  facet_convective_branch = local_db["spg_facet_convective_branch"];
   c_in = {{local_db["spg_c_res"], local_db["spg_c_delta"], local_db["spg_c_div"],
            local_db["spg_c_F"], local_db["spg_c_mu"]}};
   is_nse = local_db["problem_type"].is(5);
+  std::string nn_file = local_db["spg_nn_model"];
+  if(!nn_file.empty())
+  {
+    if(!div_local)
+      ErrThrow("spg_nn_model needs spg_div_local: true");
+    if(!facet_convective_branch)
+      ErrThrow("spg_nn_model needs spg_facet_convective_branch: true");
+    for(int i = 0; i < 5; ++i)
+      if(C_out[i] != 1. || c_in[i] > 0.)
+        ErrThrow("spg_nn_model needs spg_C_* = 1 and spg_c_* <= 0");
+    if(is_nse)
+      ErrThrow("spg_nn_model: only for the Oseen problem (problem_type 3)");
+    int vs = TDatabase::ParamDB->VELOCITY_SPACE;
+    if(vs < 1 || vs > 3)
+      ErrThrow("spg_nn_model: learned for VELOCITY_SPACE 1, 2, 3 only, not ", vs);
+    nn_velocity_degree = vs;
+    read_nn_model(nn_file);
+  }
   equal_order = (TDatabase::ParamDB->VELOCITY_SPACE
                  == TDatabase::ParamDB->PRESSURE_SPACE);
   has_exact_solution = false;
   if(is_nse)
     sigma0 = 0.; // Section 5
+}
+
+void NSE_SPG_ErrorEstimator::read_nn_model(const std::string& file)
+{
+  // format of spg_nn/export_model.py:
+  //   spg_nn_model 1
+  //   name <name>
+  //   n_features 13
+  //   mean <13 numbers>
+  //   std <13 numbers>
+  //   logc_clip <min> <max>
+  //   n_layers <L>
+  //   L times: layer <n_out> <n_in> <tanh 0/1>, then n_out*n_in weights
+  //            (row-major) and n_out biases
+  std::ifstream in(file);
+  if(!in)
+    ErrThrow("spg_nn_model: cannot open ", file);
+  auto expect = [&](const std::string& key)
+  {
+    std::string w;
+    if(!(in >> w) || w != key)
+      ErrThrow("spg_nn_model: ", file, ": expected '", key, "', read '", w, "'");
+  };
+  int version = 0, nf = 0, nl = 0;
+  expect("spg_nn_model");
+  in >> version;
+  if(version != 1)
+    ErrThrow("spg_nn_model: unknown version ", version);
+  expect("name");
+  in >> nn_name;
+  expect("n_features");
+  in >> nf;
+  if(nf != 13)
+    ErrThrow("spg_nn_model: 13 features expected, file has ", nf);
+  nn_mean.assign(nf, 0.);
+  nn_std.assign(nf, 1.);
+  expect("mean");
+  for(auto& v : nn_mean) in >> v;
+  expect("std");
+  for(auto& v : nn_std) in >> v;
+  expect("logc_clip");
+  in >> nn_logc_min >> nn_logc_max;
+  expect("n_layers");
+  in >> nl;
+  nn_layers.assign(nl, NNLayer());
+  int n_prev = nf;
+  for(auto& L : nn_layers)
+  {
+    int t = 0;
+    expect("layer");
+    in >> L.n_out >> L.n_in >> t;
+    if(L.n_in != n_prev || L.n_out <= 0)
+      ErrThrow("spg_nn_model: inconsistent layer sizes in ", file);
+    L.tanh_after = (t != 0);
+    L.W.assign(L.n_out*L.n_in, 0.);
+    L.b.assign(L.n_out, 0.);
+    for(auto& v : L.W) in >> v;
+    for(auto& v : L.b) in >> v;
+    n_prev = L.n_out;
+  }
+  if(!in || n_prev != 5)
+    ErrThrow("spg_nn_model: ", file, " is incomplete or has not 5 outputs");
+  nn_enabled = true;
+  Output::print("NSE_SPG_ErrorEstimator: learned constants '", nn_name,
+                "' from ", file, " (", nl, " layers)");
+}
+
+std::array<double, 5> NSE_SPG_ErrorEstimator::nn_constants(
+  const std::array<double, 13>& x) const
+{
+  std::vector<double> a(x.begin(), x.end()), z;
+  for(int i = 0; i < 13; ++i)
+    a[i] = (a[i] - nn_mean[i]) / nn_std[i];
+  for(const auto& L : nn_layers)
+  {
+    z.assign(L.n_out, 0.);
+    for(int r = 0; r < L.n_out; ++r)
+    {
+      double s = L.b[r];
+      for(int c = 0; c < L.n_in; ++c)
+        s += L.W[r*L.n_in + c] * a[c];
+      z[r] = L.tanh_after ? std::tanh(s) : s;
+    }
+    a.swap(z);
+  }
+  std::array<double, 5> c;
+  for(int i = 0; i < 5; ++i)
+    c[i] = std::exp(std::min(std::max(a[i], nn_logc_min), nn_logc_max));
+  return c;
 }
 
 double NSE_SPG_ErrorEstimator::get_effectivity_index() const
@@ -226,6 +361,8 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
   rec_c[4] = c_mu;
   rec_alpha = alpha;
   rec_nu = nu;
+  if(nn_enabled && transient)
+    ErrThrow("spg_nn_model: the constants were learned for the steady problem");
   const double sigma_0 = transient ? 0. : sigma0;
   const double div_factor = equal_order ? c_div*delta_max
                                         : c_div*delta_max/(h_max*h_max);
@@ -272,6 +409,28 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
   TQuadFormula qf_orig(qf_ref);
   bool needs_second_derivatives[2] = {true, false};
 
+  // nodal interpolants of the exact solution (Hypothesis 1, Fig. 5)
+  const bool hyp = hyp_enabled && has_exact_solution;
+  const int length_p = p.GetLength();
+  std::vector<double> iu1v(hyp ? length_u : 0), iu2v(hyp ? length_u : 0),
+                      ipv(hyp ? length_p : 0);
+  std::unique_ptr<TFEFunction2D> Iu1, Iu2, Ip;
+  if(hyp)
+  {
+    Iu1.reset(new TFEFunction2D(u.GetFESpace2D(), "Iu1", iu1v.data()));
+    Iu2.reset(new TFEFunction2D(u.GetFESpace2D(), "Iu2", iu2v.data()));
+    Ip.reset(new TFEFunction2D(p.GetFESpace2D(), "Ip", ipv.data()));
+    Iu1->Interpolate(ex.get_exact(0));
+    Iu2->Interpolate(ex.get_exact(1));
+    Ip->Interpolate(ex.get_exact(2));
+  }
+  hyp_terms.fill(0.);
+  // delta_K-weighted pressure interpolation sums (weighted hypotheses of the
+  // local estimate): w = 1/delta_K and w = h_K^2/delta_K; [0] int w|p-Ip|^2,
+  // [1] int w (p-Ip), [2] int w
+  std::array<double,3> wsum_eo{}, wsum_th{};
+  double max_d_h2 = 0.;
+
   double sum_res = 0., sum_div = 0., sum_F = 0., sum_delta = 0., sum_mu = 0.;
   double sum_div_uh = 0.;
   error_parts = {{0., 0., 0., 0., 0.}};
@@ -279,6 +438,31 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
   // ---------------------------------------------------------------------------
   // second pass: local contributions
   // ---------------------------------------------------------------------------
+  // neighbours across interior edges by geometric edge matching: the cell
+  // tree search below relies on TGridCell::PointInCell, whose tolerances are
+  // absolute (1e-4 around vertices) and select wrong cells once h_K <~ 1e-4
+  std::map<std::array<double, 4>, std::array<int, 2>> edge_cells;
+  {
+    for(int i = 0; i < n_cells; ++i)
+    {
+      const TBaseCell* c = coll->GetCell(i);
+      const int ne = c->GetN_Edges();
+      const int* ev;
+      c->GetRefDesc()->GetShapeDesc()->GetEdgeVertex(ev);
+      for(int e = 0; e < ne; ++e)
+      {
+        const TVertex* a0 = c->GetVertex(ev[2*e]);
+        const TVertex* a1 = c->GetVertex(ev[2*e+1]);
+        auto k = edge_key(a0->GetX(), a0->GetY(), a1->GetX(), a1->GetY());
+        auto it = edge_cells.find(k);
+        if(it == edge_cells.end())
+          edge_cells[k] = {{i, -1}};
+        else
+          it->second[1] = i;
+      }
+    }
+  }
+
   for(int cellIdx = 0; cellIdx < n_cells; ++cellIdx)
   {
     TBaseCell* cell = coll->GetCell(cellIdx);
@@ -326,6 +510,29 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
           du1[j][k] = v1;
           du2[j][k] = v2;
         }
+      }
+    }
+    // ||Lap(u - I_h u)||^2_K at the FE quadrature points (second derivatives)
+    double iu_lap = 0.;
+    if(hyp)
+    {
+      const BaseFunctions* bf = fe_u.GetBaseFunct();
+      int n_dof = fe_u.GetN_DOF();
+      const int* DOF = fe_space_u->GetGlobalDOF(cellIdx);
+      double** O20 = FEDatabase::GetOrigElementValues(*bf, MultiIndex2D::D20);
+      double** O02 = FEDatabase::GetOrigElementValues(*bf, MultiIndex2D::D02);
+      for(int j = 0; j < N_Points; ++j)
+      {
+        double l1 = 0., l2 = 0.;
+        for(int l = 0; l < n_dof; ++l)
+        {
+          l1 += iu1v[DOF[l]] * (O20[j][l] + O02[j][l]);
+          l2 += iu2v[DOF[l]] * (O20[j][l] + O02[j][l]);
+        }
+        double e1[10], e2[10];
+        ex.get_exact(0)(X[j], Y[j], e1);
+        ex.get_exact(1)(X[j], Y[j], e2);
+        iu_lap += weights[j] * ((e1[3]-l1)*(e1[3]-l1) + (e2[3]-l2)*(e2[3]-l2));
       }
     }
     // time derivative of the velocity (transient Navier-Stokes)
@@ -376,6 +583,10 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
     double res_K = 0.;    // ||r_K||^2_K
     double divu_K = 0.;   // ||div u_h||^2_K
     double err_grad = 0., err_sigma = 0., err_div = 0., err_supg = 0., err_p = 0.;
+    // interpolation errors on this cell (Hypothesis 1)
+    double iu_l2 = 0., iu_grad = 0., iu_bgrad = 0., iu_supg = 0., ip_l2 = 0.;
+    double ip_int = 0., area_K = 0.; // int_K (p - I p), |K| (mean correction)
+    double iu_div = 0.;              // ||div(u - I u)||^2_K
     double b_max_K = 0., sigma_max_K = 0.; // only recorded
     for(int j = 0; j < N_Points; ++j)
     {
@@ -408,7 +619,7 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       res_K += w * (r1*r1 + r2*r2);
       double divu = du1[j][1] + du2[j][2];
       divu_K += w * divu*divu;
-      if(record_cells)
+      if(record_cells || nn_enabled)
       {
         b_max_K = std::max(b_max_K, std::sqrt(b1*b1 + b2*b2));
         sigma_max_K = std::max(sigma_max_K, sigma);
@@ -468,6 +679,25 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
           double s2 = b1*eu2x + b2*eu2y + epy;
           err_supg += w * (s1*s1 + s2*s2);
         }
+        if(hyp)
+        {
+          double a1[3], a2[3], ap[3];
+          Iu1->FindGradientLocal(cell, cellIdx, xq, yq, a1);
+          Iu2->FindGradientLocal(cell, cellIdx, xq, yq, a2);
+          Ip->FindGradientLocal(cell, cellIdx, xq, yq, ap);
+          double i1 = e1[0]-a1[0], i1x = e1[1]-a1[1], i1y = e1[2]-a1[2];
+          double i2 = e2[0]-a2[0], i2x = e2[1]-a2[1], i2y = e2[2]-a2[2];
+          double ipp = ep[0]-ap[0], ipx = ep[1]-ap[1], ipy = ep[2]-ap[2];
+          iu_l2 += w * (i1*i1 + i2*i2);
+          iu_grad += w * (i1x*i1x + i1y*i1y + i2x*i2x + i2y*i2y);
+          double c1 = b1*i1x + b2*i1y, c2 = b1*i2x + b2*i2y;
+          iu_bgrad += w * (c1*c1 + c2*c2);
+          iu_supg += w * ((c1+ipx)*(c1+ipx) + (c2+ipy)*(c2+ipy));
+          ip_l2 += w * ipp*ipp;
+          ip_int += w * ipp;
+          iu_div += w * (i1x + i2y)*(i1x + i2y);
+          area_K += w;
+        }
       }
     }
 
@@ -513,18 +743,28 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       }
       else
       {
-        neigh = joint->GetNeighbour(cell);
-        if(neigh != nullptr && neigh->ExistChildren())
+        if(joint->GetType() != PeriodicJoint)
         {
-          // the joint is attached to an ancestor of the true neighbour
-          parmoon::Point q(0.5*(x0+x1) + 1e-3*hE*nx, 0.5*(y0+y1) + 1e-3*hE*ny);
-          neigh = leaf_containing(neigh, q);
+          auto it = edge_cells.find(edge_key(x0, y0, x1, y1));
+          if(it != edge_cells.end())
+          {
+            const int other = (it->second[0] == cellIdx) ? it->second[1]
+                                                          : it->second[0];
+            if(other >= 0)
+              neigh = coll->GetCell(other);
+          }
         }
-        if(neigh == nullptr)
+        else
         {
-          // the joint still belongs to a coarser ancestor (bisection during the
-          // conforming closure keeps whole edges), find the leaf neighbour
-          neigh = find_leaf_neighbour(cell, 0.5*(x0+x1), 0.5*(y0+y1), nx, ny, hE);
+          // periodic joint: the partner edge lies elsewhere, use the cell tree
+          neigh = joint->GetNeighbour(cell);
+          if(neigh != nullptr && neigh->ExistChildren())
+          {
+            parmoon::Point q(0.5*(x0+x1) + 1e-3*hE*nx, 0.5*(y0+y1) + 1e-3*hE*ny);
+            neigh = leaf_containing(neigh, q);
+          }
+          if(neigh == nullptr)
+            neigh = find_leaf_neighbour(cell, 0.5*(x0+x1), 0.5*(y0+y1), nx, ny, hE);
         }
         if(neigh == nullptr)
           ErrThrow("NSE_SPG_ErrorEstimator: non-conforming mesh (hanging node) "
@@ -568,6 +808,7 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       coeff_fct(n_points_1d, X1d.data(), Y1d.data(), nullptr, coeffs.data());
 
       double rF = 0.;          // ||r_F||^2_F
+      double iuF = 0.;         // ||u - I_h u||^2_F (hypothesis terms)
       double b_max_F = 0.;     // ||b||_{L^inf(F)}
       for(int k = 0; k < n_points_1d; ++k)
       {
@@ -599,6 +840,16 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
         }
         double w = 0.5*hE*weights_1d[k];
         rF += w * (j1*j1 + j2*j2);
+        if(hyp)
+        {
+          // ||u - I_h u||^2_F for hypothesis (24)
+          double e1f[10], e2f[10], a1[3], a2[3];
+          ex.get_exact(0)(X1d[k], Y1d[k], e1f);
+          ex.get_exact(1)(X1d[k], Y1d[k], e2f);
+          Iu1->FindGradientLocal(cell, cellIdx, X1d[k], Y1d[k], a1);
+          Iu2->FindGradientLocal(cell, cellIdx, X1d[k], Y1d[k], a2);
+          iuF += w * ((e1f[0]-a1[0])*(e1f[0]-a1[0]) + (e2f[0]-a2[0])*(e2f[0]-a2[0]));
+        }
         double bb1, bb2;
         if(is_nse)
         {
@@ -616,17 +867,21 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       double wF;
       if(transient)
       {
-        double wb = (b_max_F > 0.) ? c_F/(b_max_F*b_max_F) : 0.;
+        double wb = (b_max_F > 0. && facet_convective_branch)
+                    ? c_F/(b_max_F*b_max_F) : 0.;
         wF = min_positive(hE/nu, wb);
       }
       else
       {
         double w1 = min_positive(hK/nu, (sigma_0 > 0.) ? 1./(hK*sigma_0) : 0.);
         double w2 = min_positive(hK/nu, (sigma_0 > 0.) ? 1./std::sqrt(nu*sigma_0) : 0.);
-        double wb = (b_max_F > 0.) ? c_F/(b_max_F*b_max_F) : 0.;
+        double wb = (b_max_F > 0. && facet_convective_branch)
+                    ? c_F/(b_max_F*b_max_F) : 0.;
         wF = min_positive(w1 + w2, wb);
       }
       double etaF2 = wF * rF;
+      if(hyp)  // (24): sum over facets of |b|^2_{L^inf(F)} ||u - I_h u||^2_F
+        hyp_terms[17] += (is_boundary ? 1. : 0.5) * b_max_F*b_max_F * iuF;
       // interior facets are shared by two cells
       etaF_K += is_boundary ? etaF2 : 0.5*etaF2;
       if(record_cells)
@@ -645,26 +900,72 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
                                share, hE, rF, w12, b_max_F, share*etaF2}});
       }
     }
-    etaF_K = C_F * etaF_K;
 
     // -------------------------------------------------------------------------
     // local estimator contributions, Theorem 1 with C = 1
     // -------------------------------------------------------------------------
     double w_res = min_positive(min_positive((sigma_0 > 0.) ? 1./sigma_0 : 0.,
                                              hK*hK/nu), c_res*deltaK);
-    double eta_res2 = C_res * w_res * res_K;
     double div_w = div_factor;
     if(div_local)
     {
       const double hKa = cell->Get_hK(TDatabase::ParamDB->CELL_MEASURE);
       div_w = equal_order ? c_div*deltaK : c_div*deltaK/(hKa*hKa);
     }
-    double eta_div2 = C_div * div_w * divu_K;
-    double eta_delta2 = C_delta * c_delta * deltaK * res_K;
     double w_mu = min_positive(c_mu*dim*muK*muK / ((alpha == 1) ? deltaK : 1.),
                                dim*muK*muK/nu);
-    double eta_mu2 = C_mu * w_mu * divu_K;
+    // the five terms with all outer constants 1 (res, div, F, delta, mu)
+    const std::array<double, 5> T1 {{w_res * res_K, div_w * divu_K, etaF_K,
+                                     c_delta * deltaK * res_K, w_mu * divu_K}};
+    std::array<double, 5> Cc {{C_res, C_div, C_F, C_delta, C_mu}};
+    if(nn_enabled)
+    {
+      // features of spg_nn/nn_data.py, features()
+      const double tot = T1[0] + T1[1] + T1[2] + T1[3] + T1[4];
+      std::array<double, 13> x;
+      x[0] = std::log10(std::max(b_max_K*hK/nu, 1.e-8));
+      x[1] = std::log10(1. + sigma_max_K*hK*hK/nu);
+      x[2] = (sigma_max_K > 0.) ? 1. : 0.;
+      x[3] = nn_velocity_degree;
+      x[4] = equal_order ? 1. : 0.;
+      x[5] = std::log10(std::max(deltaK*nu/(hK*hK), 1.e-30));
+      x[6] = std::log10(std::max(deltaK/((delta_max > 0.) ? delta_max : 1.), 1.e-30));
+      x[7] = std::log10(hK/h_max);
+      for(int i = 0; i < 5; ++i)
+        x[8+i] = std::log10(std::max(T1[i]/((tot > 0.) ? tot : 1.), 1.e-12));
+      Cc = nn_constants(x);
+    }
+    double eta_res2 = Cc[0] * T1[0];
+    double eta_div2 = Cc[1] * T1[1];
+    etaF_K = Cc[2] * T1[2];
+    double eta_delta2 = Cc[3] * T1[3];
+    double eta_mu2 = Cc[4] * T1[4];
 
+    if(hyp)
+    {
+      hyp_terms[1] += iu_l2 / deltaK;                          // (21)
+      hyp_terms[2] += deltaK * iu_bgrad;
+      hyp_terms[3] += deltaK * iu_supg;                        // (25)
+      hyp_terms[4] += ip_l2;
+      hyp_terms[5] += deltaK / hK * iu_l2;                     // label of Fig. 5
+      hyp_terms[6] += 16.*deltaK*nu*nu/(hK*hK)*iu_grad         // terms 6 + 7
+                      + 8.*deltaK*nu*nu*iu_lap;                // of (30), C_inv = 1
+      hyp_terms[7] += iu_l2;
+      hyp_terms[8] += ((alpha == 1) ? deltaK : 1.) * iu_grad;  // (22)
+      hyp_terms[9] += ip_int;                                  // int (p - I p)
+      hyp_terms[10] += area_K;                                 // |Omega|
+      // divergence-only forms of (22): sum delta_K^alpha ||div(u-Iu)||^2_K,
+      // sum mu_K ||div(u-Iu)||^2_K
+      hyp_terms[15] += ((alpha == 1) ? deltaK : 1.) * iu_div;
+      hyp_terms[16] += muK * iu_div;
+      {
+        const double hKa = cell->Get_hK(TDatabase::ParamDB->CELL_MEASURE);
+        const double we = 1./deltaK, wt = hKa*hKa/deltaK;
+        wsum_eo[0] += we*ip_l2; wsum_eo[1] += we*ip_int; wsum_eo[2] += we*area_K;
+        wsum_th[0] += wt*ip_l2; wsum_th[1] += wt*ip_int; wsum_th[2] += wt*area_K;
+        max_d_h2 = std::max(max_d_h2, deltaK/(hKa*hKa));
+      }
+    }
     sum_res += eta_res2;
     sum_div += eta_div2;
     sum_F += etaF_K;
@@ -699,7 +1000,11 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       cell_rows.push_back({{double(cellIdx), xc, yc, hK,
         cell->Get_hK(TDatabase::ParamDB->CELL_MEASURE), cell->GetMeasure(),
         deltaK, muK, b_max_K, sigma_max_K, res_K, divu_K, rF_K,
-        eta_res2, eta_div2, etaF_K, eta_delta2, eta_mu2,
+        // with learned constants the terms with constants 1 are recorded
+        // (the input of the fit), otherwise the terms as used
+        nn_enabled ? T1[0] : eta_res2, nn_enabled ? T1[1] : eta_div2,
+        nn_enabled ? T1[2] : etaF_K, nn_enabled ? T1[3] : eta_delta2,
+        nn_enabled ? T1[4] : eta_mu2,
         nu*err_grad, err_sigma, muK*err_div, deltaK*err_supg, err_p,
         (sigma_0 > 0.) ? 1./sigma_0 : 0., hK*hK/nu, w_res, w_mu,
         delta_max, h_max}});
@@ -725,6 +1030,21 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
     if(is_nse && !transient)
       e2 += nu * error_parts[4]; // nu ||q||^2 in ||.||_{spg,nse}
     error_spg = std::sqrt(e2);
+    hyp_terms[0] = e2;
+    if(hyp)
+    {
+      // mean-corrected pressure interpolant I p + c, c = mean(p - I p), which
+      // is again in Q_h:  ||p - I p - c||^2 = ||p - I p||^2 - (int (p-Ip))^2/|Omega|
+      const double mean_int = hyp_terms[9], area = hyp_terms[10];
+      hyp_terms[9] = hyp_terms[4] - mean_int*mean_int/area;
+      hyp_terms[10] = h_max;
+      // same with the (global) mean correction c: sum w|p-Ip-c|^2
+      const double c = mean_int/area;
+      hyp_terms[11] = wsum_eo[0] - 2.*c*wsum_eo[1] + c*c*wsum_eo[2];
+      hyp_terms[12] = wsum_th[0] - 2.*c*wsum_th[1] + c*c*wsum_th[2];
+      hyp_terms[13] = delta_max;
+      hyp_terms[14] = max_d_h2;
+    }
   }
   else
     error_spg = 0.;
@@ -743,7 +1063,9 @@ void NSE_SPG_ErrorEstimator::write_cell_data(const std::string& prefix) const
     << " c_F=" << rec_c[3] << " c_mu=" << rec_c[4]
     << " C_res=" << C_out[0] << " C_div=" << C_out[1] << " C_F=" << C_out[2]
     << " C_delta=" << C_out[3] << " C_mu=" << C_out[4]
-    << " delta0=" << delta0 << " mu0=" << mu0 << " div_local=" << div_local << "\n";
+    << " delta0=" << delta0 << " mu0=" << mu0 << " div_local=" << div_local
+    << " facet_convective_branch=" << facet_convective_branch
+    << " nn_model=" << (nn_enabled ? nn_name : std::string("none")) << "\n";
   c << "cell,xc,yc,hK,hK_assembly,area,deltaK,muK,b_max_K,sigma_max_K,res_K,"
        "divu_K,rF_K,eta2_res,eta2_div,eta2_F,eta2_delta,eta2_mu,"
        "err2_grad,err2_sigma,err2_div,err2_supg,err2_p,"

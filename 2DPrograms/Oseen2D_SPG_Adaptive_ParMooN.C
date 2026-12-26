@@ -19,6 +19,7 @@
 // A summary table (level, cells, DoFs, h, error, eta, parts, effectivity) is
 // printed at the end.
 // =============================================================================
+#include <array>
 #include <Domain.h>
 #include <Database.h>
 #include "NavierStokes.h"
@@ -39,6 +40,7 @@ struct LevelData
 {
   int level, n_cells, n_dofs;
   double h, error, eta, res, div, F, delta, mu, eff, div_uh;
+  std::array<double, 18> hyp{};
 };
 
 int main(int argc, char* argv[])
@@ -51,6 +53,10 @@ int main(int argc, char* argv[])
   parmoon_db.add("spg_uniform_refinement", false,
                  "refine uniformly instead of adaptively (convergence study)");
   parmoon_db.add("spg_write_table", "", "file name for the summary table");
+  parmoon_db.add("spg_max_dofs", 0.,
+                 "stop after the first level with more degrees of freedom than this "
+                 "(0: no limit; refinement_max_n_adaptive_steps still applies)",
+                 0., 1.e12);
   parmoon_db.add("spg_write_cells", "", "if not empty: per-cell and per-facet "
                  "data of every level are written to <value>_LL_cells.csv and "
                  "<value>_LL_facets.csv (for fitting the estimator constants)");
@@ -82,6 +88,7 @@ int main(int argc, char* argv[])
   LoopInfo<double> adaptive_loop_info("adaptive", true, true, 1);
   BlockVector values;
   size_t n_adaptive_steps = domain.get_database()["refinement_max_n_adaptive_steps"];
+  double max_dofs = parmoon_db["spg_max_dofs"];
   std::vector<LevelData> table;
 
   for(size_t curr_level = 0; ; ++curr_level)
@@ -144,9 +151,10 @@ int main(int argc, char* argv[])
     ld.mu = estimator.get_eta_mu();
     ld.eff = estimator.get_effectivity_index();
     ld.div_uh = estimator.get_div_uh();
+    ld.hyp = estimator.get_hypothesis_terms();
     table.push_back(ld);
 
-    if(curr_level == n_adaptive_steps)
+    if(curr_level == n_adaptive_steps || (max_dofs > 0. && ld.n_dofs > max_dofs))
     {
       adaptive_loop_info.finish(curr_level, estimator.get_estimated_global_error());
       break;
@@ -199,6 +207,20 @@ int main(int argc, char* argv[])
   {
     std::ofstream out(table_file);
     out << t.str();
+    if(estimator.hypothesis_terms_enabled())
+    {
+      std::ofstream h(table_file + ".hyp");
+      h << "# level dofs err2_spg sum_dinv_IuL2 sum_d_bgradIu sum_d_supgI IpL2 "
+           "sum_d_hinv_IuL2 terms67 IuL2 sum_dalpha_gradIu IpL2_meancorr h_max sum_dinv_IpL2mc sum_h2dinv_IpL2mc delta_max max_d_over_h2 sum_dalpha_divIu sum_mu_divIu sum_F_b2_IuL2F\n" << std::scientific
+        << std::setprecision(6);
+      for(const LevelData& l : table)
+      {
+        h << l.level << " " << l.n_dofs;
+        for(double v : l.hyp)
+          h << " " << v;
+        h << "\n";
+      }
+    }
   }
   parmoon::parmoon_finalize();
 }

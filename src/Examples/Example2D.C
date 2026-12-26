@@ -240,6 +240,9 @@ ParameterDatabase Example2D::default_example_database()
          -1.e10, 1.e10);
   db.add("layer_switch_d2", 0.7, "boundary layers that move: end of the switch-on of "
          "NSE2", -1.e10, 1.e10);
+  db.add("random_oseen_params", "r,0,1,0,1,0,0,0,1,0,1,0,0,1,0,1,0,1,0,0,1,0,1,0,0,0,0,0,0,0,1,1,0,1,1",
+         "Example_NSE2D 25 (Oseen_random.h): 34 numbers of the random manufactured "
+         "solution, any non-numeric separator (written by spg_nn/sample_problems.py)");
   db.add("pressure_factor", 1.0, "Parameter used in the NSE Examples Polynomial.h,"
   	  "SinCos.h and polynomial_solution.h to scale the pressure by a certain factor ");
   return db;

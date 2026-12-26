@@ -215,6 +215,9 @@ def run_one(args, store, study, pair, nu):
         # per-cell/per-facet estimator data of every level, <pre>_LL_cells.csv and
         # <pre>_LL_facets.csv, kept in <prefix>_files/<run>/ (spg_fit_constants.py)
         dat += f"spg_write_cells: {pre}\n"
+    if args.hyp:
+        # interpolation-error terms of Hypothesis 1 / bound (30), Fig. 5
+        dat += "spg_hypothesis_terms: true\n"
     if args.div_local:
         # local delta_K instead of max_K delta_K in eta_{K,div} (weighted form of
         # hypothesis (26), see NSE_SPG_ErrorEstimator)
@@ -241,7 +244,7 @@ def truncate_by_dofs(rows, max_dofs):
 # ---------------------------------------------------------------------------
 # plotting
 # ---------------------------------------------------------------------------
-def plot_study(args, study, results):
+def plot_study(args, study, results, hyp_rows=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -265,10 +268,12 @@ def plot_study(args, study, results):
         if handles:
             fig.legend(handles, labels, loc="lower center", fontsize=8,
                        ncol=min(len(labels), 6), frameon=False)
-        fig.suptitle(cfg["title"])
+        sc = "" if args.eta_scale == 1.0 else rf", $\eta$ scaled by {args.eta_scale:.4g}"
+        dl = r", local $\delta_K$ in $\eta_{K,div}$" if args.div_local else ""
+        fig.suptitle(cfg["title"] + dl + sc)
         fig.tight_layout(rect=(0, 0.07, 1, 0.96))
         out = os.path.join(study_dir(args, study),
-                           f"{study_prefix(study)}_{study}_{name}.{args.format}")
+                           f"{study_prefix(study)}_{study}_{name}{args.tag}.{args.format}")
         fig.savefig(out, dpi=150)
         plt.close(fig)
         print(f"  wrote {out}")
@@ -286,10 +291,13 @@ def plot_study(args, study, results):
                 y = np.array([r[key] for r in rows])
                 ax.loglog(d, y, "o-", ms=3, color=colors[i % 10],
                           label=rf"$\nu = {nu:g}$")
-            if cfg["uniform"] and rows:
+            ref = results.get((pair, nus[0])) if nus else None   # largest viscosity
+            if ref:
                 k = expected_order(pair)
-                d = np.array([r["dofs"] for r in rows])
-                # reference line through the last point: O(h^k) = O(DoFs^{-k/2})
+                d = np.array([r["dofs"] for r in ref])
+                y = np.array([r[key] for r in ref])
+                # reference line through the last point of the largest viscosity:
+                # O(h^k) = O(DoFs^{-k/2}) (drawn for adaptive studies as in the paper)
                 y_ref = y[-1] * (d / d[-1]) ** (-k/2)
                 ax.loglog(d, y_ref, "k--", lw=1, label=rf"$O(h^{{{k:g}}})$")
             ax.set_title(pair_label(pair))
@@ -337,7 +345,34 @@ def plot_study(args, study, results):
         finish(fig, axes, "contributions")
 
     # ---- summary text table
-    out = os.path.join(study_dir(args, study), f"{study_prefix(study)}_{study}_summary.txt")
+    # ---- interpolation-error terms (Fig. 5 of the paper), viscosity closest to 1e-6
+    if hyp_rows:
+        nu_h = min({k[1] for k in hyp_rows}, key=lambda x: abs(np.log10(x) + 6))
+        fig, axes = grid()
+        # columns of the .hyp file: level dofs err2 dinv_IuL2 d_bgradIu d_supgI IpL2
+        #                           d_hinv_IuL2 terms67 IuL2 dalpha_gradIu
+        parts = [(2, 2., r"$2\|(e_u,e_p)\|^2_{spg}$"),
+                 (3, 1., r"$\sum_K\delta_K^{-1}\|u-I_h^Vu\|^2_{0,K}$"),
+                 (4, 1., r"$\sum_K\delta_K\|b\cdot\nabla(u-I_h^Vu)\|^2_{0,K}$"),
+                 (5, 1., r"$\sum_K\delta_K\|b\cdot\nabla(u-I_h^Vu)+\nabla(p-I_h^Qp)\|^2_{0,K}$"),
+                 (6, 1., r"$\|p-I_h^Qp\|_0^2$"),
+                 (7, 1., r"$\sum_K\delta_Kh_K^{-1}\|u-I_h^Vu\|^2_{0,K}$"),
+                 (8, 1., r"terms 6 + 7 of (30), $C_{inv}=1$"),
+                 (9, 2., r"$2\|u-I_h^Vu\|_0^2$")]
+        for ax, pair in zip(axes, pairs):
+            H = hyp_rows.get((pair, nu_h))
+            if H is None:
+                continue
+            for i, (col, fac, lab) in enumerate(parts):
+                y = fac * H[:, col]
+                ok = y > 0
+                ax.loglog(H[ok, 1], y[ok], "o-", ms=3, color=colors[i % 10], label=lab)
+            ax.set_title(rf"{pair_label(pair)}, $\nu = {nu_h:g}$")
+            ax.set_xlabel("DoFs")
+            ax.grid(True, which="both", alpha=0.3)
+        finish(fig, axes, "hypotheses")
+
+    out = os.path.join(study_dir(args, study), f"{study_prefix(study)}_{study}_summary{args.tag}.txt")
     with open(out, "w") as f:
         f.write(f"{cfg['title']}\n")
         for pair in pairs:
@@ -389,6 +424,14 @@ def main():
     ap.add_argument("--div-local", action="store_true",
                     help="estimator with the local delta_K in eta_{K,div} instead of max_K delta_K "
                          "(parameter spg_div_local; use a separate --outdir)")
+    ap.add_argument("--hyp", action="store_true",
+                    help="compute the interpolation-error terms of Hypothesis 1 (parameter "
+                         "spg_hypothesis_terms) and plot them like Fig. 5 of the paper")
+    ap.add_argument("--eta-scale", type=float, default=1.0,
+                    help="multiply the estimator and its contributions by this factor in the "
+                         "plots and the summary (e.g. 1/9 for the calibrated estimator)")
+    ap.add_argument("--tag", default="",
+                    help="suffix of the figure and summary file names, e.g. _scaled")
     ap.add_argument("--ps", action="store_true",
                     help="write PostScript files of the adaptive meshes")
     ap.add_argument("--format", default="pdf", choices=["pdf", "png"])
@@ -407,16 +450,19 @@ def main():
         nus = args.nu if args.nu else DEFAULT_NU[study]
         print(f"== {STUDIES[study]['title']}")
         results = {}
+        hyp_rows = {}
         if not args.plot_only:
             store.lock()
         try:
             for pair, nu in itertools.product(args.pairs, nus):
                 name = run_name(study, pair, nu)
-                if args.plot_only:
-                    rec = store.get(name)
-                    rows = parse_table(rec["table"]) if rec else None
-                else:
-                    rows = run_one(args, store, study, pair, nu)
+                if not args.plot_only:
+                    run_one(args, store, study, pair, nu)
+                rec = store.get(name)
+                rows = (parse_table(rec["table"]) if rec and not rec.get("failed")
+                        and "table" in rec else None)
+                if rows and rec.get("hyp"):
+                    hyp_rows[(pair, nu)] = np.loadtxt(rec["hyp"].splitlines(), ndmin=2)
                 if rows:
                     if args.max_dofs:
                         rows = truncate_by_dofs(rows, args.max_dofs)
@@ -428,7 +474,14 @@ def main():
             out = os.path.join(study_dir(args, study), f"{study_prefix(study)}_{study}_tables.csv")
             write_tables_csv(out, results)
             print(f"  wrote {out}")
-            plot_study(args, study, results)
+            if args.eta_scale != 1.0:
+                s_ = args.eta_scale
+                for rows in results.values():
+                    for r in rows:
+                        for k in ("eta", "eta_res", "eta_div", "eta_F", "eta_delta", "eta_mu",
+                                  "effectivity"):
+                            r[k] *= s_
+            plot_study(args, study, results, hyp_rows)
         else:
             print("  no results")
 

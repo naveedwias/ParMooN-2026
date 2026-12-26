@@ -99,9 +99,15 @@ class NSE_SPG_ErrorEstimator : public ErrorEstimator<2>
     double get_effectivity_index() const;
     /// @brief ||div u_h||_{L^2(Omega)}
     double get_div_uh() const { return div_uh; }
+    /// @brief interpolation-error terms (parameter spg_hypothesis_terms), see hyp_terms
+    const std::array<double, 18>& get_hypothesis_terms() const { return hyp_terms; }
+    bool hypothesis_terms_enabled() const { return hyp_enabled; }
     /// @brief mesh width h = max_K h_K
     double get_h() const { return h_max; }
     double get_max_delta() const { return delta_max; }
+    /// @brief true if learned per-cell constants are used (parameter
+    /// 'spg_nn_model'), see nn_constants()
+    bool learned_constants() const { return nn_enabled; }
 
     /** @brief record per-cell and per-facet data in estimate() (for fitting
      * the constants of the estimator, scripts/navier_stokes/steady/
@@ -133,10 +139,42 @@ class NSE_SPG_ErrorEstimator : public ErrorEstimator<2>
     std::array<double, 5> c_in;
     /// parameter 'spg_div_local': local delta_K in eta_{K,div} (experimental)
     bool div_local = false;
+    /// parameter 'spg_facet_convective_branch': c_F/|b|^2 branch in eta_F
+    bool facet_convective_branch = true;
+    /// parameter 'spg_hypothesis_terms'
+    bool hyp_enabled = false;
+    /// ||e||^2_spg, sum delta^-1||u-Iu||^2, sum delta||b.grad(u-Iu)||^2,
+    /// sum delta||b.grad(u-Iu)+grad(p-Ip)||^2, ||p-Ip||^2,
+    /// sum delta h_K^-1 ||u-Iu||^2, terms 6+7 of (30) (C_inv = 1),
+    /// ||u-Iu||^2, sum delta^alpha ||grad(u-Iu)||^2
+    std::array<double, 18> hyp_terms{};
     bool record_cells = false;
     /// recorded data, see write_cell_data(); one row per cell / visited facet
     std::vector<std::array<double, 29>> cell_rows;
     std::vector<std::array<double, 9>> facet_rows;
+    /** learned per-cell constants (parameter 'spg_nn_model', a file written by
+     * scripts/navier_stokes/steady/spg_nn/export_model.py): the five terms
+     * with all constants 1 (eta_div with the local delta_K, Theorem 1') are
+     * multiplied by c_i(x_K), where x_K are the 13 cell features of
+     * spg_nn/nn_data.py (features()) and log c = network((x - mean)/std),
+     * clipped to [logc_min, logc_max]. The network is a chain of affine
+     * layers, each optionally followed by tanh. */
+    struct NNLayer
+    {
+      int n_out = 0, n_in = 0;
+      std::vector<double> W; // n_out x n_in, row-major
+      std::vector<double> b;
+      bool tanh_after = false;
+    };
+    bool nn_enabled = false;
+    std::string nn_name;
+    std::vector<double> nn_mean, nn_std;
+    std::vector<NNLayer> nn_layers;
+    double nn_logc_min = 0., nn_logc_max = 0.;
+    double nn_velocity_degree = 0.; // feature 3, from VELOCITY_SPACE
+    void read_nn_model(const std::string& file);
+    /// constants (res, div, F, delta, mu) for the 13 features x
+    std::array<double, 5> nn_constants(const std::array<double, 13>& x) const;
     double rec_c[5];  // inner constants actually used (res, delta, div, F, mu)
     int rec_alpha = 0;
     double rec_nu = 0.;

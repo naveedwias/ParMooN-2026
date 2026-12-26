@@ -8,6 +8,7 @@
 #include <MainUtilities.h>
 #include "BaseCell.h"
 #include <cmath>
+#include "NSE_2D/Oseen_random_math.h" // outside of any namespace
 
 /* examples */
 
@@ -127,6 +128,11 @@ namespace oseen_interior_layer
 namespace oseen_rotating_layer
 {
 #include "NSE_2D/Oseen_rotating_layer.h"
+}
+
+namespace oseen_random
+{
+#include "NSE_2D/Oseen_random.h"
 }
 
 //============================================================================
@@ -756,6 +762,21 @@ case 7:
     oseen_rotating_layer::ExampleFile();
     break;
 
+  case 25: // Oseen, random manufactured solution (learning the estimator constants)
+    oseen_random::set_parameters(this->example_database["random_oseen_params"]);
+    exact_solution.push_back( oseen_random::ExactU1 );
+    exact_solution.push_back( oseen_random::ExactU2 );
+    exact_solution.push_back( oseen_random::ExactP );
+    boundary_conditions.push_back( oseen_random::BoundCondition );
+    boundary_conditions.push_back( oseen_random::BoundCondition );
+    boundary_conditions.push_back( BoundConditionNoBoundCondition );
+    boundary_data.push_back( oseen_random::U1BoundValue );
+    boundary_data.push_back( oseen_random::U2BoundValue );
+    boundary_data.push_back( BoundaryValueHomogenous );
+    problem_coefficients = oseen_random::LinCoeffs;
+    oseen_random::ExampleFile();
+    break;
+
   case 29: // verification of the SUPG/PSPG/grad-div method: (u,p) in P2/P1
     exact_solution.push_back( oseen_spg_polynomial::ExactU1 );
     exact_solution.push_back( oseen_spg_polynomial::ExactU2 );
@@ -834,6 +855,7 @@ double Example_NSE2D::get_nu() const
   case 22:
   case 23:
   case 24:
+  case 25:
   case 29:
   case 33:
     {

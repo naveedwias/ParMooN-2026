@@ -158,6 +158,8 @@ class RunStore:
             table = os.path.join(work, table_name)
             if os.path.exists(table):
                 rec["table"] = open(table).read()
+                if os.path.exists(table + ".hyp"):     # spg_hypothesis_terms
+                    rec["hyp"] = open(table + ".hyp").read()
             if code != 0 or "table" not in rec:
                 rec.update(failed=True, reason=("timeout" if code == "timeout" else
                                                 f"exit code {code}" if code != 0 else "no table written"))
