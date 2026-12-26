@@ -494,6 +494,8 @@ Source: `2DPrograms/TNSE2D_BDF2IMEX_CIP_ParMooN.C`
 | `bdf2_write_table` | (empty) | - | file name for the per-step table |
 | `bdf2_periodic` | `false` | - | periodic boundary conditions (the example's boundary condition must return PERIODIC) |
 | `bdf2_sample_grid` | `0` | range [0, 4096] | if > 0: sample velocity, vorticity and divergence on an N x N grid at the final time (file <output_basename>_sample.txt) and print vorticity range and total variation |
+| `bdf2_stokes_projection` | `standard` | one of `standard`, `modified` | data of the Stokes projection of u^0, u^1 (examples 25, 26): -Laplace(u) + grad p, or -Laplace(u) only and no grad-div, i.e. (grad s, grad v) = (grad u, grad v) on the discretely divergence-free space (the JSC paper and galerkit); the same velocity for Scott-Vogelius, a different one for Taylor-Hood |
+| `bdf2_ep_first_step` | `1` | range [1, 2] | first step of the sum in E_p; 2 leaves out the starting value u^1 (the JSC paper) |
 | `bdf2_start_pressure` | `interpolation` | one of `interpolation`, `stokes` | pressure of the starting values (only for the error table): interpolant of the exact pressure, or the pressure of the Stokes projection |
 | `pressure_amplitude` | `1.` | any | amplitude A of the pressure in example 25 (TDatabase::ParamDB->P0) |
 

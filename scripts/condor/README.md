@@ -28,6 +28,9 @@ example 28, space-time adaptive translating vortex) have theirs too (`build_vtns
 `vtnse_conv.sub`, `vtnse_vortex.sub`, `vtnse.dag`, `run_vtnse.sh`, `collect_vtnse.sh`), see
 `README_vtnse.md`.
 
+The JSC paper on BDF2-IMEX / CIP with Scott-Vogelius elements (`tnse2d_bdf2imex_cip`) has
+`build_bdf2_jsc.sub`, `bdf2_jsc_*.sub`, `collect_bdf2_jsc.sh`, see `README_bdf2_jsc.md`.
+
 Example 1 is `layer_switch_a` (example 36 of ParMooN, layers move to x = 0, y = 0), and
 Example 2 is `layer_switch_b` (example 37, layers move to x = 1, y = 0). The input files are
 `data/input_files/tnse2d_adaptive_spg_layer_switch_{a,b}.dat` with the final settings

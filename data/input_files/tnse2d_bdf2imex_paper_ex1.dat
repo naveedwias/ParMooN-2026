@@ -1,0 +1,36 @@
+[ JSC paper "Pressure-robust error estimates for a stabilized BDF2-IMEX Navier-Stokes scheme", Example 1: smooth solution, SV-CIP, n = 4, dt = h^(3/2) ]
+outfile: tnse2d_bdf2imex.out
+boundary_file: Default_UnitSquare
+geo_file: TwoTriangles
+refinement_n_initial_steps: 3
+refinement_final_step_barycentric: true
+problem_type: 3
+example: 25
+verbosity: 1
+output_write_vtk: false
+output_compute_errors: true
+output_basename: tnse2d_bdf2imex
+space_discretization_type: galerkin
+graddiv_stab: 0.0
+solver_type: direct
+direct_solver_type: umfpack
+VELOCITY_SPACE: 12
+PRESSURE_SPACE: -4711
+reynolds_number: 1.0e6
+NSTYPE: 4
+LAPLACETYPE: 0
+NSE_NONLINEAR_FORM: 0
+time_start: 0.0
+time_end: 1.0
+time_step_length: 0.125
+cip_delta1: 1.0e-2
+cip_delta2: 1.0e-4
+cip_delta3: 1.0e-6
+cip_u_min: 0.25
+pressure_amplitude: 1.0
+bdf2_start: stokes_projection
+bdf2_write_table: tnse2d_bdf2imex_table.txt
+# the settings of the paper (galerkit): modified Stokes projection (grad s, grad v) =
+# (grad u, grad v) for u^0, u^1 (no grad p, no grad-div in the data), and E_p summed from j = 2
+bdf2_stokes_projection: modified
+bdf2_ep_first_step: 2

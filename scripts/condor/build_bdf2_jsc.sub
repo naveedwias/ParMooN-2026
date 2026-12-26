@@ -1,0 +1,25 @@
+# Build tnse2d_bdf2imex_cip (BDF2-IMEX with CIP, Scott-Vogelius / Taylor-Hood; the JSC paper,
+# README_bdf2_jsc.md) as a Condor job. As build.sub (README.md, section Build), only the target
+# differs. From the build folder:
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/condor/*.sh
+#   condor_submit ../ParMooN-2026/scripts/condor/build_bdf2_jsc.sub
+#   condor_wait condor_logs/build_bdf2_jsc.log
+#   tail condor_logs/build_bdf2_jsc.out      (the last line lists the program, "ok" or "MISSING")
+# The program needs UMFPACK (SuiteSparse).
+
+executable  = ../ParMooN-2026/scripts/condor/build_parmoon.sh
+arguments   = $(request_cpus) tnse2d_bdf2imex_cip
+environment = "PARMOON_DIR=../ParMooN-2026 CMAKE_OPTIONS='-D PETSC_DIR=../../Software/petsc_2025/ -D PETSC_ARCH=arch-linux-c-opt'"
+
+request_cpus   = 8
+request_memory = 8GB
+getenv = True
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/build_bdf2_jsc.out
+error  = condor_logs/build_bdf2_jsc.err
+log    = condor_logs/build_bdf2_jsc.log
+
+queue

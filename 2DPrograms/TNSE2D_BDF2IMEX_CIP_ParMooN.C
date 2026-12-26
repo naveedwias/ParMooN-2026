@@ -22,7 +22,8 @@
 // Starting values: Stokes projections of u(0) and u(t_1) ('bdf2_start:
 // stokes_projection', the paper's choice) or an IMEX Euler step from the
 // interpolated u(0) ('bdf2_start: euler').
-// Reported: E_0 = max_j ||u(t_j) - u_h^j||_0, E_p = (dt sum ||p - p_h||_0^2)^(1/2),
+// Reported: E_0 = max_j ||u(t_j) - u_h^j||_0, E_p = (dt sum_{j >= bdf2_ep_first_step}
+// ||p - p_h||_0^2)^(1/2),
 // D = max_j ||div u_h^j||_0, the final time errors ||u(T)-u_h^N||_0, |u(T)-u_h^N|_1,
 // the BDF2 energy F^m = ||u^m||^2 + ||2u^m - u^{m-1}||^2 and the maximum
 // velocity norm (lake at rest).
@@ -285,6 +286,19 @@ int main(int argc, char* argv[])
                "values (only for the error table): interpolant of the exact "
                "pressure, or the pressure of the Stokes projection",
                {"interpolation", "stokes"});
+  defaults.add("bdf2_ep_first_step", 1, "first step j of the sum in E_p = "
+               "(dt sum_j ||p(t_j) - p_h^j||^2)^(1/2); 2 leaves out the pressure "
+               "of the starting value u^1, which the scheme does not define "
+               "(with bdf2_start stokes_projection it is the interpolant or the "
+               "Stokes pressure, see bdf2_start_pressure)", 1, 2);
+  defaults.add("bdf2_stokes_projection", "standard", "data of the Stokes "
+               "projection of the starting values: 'standard' -Laplace(u) + "
+               "grad p, 'modified' -Laplace(u) only, i.e. (grad s, grad v) = "
+               "(grad u, grad v) on the discretely divergence-free space, "
+               "without grad-div (the modified Stokes projection of the "
+               "manuscript and of galerkit; the same velocity as 'standard' for "
+               "Scott-Vogelius, a different one for Taylor-Hood). Examples 25, "
+               "26 only", {"standard", "modified"});
   defaults.add("pressure_amplitude", 1., "amplitude A of the pressure in "
                "example 25 (TDatabase::ParamDB->P0)", -1.e10, 1.e10);
   defaults.merge(NavierStokes<2>::default_nse_database(), true);
@@ -357,6 +371,8 @@ int main(int argc, char* argv[])
   Solver<BlockFEMatrix, BlockVector> solver(parmoon_db);
 
   std::string start_pressure = parmoon_db["bdf2_start_pressure"];
+  std::string projection_data = parmoon_db["bdf2_stokes_projection"];
+  const int ep_first = parmoon_db["bdf2_ep_first_step"];
   // --- Stokes projection of the exact solution at the current time ----------
   // Standard Stokes projection: (grad w_h, grad v) - (r_h, div v) =
   // (-Laplace(u) + grad p, v), (div w_h, q) = 0, i.e. viscosity 1. (The
@@ -366,7 +382,8 @@ int main(int argc, char* argv[])
   {
     TDatabase::TimeDB->CURRENTTIME = time;
     double re_keep = TDatabase::ParamDB->RE_NR;
-    TDatabase::ParamDB->P1 = 1.; // standard Stokes projection: -Laplace(u) + grad p
+    // standard Stokes projection: data -Laplace(u) + grad p; modified: -Laplace(u)
+    TDatabase::ParamDB->P1 = (projection_data == "modified") ? 0. : 1.;
     TDatabase::ParamDB->RE_NR = 1.;
     Example_NSE2D stokes_example_nu1(example.get_exact(),
       std::vector<BoundCondFunct2D*>(example.get_bc(), example.get_bc() + 3),
@@ -375,6 +392,10 @@ int main(int argc, char* argv[])
     ParameterDatabase db_s(db_time);
     db_s["reynolds_number"].set_range(1.e-10, 1.e10);
     db_s["reynolds_number"] = 1.;
+    // the modified projection (grad s, grad v) = (grad u, grad v) has no
+    // grad-div term (it matters only for Taylor-Hood)
+    if(projection_data == "modified")
+      db_s["graddiv_stab"] = 0.;
     NavierStokes<2> stokes(domain, db_s, stokes_example_nu1);
     stokes.assemble_linear_terms();
     stokes.solve();
@@ -478,7 +499,7 @@ int main(int argc, char* argv[])
     double l2u = err[0], divu = err[1], h1u = err[2], l2p = err[3];
     E0 = std::max(E0, l2u);
     D = std::max(D, divu);
-    if(step > 0)
+    if(step >= ep_first)
       Ep2 += dt*l2p*l2p;
     double un = l2_norm_velocity(ns.get_velocity_space(), ns.get_solution(), n_u);
     max_u = std::max(max_u, un);
