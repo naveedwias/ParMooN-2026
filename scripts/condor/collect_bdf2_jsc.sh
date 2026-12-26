@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Collect the Condor jobs of the JSC paper "Pressure-robust error estimates for a stabilized
 # BDF2-IMEX Navier-Stokes scheme" (scripts/condor/bdf2_jsc_*.sub) and write its tables and
-# figures (scripts/bdf2_jsc_paper_figures.py).
+# figures (scripts/bdf2imex/jsc_paper_figures.py).
 #
 # Run from the build folder (where condor_submit was called). It can be run again at any time,
 # also while jobs are running: finished runs are merged again, new ones are added, missing ones
@@ -14,7 +14,7 @@
 shopt -s nullglob
 R=${PARMOON_DIR:-../ParMooN-2026}
 M="python3 $R/scripts/condor/merge_runs.py"
-F="python3 $R/scripts/bdf2_jsc_paper_figures.py"
+F="python3 $R/scripts/bdf2imex/jsc_paper_figures.py"
 C=condor_runs/bdf2_jsc
 PARTS=${*:-conv}
 merge() { local dest=$1; shift; if [ $# -gt 0 ]; then $M "$dest" "$@"; else echo "$dest: no job folders yet"; return 1; fi; }

@@ -4,7 +4,7 @@ BDF2-IMEX Navier-Stokes scheme" (galerkit-latex: navier_stokes/bdf2-sv-jsc/bdf2_
 from ParMooN runs of tnse2d_bdf2imex_cip (run stores of scripts/transient_study.py, merged by
 scripts/condor/merge_runs.py; Condor jobs scripts/condor/bdf2_jsc_*.sub).
 
-usage: bdf2_jsc_paper_figures.py conv STORE_DIR [--out DIR]
+usage: jsc_paper_figures.py conv STORE_DIR [--out DIR]
   conv   Table tab:conv (nu = 1e-6: E_0 of TH, TH-gd, SV-G, SV-CIP, E_p and D of TH and SV-CIP,
          with the orders between consecutive meshes) as tab_conv.txt and tab_conv.tex, the
          comparison with the numbers printed in the paper (tab_conv_check.txt), and Figure

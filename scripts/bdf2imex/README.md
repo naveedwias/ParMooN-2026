@@ -53,3 +53,12 @@ needs numpy, scipy, sympy (and matplotlib for the point location in galerkit, op
   the constant 2e-5 in L2(u) is ParMooN's error quadrature (the solutions agree to 7e-7).
 * The vorticity is compared only at sample points inside elements; on element edges the two
   codes take it from different sides.
+
+# The JSC paper (BDF2-IMEX / CIP, Scott-Vogelius) with ParMooN
+
+`jsc_paper_figures.py` writes the tables and figures of "Pressure-robust error estimates for a
+stabilized BDF2-IMEX Navier-Stokes scheme" (galerkit-latex:
+`navier_stokes/bdf2-sv-jsc/bdf2_sv_jsc.tex`) from ParMooN runs, and compares them with the
+numbers printed in the paper. The runs are Condor jobs, `scripts/condor/bdf2_jsc_*.sub`; the
+settings of the paper, how to run and collect, and the status of every result are in
+`scripts/condor/README_bdf2_jsc.md`. Input: `data/input_files/tnse2d_bdf2imex_paper_ex1.dat`.

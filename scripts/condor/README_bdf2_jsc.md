@@ -12,7 +12,7 @@ below says which are done.
 | `run_tnse_study.sh` | job script (shared with the layer-switch studies): one run of `scripts/transient_study.py --program bdf2` |
 | `bdf2_jsc_conv.sub` | Example 1: Table tab:conv and Figure fig:conv (100 jobs) |
 | `collect_bdf2_jsc.sh` | merges the run stores (`merge_runs.py`) and writes the tables and figures |
-| `../bdf2_jsc_paper_figures.py` | tables, figures and the comparison with the paper's numbers |
+| `../bdf2imex/jsc_paper_figures.py` | tables, figures and the comparison with the paper's numbers |
 
 Input: `data/input_files/tnse2d_bdf2imex_paper_ex1.dat` (example 25, the smooth solution of
 Example 1). A job changes only what its line in the submit file says.
