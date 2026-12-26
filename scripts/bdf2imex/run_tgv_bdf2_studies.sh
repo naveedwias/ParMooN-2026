@@ -19,8 +19,8 @@
 # (column div(u), round-off for Scott-Vogelius).
 #
 # Run from the build directory (next to ParMooN-2026/):
-#   bash ../ParMooN-2026/scripts/run_tgv_bdf2_studies.sh        # all
-#   bash ../ParMooN-2026/scripts/run_tgv_bdf2_studies.sh 2      # only study 2 (1 ... 4)
+#   bash ../ParMooN-2026/scripts/bdf2imex/run_tgv_bdf2_studies.sh        # all
+#   bash ../ParMooN-2026/scripts/bdf2imex/run_tgv_bdf2_studies.sh 2      # only study 2 (1 ... 4)
 # Finished runs are skipped. Results in tnse_bdf2_taylor_green/ (folder and
 # files named <problem>_<example>, scripts/naming.py), the runs collected in
 # tnse_bdf2_taylor_green_runs.jsonl (scripts/run_store.py) under keys named by

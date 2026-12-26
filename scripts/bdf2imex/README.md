@@ -62,3 +62,13 @@ stabilized BDF2-IMEX Navier-Stokes scheme" (galerkit-latex:
 numbers printed in the paper. The runs are Condor jobs, `scripts/condor/bdf2_jsc_*.sub`; the
 settings of the paper, how to run and collect, and the status of every result are in
 `scripts/condor/README_bdf2_jsc.md`. Input: `data/input_files/tnse2d_bdf2imex_paper_ex1.dat`.
+
+# Other BDF2-IMEX scripts
+
+* `run_tgv_bdf2_studies.sh`: the periodic Taylor-Green vortex (example 35,
+  `data/input_files/tnse2d_bdf2imex_tgv.dat`) with TH, TH-gd, SV-G, SV-CIP at high Reynolds
+  numbers, long times, mesh refinement and CIP strength (`scripts/transient_study.py`); run
+  from the build folder: `bash ../ParMooN-2026/scripts/bdf2imex/run_tgv_bdf2_studies.sh [1-4]`.
+* `shear_layer_reference.py`: pseudo-spectral reference of the doubly periodic shear layer
+  (example 27) and the comparison of sampled ParMooN solutions with it (vorticity range,
+  total variation, errors).
