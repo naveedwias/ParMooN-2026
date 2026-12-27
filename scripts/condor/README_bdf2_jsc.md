@@ -89,8 +89,8 @@ Found by reproducing Table tab:conv for n = 4, 8, 16 (December 2026):
 
 | paper | what | status |
 |---|---|---|
-| Table tab:conv, Figure fig:conv | Example 1, E_0, E_p, D of TH, TH-gd, SV-G, SV-CIP, n = 4 ... 64, dt = h^(3/2); nu = 1e-6 (table), nu = 1e-2 ... 1e-6 (figure) | **jobs ready** (`bdf2_jsc_conv.sub`); n = 4, 8, 16 at nu = 1e-6 checked locally: all 21 entries agree with the paper to the digits printed (largest deviation 3.9e-3 relative). The nu values of fig:conv are not given in the paper; the jobs cover 1e-2, 1e-3, 1e-4, 1e-5, 1e-6 |
-| comparison at equal size | TH, TH-gd on n = 64 against SV-CIP on n = 32 | from the same runs |
+| Table tab:conv, Figure fig:conv | Example 1, E_0, E_p, D of TH, TH-gd, SV-G, SV-CIP, n = 4 ... 64, dt = h^(3/2); nu = 1e-6 (table), nu = 1e-2 ... 1e-6 (figure; the paper does not give them) | **done** (100 runs, December 2026): all 35 entries of the table agree with the paper to the digits printed (largest deviation 3.9e-3, n = 4; D of SV-CIP not compared: 1e-15 ... 5e-13 in ParMooN with a direct solver, 1e-12 ... 2e-9 in the paper) |
+| comparison at equal size | TH, TH-gd on n = 64 (37,507 unknowns) against SV-CIP on n = 32 (43,266) | **done**, from the conv runs (see the paper's text: in pressure TH-gd is 4.4 times more accurate at nu = 1e-6) |
 | Figure fig:num-viscosity | E_0 against nu on n = 16, 32, 64; nu = 1e-9 ... 1e-1, one per decade (read from the paper's figure; the text does not list them) | **jobs ready** (`bdf2_jsc_nu.sub`, 48 jobs for nu = 1e-9, 1e-8, 1e-7, 1e-1; nu = 1e-2 ... 1e-6 from conv); n = 16 checked locally against the paper's figure |
 | Figure fig:num-amplitude2 | E_0 against the pressure amplitude A, n = 16, 32 | to do |
 | Figure fig:num-lake | lake at rest | to do: ParMooN's example 26 has p = A g cos(pi x) cos(pi y), the paper phi = g (x^2 - x + 1/6)(y^2 - y + 1/6) |
