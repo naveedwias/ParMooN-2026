@@ -12,6 +12,7 @@ below says which are done.
 | `run_tnse_study.sh` | job script (shared with the layer-switch studies): one run of `scripts/transient_study.py --program bdf2` |
 | `bdf2_jsc_conv.sub` | Example 1: Table tab:conv and Figure fig:conv (100 jobs) |
 | `bdf2_jsc_nu.sub` | Example 1: Figure fig:num-viscosity, the nu not in conv (48 jobs) |
+| `bdf2_jsc_amp.sub` | Example 1: Figure fig:num-amplitude2, pressure amplitude A (48 jobs) |
 | `collect_bdf2_jsc.sh` | merges the run stores (`merge_runs.py`), writes one text file per run (`../bdf2imex/export_jsc_runs.py`) and copies them into galerkit-latex |
 
 Plotting is in galerkit-latex, next to the paper: `navier_stokes/bdf2-sv-jsc/scripts/parmoon_figures.py`
@@ -82,6 +83,7 @@ Found by reproducing Table tab:conv for n = 4, 8, 16 (December 2026):
 * dt = h^(3/2): the number of steps is rounded to the nearest integer and dt = T/steps (as in
   galerkit; n = 8, 16 agree with the paper).
 * Numbers written as `1.0e6`, not `1e6` (ParMooN reads `1e6` as an integer and stops).
+* `bdf2_stop_factor` (new): the paper's stop rule for runs that blow up.
 * `reynolds_number` up to 1e12 (was 1e6; nu = 1e-9 in Figure fig:num-viscosity): the program
   must be rebuilt after this change (December 2026).
 
@@ -92,7 +94,7 @@ Found by reproducing Table tab:conv for n = 4, 8, 16 (December 2026):
 | Table tab:conv, Figure fig:conv | Example 1, E_0, E_p, D of TH, TH-gd, SV-G, SV-CIP, n = 4 ... 64, dt = h^(3/2); nu = 1e-6 (table), nu = 1e-2 ... 1e-6 (figure; the paper does not give them) | **done** (100 runs, December 2026): all 35 entries of the table agree with the paper to the digits printed (largest deviation 3.9e-3, n = 4; D of SV-CIP not compared: 1e-15 ... 5e-13 in ParMooN with a direct solver, 1e-12 ... 2e-9 in the paper) |
 | comparison at equal size | TH, TH-gd on n = 64 (37,507 unknowns) against SV-CIP on n = 32 (43,266) | **done**, from the conv runs (see the paper's text: in pressure TH-gd is 4.4 times more accurate at nu = 1e-6) |
 | Figure fig:num-viscosity | E_0 against nu on n = 16, 32, 64; nu = 1e-9 ... 1e-1, one per decade (read from the paper's figure; the text does not list them) | **jobs ready** (`bdf2_jsc_nu.sub`, 48 jobs for nu = 1e-9, 1e-8, 1e-7, 1e-1; nu = 1e-2 ... 1e-6 from conv); n = 16 checked locally against the paper's figure |
-| Figure fig:num-amplitude2 | E_0 against the pressure amplitude A, n = 16, 32 | to do |
+| Figure fig:num-amplitude2 | E_0 and the final-time error against A = 0, 1, 10, 1e2, 1e4, 1e6, n = 16, 32, nu = 1e-4 (A and nu read from the paper's figure); runs stopped when the error exceeds 1e3 (‖u(t_n)‖_0 + 1) (`bdf2_stop_factor`) | **jobs ready** (`bdf2_jsc_amp.sub`); TH n = 16: A = 10 runs to t = 1 (E_0 = 0.143), A = 1e2 is stopped at t = 0.72, as in the paper |
 | Figure fig:num-lake | lake at rest | to do: ParMooN's example 26 has p = A g cos(pi x) cos(pi y), the paper phi = g (x^2 - x + 1/6)(y^2 - y + 1/6) |
 | Figure fig:num-cip | the CIP terms, s = 1, 10, 100, nu = 1e-4 | to do (one term at a time: cip_delta1..3) |
 | Table tab:time | temporal convergence, n = 32, nu = 1e-4, reference 1280 steps | to do |

@@ -71,6 +71,7 @@ def main():
                     ("bdf2_start", get("bdf2_start")),
                     ("bdf2_stokes_projection", get("bdf2_stokes_projection", "standard")),
                     ("bdf2_ep_first_step", get("bdf2_ep_first_step", "1")),
+                    ("bdf2_stop_factor", get("bdf2_stop_factor", "0")),
                     ("wall_time", "%.1f" % r.get("wall_time", 0.0))]
             with open(os.path.join(out, r["run"] + ".txt"), "w") as g:
                 g.write("# tnse2d_bdf2imex_cip (ParMooN), JSC paper run\n")

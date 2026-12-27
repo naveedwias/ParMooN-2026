@@ -299,6 +299,11 @@ int main(int argc, char* argv[])
                "manuscript and of galerkit; the same velocity as 'standard' for "
                "Scott-Vogelius, a different one for Taylor-Hood). Examples 25, "
                "26 only", {"standard", "modified"});
+  defaults.add("bdf2_stop_factor", 0., "stop the time loop when the velocity "
+               "error ||u(t_n) - u_h^n||_0 exceeds bdf2_stop_factor * "
+               "(||u(t_n)||_0 + 1) (exact solution, degree-8 quadrature); the "
+               "results are then marked '# STOPPED step time'. 0: never (JSC "
+               "paper, Figure fig:num-amplitude2: 1e3)", 0., 1.e30);
   defaults.add("pressure_amplitude", 1., "amplitude A of the pressure in "
                "example 25 (TDatabase::ParamDB->P0)", -1.e10, 1.e10);
   defaults.merge(NavierStokes<2>::default_nse_database(), true);
@@ -490,6 +495,35 @@ int main(int argc, char* argv[])
              "boundary conditions (constant velocities in the kernel of the "
              "Stokes operator); use 'bdf2_start: euler'");
   double E0 = 0., Ep2 = 0., D = 0., max_u = 0.;
+  const double stop_factor = parmoon_db["bdf2_stop_factor"];
+  int stopped_step = -1;
+  double stopped_time = 0.;
+  // ||u(t)||_0 of the exact velocity (degree-8 quadrature on the velocity mesh)
+  auto exact_velocity_norm = [&]()
+  {
+    const TQuadFormula* qf = QuadratureFormulaDatabase::qf_from_degree(8, BFRefElements::BFUnitTriangle);
+    int nq; const double *wq, *xq, *yq;
+    qf->GetFormulaData(nq, wq, xq, yq);
+    const TCollection* coll = ns.get_velocity_space()->GetCollection();
+    double s2 = 0., v1[4], v2[4];
+    for(int i = 0; i < coll->GetN_Cells(); ++i)
+    {
+      const TBaseCell* c = coll->GetCell(i);
+      double x0 = c->GetVertex(0)->GetX(), y0 = c->GetVertex(0)->GetY();
+      double x1 = c->GetVertex(1)->GetX(), y1 = c->GetVertex(1)->GetY();
+      double x2 = c->GetVertex(2)->GetX(), y2 = c->GetVertex(2)->GetY();
+      double det = std::abs((x1-x0)*(y2-y0) - (x2-x0)*(y1-y0));
+      for(int q = 0; q < nq; ++q)
+      {
+        double x = x0 + xq[q]*(x1-x0) + yq[q]*(x2-x0);
+        double y = y0 + xq[q]*(y1-y0) + yq[q]*(y2-y0);
+        example.get_exact(0)(x, y, v1);
+        example.get_exact(1)(x, y, v2);
+        s2 += wq[q]*det*(v1[0]*v1[0] + v2[0]*v2[0]);
+      }
+    }
+    return std::sqrt(s2);
+  };
   std::ostringstream table;
   table << "# step time L2(u) H1(u) L2(p) div(u) ||b||_inf F_m\n";
   auto record = [&](int step, double F)
@@ -509,6 +543,18 @@ int main(int argc, char* argv[])
           << max_norm(b_fct) << " " << F << "\n";
     Output::print("step ", step, ", t = ", t, ": L2(u) = ", l2u, ", H1(u) = ",
                   h1u, ", L2(p) = ", l2p, ", div = ", divu);
+    if(stop_factor > 0. && stopped_step < 0)
+    {
+      double un_exact = exact_velocity_norm();
+      if(!(l2u <= stop_factor*(un_exact + 1.)))  // also NaN
+      {
+        stopped_step = step;
+        stopped_time = t;
+        Output::print("STOPPED at step ", step, ", t = ", t, ": L2(u) = ", l2u,
+                      " > ", stop_factor, " * (||u(t)||_0 + 1) = ",
+                      stop_factor*(un_exact + 1.));
+      }
+    }
     if(Output::getVerbosity() >= 2)
     {
       // independent pressure error: degree-19 quadrature, point evaluation
@@ -620,6 +666,8 @@ int main(int argc, char* argv[])
     record(step, F);
     u_oldold = u_old;
     u_old = ns.get_solution();
+    if(stopped_step >= 0)
+      break;
   }
   timer.restart_and_print("time loop");
 
@@ -643,6 +691,8 @@ int main(int argc, char* argv[])
   {
     std::ofstream out(table_file);
     out << table.str();
+    if(stopped_step >= 0)
+      out << "# STOPPED " << stopped_step << " " << std::scientific << stopped_time << "\n";
     out << "# E_0 E_p D L2(u(T)) H1(u(T)) max_u\n# RESULTS " << std::scientific
         << E0 << " " << std::sqrt(Ep2) << " " << D << " " << err[0] << " "
         << err[2] << " " << max_u << "\n";
