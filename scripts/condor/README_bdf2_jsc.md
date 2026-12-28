@@ -99,7 +99,7 @@ Found by reproducing Table tab:conv for n = 4, 8, 16 (December 2026):
 | Figure fig:num-cip | the CIP terms, s = 1, 10, 100, nu = 1e-4 | to do (one term at a time: cip_delta1..3) |
 | Table tab:time | temporal convergence, n = 32, nu = 1e-4, reference 1280 steps | to do |
 | Figure fig:num-energy | energy test, T = 2, n = 16 | to do (needs the dual norm of f on the divergence-free space) |
-| Tables tab:shear, tab:shear32, tab:shearcip, Figure fig:shear-showcase | Example 2, double shear layer (example 27) | to do |
+| Tables tab:shear, tab:shear32, tab:shearcip, Figure fig:shear-showcase | Example 2, double shear layer (example 27) | n = 16, t = 1, the seven methods of tab:shear: `scripts/bdf2imex/run_shear_vorticity.sh` (minutes, no Condor; vorticity as VTK for ParaView via `bdf2_vorticity_vtk`, metrics against the 512^2 spectral reference); figure in the look of ParaView: galerkit-latex `scripts/parmoon_shear_vorticity.py`. n = 32, tab:shearcip and assembly times: to do |
 
 ## Resources (Intel Xeon 2.3 GHz, one core)
 

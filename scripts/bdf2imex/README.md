@@ -70,6 +70,8 @@ script reading them is in galerkit-latex, `navier_stokes/bdf2-sv-jsc/scripts/par
   `data/input_files/tnse2d_bdf2imex_tgv.dat`) with TH, TH-gd, SV-G, SV-CIP at high Reynolds
   numbers, long times, mesh refinement and CIP strength (`scripts/transient_study.py`); run
   from the build folder: `bash ../ParMooN-2026/scripts/bdf2imex/run_tgv_bdf2_studies.sh [1-4]`.
+* `run_shear_vorticity.sh`: the shear layer at t = 1, n = 16, for the seven methods of the JSC
+  paper's Table tab:shear: vorticity VTK files (`bdf2_vorticity_vtk`), metrics, spectral reference.
 * `shear_layer_reference.py`: pseudo-spectral reference of the doubly periodic shear layer
   (example 27) and the comparison of sampled ParMooN solutions with it (vorticity range,
   total variation, errors).

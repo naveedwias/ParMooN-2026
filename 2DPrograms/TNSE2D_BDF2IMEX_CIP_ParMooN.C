@@ -75,6 +75,55 @@ bool point_in_triangle(const TBaseCell* c, double x, double y, double tol = 1e-9
 // sample velocity, vorticity (d_1 u_2 - d_2 u_1) and divergence of the
 // discrete velocity on a uniform N x N grid (cell centres of the grid) of the
 // unit square and write them to a text file: x y u1 u2 omega div
+// Vorticity omega = d_1 u_2 - d_2 u_1, velocity and divergence at the final time as a legacy
+// VTK file for ParaView, discontinuous: every cell has its own three vertices, with the values
+// of the solution in that cell. For P2 velocities omega and div u are linear in each cell, so
+// the file represents them exactly (ParaView interpolates linearly).
+void write_vorticity_vtk(const TFEVectFunct2D& u, const std::string& file, double t)
+{
+  auto space = u.GetFESpace2D();
+  const TCollection* coll = space->GetCollection();
+  int nc = coll->GetN_Cells();
+  auto u1 = u.GetComponent(0);
+  auto u2 = u.GetComponent(1);
+  std::vector<double> X(3*nc), Y(3*nc), OM(3*nc), U1(3*nc), U2(3*nc), DV(3*nc);
+  double v1[3], v2[3];
+  for(int c = 0; c < nc; ++c)
+  {
+    const TBaseCell* cell = coll->GetCell(c);
+    for(int k = 0; k < 3; ++k)
+    {
+      double x = cell->GetVertex(k)->GetX(), y = cell->GetVertex(k)->GetY();
+      u1->FindGradientLocal(cell, c, x, y, v1);
+      u2->FindGradientLocal(cell, c, x, y, v2);
+      int i = 3*c + k;
+      X[i] = x; Y[i] = y; U1[i] = v1[0]; U2[i] = v2[0];
+      OM[i] = v2[1] - v1[2]; DV[i] = v1[1] + v2[2];
+    }
+  }
+  std::ofstream f(file);
+  f << "# vtk DataFile Version 3.0\nParMooN tnse2d_bdf2imex_cip: vorticity at t = " << t
+    << " (discontinuous, exact for P2)\nASCII\nDATASET UNSTRUCTURED_GRID\n";
+  f << std::setprecision(10) << "POINTS " << 3*nc << " double\n";
+  for(int i = 0; i < 3*nc; ++i)
+    f << X[i] << " " << Y[i] << " 0\n";
+  f << "CELLS " << nc << " " << 4*nc << "\n";
+  for(int c = 0; c < nc; ++c)
+    f << "3 " << 3*c << " " << 3*c+1 << " " << 3*c+2 << "\n";
+  f << "CELL_TYPES " << nc << "\n";
+  for(int c = 0; c < nc; ++c)
+    f << "5\n";
+  f << "POINT_DATA " << 3*nc << "\nSCALARS vorticity double 1\nLOOKUP_TABLE default\n";
+  for(int i = 0; i < 3*nc; ++i)
+    f << OM[i] << "\n";
+  f << "SCALARS divergence double 1\nLOOKUP_TABLE default\n";
+  for(int i = 0; i < 3*nc; ++i)
+    f << DV[i] << "\n";
+  f << "VECTORS velocity double\n";
+  for(int i = 0; i < 3*nc; ++i)
+    f << U1[i] << " " << U2[i] << " 0\n";
+}
+
 void sample_on_grid(const TFEVectFunct2D& u, int N, const std::string& file,
                     double& omega_min, double& omega_max, double& tv_omega)
 {
@@ -304,6 +353,10 @@ int main(int argc, char* argv[])
                "(||u(t_n)||_0 + 1) (exact solution, degree-8 quadrature); the "
                "results are then marked '# STOPPED step time'. 0: never (JSC "
                "paper, Figure fig:num-amplitude2: 1e3)", 0., 1.e30);
+  defaults.add("bdf2_vorticity_vtk", false, "write vorticity, divergence and "
+               "velocity at the final time to <output_basename>_vorticity.vtk "
+               "(legacy VTK, discontinuous: each cell with its own vertices; "
+               "exact for P2 velocities)");
   defaults.add("pressure_amplitude", 1., "amplitude A of the pressure in "
                "example 25 (TDatabase::ParamDB->P0)", -1.e10, 1.e10);
   defaults.merge(NavierStokes<2>::default_nse_database(), true);
@@ -679,6 +732,12 @@ int main(int argc, char* argv[])
     sample_on_grid(ns.get_velocity(), n_sample, base + "_sample.txt", om_min, om_max, tv);
     Output::print("SAMPLE: vorticity range [", om_min, ", ", om_max, "], discrete TV ",
                   tv, ", written to ", base, "_sample.txt");
+  }
+  if(parmoon_db["bdf2_vorticity_vtk"].is(true))
+  {
+    std::string base = parmoon_db["output_basename"];
+    write_vorticity_vtk(ns.get_velocity(), base + "_vorticity.vtk", t);
+    Output::print("vorticity written to ", base, "_vorticity.vtk");
   }
   auto err = ns.get_errors();
   Output::print("\nRESULTS: E_0 = ", std::scientific, std::setprecision(4), E0,
