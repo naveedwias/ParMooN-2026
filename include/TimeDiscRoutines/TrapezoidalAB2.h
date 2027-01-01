@@ -18,6 +18,38 @@
 //          smoothing idea); trab2_be_after_mesh_change: also the first step
 //          after every mesh change. A BE step is accepted without an error
 //          estimate and keeps the proposed step size.
+//   options for these steps (not in the literature above, all off by default):
+//     two_backward_euler (trab2_first_step, and trab2_restart_step for the step
+//          after a mesh change): two BE steps of length k/2. After one BE step,
+//          d^{n+1} = (u^{n+1}-u^n)/k and the pressure contain the part of u^n that
+//          violates the discrete constraint, divided by k; the second step starts
+//          from a value without this part.
+//     trab2_restart_step second_order: with theta = 1 - 1/sqrt(2)
+//            u_1     = u^n + theta k d_1                        (BE stage),
+//            u^{n+1} = u_1 + k (theta d^n + (1-2 theta) d^{n+1}).
+//          The step has order 2, is A-stable, |R(-inf)| = theta/(1-2 theta) =
+//          1/sqrt(2), and u^n enters only through the BE stage, i.e. without the
+//          part that violates the constraint. d^n is the derivative transferred
+//          to the new mesh (at the start it is not known).
+//     The stages of both steps are shorter than the step (k/2 or theta k = 0.29 k),
+//          but the lower bound of the step size holds for k. Equal-order pairs,
+//          which are unstable for dt << delta_K, had pressure peaks in such steps
+//          at the lower bound (TimeNavierStokesSPG prints a warning).
+//     trab2_restart_control: local error of the step after a mesh change from the
+//          derivatives, k/2 |d^{n+1}-d^n| (BE), k/4 |d^{n+1}-d^n| (two BE steps) or
+//          the AB2 estimate in the form k/2 |(d^{n+1}-d^n) - r (d^n-d^{n-1})| /
+//          (3 (1+1/r)) (second_order, where it is an upper bound: the error
+//          constant is 0.64 times the one of TR); the step is rejected as above,
+//          with the exponent 1/2 for BE steps. Before BE steps, k is limited by
+//          the same formula with d^n-d^{n-1}. The step is accepted if a smaller k
+//          does not reduce the estimate (see restart()).
+//     trab2_restart_history: d^n instead of d^{n+1} is d_old in the first TR step
+//          after the restart step. Otherwise this step has a predictor of order
+//          one, and its estimate is O(k^2) instead of O(k^3).
+//     trab2_stop_factor: stop if the estimate of an accepted step exceeds this
+//          factor times TOLT (blow-up). This is possible at the lower bound of
+//          the step size and after a mesh change. The step after a mesh change
+//          then has an estimate also without trab2_restart_control.
 //   stabilization: every n* accepted steps u^{n+1} <- (u^{n+1}+u^n)/2,
 //          d^{n+1} <- (d^{n+1}+d^n)/2, t <- t - k/2, k_old <- k/2
 //          ('periodic', GGS 2008 and de Frutos et al. 2014), or the same only
@@ -45,14 +77,23 @@
 
 #include "MooNMD_Io.h"
 #include "ParameterDatabase.h"
+#include <cmath>
 
 class TrapezoidalAB2_System
 {
   public:
+    /// @brief step at the start (trab2_first_step) and after mesh changes
+    /// (trab2_restart_step)
+    enum class RestartStep { backward_euler, two_backward_euler, second_order };
+    /// @brief theta = 1 - 1/sqrt(2) of the second order restart step: it
+    /// minimizes |R(-inf)| among the steps of this form
+    static double restart_theta() { return 1. - std::sqrt(0.5); }
+
     virtual ~TrapezoidalAB2_System() = default;
-    /// @brief save u, d (for a possible rejection and for the AB2 predictor)
+    /// @brief save u, d (for a possible rejection and for the AB2 predictor);
+    /// systems with restart_step() save d_old as well
     virtual void save_state() = 0;
-    /// @brief restore the saved u, d (rejected step)
+    /// @brief restore the saved values (rejected step)
     virtual void restore_state() = 0;
     /// @brief AB2 predictor into a member vector: u_p = u + k/2 [(2+r) d - r d_old]
     virtual void predict(double k, double r) = 0;
@@ -66,6 +107,18 @@ class TrapezoidalAB2_System
     /// keep this default
     virtual void be_step(double, double)
     { ErrThrow("this system has no backward Euler step"); }
+    /// @brief restart step of the given kind and of length k from time t (the
+    /// saved state holds u^n, d^n); d_old = d^{n+1} afterwards as in be_step()
+    virtual void restart_step(double t, double k, RestartStep kind)
+    {
+      if(kind != RestartStep::backward_euler)
+        ErrThrow("this system has only the backward Euler step as restart step");
+      be_step(t, k);
+    }
+    /// @brief L2 norm of (d - d^n) - r (d^n - d^{n-1}) with the saved values d^n
+    /// and d^{n-1} (d_old); estimate of the restart step
+    virtual double derivative_difference_norm(double)
+    { ErrThrow("this system cannot estimate the error of a restart step"); }
     /// @brief L2 norm of u - u_p (the AB2 error estimate before scaling)
     virtual double predictor_difference_norm() = 0;
     /// @brief u <- (u + u_saved)/2, d <- (d + d_saved)/2; the averaged state
@@ -114,6 +167,11 @@ class TrapezoidalAB2
         be_pending = true;
     }
 
+    /// @brief kind of the first step if it is not a trapezoidal step
+    /// (trab2_first_step; also used for the trial step of the initial mesh)
+    TrapezoidalAB2_System::RestartStep get_start_step() const
+    { return start_kind; }
+
     /** @brief advance the system by one accepted step (possibly after
      * rejections). Returns the error estimate of the accepted step; the
      * effective step length of the accepted step is get_previous_step()
@@ -128,6 +186,18 @@ class TrapezoidalAB2
     /// the next step is a backward Euler step (trab2_first_step
     /// backward_euler, or after a mesh change with trab2_be_after_mesh_change)
     bool be_pending, be_after_mesh_change;
+    /// trab2_first_step, trab2_restart_step
+    TrapezoidalAB2_System::RestartStep start_kind, restart_kind;
+    /// trab2_restart_control, trab2_restart_history
+    bool restart_control, restart_history;
+    /// trab2_stop_factor
+    double stop_factor;
+
+    /// @brief the step at the start or after a mesh change, see advance()
+    double restart(TrapezoidalAB2_System& sys, double k_low);
+    /// @brief throw if the estimate is not finite, or if it is larger than
+    /// stop_factor*tolt (only possible at the lower bound of the step size)
+    void check_estimate(double err, bool accepted) const;
 };
 
 #endif // TRAPEZOIDALAB2_H

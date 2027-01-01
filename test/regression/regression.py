@@ -83,11 +83,20 @@ CASES = {
                      "tnse_write_table"),
 }
 
+# mesh change after every time step, followed by a restart step
+RESTART = {"time_end": "0.5", "nonlinloop_epsilon": "1e-13", "trab2_adaptive": "true", "trab2_tolt": "1e-4",
+           "trab2_dt0": "1e-2", "trab2_averaging_steps": "0", "tnse_dt_alpha": "0.0",
+           "adaptive_mesh": "true", "adaptive_tol1": "1e-30", "adaptive_tol2": "1.0",
+           "adaptive_coarsening": "true", "adaptive_max_cell_level": "4",
+           "trab2_first_step": "backward_euler", "trab2_be_after_mesh_change": "true",
+           "trab2_restart_control": "true", "trab2_restart_history": "true"}
+
 # Exactness checks: examples whose solution lies in the discrete space (and,
 # for the time integrators, is polynomial of a degree the scheme integrates
 # exactly). The maximum over the table rows of the listed columns must stay
 # below the bound; these checks do not need references and are independent of
 # the machine. name: (executable, base input, overrides, table key, {column: bound})
+# The cases small_... are not exact; their bound is a small time discretization error.
 VERIFY = {
     # stationary SUPG/PSPG/grad-div method and estimator, example 29 (u in P2, p in P1)
     "exact_oseen_P2P1": ("parMooN_oseen2d_spg_adaptive_SEQUENTIAL", "oseen2d_spg_aaj2026.dat",
@@ -170,6 +179,39 @@ VERIFY = {
                                   "tnse_write_table", {"error": 1e-11, "eta": 1e-9, "L2(u)": 1e-12,
                                                        "L2(p)": 1e-11},
                                   "be_after_mesh_change"),
+    # the other restart steps (trab2_restart_step) with error control and derivative
+    # history: the same solution is exact for them
+    "exact_two_be_mesh_alt": ("parMooN_tnse2d_adaptive_spg_SEQUENTIAL", "tnse2d_adaptive_spg_verify_time.dat",
+                              dict(RESTART, example="31", trab2_restart_step="two_backward_euler",
+                                   trab2_first_step="two_backward_euler"),
+                              "tnse_write_table", {"error": 1e-11, "eta": 1e-9, "L2(u)": 1e-12,
+                                                   "L2(p)": 1e-11},
+                              "be_after_mesh_change"),
+    "exact_order2_mesh_alt": ("parMooN_tnse2d_adaptive_spg_SEQUENTIAL", "tnse2d_adaptive_spg_verify_time.dat",
+                              dict(RESTART, example="31", trab2_restart_step="second_order"),
+                              "tnse_write_table", {"error": 1e-11, "eta": 1e-9, "L2(u)": 1e-12,
+                                                   "L2(p)": 1e-11},
+                              "be_after_mesh_change"),
+    # example 28 (exact in space, phi = 1 + sin(pi t)/2, time-dependent Dirichlet data),
+    # every step is a restart step of second order with dt = 0.025: L2(u) is 8e-6
+    # (one backward Euler step: 1e-3; difference quotient instead of the derivative of
+    # the Dirichlet data in the first stage: 2e-5)
+    "small_order2_dirichlet": ("parMooN_tnse2d_adaptive_spg_SEQUENTIAL", "tnse2d_adaptive_spg_verify_time.dat",
+                               dict(RESTART, example="28", trab2_restart_step="second_order",
+                                    trab2_adaptive="false", time_step_length="0.025", time_end="0.8",
+                                    refinement_n_initial_steps="1", adaptive_max_cell_level="3",
+                                    adaptive_initial_mesh="false", spg_delta0="0.0", spg_mu0="0.0"),
+                               "tnse_write_table", {"L2(u)": 1.5e-5, "L2(p)": 2e-3},
+                               "be_after_mesh_change"),
+    # equal-order pair with an outflow boundary, example 34 (phi quadratic in time): the
+    # initial time derivative is not determined there, and two backward Euler steps
+    # must start without it. The error comes from these two steps only
+    "small_two_be_first_p2p2": ("parMooN_tnse2d_adaptive_spg_SEQUENTIAL", "tnse2d_adaptive_spg_verify_time.dat",
+                                {"example": "34", "PRESSURE_SPACE": "2", "time_end": "0.1",
+                                 "time_step_length": "0.01", "nonlinloop_epsilon": "1e-13",
+                                 "trab2_first_step": "two_backward_euler"},
+                                "tnse_write_table", {"L2(u)": 1e-4, "L2(p)": 1e-2},
+                                "be_first"),
     # BDF2-IMEX/CIP, example 31 (phi linear in time), Stokes projection start
     "exact_bdf2_sv_cip": ("parMooN_tnse2d_bdf2imex_cip_SEQUENTIAL", "tnse2d_bdf2imex_verify_time.dat",
                           {"example": "31", "time_end": "0.5", "time_step_length": "0.05"},
@@ -342,9 +384,10 @@ def main():
             seq = ""
             if step_check is not None:
                 be = sum(1 for l in open(os.path.join(run_dir, "run.out"), errors="replace")
-                         if "backward Euler, next dt" in l)
+                         if re.search(r"\(step \d+, backward Euler", l))
                 seq = f"; steps: {be} BE, {len(rows) - be} TR, sequence ok"
-            print(f"{name:26s} exact ({len(rows)} rows: {worst}{seq})")
+            word = "exact" if name.startswith("exact") else "ok"   # small_...: bound of a time error
+            print(f"{name:26s} {word} ({len(rows)} rows: {worst}{seq})")
             if not args.keep:
                 shutil.rmtree(run_dir, ignore_errors=True)
     for name in [n for n in names if n in CASES]:

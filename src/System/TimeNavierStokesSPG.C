@@ -29,7 +29,8 @@ TimeNavierStokesSPG::TimeNavierStokesSPG(const TDomain& domain,
    M(BlockFEMatrix::NSE2D_Type14(ns.get_velocity_space(), ns.get_pressure_space())),
    S(BlockFEMatrix::NSE2D_Type14(ns.get_velocity_space(), ns.get_pressure_space())),
    ud(ns.get_solution()), ud_old(ns.get_solution()), u_saved(ns.get_solution()),
-   ud_saved(ns.get_solution()), u_pred(ns.get_solution()), rhs(ns.get_rhs()),
+   ud_saved(ns.get_solution()), ud_old_saved(ns.get_solution()),
+   u_pred(ns.get_solution()), rhs(ns.get_rhs()),
    solver(param_db), db(param_db), t(0.), last_error(-1.), n_picard(0),
    last_estimate_t(-1.), dt_alpha(0.), min_delta(0.),
    est_sol(ns.get_solution()), est_ud(ns.get_solution()), est_t(0.),
@@ -43,6 +44,7 @@ TimeNavierStokesSPG::TimeNavierStokesSPG(const TDomain& domain,
   n_active_u = ns.get_velocity_space()->get_n_active();
   ud.reset();
   ud_old.reset();
+  ud_old_saved.reset();
   nonlin_tol = db["nonlinloop_epsilon"];
   maxit = db["nonlinloop_maxit"];
   ud_fct.reset(new TFEVectFunct2D(ns.get_velocity_space(), "dt_u", ud.get_entries(), 2));
@@ -258,10 +260,10 @@ void TimeNavierStokesSPG::initialize()
   else if(init != "interpolation")
     ErrThrow("tnse_initial_value must be l2_projection, consistent_projection "
              "or interpolation");
-  if(db.contains("trab2_first_step") && db["trab2_first_step"].is("backward_euler"))
+  if(db.contains("trab2_first_step") && !db["trab2_first_step"].is("semidiscrete"))
   {
-    // the first step is a backward Euler step, which needs no initial time
-    // derivative: Ud^0 is used only for the initial iterate of that step
+    // the first step consists of one or two backward Euler steps, which need no
+    // initial time derivative: Ud^0 is used only for their initial iterate
     ud.reset();
     set_dirichlet_time_derivative(t, ud);
     ud_old = ud;
@@ -475,12 +477,14 @@ void TimeNavierStokesSPG::save_state()
 {
   u_saved = ns.get_solution();
   ud_saved = ud;
+  ud_old_saved = ud_old;
 }
 
 void TimeNavierStokesSPG::restore_state()
 {
   ns.get_solution() = u_saved;
   ud = ud_saved;
+  ud_old = ud_old_saved;
 }
 
 void TimeNavierStokesSPG::predict(double k, double r)
@@ -502,6 +506,80 @@ void TimeNavierStokesSPG::be_step(double time, double k)
   ud_old = ud; // restart the derivative history of the AB2 predictor
 }
 
+void TimeNavierStokesSPG::restart_step(double time, double k, RestartStep kind)
+{
+  if(kind == RestartStep::backward_euler)
+  {
+    be_step(time, k);
+    return;
+  }
+  const bool second_order = (kind == RestartStep::second_order);
+  const double theta = restart_theta();
+  BlockVector& sol = ns.get_solution();
+  BlockVector w(sol), g(sol), gt(sol);
+  // implicit problem at t_new with the derivative Ud = sigma (U - base) - c Ud^n,
+  // i.e. sigma U - w with w = sigma base + c Ud^n
+  auto stage = [&](double t_new, double length, const BlockVector& base,
+                   double sigma, double c)
+  {
+    // initial iterate base + length Ud^n. The derivative of the first stage is
+    // not used here: it contains the part of U^n that violates the discrete
+    // constraint, divided by the length of the stage
+    u_pred = base;
+    for(size_t i = 0; i < 2*n_u; ++i)
+    {
+      u_pred.get_entries()[i] += length*ud_saved.get_entries()[i];
+      w.get_entries()[i] = sigma*base.get_entries()[i]
+                           + c*ud_saved.get_entries()[i];
+    }
+    for(size_t i = 0; i < n_p; ++i)
+      w.get_entries()[2*n_u + i] = 0.;
+    // on the Dirichlet dofs, sigma U - w is the derivative of the boundary data
+    // at t_new. The difference quotient of the data has an error O(length) in
+    // the first stage. The interior rows are coupled to it, and the second order
+    // step would lose its order for time-dependent data
+    set_dirichlet_values(t_new, g);
+    set_dirichlet_time_derivative(t_new, gt);
+    for(int comp = 0; comp < 2; ++comp)
+      for(size_t i = comp*n_u + n_active_u; i < (comp + 1)*n_u; ++i)
+        w.get_entries()[i] = sigma*g.get_entries()[i] - gt.get_entries()[i];
+    solve_implicit(t_new, length, sigma, w);
+  };
+  // backward Euler stage of length k1
+  const double k1 = (second_order ? theta : 0.5)*k, k2 = k - k1;
+  static bool warned = false; // once per run (new system after each mesh change)
+  if(!warned && k1 < minimal_step() && TDatabase::ParamDB->VELOCITY_SPACE
+                                       == TDatabase::ParamDB->PRESSURE_SPACE)
+  {
+    Output::warn("TimeNavierStokesSPG", "restart step: the first stage has the "
+                 "length ", k1, ", below the lower bound ", minimal_step(),
+                 " of the step size. Equal-order pairs can become unstable there: "
+                 "use trab2_restart_step backward_euler or a larger tnse_dt_alpha");
+    warned = true;
+  }
+  stage(time + k1, k1, u_saved, 1./k1, 0.);
+  const int n_picard_1 = n_picard;
+  // second stage, starting from U_1
+  const BlockVector u1(sol);
+  const double sigma = second_order ? 1./((1. - 2.*theta)*k) : 1./k2;
+  stage(time + k, k2, u1, sigma, second_order ? theta/(1. - 2.*theta) : 0.);
+  n_picard += n_picard_1;
+  for(size_t i = 0; i < 2*n_u; ++i)
+    ud.get_entries()[i] = sigma*sol.get_entries()[i] - w.get_entries()[i];
+  t = time + k;
+  set_dirichlet_time_derivative(t, ud);
+  ud_old = ud;
+}
+
+double TimeNavierStokesSPG::derivative_difference_norm(double r)
+{
+  BlockVector e(ud);
+  for(size_t i = 0; i < 2*n_u; ++i)
+    e.get_entries()[i] += -(1. + r)*ud_saved.get_entries()[i]
+                          + r*ud_old_saved.get_entries()[i];
+  return l2_norm_velocity(e);
+}
+
 void TimeNavierStokesSPG::implicit_step(double time, double k, bool be)
 {
   BlockVector& sol = ns.get_solution();
@@ -513,7 +591,27 @@ void TimeNavierStokesSPG::implicit_step(double time, double k, bool be)
                          + (be ? 0. : ud_saved.get_entries()[i]);
   for(size_t i = 0; i < n_p; ++i)
     w.get_entries()[2*n_u + i] = 0.;
-  TDatabase::TimeDB->CURRENTTIME = time + k;
+  solve_implicit(time + k, k, sigma, w);
+  // TR: Ud^{n+1} = 2/k (U^{n+1} - U^n) - Ud^n; BE: Ud^{n+1} = (U^{n+1} - U^n)/k,
+  // on all velocity dofs. On the Dirichlet dofs the derivative of the data is
+  // used instead: setting it to zero is only correct for time-independent
+  // data, and the trapezoidal recurrence would carry its O(k^2) error on with
+  // alternating sign into the interior rows of the following steps (5 times
+  // larger global error on the verification example 28 at k = 0.025)
+  for(size_t i = 0; i < 2*n_u; ++i)
+    ud.get_entries()[i] = be
+      ? (sol.get_entries()[i] - u_saved.get_entries()[i])/k
+      : 2./k*(sol.get_entries()[i] - u_saved.get_entries()[i])
+        - ud_saved.get_entries()[i];
+  t = time + k;
+  set_dirichlet_time_derivative(t, ud);
+}
+
+void TimeNavierStokesSPG::solve_implicit(double t_new, double k, double sigma,
+                                         const BlockVector& w)
+{
+  BlockVector& sol = ns.get_solution();
+  TDatabase::TimeDB->CURRENTTIME = t_new;
   // delta_K <= spg_delta_dt_factor * k (spg_delta_dt_limit); the bound stays set
   // after the step, so that the estimator uses the delta_K of this step
   if(db.contains("spg_delta_dt_limit") && (bool) db["spg_delta_dt_limit"])
@@ -543,8 +641,8 @@ void TimeNavierStokesSPG::implicit_step(double time, double k, bool be)
     Output::print<3>("  Picard ", it, ": residual = ", res);
     if(!std::isfinite(res))
       ErrThrow("TimeNavierStokesSPG: the residual of the Picard iteration is not "
-               "finite (", res, ") after ", it, " iterations in the step from t = ",
-               time, " with dt = ", k, ". The solution has blown up or the linear "
+               "finite (", res, ") after ", it, " iterations in the step to t = ",
+               t_new, " with dt = ", k, ". The solution has blown up or the linear "
                "system could not be solved.");
     if(res < nonlin_tol || it == maxit)
     {
@@ -558,19 +656,6 @@ void TimeNavierStokesSPG::implicit_step(double time, double k, bool be)
     project_pressure();
     n_picard++;
   }
-  // TR: Ud^{n+1} = 2/k (U^{n+1} - U^n) - Ud^n; BE: Ud^{n+1} = (U^{n+1} - U^n)/k,
-  // on all velocity dofs. On the Dirichlet dofs the derivative of the data is
-  // used instead: setting it to zero is only correct for time-independent
-  // data, and the trapezoidal recurrence would carry its O(k^2) error on with
-  // alternating sign into the interior rows of the following steps (5 times
-  // larger global error on the verification example 28 at k = 0.025)
-  for(size_t i = 0; i < 2*n_u; ++i)
-    ud.get_entries()[i] = be
-      ? (sol.get_entries()[i] - u_saved.get_entries()[i])/k
-      : 2./k*(sol.get_entries()[i] - u_saved.get_entries()[i])
-        - ud_saved.get_entries()[i];
-  t = time + k;
-  set_dirichlet_time_derivative(t, ud);
 }
 
 double TimeNavierStokesSPG::predictor_difference_norm()

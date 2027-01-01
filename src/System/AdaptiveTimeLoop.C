@@ -148,7 +148,7 @@ void AdaptiveTimeLoop::adapt_initial_mesh()
       // otherwise inflates eta_K in the whole domain and prevents coarsening
       system->save_state();
       system->predict(k, 1.);
-      system->be_step(t0, k);
+      system->restart_step(t0, k, integrator.get_start_step());
       fresh = false;
     }
     system->estimate(estimator);

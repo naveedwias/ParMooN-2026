@@ -7,6 +7,7 @@
 // current Picard iterate:
 //   (2/k M^{U} + A^{U})(U^{n+1},P^{n+1}) = L^{U} + M^{U}(2/k U^n + Ud^n),
 //   Ud^{n+1} = 2/k (U^{n+1} - U^n) - Ud^n;
+// the steps at the start and after mesh changes are described in TrapezoidalAB2.h;
 // (Ud^0, P^0) solve the semidiscrete problem at t = 0 (linear). The error
 // estimator (NSE_SPG_ErrorEstimator, transient mode) gets Ud^{n+1}.
 // NavierStokes<2> provides spaces, A^b, L^b, Dirichlet data, pressure
@@ -45,6 +46,11 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     /// AB2 predictor (Ud_old = Ud)
     void be_step(double t, double k) override;
     bool has_be_step() const override { return true; }
+    /// @brief restart step with one or two stages, see TrapezoidalAB2.h; each
+    /// stage is an implicit problem with its own Picard iteration, and
+    /// spg_delta_dt_limit bounds delta_K by the length of the stage
+    void restart_step(double t, double k, RestartStep kind) override;
+    double derivative_difference_norm(double r) override;
     double predictor_difference_norm() override;
     void average_with_saved(double t_mid) override;
     void shift_derivative() override;
@@ -86,7 +92,7 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     Example_NSE2D steady_example;
     NavierStokes<2> ns;
     BlockFEMatrix M, S;
-    BlockVector ud, ud_old, u_saved, ud_saved, u_pred, rhs;
+    BlockVector ud, ud_old, u_saved, ud_saved, ud_old_saved, u_pred, rhs;
     std::unique_ptr<TFEVectFunct2D> ud_fct;
     Solver<BlockFEMatrix, BlockVector> solver;
     ParameterDatabase db;
@@ -125,6 +131,10 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     ///   (sigma M^U + A^U)(U, P) = L^U + M^U (sigma U^n + [Ud^n for TR]),
     ///   Ud = 2/k (U - U^n) - Ud^n  or  (U - U^n)/k
     void implicit_step(double time, double k, bool be);
+    /// @brief Picard iteration for (sigma M^U + A^U)(U, P) = L^U + M^U w at time
+    /// t_new, starting from u_pred; k: step length for spg_delta_dt_limit
+    void solve_implicit(double t_new, double k, double sigma,
+                        const BlockVector& w);
     void assemble_mass(BlockFEMatrix& Mat, const ParameterDatabase& la_db)
     { assemble_mass(ns, Mat, la_db); }
     /// @brief SUPG/PSPG mass matrix of a system for its current velocity
