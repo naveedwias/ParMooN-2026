@@ -50,7 +50,7 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     /// stage is an implicit problem with its own Picard iteration, and
     /// spg_delta_dt_limit bounds delta_K by the length of the stage
     void restart_step(double t, double k, RestartStep kind) override;
-    double derivative_difference_norm(double r) override;
+    double derivative_difference_norm(double r, bool filter) override;
     double predictor_difference_norm() override;
     void average_with_saved(double t_mid) override;
     void shift_derivative() override;
@@ -124,6 +124,8 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     std::vector<std::pair<std::string, double>> last_contributions;
     unsigned int maxit;
     int n_picard;
+    /// @brief factor of the mass matrix in S (last implicit step or stage)
+    double sigma_S;
     size_t n_u, n_p, n_active_u;
 
     /// @brief trapezoidal (be = false) or backward Euler (be = true) step of

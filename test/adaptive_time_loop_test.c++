@@ -93,6 +93,7 @@ class ScalarSystem : public AdaptiveTimeSystem
     struct State { double t; Pair y, d, d_old, y_saved, d_saved, d_old_saved, y_p; };
     State s = {0., {0., 0.}, {0., 0.}, {0., 0.}, {0., 0.}, {0., 0.}, {0., 0.}, {0., 0.}};
     const TCollection* coll;
+    double sigma_S = 0.; ///< factor of the derivative in the last implicit step
     static int n_systems, n_steps, nan_step;
     static double lambda, lower_bound;
 
@@ -110,6 +111,7 @@ class ScalarSystem : public AdaptiveTimeSystem
       if(++n_steps > 20000) // not a runtime_error: the test fails instead of running forever
         throw std::logic_error("adaptive_time_loop_test: the loop does not end");
       const Pair w = combine(sigma, base, c, s.d_saved);
+      sigma_S = sigma;
       s.t = t;
       s.y.u = (w.u + f(t) - lambda*solution(t))/(sigma - lambda);
       s.y.v = w.v/(sigma + 1e8);
@@ -140,8 +142,12 @@ class ScalarSystem : public AdaptiveTimeSystem
         solve(t + k, y1, 1./(k - k1), 0.);
       s.d_old = s.d;
     }
-    double derivative_difference_norm(double r) override
-    { return norm(combine(1., combine(1., s.d, -(1. + r), s.d_saved), r, s.d_old_saved)); }
+    double derivative_difference_norm(double r, bool filter) override
+    {
+      const Pair e = combine(1., combine(1., s.d, -(1. + r), s.d_saved), r, s.d_old_saved);
+      // (sigma - A)^{-1} sigma e with A = diag(lambda, -1e8)
+      return filter ? norm({sigma_S/(sigma_S - lambda)*e.u, sigma_S/(sigma_S + 1e8)*e.v}) : norm(e);
+    }
     double predictor_difference_norm() override { return norm(combine(1., s.y, -1., s.y_p)); }
     void average_with_saved(double t_mid) override
     {
@@ -398,20 +404,28 @@ int main(int, char**)
       check(integrator.n_rejected_steps() > n_rejected && estimate > 0. && estimate <= 1e-5,
             kinds[i] + ", control: step shortened from 0.3 to", integrator.get_previous_step());
     }
-    // the estimate of one backward Euler step is at least violation/2 for every step size. The
-    // step must be accepted after a few rejections, and not at the smallest step size 1e-12
+    // a violation of 100 TOLT does not change the step: the estimate is filtered. Without the filter,
+    // the estimate would be larger than TOLT for every step size
+    for(size_t i = 0; i < 3; ++i)
     {
-      tdb["trab2_restart_step"] = "backward_euler";
-      ScalarSystem system(domain);
-      system.initialize();
-      TrapezoidalAB2 integrator(tdb);
-      for(int n = 0; n < 5; ++n)
-        integrator.advance(system);
-      system.s.y.v = 1e-3;
-      integrator.restart_averaging();
-      const double estimate = integrator.advance(system);
-      check(estimate > 1e-5 && integrator.n_rejected_steps() <= 3 && integrator.get_previous_step() > 1e-5,
-            "estimate does not depend on the step size: step accepted with", integrator.get_previous_step());
+      tdb["trab2_restart_step"] = kinds[i];
+      double step[2];
+      for(int j = 0; j < 2; ++j)
+      {
+        ScalarSystem system(domain);
+        system.initialize();
+        TrapezoidalAB2 integrator(tdb);
+        for(int n = 0; n < 5; ++n)
+          integrator.advance(system);
+        system.s.y.v = j*1e-3;
+        system.s.d.v = j*1e-1;
+        integrator.restart_averaging();
+        check(integrator.advance(system) <= 1e-5, kinds[i] + ", control, violation of 100 TOLT: rejections",
+              integrator.n_rejected_steps());
+        step[j] = integrator.get_previous_step();
+      }
+      check(std::abs(step[1]/step[0] - 1.) < 1e-3, kinds[i] + ", control: step size with/without violation",
+            step[1]/step[0]);
     }
 
     // growing solution, step size at the lower bound (1/k - lambda must not vanish)

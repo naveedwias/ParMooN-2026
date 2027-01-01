@@ -30,7 +30,10 @@
 //          The step has order 2, is A-stable, |R(-inf)| = theta/(1-2 theta) =
 //          1/sqrt(2), and u^n enters only through the BE stage, i.e. without the
 //          part that violates the constraint. d^n is the derivative transferred
-//          to the new mesh (at the start it is not known).
+//          to the new mesh (at the start it is not known). Steps of this form
+//          with the weights b_0 (d^n), b_2 (d^{n+1}) have order 2 for every theta
+//          if b_2 = 1/2 - theta^2, b_0 = 1 - theta - b_2. This theta gives the
+//          smallest |R(-inf)| = b_0/b_2 among them.
 //     The stages of both steps are shorter than the step (k/2 or theta k = 0.29 k),
 //          but the lower bound of the step size holds for k. Equal-order pairs,
 //          which are unstable for dt << delta_K, had pressure peaks in such steps
@@ -39,10 +42,16 @@
 //          derivatives, k/2 |d^{n+1}-d^n| (BE), k/4 |d^{n+1}-d^n| (two BE steps) or
 //          the AB2 estimate in the form k/2 |(d^{n+1}-d^n) - r (d^n-d^{n-1})| /
 //          (3 (1+1/r)) (second_order, where it is an upper bound: the error
-//          constant is 0.64 times the one of TR); the step is rejected as above,
-//          with the exponent 1/2 for BE steps. Before BE steps, k is limited by
-//          the same formula with d^n-d^{n-1}. The step is accepted if a smaller k
-//          does not reduce the estimate (see restart()).
+//          constants of the two terms of third order are 0.64 and 0.79 times
+//          those of TR). Before the norm is taken, the difference e of the
+//          derivatives is filtered, e_f = (sigma M + A)^{-1} sigma M e with the
+//          matrix of the last stage. This is a BE step with the initial value e.
+//          It removes the stiff components that come from the change of the mesh,
+//          e.g. the part of the old solution that violates the discrete constraint
+//          on the new mesh. They do not decrease with k. Without the filter, k can
+//          therefore decrease to its lower bound. The step is rejected as above,
+//          with the exponent 1/2 for BE steps. If the mesh changes after every
+//          step, the estimate of a BE step gives the size of the next BE step.
 //     trab2_restart_history: d^n instead of d^{n+1} is d_old in the first TR step
 //          after the restart step. Otherwise this step has a predictor of order
 //          one, and its estimate is O(k^2) instead of O(k^3).
@@ -116,8 +125,10 @@ class TrapezoidalAB2_System
       be_step(t, k);
     }
     /// @brief L2 norm of (d - d^n) - r (d^n - d^{n-1}) with the saved values d^n
-    /// and d^{n-1} (d_old); estimate of the restart step
-    virtual double derivative_difference_norm(double)
+    /// and d^{n-1} (d_old); estimate of the restart step. With the filter, the
+    /// norm of the solution e_f of S e_f = sigma M e for this difference e, where
+    /// S = sigma M + A is the matrix of the last implicit stage
+    virtual double derivative_difference_norm(double, bool)
     { ErrThrow("this system cannot estimate the error of a restart step"); }
     /// @brief L2 norm of u - u_p (the AB2 error estimate before scaling)
     virtual double predictor_difference_norm() = 0;
@@ -190,6 +201,9 @@ class TrapezoidalAB2
     TrapezoidalAB2_System::RestartStep start_kind, restart_kind;
     /// trab2_restart_control, trab2_restart_history
     bool restart_control, restart_history;
+    /// size of the next backward Euler step if it follows such a step directly
+    /// (trab2_restart_control), 0 after a trapezoidal step
+    double k_restart;
     /// trab2_stop_factor
     double stop_factor;
 

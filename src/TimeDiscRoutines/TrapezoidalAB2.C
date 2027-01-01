@@ -40,10 +40,10 @@ ParameterDatabase TrapezoidalAB2::default_database()
          "(a backward Euler stage and a second stage, with the same property)",
          {"backward_euler", "two_backward_euler", "second_order"});
   db.add("trab2_restart_control", false, "estimate the error of the step after "
-         "a mesh change and shorten or repeat it like a trapezoidal step; not "
-         "recommended with trab2_restart_step backward_euler, whose time "
-         "derivative contains the violation of the constraint divided by the "
-         "step size");
+         "a mesh change and repeat it with a smaller step size like a trapezoidal "
+         "step (one more linear solve for each estimate); not recommended with "
+         "trab2_restart_step backward_euler, whose time derivative contains the "
+         "violation of the constraint divided by the step size");
   db.add("trab2_restart_history", false, "use the time derivative before the "
          "step after a mesh change in the AB2 predictor of the next step; "
          "false: the new derivative is used twice, and the next estimate is "
@@ -95,6 +95,7 @@ TrapezoidalAB2::TrapezoidalAB2(const ParameterDatabase& param_db)
                  "second_order");
   n_accepted = n_rejected = n_since_avg = n_be = 0;
   first_step = true;
+  k_restart = 0.;
   Output::print<2>("TR-AB2: ", fixed_step ? "fixed step " : "adaptive, TOLT = ",
                    fixed_step ? k : tolt, ", averaging after ", n_star, " steps (",
                    periodic_averaging ? "periodic" : "on demand", ")");
@@ -133,16 +134,9 @@ double TrapezoidalAB2::restart(TrapezoidalAB2_System& sys, double k_low)
   // BE steps of length k/n_sub: error k^2/(2 n_sub) |u''|
   const double n_sub = (kind == RestartStep::two_backward_euler) ? 2. : 1.;
   const double k_proposed = k; // by the last step, for a trapezoidal step
-  double err = 0., err_rejected = 0., k_rejected = 0.;
-  bool k_matters = true;       // see below
-  if(control && !second_order)
-  {
-    // |u''| from the last two derivatives; avoids most rejections
-    sys.save_state();
-    const double d2 = sys.derivative_difference_norm(1.)/k_old;
-    if(d2 > 0.)
-      k = std::max(std::min(k, factor*std::sqrt(2.*n_sub*tolt/d2)), k_low);
-  }
+  double err = 0.;
+  if(control && !second_order && k_restart > 0.)
+    k = std::max(std::min(k, k_restart), k_low);
   while(true)
   {
     k = std::min(k, t_end - t);
@@ -151,27 +145,24 @@ double TrapezoidalAB2::restart(TrapezoidalAB2_System& sys, double k_low)
     sys.restart_step(t, k, kind);
     if(!estimate)
       break;
+    // The difference of the derivatives contains stiff components that come from
+    // the change of the mesh, e.g. the part of the old solution that violates the
+    // discrete constraint on the new mesh. In the estimate, they do not decrease
+    // with k. If they exceed TOLT, no step size is small enough, and the smaller
+    // steps increase the error of the pressure. With control, the difference is
+    // filtered with the matrix of the implicit step, as usual for stiff problems
     const double r = k/k_old;
     err = second_order
-          ? 0.5*k*sys.derivative_difference_norm(r)/(3.*(1. + 1./r))
-          : 0.5*k/n_sub*sys.derivative_difference_norm(0.);
+          ? 0.5*k*sys.derivative_difference_norm(r, control)/(3.*(1. + 1./r))
+          : 0.5*k/n_sub*sys.derivative_difference_norm(0., control);
     check_estimate(err, !control);
     if(!control)
       break;
-    // The estimate is O(k^2) for BE steps and O(k^3) for the second order step.
-    // If a rejection has reduced it with less than half of this order, it
-    // measures the part of u^n that violates the discrete constraint on the new
-    // mesh. This part does not depend on k, and smaller steps would only
-    // increase the error of the pressure (violation/k): accept the step
-    if(k_rejected > 0.)
-      k_matters = err < err_rejected
-                        *std::pow(k/k_rejected, second_order ? 1.5 : 1.);
-    if(err > tolt && k > k_low*(1. + 1e-12) && k_matters)
+    if(err > tolt && k > k_low*(1. + 1e-12))
     {
       sys.restore_state();
       n_rejected++;
-      err_rejected = err;
-      k_rejected = k;
+      // the estimate is O(k^2) for BE steps and O(k^3) for the second order step
       k = std::max(factor*k*(second_order ? std::cbrt(tolt/err)
                                           : std::sqrt(tolt/err)), k_low);
       Output::print<2>("TR-AB2: restart step rejected, |e| = ", err,
@@ -192,21 +183,23 @@ double TrapezoidalAB2::restart(TrapezoidalAB2_System& sys, double k_low)
   n_since_avg = 0;
   averaging_pending = false; // replaces a pending (on-demand) averaging
   be_pending = false;
-  // without an estimate the proposed step size is kept. The limit of a BE step
-  // says nothing about the trapezoidal step that follows
+  // without an estimate the proposed step size is kept. The estimate of a BE step
+  // says nothing about a trapezoidal step, and is used only if the mesh changes
+  // again after this step
   if(control)
-    k = (second_order && k_matters)
-        ? std::max(std::min(factor*k*std::cbrt(tolt/std::max(err, 1e-300)),
-                            k_max), k_low)
-        : k_proposed;
+  {
+    const double q = tolt/std::max(err, 1e-300);
+    k_restart = factor*k*std::sqrt(q);
+    k = second_order ? std::max(std::min(factor*k*std::cbrt(q), k_max), k_low)
+                     : k_proposed;
+  }
   std::ostringstream text;
   if(kind == RestartStep::two_backward_euler)
     text << ", two half steps";
   else if(second_order)
     text << " and second order stage";
   if(estimate)
-    text << ", |e| = " << err
-         << (k_matters ? "" : " (a smaller step does not reduce it)");
+    text << ", |e| = " << err;
   Output::print("TR-AB2: t = ", t, " (step ", n_accepted, ", backward Euler",
                 text.str(), ", next dt = ", k, ")");
   return err;
@@ -247,6 +240,7 @@ double TrapezoidalAB2::advance(TrapezoidalAB2_System& sys)
   }
   n_accepted++;
   n_since_avg++;
+  k_restart = 0.;
   t += k;
   double k_eff = k;
   if(!fixed_step && n_star > 0 && n_since_avg >= n_star

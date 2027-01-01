@@ -31,7 +31,7 @@ TimeNavierStokesSPG::TimeNavierStokesSPG(const TDomain& domain,
    ud(ns.get_solution()), ud_old(ns.get_solution()), u_saved(ns.get_solution()),
    ud_saved(ns.get_solution()), ud_old_saved(ns.get_solution()),
    u_pred(ns.get_solution()), rhs(ns.get_rhs()),
-   solver(param_db), db(param_db), t(0.), last_error(-1.), n_picard(0),
+   solver(param_db), db(param_db), t(0.), last_error(-1.), n_picard(0), sigma_S(0.),
    last_estimate_t(-1.), dt_alpha(0.), min_delta(0.),
    est_sol(ns.get_solution()), est_ud(ns.get_solution()), est_t(0.),
    has_est(false),
@@ -571,12 +571,25 @@ void TimeNavierStokesSPG::restart_step(double time, double k, RestartStep kind)
   ud_old = ud;
 }
 
-double TimeNavierStokesSPG::derivative_difference_norm(double r)
+double TimeNavierStokesSPG::derivative_difference_norm(double r, bool filter)
 {
   BlockVector e(ud);
   for(size_t i = 0; i < 2*n_u; ++i)
     e.get_entries()[i] += -(1. + r)*ud_saved.get_entries()[i]
                           + r*ud_old_saved.get_entries()[i];
+  for(size_t i = 0; i < n_p; ++i)
+    e.get_entries()[2*n_u + i] = 0.;
+  if(filter)
+  {
+    // S e_f = sigma M e with the matrices of the last stage, S = sigma M + A: a
+    // backward Euler step of the linearized problem with the initial value e
+    BlockVector b(e), e_f(e);
+    b.reset();
+    M.apply_scaled_add(e, b, sigma_S);
+    b.copy_nonactive(e);
+    solver.solve(S, b, e_f);
+    return l2_norm_velocity(e_f);
+  }
   return l2_norm_velocity(e);
 }
 
@@ -611,6 +624,7 @@ void TimeNavierStokesSPG::solve_implicit(double t_new, double k, double sigma,
                                          const BlockVector& w)
 {
   BlockVector& sol = ns.get_solution();
+  sigma_S = sigma;
   TDatabase::TimeDB->CURRENTTIME = t_new;
   // delta_K <= spg_delta_dt_factor * k (spg_delta_dt_limit); the bound stays set
   // after the step, so that the estimator uses the delta_K of this step
