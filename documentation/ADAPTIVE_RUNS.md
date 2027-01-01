@@ -345,6 +345,178 @@ The same with adaptive steps and periodic averaging (TOLT 1e-5, n* = 10), level 
 
 The averaging is unchanged. The BE step restarts its counter, so the first averaging comes 10 TR steps after it. The two mechanisms are compatible: averaging removes the inconsistent part of the start after n* steps, and the BE step avoids it from the first step on.
 
+## Options for the step after a mesh change
+
+With `trab2_be_after_mesh_change: true`, the step after a mesh change is one backward Euler (BE) step with the proposed step size, as in the algorithm of the manuscript. This is still the default, so that stored runs can be reproduced. It has three weaknesses:
+
+1. **No error control.** It is a first order step, but its length was chosen for the trapezoidal rule, and its error is not estimated. In the stored runs with TOLT = 1e-5, at least 1-48 % of the steps are of this kind for the inf-sup stable pairs and 11-64 % for the equal-order pairs. The table below shows their errors.
+2. **The constraint violation stays in the derivative.** The transferred velocity U^n contains a part d that violates the discrete constraint on the new mesh. The step removes d from the velocity, but the derivative (U^{n+1} - U^n)/k and the pressure contain d/k. The trapezoidal rule carries this term on with alternating sign until the next averaging, and the estimates of all these steps contain it. In a linear model with mesh changes every 3-6 steps, dt goes to zero as soon as |d| > 2-2.5 TOLT. In example 37 (P2/P1, nu = 1e-2), |d| is about 2e-5 - 4e-5 (measured: the estimate of a backward Euler step does not fall below |d|/2).
+3. **Wrong estimate in the next step.** The AB2 predictor uses the new derivative twice. The next estimate is O(k^2) instead of O(k^3), in a scalar test 45-317 times the true error.
+
+Estimated errors of the steps after mesh changes in units of TOLT = 1e-5 (example 36 = Example 5.2 of the manuscript; nu = 1e-2: interval [0, 1], nu = 1e-3: [0.5, 0.72]), and the local error k^2/2 |u''| of a BE step for the exact solution:
+
+| nu, pair, TOL1 | step after a mesh change | number | above TOLT | median | largest | largest k^2/2 abs(u'') |
+|---|---|---|---|---|---|---|
+| 1e-2, P2/P1, 2.5e-2 | one BE | 35 | 35 | 5.9 | 96 | 97 |
+| 1e-2, P3/P2, 6.25e-3 | one BE | 20 | 18 | 15 | 149 | 160 |
+| 1e-3, P2/P1, 2.5e-2 | one BE | 108 | 108 | 7.1 | 34 | 35 |
+| 1e-3, P3/P2, 6.25e-3 | one BE | 53 | 53 | 32 | 88 | 88 |
+| 1e-3, P2/P2, 2.5e-2 | one BE | 168 | 166 | 3.8 | 37 | 36 |
+| 1e-3, P1/P1, 5e-2 | one BE | 86 | 86 | 34 | 46 | 38 |
+| 1e-2, P2/P1, 2.5e-2 | `second_order` | 30 | 10 | 0.8 | 3.3 | - |
+
+These errors add up during the switch. The sums of k^2/2 u'' over the BE steps in [0.5, 0.6] are close to the measured L2(u) errors at t = 0.6: 9.1e-3 and 8.6e-3 (P3/P2), 3.8e-3 and 4.9e-3 (P2/P1), 4.8e-3 and 4.8e-3 (P2/P2), 9.6e-3 and 9.6e-3 (P1/P1) for nu = 1e-3, and 3.1e-3 and 2.9e-3 (P3/P2), 1.4e-3 and 1.5e-3 (P2/P1) for nu = 1e-2. With `second_order`, the L2(u) error at t = 0.6 is 12 and 32 times smaller for P3/P2 (nu = 1e-3 and 1e-2), and 1.4-2.9 times smaller for the other pairs, where the rest of the error has other sources.
+
+The options (all off by default, parameter reference below):
+
+| option | effect |
+|---|---|
+| `trab2_restart_step: second_order` | with theta = 1 - 1/sqrt(2): BE stage U_1 = U^n + theta k D_1, then U^{n+1} = U_1 + k (theta D^n + (1 - 2 theta) D^{n+1}), D^n the transferred derivative. Order 2, A-stable, error constant 0.64 times that of the trapezoidal rule, so that the proposed step size fits. U^n enters only through the first stage: no term d/k in D^{n+1}. Two nonlinear problems instead of one |
+| `trab2_restart_step: two_backward_euler` | two steps of length k/2: first order, half the error, no term d/k |
+| `trab2_first_step: two_backward_euler` | the same at the start |
+| `trab2_restart_history: true` | D^n in the AB2 predictor of the next step (removes weakness 3) |
+| `trab2_restart_control: true` | error estimate and rejection for the step after a mesh change; it is accepted if a smaller step does not reduce the estimate. Needed with `two_backward_euler`, optional with `second_order`, not recommended with one BE step (weakness 2) |
+| `trab2_stop_factor: 1.0e3` | stops a run that blows up: an accepted step has an estimate above 1e3 TOLT (0.01 for TOLT = 1e-5). This is possible at the lower bound of dt and after a mesh change. For the value see "Blow-up, peaks and the Picard iteration" |
+
+Recommended for new runs:
+
+```
+trab2_first_step: backward_euler
+trab2_be_after_mesh_change: true
+trab2_restart_step: second_order
+trab2_restart_history: true
+trab2_stop_factor: 1.0e3
+```
+
+together with `tnse_dt_alpha: 0.5` for inf-sup stable pairs and `tnse_dt_alpha: 0.17` for equal-order pairs (not 0.05, see below).
+
+### Inf-sup stable pairs, example 36 (Example 5.2 of the manuscript)
+
+"One BE": stored runs of the manuscript (the number of steps after mesh changes is a lower bound there, counted from the number of cells). The other runs use `trab2_restart_history: true`. alpha = 0.5, N and eff_ti as in the manuscript, errors: maxima over [0.5, 1].
+
+| nu, pair, TOL1 | step after a mesh change | TOLT | steps | after mesh changes | linear solves | N | eff_ti | SPG norm | L2(u) | L2(p) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1e-2, P2/P1, 2.5e-2 | one BE | 1e-5 | 213 | 36 | - | 4502 | 19.1 | 1.63e-2 | 1.52e-3 | 1.16e-3 |
+| 1e-2, P2/P1, 2.5e-2 | one BE | 1e-6 | 446 | 43 | - | 4497 | 19.3 | 1.65e-2 | 9.79e-4 | 3.45e-3 |
+| 1e-2, P2/P1, 2.5e-2 | `second_order` | 1e-5 | 179 | 31 | 588 | 4442 | 18.6 | 1.78e-2 | 1.04e-3 | 1.05e-3 |
+| 1e-2, P2/P1, 2.5e-2 | `second_order`, control | 1e-5 | 189 | 34 | 667 | 4485 | 18.9 | 1.64e-2 | 9.15e-4 | 9.80e-4 |
+| 1e-2, P2/P1, 2.5e-2 | `second_order` | 1e-6 | 407 | 42 | 1100 | 4437 | 18.5 | 1.72e-2 | 9.99e-4 | 1.75e-3 |
+| 1e-2, P2/P1, 2.5e-2 | `two_backward_euler`, control | 1e-5 | 253 | 36 | 928 | 4528 | 18.8 | 1.68e-2 | 9.65e-4 | 1.50e-3 |
+| 1e-2, P2/P1, 6.25e-3 | one BE | 1e-5 | 210 | 80 | - | 10013 | 18.3 | 7.48e-3 | 3.19e-3 | 8.39e-4 |
+| 1e-2, P2/P1, 6.25e-3 | one BE | 1e-6 | 547 | 136 | - | 10012 | 19.3 | 7.13e-3 | 4.59e-4 | 1.24e-3 |
+| 1e-2, P2/P1, 6.25e-3 | `second_order` | 1e-5 | 163 | 45 | 527 | 9837 | 19.6 | 7.22e-3 | 2.42e-4 | 5.82e-4 |
+| 1e-2, P3/P2, 6.25e-3 | one BE | 1e-5 | 172 | 20 | - | 7966 | 16.3 | 4.42e-3 | 3.00e-3 | 1.06e-3 |
+| 1e-2, P3/P2, 6.25e-3 | one BE | 1e-6 | 364 | 30 | - | 8011 | 22.2 | 2.14e-3 | 5.70e-4 | 1.01e-3 |
+| 1e-2, P3/P2, 6.25e-3 | `second_order` | 1e-5 | 159 | 22 | 457 | 8058 | 23.2 | 1.97e-3 | 1.25e-4 | 1.43e-4 |
+| 1e-2, P3/P2, 6.25e-3 | `second_order`, control | 1e-5 | 160 | 19 | 483 | 8105 | 23.0 | 2.04e-3 | 3.59e-4 | 1.52e-4 |
+| 1e-2, P3/P2, 6.25e-3 | `second_order` | 1e-6 | 286 | 27 | 703 | 8016 | 23.2 | 2.02e-3 | 1.00e-4 | 1.46e-4 |
+| 1e-2, P3/P2, 6.25e-3 | `two_backward_euler`, control | 1e-5 | 183 | 20 | 562 | 7957 | 23.0 | 2.04e-3 | 3.42e-4 | 1.53e-4 |
+| 1e-3, P2/P1, 2.5e-2 | one BE | 1e-5 | 498 | 158 | - | 17051 | 14.0 | 3.52e-2 | 4.53e-3 | 4.34e-3 |
+| 1e-3, P2/P1, 2.5e-2 | one BE | 1e-6 | 1506 | 271 | - | 18378 | 14.5 | 3.59e-2 | 3.73e-3 | 5.97e-3 |
+| 1e-3, P2/P1, 2.5e-2 | `second_order` | 1e-5 | 413 | 142 | 2153 | 17117 | 14.0 | 3.58e-2 | 3.64e-3 | 2.09e-3 |
+| 1e-3, P2/P1, 2.5e-2 | `second_order`, control | 1e-5 | 543 | 178 | 3043 | 17630 | 15.1 | 3.39e-2 | 3.40e-3 | 2.27e-3 |
+| 1e-3, P3/P2, 2.5e-2 | one BE | 1e-5 | 408 | 82 | - | 11934 | 14.0 | 1.62e-2 | 3.97e-3 | 3.36e-3 |
+| 1e-3, P3/P2, 2.5e-2 | `second_order` | 1e-5 | 330 | 74 | 1688 | 11898 | 16.0 | 1.56e-2 | 1.96e-3 | 8.12e-4 |
+| 1e-3, P3/P2, 1.25e-2 | one BE | 1e-5 | 360 | 92 | - | 14524 | 11.4 | 1.35e-2 | 6.74e-3 | 6.41e-3 |
+| 1e-3, P3/P2, 1.25e-2 | one BE | 1e-6 | 1133 | 250 | - | 15505 | 13.8 | 9.27e-3 | 2.79e-3 | 4.13e-3 |
+| 1e-3, P3/P2, 1.25e-2 | `second_order` | 1e-5 | 249 | 64 | 1293 | 14829 | 16.2 | 8.98e-3 | 9.19e-4 | 3.62e-4 |
+| 1e-3, P3/P2, 1.25e-2 | `two_backward_euler`, control | 1e-5 | 404 | 112 | 2056 | 14616 | 15.8 | 8.85e-3 | 8.59e-4 | 5.06e-4 |
+| 1e-3, P3/P2, 6.25e-3 | one BE | 1e-5 | 325 | 118 | - | 18167 | 8.0 | 1.20e-2 | 6.44e-3 | 9.18e-3 |
+| 1e-3, P3/P2, 6.25e-3 | one BE | 1e-6 | 1023 | 260 | - | 18531 | 13.7 | 6.30e-3 | 2.13e-3 | 2.43e-3 |
+| 1e-3, P3/P2, 6.25e-3 | `second_order` | 1e-5 | 207 | 52 | 1099 | 18231 | 15.6 | 5.57e-3 | 1.23e-3 | 9.19e-4 |
+| 1e-3, P3/P2, 6.25e-3 | `second_order`, control | 1e-5 | 231 | 77 | 1257 | 18246 | 15.6 | 5.59e-3 | 7.01e-4 | 2.54e-4 |
+| 1e-3, P3/P2, 6.25e-3 | `two_backward_euler`, control | 1e-5 | 377 | 120 | 1860 | 17957 | 15.4 | 5.75e-3 | 5.51e-4 | 3.49e-4 |
+
+- Small spatial error (P3/P2, or TOL1 = 6.25e-3): `second_order` with TOLT = 1e-5 is as accurate as one BE step with TOLT = 1e-6 or more accurate, with 2.3-4.9 times fewer steps. The effectivity index does not drop for small TOL1 any more. A smaller TOLT does not reduce the error in the SPG norm further (nu = 1e-2).
+- Dominating spatial error (P2/P1, TOL1 = 2.5e-2): same error in the SPG norm within 10 %, smaller L2 errors, 16-17 % fewer steps. A step after a mesh change solves two nonlinear problems, so the work is about the same (nu = 1e-2: 588 and 614 linear solves).
+- Control of the `second_order` step: same error in the SPG norm, 6-41 % more linear solves, and no clear trend in the L2 errors. Without control, the estimate of these steps was at most 3 TOLT for nu = 1e-2 (P2/P1). With control, it was at most 17 TOLT in rejected steps for nu = 1e-3 (P2/P1).
+- `two_backward_euler` with control consists of classical components only and is as accurate as `second_order`, but needs 23-69 % more linear solves.
+- Keep the periodic averaging. Without it (`trab2_averaging_steps: 0` or `on_demand`), the same errors in the SPG norm need about 50 % more steps (P2/P1, TOL1 = 2.5e-2: 267 instead of 179; P3/P2, TOL1 = 6.25e-3: 242 instead of 159; nu = 1e-2).
+
+### Equal-order pairs, example 36
+
+For dt much smaller than delta_K = delta_0 h_K, the PSPG term relaxes the constraint. An implicit step then does not remove d, and there are pressure peaks. The first stage of the second order step has the length theta k = 0.29 k. Therefore, the lower bound alpha min delta_K has to be larger than for one BE step. With alpha = 0.17, the first stage is not shorter than about 0.05 min delta_K, the lower bound of the manuscript for these pairs.
+
+P2/P2, nu = 1e-3, time interval [0.5, 0.72] of the switch (`time_start: 0.5`, the stored runs are evaluated on the same interval), maxima over [0.52, 0.72]:
+
+| TOL1 | step after a mesh change | `tnse_dt_alpha` | steps | after mesh changes | eff | SPG norm | L2(u) | L2(p) |
+|---|---|---|---|---|---|---|---|---|
+| 5e-2 | one BE | 0.05 | 583 | 236 | 19.7 | 3.52e-1 | 3.57e-3 | 7.05e-2 |
+| 5e-2 | one BE | 0.5 | 20 | 19 | 9.0 | 1.12e-1 | 3.83e-2 | 6.10e-2 |
+| 5e-2 | one BE | 0.17 | 49 | 28 | 11.3 | 9.07e-2 | 2.65e-2 | 3.63e-2 |
+| 5e-2 | `second_order` | 0.05 | blows up at t = 0.639 | | | | | |
+| 5e-2 | `second_order` | 0.17 | 38 | 25 | 22.7 | 3.93e-2 | 2.81e-3 | 5.64e-3 |
+| 5e-2 | `second_order` | 0.5 | 10 | 10 | 17.3 | 5.72e-2 | 1.68e-2 | 2.11e-2 |
+| 2.5e-2 | one BE | 0.05 | 192 | 152 | 21.9 | 2.70e-2 | 3.80e-3 | 8.46e-3 |
+| 2.5e-2 | one BE | 0.5 | 40 | 39 | 10.0 | 6.70e-2 | 2.07e-2 | 3.33e-2 |
+| 2.5e-2 | one BE | 0.17 | 30 | 29 | 8.3 | 8.10e-2 | 2.64e-2 | 4.37e-2 |
+| 2.5e-2 | `second_order` | 0.17 | 30 | 29 | 24.1 | 2.39e-2 | 1.79e-3 | 6.72e-3 |
+| 2.5e-2 | `second_order` | 0.5 | 10 | 10 | 14.9 | 4.96e-2 | 1.68e-2 | 2.14e-2 |
+| 1.25e-2 | one BE | 0.05 | 214 | 166 | 22.0 | 1.69e-2 | 3.28e-3 | 4.31e-3 |
+| 1.25e-2 | one BE | 0.5 | 61 | 43 | 7.5 | 5.57e-2 | 2.04e-2 | 2.76e-2 |
+| 1.25e-2 | `second_order` | 0.17 | 30 | 30 | 24.9 | 1.46e-2 | 1.17e-3 | 2.65e-3 |
+| 1.25e-2 | `second_order` | 0.5 | 10 | 10 | 13.6 | 4.18e-2 | 1.68e-2 | 2.16e-2 |
+
+- alpha = 0.05: the second order step must not be used. The run blows up in consecutive steps after mesh changes.
+- alpha = 0.17: no peaks on this interval, errors as small as or smaller than with one BE step and alpha = 0.05, with 6-15 times fewer steps. For one BE step, alpha = 0.17 is too large.
+- alpha = 0.5: the time error dominates for both. Other values were not tested.
+
+Complete interval, maxima over [0.5, 1]:
+
+| nu, pair, TOL1 | step after a mesh change | `tnse_dt_alpha` | steps | after mesh changes | N | eff_ti | SPG norm | L2(u) | L2(p) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1e-2, P2/P2, 2.5e-2 | one BE | 0.05 | 185 | 27 | 5880 | 27.9 | 1.22e-2 | 4.82e-3 | 2.70e-3 |
+| 1e-2, P2/P2, 2.5e-2 | `second_order` | 0.17 | 164 | 31 | 5883 | 29.0 | 1.07e-2 | 7.74e-4 | 3.42e-3 |
+| 1e-2, P2/P2, 6.25e-3 | one BE | 0.05 | 170 | 55 | 12517 | 24.9 | 6.29e-3 | 4.08e-3 | 1.04e-3 |
+| 1e-2, P2/P2, 6.25e-3 | `second_order` | 0.17 | 167 | 53 | 12566 | 29.9 | 4.62e-3 | 2.79e-4 | 1.04e-3 |
+| 1e-2, P1/P1, 2.5e-2 | one BE | 0.05 | 391 | 202 | 14339 | 21.0 | 3.50e-2 | 2.46e-3 | 1.47e-2 |
+| 1e-2, P1/P1, 2.5e-2 | `second_order` | 0.17 | 199 | 88 | 10445 | 23.8 | 3.41e-2 | 2.38e-3 | 9.76e-3 |
+| 1e-3, P2/P2, 2.5e-2 | one BE | 0.05 | 442 | 216 | 20238 | 21.1 | 2.77e-2 | 5.91e-3 | 8.46e-3 |
+| 1e-3, P2/P2, 2.5e-2 | `second_order` | 0.17 | 201 | 84 | 19954 | 24.3 | 2.37e-2 | 3.04e-3 | 5.07e-3 |
+| 1e-3, P2/P2, 1.25e-2 | one BE | 0.05 | 420 | 214 | 28959 | 22.0 | 1.70e-2 | 3.28e-3 | 4.31e-3 |
+| 1e-3, P2/P2, 1.25e-2 | `second_order` | 0.17 | 223 | 87 | 28387 | 25.1 | 1.47e-2 | 1.47e-3 | 3.66e-3 |
+| 1e-3, P1/P1, 2.5e-2 | one BE | 0.05 | 334 | 170 | 28428 | 26.8 | 7.94e-2 | 1.30e-2 | 1.65e-2 |
+| 1e-3, P1/P1, 2.5e-2 | `second_order` | 0.17 | 281 | 127 | 27877 | 27.8 | 7.56e-2 | 4.76e-3 | 2.06e-2 |
+
+In these six cases, `second_order` with alpha = 0.17 has smaller errors in the SPG norm (3-27 %) and in L2(u) (up to 15 times), and it needs fewer steps (up to 2.2 times). The L2(p) error is about 25 % larger in two cases (nu = 1e-2, P2/P2, TOL1 = 2.5e-2 and nu = 1e-3, P1/P1).
+
+For P2/P2, nu = 1e-3 and the largest tolerance TOL1 = 5e-2, the solution fluctuates in the steady phase with both steps, and dt stays near its lower bound. On [0, 0.2], the stored run with one BE step has 949 steps and errors up to 1.3e-1 in the SPG norm, `second_order` with alpha = 0.17 has 425 steps and errors up to 6.5e-2. The options do not remove this.
+
+With `spg_delta_dt_limit: true` (delta_K <= dt/4) there are no large peaks either, but the second order step is not better than one BE step there (example 37: 363 and 300 steps on [0.5, 0.72]).
+
+### Blow-up, peaks and the Picard iteration
+
+Value of `trab2_stop_factor` for TOLT = 1e-5:
+
+- Runs that stay bounded: at most 149 TOLT with one BE step (table above). With `second_order`, at most 17 TOLT for P2/P1 and P3/P2. Trapezoidal steps at the lower bound of dt: at most 27 TOLT (example 36) and 78 TOLT (example 37) for P2/P2.
+- Runs that blow up (P2/P2, nu = 1e-3, alpha = 0.05): 150, 2000 and 32000 TOLT in the steps 2-4 of example 37 on a fixed mesh with 512 cells. Example 36 with `second_order`, TOL1 = 5e-2: 97 and 4700 TOLT in the two steps in which the error in the SPG norm grows from 0.08 to 9 and 535, then 7e8 TOLT.
+
+So 1e3 separates the two cases. With one BE step, the largest ratio grows like TOLT^(-1/3), because dt is proportional to TOLT^(1/3). A larger factor is then needed for a very small TOLT. The estimate is an L2 norm of the velocity. It sees a blow-up, but not the pressure peaks of P2/P2: their steps have estimates of 1-11 TOLT.
+
+The peaks are connected with the nonlinear problem. P2/P2, nu = 1e-3, alpha = 0.05, examples 36 and 37: in 12 of 13 steps in which the error in the SPG norm grows by a factor of 2.5 or more (to a value above 0.05), the Picard iteration needs 7-30 iterations, in the other steps about 4. Four of these peaks are in runs with one BE step, in trapezoidal steps, and nine in runs with the other steps, directly after a mesh change. A possible reason is that dt is much smaller than delta_K there. The usual coercivity argument for the linearized problem needs at least dt > delta_K/2 for the trapezoidal rule. The warning "Picard iteration did not converge" in the log (30 iterations) is the earliest sign of a blow-up. Such a step is accepted.
+
+### Order of the steps
+
+Errors for example 28 (exact in space, time-dependent Dirichlet data) with a mesh change and a restart step in every step, dt = 0.1 and 0.00625:
+
+| step | max L2(u) | order | max L2(p) | order |
+|---|---|---|---|---|
+| one backward Euler step | 3.7e-3, 1.8e-4 | 1.0 - 1.2 | 3.8e-2, 2.7e-3 | 1 |
+| two backward Euler steps | 2.0e-3, 1.2e-4 | 1 | 1.9e-2, 1.4e-3 | 1 |
+| `second_order` | 3.3e-4, 1.7e-6 | 1.2 - 2.5, mean 1.9 | 6.7e-3, 2.5e-4 | 1.0 - 1.4 |
+
+With an outflow boundary (example 34), the second order step has the order 1.75 - 1.88 in L2(u) and 1.2 - 1.4 in L2(p). The pressure is only of first order if all steps are of this kind (order reduction, the first stage has order one; the same without mesh changes for spg_delta0 = 0).
+
+The estimator theory is not affected: every step satisfies the semidiscrete equations at t^{n+1}, and with `tnse_aux_check_order_increment: 0` the auxiliary problem reproduces the solution of the new step up to 5e-12.
+
+### Limits and background
+
+- The averaging replaces U by the mean of two steps. Its local error is k^2/8 |u''|, four times smaller than the error of a BE step, and the step control does not see it. Example: P3/P2, nu = 1e-2, TOL1 = 6.25e-3, averaging at t = 0.334 with dt = 5.6e-3, the L2(u) error grows from 5.0e-5 to 1.5e-4 (the formula gives an increase of 1.0e-4). There is no visible effect in the SPG norm.
+- The pressure error after a mesh change is known: M. Besier and W. Wollner, Int. J. Numer. Meth. Fluids 69 (2012) 1045-1064, doi:10.1002/fld.2625 (abstract: the pressure in the next step diverges like 1/k if the mesh changes between two steps).
+- The estimate after a transfer: S. Karch, arXiv:2611.29379 (2026), heat equation, implicit Euler (abstract: the transferred solution and derivative violate the discrete equation on the new mesh, and the time error estimator is too large by a factor proportional to 1/k; proposed remedy: a transfer by elliptic reconstruction). Only the abstracts of both papers were read.
+- Tested for this code, not included: a transfer in the spirit of this preprint. The transferred velocity is replaced by the solution of the steady discrete problem on the new mesh with the datum f - D^n (one Oseen solve per mesh change), and the trapezoidal rule continues without a special step. P3/P2, TOL1 = 6.25e-3: for nu = 1e-2, it lies between one BE step and `second_order` (SPG norm 2.54e-3, L2(u) 1.80e-3, eff_ti 17.6). For nu = 1e-3, it is worse than both (1.39e-2, 1.81e-2, 6.8). Probable reason: the steady problem amplifies the error of D^n for small nu.
+- The second order step was designed for this code. A short literature search did not find it, which does not mean that it is new.
+
 ## Two inlets with an obstacle (example 38) and Schaefer-Turek 2D-3 (example 7)
 
 Setup, flow, all two-inlet runs with figures: [TWO_INLETS_EXAMPLE.md](TWO_INLETS_EXAMPLE.md); LaTeX report: `documentation/two_inlets/two_inlets_report.{tex,pdf}`.
@@ -404,6 +576,7 @@ contain -1 and the effectivity column 0 here.
 | `tnse_initial_value` | `l2_projection` (default, manuscript): L2 projection of u_0; `consistent_projection`: stabilized equations at the start time with the exact time derivative; `interpolation`: nodal interpolant |
 | `trab2_first_step` | `semidiscrete` (default): TR from the start, with the initial time derivative from the semidiscrete problem; `backward_euler`: the first step is a backward Euler step, which needs no initial time derivative and damps the inconsistent part of the initial value (Rannacher's idea); accepted without an error estimate, keeps the proposed step size; NSE program only |
 | `trab2_be_after_mesh_change` | `false` (default); `true`: the first step after every mesh change is a backward Euler step as well |
+| `trab2_restart_step`, `trab2_restart_history`, `trab2_restart_control`, `trab2_stop_factor` | other steps after a mesh change and a stop for solutions that blow up, all off by default; see "Options for the step after a mesh change" |
 | `tnse_dt_alpha` | lower bound dt >= alpha min_K delta_K of the adaptive step (residual-based pressure stabilization, manuscript Section 4); default 0.5, 0 switches it off; alpha has to be calibrated |
 
 How to choose TOL1. Estimate it as TOL1 ≈ eta / sqrt(number of cells you can afford), with eta taken from a short run on the initial mesh. A TOL1 far below this marks almost every cell in every step and the mesh explodes. That is what happened with the original Example 5 tolerance, TOL1 = 2e-4 at eta ≈ 0.5-1. TOL2 is typically TOL1/20.
@@ -461,8 +634,12 @@ Source: `src/TimeDiscRoutines/TrapezoidalAB2.C`
 | `trab2_factor` | `0.85` | range [0., 1.] | safety factor of the step size update |
 | `trab2_averaging_steps` | `10` | range [0, 1000000] | average every n* steps (0: off) |
 | `trab2_averaging` | `periodic` | one of `periodic`, `on_demand` | periodic: every n* steps as in Gresho et al. 2008 and de Frutos et al. 2014; on_demand: n* steps after the start and after mesh changes only (a variant, not from the literature) |
-| `trab2_first_step` | `semidiscrete` | one of `semidiscrete`, `backward_euler` | first step: semidiscrete (TR with the time derivative from the semidiscrete problem at time_start) or backward_euler (a backward Euler step, no initial time derivative needed; damps inconsistent initial data) |
+| `trab2_first_step` | `semidiscrete` | one of `semidiscrete`, `backward_euler`, `two_backward_euler` | first step: semidiscrete (TR with the time derivative from the semidiscrete problem at time_start) or backward_euler (a backward Euler step, no initial time derivative needed; damps inconsistent initial data) or two_backward_euler (two backward Euler steps of half the length: also the time derivative and the pressure are then free of the inconsistent part) |
 | `trab2_be_after_mesh_change` | `false` | - | take a backward Euler step after every mesh change as well |
+| `trab2_restart_step` | `backward_euler` | one of `backward_euler`, `two_backward_euler`, `second_order` | the step after a mesh change (with trab2_be_after_mesh_change): backward_euler (one step), two_backward_euler (two steps of half the length; half the error, and the time derivative and the pressure do not contain the part of the old velocity that violates the discrete constraint) or second_order (a backward Euler stage and a second stage, with the same property) |
+| `trab2_restart_control` | `false` | true or false | estimate the error of the step after a mesh change and shorten or repeat it like a trapezoidal step; not recommended with trab2_restart_step backward_euler, whose time derivative contains the violation of the constraint divided by the step size |
+| `trab2_restart_history` | `false` | true or false | use the time derivative before the step after a mesh change in the AB2 predictor of the next step; false: the new derivative is used twice, and the next estimate is much larger than the error |
+| `trab2_stop_factor` | `0.` | range [0., 1e100] | stop the program if an accepted step has an estimate larger than this factor times trab2_tolt (0: never). This is possible at the lower bound of the step size and after a mesh change; with this option the step after a mesh change has an estimate also without trab2_restart_control |
 
 ### Transient Navier-Stokes program `tnse2d_adaptive_spg`
 
@@ -633,7 +810,7 @@ python3 ../ParMooN-2026/test/regression/regression.py --build . --update        
 Two kinds of checks:
 
 - 13 reference cases. Short runs of the shipped inputs: transient NSE examples 23, 24, 28 with fixed and adaptive steps and meshes; BDF2 examples 25-28 with Scott-Vogelius and Taylor-Hood; steady Oseen examples 21, 22; CD examples 11, 15; the old TNSE program. Every number of the table and the result lines of the log are compared with the references in `test/regression/reference/` (rtol 1e-10). The references come from the sandbox. Another compiler or BLAS changes the last digits, and in adaptive runs this can flip a marking decision. Create your own references once with `--update` from a known good commit, before the next change.
-- 14 exactness checks. These need no references and are independent of the machine: examples whose solution the scheme must reproduce up to round-off.
+- 19 checks without references, independent of the machine: 17 examples whose solution the scheme must reproduce up to round-off (`exact_...`), and two with a bound for a small time error (`small_...`).
 
 | check | example | must be exact because | sandbox result |
 |---|---|---|---|
@@ -643,7 +820,11 @@ Two kinds of checks:
 | `exact_tr_galerkin` | 30 with spg_delta0 = spg_mu0 = 0 | initial derivative without PSPG (differentiated constraint) | <= 3e-13 |
 | `exact_be_first_fixed`, `exact_be_first_adaptive_dt` | 31 with `trab2_first_step backward_euler` (fixed and adaptive steps) | BE and TR exact for solutions linear in time; the log must show step 1 as BE and all later steps as TR | <= 7e-12 |
 | `exact_be_mesh_alternation` | 31, refinement/coarsening every step, `trab2_be_after_mesh_change true` | every step after a mesh change must be BE | <= 1e-13 |
+| `exact_two_be_mesh_alt`, `exact_order2_mesh_alt` | 31, refinement/coarsening every step, `trab2_restart_step` two_backward_euler or second_order, with `trab2_restart_control` and `trab2_restart_history` | both steps exact for solutions linear in time | <= 3e-13 |
+| `small_order2_dirichlet` | 28, every step is a second order restart step, dt = 0.025 | not exact; the first stage must use the time derivative of the Dirichlet data (with their difference quotient, L2(u) is 2.1e-5) | L2(u) 7.6e-6 |
+| `small_two_be_first_p2p2` | 34 with P2/P2, `trab2_first_step two_backward_euler` | not exact; the start must not need the initial time derivative, which is not determined there | L2(u) 2.3e-5 |
 | `exact_oseen_neumann`, `exact_tr_neumann` | 33, 34: outflow (Neumann) boundary with the exact traction | Neumann data, estimator facets, initial derivative with outflow | <= 5e-13 |
+| `exact_tr_neumann_mesh_alt` | 34, refinement/coarsening every step | the estimator must use the traction on refined and coarsened edges | <= 5e-13 |
 | `exact_bdf2_sv_cip`, `exact_bdf2_th` | 31, phi = 1 + t | BDF2 and the extrapolation 2u^n - u^{n-1} exact for linear solutions | <= 1e-14 |
 
 A failing exactness check points to a defect in the assembly, the estimator, the time stepping or the mesh transfer. Expected non-exact cases: the IMEX Euler start of the BDF2 program (convection explicit in the first step) and steps with averaging (O(k^2) perturbation).
@@ -651,8 +832,8 @@ A failing exactness check points to a defect in the assembly, the estimator, the
 ## Cost and known limitations
 
 - Examples 3 and 5 and the full rotation of Example 4 take hours and need several GB of memory at the finest meshes. Example 5 stayed at about 31-37k cells with the shipped tolerances in short tests.
-- Equal-order pairs (e.g. P2/P2) in the time-dependent Navier-Stokes solver become unstable for time steps well below the stabilization parameter (delta = delta_0 h). Observed on Example 23, levels 2-3, for dt = 0.01, but not for dt = 0.04. P2/P1 is not affected. Use inf-sup stable pairs for transient runs until this is resolved.
-- Time-dependent Dirichlet data are supported by both time-dependent solvers (verified with Examples 28, 30, 31). The estimator of the Navier-Stokes solver assumes Dirichlet or homogeneous Neumann data (do-nothing outflow, verified with example 34).
+- Equal-order pairs (e.g. P2/P2) in the time-dependent Navier-Stokes solver become unstable for time steps well below the stabilization parameter (delta = delta_0 h). Observed on Example 23, levels 2-3, for dt = 0.01, but not for dt = 0.04. P2/P1 is not affected. Use inf-sup stable pairs for transient runs until this is resolved. `tnse_dt_alpha: 0.5` or `spg_delta_dt_limit: true` keeps such a run bounded, and `trab2_stop_factor` stops a run that blows up. With `trab2_restart_step: second_order` and `tnse_dt_alpha: 0.17`, P2/P2 had no pressure peaks in example 36, see "Options for the step after a mesh change".
+- Time-dependent Dirichlet data are supported by both time-dependent solvers (verified with Examples 28, 30, 31). The estimator of the Navier-Stokes solver supports Dirichlet and Neumann data, also a non-zero traction (verified with examples 33 and 34).
 - Curved boundaries (examples 7 and 38): use `USE_ISOPARAMETRIC: 0`. ParMooN's isoparametric triangles do not transform second derivatives (`TTriaIsoparametric::GetOrigAllDerivatives` only warns and leaves the output unset, and the buffers are a shared cache, so they probably hold the values of another cell); SUPG/PSPG and the cell residual of the estimator use Delta u_h, so with the default `USE_ISOPARAMETRIC: 1` both are wrong in the cells at a curved boundary (1.35 million warnings in one unit of time of example 7). With affine cells the refinement still places new boundary vertices on the curve (`TGridCell` uses the boundary parametrization; checked: all 265 vertices on the cylinder of example 7 at t = 1 lie on the circle to 6e-13); the boundary is then a polygon through these vertices.
 - CIP (BDF2 program): S_3 (`cip_delta3 > 0`) is implemented for velocity degree 2 only; higher degrees now stop with an error.
 - CIP normalization: the code divides by max{||u~||_inf, `cip_u_min`} with `cip_u_min` = 0.25. The BDF2 manuscript divides by ||u~||_inf, with S := 0 for u~ = 0, which the code also implements. Set `cip_u_min: 0` to follow the manuscript, or state the lower bound in the paper.

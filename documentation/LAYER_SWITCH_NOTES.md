@@ -394,7 +394,9 @@ Less frequent remeshing does not help: each remesh then changes more cells, and 
 
 The pressure noise has a clear structure (checked): spikes appear in the backward Euler step right after a mesh change (e.g. L2(p) 2.8e-3 -> 1.4e-2 -> 3.4e-3) and decay within one or two steps; between remeshes the trapezoidal steps vary by about 10 %. Mechanism (plausible): the transferred velocity violates the discrete constraint of the new mesh; the backward Euler step removes that part, and the pressure, the multiplier of the constraint, takes an error of size (inconsistent part)/k in that step. The end values are not affected.
 
-Recommended next step (not implemented): after each transfer, project the velocity onto the discretely divergence-free space of the new mesh (one linear solve with the saddle point matrix). That should remove both the pressure spike and the need for the backward Euler step after a mesh change.
+A possible remedy (not implemented): after each transfer, project the velocity onto the discretely divergence-free space of the new mesh (one linear solve with the saddle point matrix). That should remove both the pressure spike and the need for the backward Euler step after a mesh change.
+
+Implemented since then, off by default: `trab2_restart_step` with two backward Euler half steps or a step of second order. The inconsistent part then no longer enters the time derivative and the pressure of the following steps. Options, mechanism and measurements for example 36: [ADAPTIVE_RUNS.md](ADAPTIVE_RUNS.md), section "Options for the step after a mesh change".
 
 ### Running the spatial study
 
@@ -442,7 +444,7 @@ Compared with the first run, the maximum L2(u) is 9 times smaller and the maximu
 
 ## 5. Open points
 
-- **Pressure spikes after a mesh change** (3.15): the first (backward Euler) step after each remesh carries a pressure error of about (inconsistent part)/k, visible as noise in L2(p) while the mesh is coarsened (t of about 0.38-0.5). Recommended: project the transferred velocity onto the discretely divergence-free space of the new mesh; this should also make the backward Euler step after a mesh change unnecessary.
+- **Pressure spikes after a mesh change** (3.15): the first (backward Euler) step after each remesh carries a pressure error of about (inconsistent part)/k, visible as noise in L2(p) while the mesh is coarsened (t of about 0.38-0.5). Remedy: `trab2_restart_step: second_order` with `trab2_restart_history: true` (off by default, see ADAPTIVE_RUNS.md); for equal-order pairs only together with a larger lower bound of dt (`tnse_dt_alpha: 0.17`). Not implemented: the projection of the transferred velocity onto the discretely divergence-free space of the new mesh.
 - **Constants of the transient estimator** (3.14): 320, 160, 640, 320/|U|^2 are taken from the code; they were not checked against the manuscript. The effectivity is bounded (about 17-25 in these runs) but large, which comes from these constants.
 - **Time error and L2 error are not estimated** (3.14): the estimator measures the spatial error in the SPG norm; the time error is controlled only through TOLT, and errors carried over from earlier times are not seen.
 - **Spatial convergence study** (section "Running the spatial study"): uniform levels 4-7 and the TOL1 series with the final TOLT = 1e-5 have not been run here; `scripts/navier_stokes/time_dependent/run_layer_switch_study.sh` does it (set `TOLT=1e-5`).
