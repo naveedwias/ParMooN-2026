@@ -9,7 +9,8 @@
 //   AB2:   u_p = u^n + k/2 [(2 + r) d^n - r d^{n-1}],  r = k/k_old
 //   LTE:   e = (u^{n+1} - u_p)/(3 (1 + 1/r)), accepted if |e| <= TOLT
 //   step:  k_new = factor * k (TOLT/|e|)^{1/3} (factor 0.85: de Frutos et al.),
-//          rejected steps are repeated with the reduced step
+//          rejected steps are repeated with the reduced step; an estimate that
+//          is not finite (NaN, inf) stops the program with an error
 //   first step (trab2_first_step): 'semidiscrete' starts TR with d^0 from the
 //          semidiscrete problem (system's initialize()); 'backward_euler'
 //          takes a backward Euler step instead, which needs no d^0 and damps

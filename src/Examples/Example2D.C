@@ -1,4 +1,5 @@
 #include <Example2D.h>
+#include "MainUtilities.h"
 
 
 ParameterDatabase Example2D::default_example_database()
@@ -275,5 +276,15 @@ Example2D::Example2D(const std::vector<DoubleFunct2D*>& exact,
 : example_database(Example2D::default_example_database()), exact_solution(exact),
   boundary_conditions(bc), boundary_data(bd), problem_coefficients(coeffs)
 { 
+}
+
+bool Example2D::has_exact_solution(unsigned int n) const
+{
+  if(exact_solution.size() < n)
+    return false;
+  for(unsigned int i = 0; i < n; ++i)
+    if(exact_solution[i] == nullptr || exact_solution[i] == unknown_solution_2d)
+      return false;
+  return true;
 }
 

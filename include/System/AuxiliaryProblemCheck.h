@@ -42,13 +42,18 @@
 // (Lap eta_u cell by cell of the reference mesh),
 //   H2d sum mu_K ||div eta_u||_K^2/E^2, weaker than (H2) and sufficient if the
 //       weight mu_K^2/delta_K^alpha of eta_mu is replaced by mu_K
-//   T1 ... T5   the terms of the residual identity divided by E^2
+//   T1 ... T5   the terms of the residual identity divided by E^2. T3 contains
+//       the interior facets and the Neumann facets, there with the residual
+//       r_F = g - (nu grad U - P I) n and the weight one as in the estimator.
 //   M1 ... M5   |T_i|/(W_i + E^2/40), W_i with the weights of the estimator
 //       (C = 1). M_i <= 1 is all that the proof needs of (H1)-(H5) for lambda = 1.
 // and at the end
 //   repro  ||U - I U||/||U|| for qi, must be round-off
-//   Aee    A(e, e)/E^2, equal to T1 + ... + T5 for the exact auxiliary solution,
-//          so that the difference measures the error of the reference solution.
+//   Aee    A(e, e)/E^2, equal to T1 + ... + T5 for the exact auxiliary solution
+//          if the Dirichlet data belong to the velocity space (e_u = 0 on this
+//          part of the boundary). Then the difference measures the error of the
+//          reference solution. For other data, T1 + ... + T5 - Aee contains also
+//          -int_{Dirichlet facets} ((nu grad e_u - e_p I) n).e_u / E^2.
 //
 // Self-test: with tnse_aux_check_order_increment 0, no additional refinement and
 // the parameters of the computation, (ur, pr) = (U, P) up to the tolerance of

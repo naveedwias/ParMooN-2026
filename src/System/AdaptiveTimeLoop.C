@@ -155,18 +155,21 @@ void AdaptiveTimeLoop::adapt_initial_mesh()
     const TCollection* coll = system->get_collection();
     const int n_cells = coll->GetN_Cells();
     std::vector<bool> marks_refine(n_cells, false), marks_coarsen(n_cells, false);
-    // the marking of the time loop (refine eta_K > TOL1, coarsen
-    // eta_K < TOL2), so that the first steps do not undo the adaptation
+    // the marking of the time loop (refine eta_K > TOL1; coarsen eta_K < TOL2
+    // or, with adaptive_coarsening_parent_factor, by the predicted indicator
+    // of the parent), so that the first steps do not undo the adaptation
     int n_marked = 0, n_coarsen = 0;
     for(int c = 0; c < n_cells; ++c)
     {
       const double eta_K = estimator.get_eta_K(c);
       if(eta_K > tol1 && coll->GetCell(c)->GetGeoLevel() < (int) max_level)
       { marks_refine[c] = true; n_marked++; }
-      else if(coarsening && eta_K < tol2
+      else if(coarsening && parent_factor <= 0. && eta_K < tol2
               && coll->GetCell(c)->GetGeoLevel() > initial_level)
       { marks_coarsen[c] = true; n_coarsen++; }
     }
+    if(coarsening && parent_factor > 0.)
+      n_coarsen = mark_coarsening_by_parent(coll, marks_refine, marks_coarsen);
     Output::print("initial mesh adaptation, step ", step, ": eta = ",
                   estimator.get_estimated_global_error(), ", cells = ",
                   n_cells, ", dofs = ", system->get_n_dofs(), ", marked ",
@@ -181,9 +184,10 @@ void AdaptiveTimeLoop::adapt_initial_mesh()
                    "(adaptive_initial_max_steps)");
       break;
     }
+    const TCollection* old_grid = domain.get_grid_collections().front();
     const int n_derefined = domain.RefineAndCoarsen(marks_refine, marks_coarsen,
                                                     initial_level);
-    const int n_new = domain.GetCollection(It_Finest, 0)->GetN_Cells();
+    const int n_new = domain.get_grid_collections().front()->GetN_Cells();
     Output::print("initial mesh adaptation: ", n_derefined, " parents derefined, "
                   "new mesh has ", n_new, " cells");
     // the mesh has settled when it changes by less than 0.5 % (a few cells
@@ -192,6 +196,7 @@ void AdaptiveTimeLoop::adapt_initial_mesh()
     // the old system refers to the replaced collection: rebuild and project
     // u_0 again on the new mesh (no transfer)
     system = factory();
+    domain.delete_grid_collection(old_grid);
     system->initialize();
     fresh = true;
     if(settled)
@@ -389,8 +394,11 @@ void AdaptiveTimeLoop::run()
     double eff = (error > 0.) ? eta/error : 0.;
     const TCollection* coll = system->get_collection();
     int n_cells = coll->GetN_Cells();
-    Output::print("estimator: eta = ", eta, ", error = ", error,
-                  ", effectivity = ", eff, ", cells = ", n_cells);
+    if(error < 0.) // the exact solution is not known
+      Output::print("estimator: eta = ", eta, ", cells = ", n_cells);
+    else
+      Output::print("estimator: eta = ", eta, ", error = ", error,
+                    ", effectivity = ", eff, ", cells = ", n_cells);
 
     // --- marking -------------------------------------------------------------
     int n_marked = 0, n_coarsen = 0;
@@ -467,18 +475,23 @@ void AdaptiveTimeLoop::run()
       for(int c = 0; c < n_cells; ++c)
         if(marks_refine[c])
           refined_eta[coll->GetCell(c)] = estimator.get_eta_K(c);
+      const TCollection* old_grid = domain.get_grid_collections().front();
       int n_derefined = domain.RefineAndCoarsen(marks_refine, marks_coarsen,
                                                 initial_level);
       // the system is rebuilt even if no cell changed: RefineAndCoarsen
-      // recreates the collection of the finest level, so the old system may
-      // refer to a deleted collection
+      // recreates the collection of the finest level, and the collection of the
+      // old system is deleted below
       std::unique_ptr<AdaptiveTimeSystem> new_system = factory();
       Output::print("adaptive: ", n_marked, " marked, ", n_derefined,
                     " parents derefined, new mesh has ",
-                    domain.GetCollection(It_Finest, 0)->GetN_Cells(), " cells");
+                    domain.get_grid_collections().front()->GetN_Cells(),
+                    " cells");
       new_system->copy_time_state(*system);
       new_system->apply_state(state);
       system = std::move(new_system);
+      // nobody uses the old collection any more (coll is not valid from here
+      // on); without this, the collections of all meshes would be kept
+      domain.delete_grid_collection(old_grid);
       steps_since_remesh = 0;
       // a perturbation only if the mesh has changed (the transfer to the same
       // mesh is exact)

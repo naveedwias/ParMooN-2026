@@ -2229,6 +2229,19 @@ const std::list<TCollection*> TDomain::get_grid_collections() const
   return gridCollections;
 }
 
+bool TDomain::delete_grid_collection(const TCollection* coll)
+{
+  auto it = std::find(gridCollections.begin(), gridCollections.end(), coll);
+  if(it == gridCollections.end())
+    return false;
+  if(it == gridCollections.begin())
+    ErrThrow("TDomain::delete_grid_collection: the collection of the finest "
+             "grid must not be deleted");
+  delete *it;
+  gridCollections.erase(it);
+  return true;
+}
+
 void TDomain::DeRefine()
 {
   CellTree[0]->Derefine();

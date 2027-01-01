@@ -93,6 +93,11 @@ class Example2D
     DoubleFunct2D* get_exact(unsigned int i) const
     { return exact_solution.at(i); }
 
+    /// @brief true if the first n components of the exact solution are known.
+    /// They are not if they are missing or if the example uses the placeholder
+    /// unknown_solution_2d (MainUtilities.h), which only returns zeros.
+    bool has_exact_solution(unsigned int n) const;
+
     BoundCondFunct2D * const * get_bc() const
     { return &boundary_conditions[0]; }
 

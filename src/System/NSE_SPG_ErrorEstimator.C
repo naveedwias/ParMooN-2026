@@ -163,8 +163,7 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
   auto u2 = u.GetComponent(1);
 
   const double nu = ex.get_nu();
-  has_exact_solution = (ex.get_exact().size() >= 3 && ex.get_exact(0) != nullptr
-                        && ex.get_exact(2) != nullptr);
+  has_exact_solution = ex.has_exact_solution(3);
   auto coeff_fct = ex.get_coeffs();
   if(!coeff_fct)
     ErrThrow("NSE_SPG_ErrorEstimator: the example has no coefficient function");
@@ -462,19 +461,20 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
       const TBaseCell* neigh = nullptr;
       int neigh_idx = -1;
       double shift_x = 0., shift_y = 0.; // periodic joints
+      int bd_comp = -1;                  // boundary edges: boundary part and
+      double bd_t0 = 0., bd_t1 = 0.;     // parameters of the end points
       if(is_boundary)
       {
         const TBoundEdge* bd_edge = static_cast<const TBoundEdge*>(joint);
-        double t0, t1;
-        bd_edge->GetParameters(t0, t1);
-        int comp = bd_edge->GetBoundComp()->GetID();
+        bd_edge->GetParameters(bd_t0, bd_t1);
+        bd_comp = bd_edge->GetBoundComp()->GetID();
         BoundCond cond;
-        ex.get_bc(0)(comp, 0.5*(t0+t1), cond);
+        ex.get_bc(0)(bd_comp, 0.5*(bd_t0+bd_t1), cond);
         if(cond == DIRICHLET)
           continue; // r_F = 0 on Dirichlet facets, (19)
         if(cond != NEUMANN)
           ErrThrow("NSE_SPG_ErrorEstimator: unsupported boundary condition");
-        // Neumann: r_F = g - (nu grad u_h - p_h I) n, only g = 0 is supported
+        // Neumann: r_F = g - (nu grad u_h - p_h I) n, g = boundary data
       }
       else
       {
@@ -546,9 +546,14 @@ void NSE_SPG_ErrorEstimator::estimate(const Example_NSE2D& ex,
         double j1, j2;
         if(is_boundary)
         {
-          // g - (nu grad u_h - p_h I) n with g = 0
-          j1 = t1;
-          j2 = t2;
+          // g - (nu grad u_h - p_h I) n with g at the same boundary parameter
+          // as in the assembling of the right-hand side
+          const double t_bd = bd_t0 + 0.5*(zeta_1d[k] + 1.)*(bd_t1 - bd_t0);
+          double g1, g2;
+          ex.get_bd(0)(bd_comp, t_bd, g1);
+          ex.get_bd(1)(bd_comp, t_bd, g2);
+          j1 = g1 + t1;
+          j2 = g2 + t2;
         }
         else
         {

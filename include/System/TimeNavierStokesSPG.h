@@ -63,7 +63,8 @@ class TimeNavierStokesSPG : public AdaptiveTimeSystem
     /// @brief L2(u), H1(u) (seminorm), L2(div u), L2(p) at the current time,
     /// the contributions of the estimator (eta_res, eta_div, eta_F, eta_delta,
     /// eta_mu), the parts of the error in the SPG norm of the last estimate and
-    /// the flow quantities (see flow_quantities())
+    /// the flow quantities (see flow_quantities()); -1 in every column that
+    /// needs the exact solution if it is not known
     std::vector<std::pair<std::string, double>> error_columns() override;
     /// @brief vtk output through NavierStokes (velocity, pressure) plus the
     /// discrete time derivative

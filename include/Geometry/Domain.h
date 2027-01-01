@@ -627,6 +627,19 @@ class TDomain
 
   const std::list<TCollection*> get_grid_collections() const;
 
+  /** @brief delete the collection of an old grid.
+   *
+   * Every refinement adds the collection of the new finest grid to the list of
+   * get_grid_collections(), and all of them are kept until this object is
+   * destroyed. Programs which change the grid many times (RefineAndCoarsen in a
+   * time loop) should delete the old collection with this method as soon as all
+   * objects using it (finite element spaces) are destroyed.
+   * @param[in] coll a collection of get_grid_collections(), not the first one
+   * (the finest grid), which is an error
+   * @return false if the collection is not in the list (nothing is done)
+   */
+  bool delete_grid_collection(const TCollection* coll);
+
   /// Get a const reference to the database of this domain object.
   const ParameterDatabase& get_database() const {return this->db;};
 

@@ -541,6 +541,11 @@ void TimeNavierStokesSPG::implicit_step(double time, double k, bool be)
     }
     double res = defect.norm();
     Output::print<3>("  Picard ", it, ": residual = ", res);
+    if(!std::isfinite(res))
+      ErrThrow("TimeNavierStokesSPG: the residual of the Picard iteration is not "
+               "finite (", res, ") after ", it, " iterations in the step from t = ",
+               time, " with dt = ", k, ". The solution has blown up or the linear "
+               "system could not be solved.");
     if(res < nonlin_tol || it == maxit)
     {
       if(it == maxit && res >= nonlin_tol)
@@ -622,21 +627,23 @@ void TimeNavierStokesSPG::estimate(ErrorEstimator<2>& estimator)
   est->set_transient(&ud_fct);
   est->estimate(ns.get_example(), ns.get_velocity(), ns.get_pressure());
   est->set_transient(nullptr);
-  last_error = est->get_error_spg();
+  // a negative value if the exact solution is not known
+  last_error = est->exact_solution_known() ? est->get_error_spg() : -1.;
   if(aux_check.is_due())
     aux_check.check(t, ns.get_example(), ns.get_velocity(), ns.get_pressure(),
                     ud_fct, est->get_estimated_global_error());
   last_estimate_t = t;
   auto ep = est->get_error_parts();
+  auto error_part = [&](int i)
+  { return last_error < 0. ? -1. : std::sqrt(std::max(ep[i], 0.)); };
   last_contributions = {
     {"eta_res", est->get_eta_res()}, {"eta_div", est->get_eta_div()},
     {"eta_F", est->get_eta_F()}, {"eta_delta", est->get_eta_delta()},
     {"eta_mu", est->get_eta_mu()},
     // parts of the error, square roots: nu^1/2 |e_u|_1, (sum mu_K ||div e_u||^2)^1/2,
     // (sum delta_K ||(b.grad) e_u + grad e_p||^2)^1/2
-    {"err_grad", std::sqrt(std::max(ep[0], 0.))},
-    {"err_div", std::sqrt(std::max(ep[2], 0.))},
-    {"err_supg", std::sqrt(std::max(ep[3], 0.))}};
+    {"err_grad", error_part(0)}, {"err_div", error_part(2)},
+    {"err_supg", error_part(3)}};
   cached_columns = compute_error_columns();
   if(has_est)
   {
@@ -712,23 +719,32 @@ std::vector<std::pair<std::string, double>> TimeNavierStokesSPG::compute_error_c
                             MultiIndex2D::D01};
   const TFESpace2D* vspace = ns.get_velocity_space().get();
   const TFESpace2D* pspace = ns.get_pressure_space().get();
-  double l2u = 0., h1u = 0.;
-  for(int c = 0; c < 2; ++c)
+  // without a known exact solution, all columns that need it contain -1; the
+  // names and the positions of the columns are the same for every example
+  const bool known = example.has_exact_solution(3);
+  double err_u = -1., err_grad_u = -1., err_p = -1.;
+  if(known)
   {
-    double e[4] = {0., 0., 0., 0.};
-    ns.get_velocity().GetComponent(c)->GetErrors(example.get_exact(c), 3, derivs,
-      2, L2H1Errors, example.get_coeffs(), &aux, 1, &vspace, e);
-    l2u += e[0]*e[0];
-    h1u += e[1]*e[1];
+    double l2u = 0., h1u = 0.;
+    for(int c = 0; c < 2; ++c)
+    {
+      double e[4] = {0., 0., 0., 0.};
+      ns.get_velocity().GetComponent(c)->GetErrors(example.get_exact(c), 3, derivs,
+        2, L2H1Errors, example.get_coeffs(), &aux, 1, &vspace, e);
+      l2u += e[0]*e[0];
+      h1u += e[1]*e[1];
+    }
+    double ep[4] = {0., 0., 0., 0.};
+    ns.get_pressure().GetErrors(example.get_exact(2), 3, derivs, 2, L2H1Errors,
+                                nullptr, &aux, 1, &pspace, ep);
+    err_u = std::sqrt(l2u);
+    err_grad_u = std::sqrt(h1u);
+    err_p = ep[0];
   }
-  double ep[4] = {0., 0., 0., 0.};
-  ns.get_pressure().GetErrors(example.get_exact(2), 3, derivs, 2, L2H1Errors,
-                              nullptr, &aux, 1, &pspace, ep);
   double div = ns.get_velocity().GetL2NormDivergenceError(example.get_exact(0),
                                                           example.get_exact(1));
   std::vector<std::pair<std::string, double>> cols = {
-    {"L2(u)", std::sqrt(l2u)}, {"H1(u)", std::sqrt(h1u)},
-    {"L2(div_u)", div}, {"L2(p)", ep[0]}};
+    {"L2(u)", err_u}, {"H1(u)", err_grad_u}, {"L2(div_u)", div}, {"L2(p)", err_p}};
   flow_quantities(cols);
   obstacle_quantities(cols);
   if(last_contributions.empty()) // before the first estimate: names only
@@ -741,6 +757,12 @@ std::vector<std::pair<std::string, double>> TimeNavierStokesSPG::compute_error_c
   // I_h the nodal interpolation into the velocity space (cf. the comparison with
   // ||u - I_h^V u|| in [AAJ27, Fig. 5]); last columns, so that the older ones keep
   // their positions
+  if(!known)
+  {
+    cols.push_back({"L2(u-Ihu)", -1.});
+    cols.push_back({"H1(u-Ihu)", -1.});
+  }
+  else
   {
     std::vector<double> iu(vspace->get_n_dof(), 0.);
     TFEFunction2D ih(ns.get_velocity_space(), "Ihu", iu.data());
@@ -766,7 +788,7 @@ void TimeNavierStokesSPG::flow_quantities(
   auto space = ns.get_velocity_space();
   const TCollection* coll = space->GetCollection();
   const Example_NSE2D& example = ns.get_example();
-  const bool have_exact = example.get_exact().size() >= 2;
+  const bool have_exact = example.has_exact_solution(2);
   int degree = db.contains("spg_error_quad_degree")
                ? (int) db["spg_error_quad_degree"] : 19;
   int n_qp;
@@ -846,18 +868,21 @@ void TimeNavierStokesSPG::flow_quantities(
   }
   const double ch_x = cw_h > 0. ? cx_h/cw_h : 0., ch_y = cw_h > 0. ? cy_h/cw_h : 0.;
   const double ce_x = cw > 0. ? cx/cw : 0., ce_y = cw > 0. ? cy/cw : 0.;
+  // -1: the exact solution is not known
+  auto exact_value = [&](double v) { return have_exact ? v : -1.; };
   cols.push_back({"E_kin", 0.5*E_h});
-  cols.push_back({"E_kin_exact", 0.5*E});
+  cols.push_back({"E_kin_exact", exact_value(0.5*E)});
   cols.push_back({"enstrophy", 0.5*Z_h});
-  cols.push_back({"enstrophy_exact", 0.5*Z});
-  cols.push_back({"L2(omega)", std::sqrt(eZ)});
+  cols.push_back({"enstrophy_exact", exact_value(0.5*Z)});
+  cols.push_back({"L2(omega)", exact_value(std::sqrt(eZ))});
   cols.push_back({"omega_min", om_min});
   cols.push_back({"omega_max", om_max});
-  cols.push_back({"omega_min_exact", have_exact ? ome_min : 0.});
-  cols.push_back({"omega_max_exact", have_exact ? ome_max : 0.});
+  cols.push_back({"omega_min_exact", exact_value(ome_min)});
+  cols.push_back({"omega_max_exact", exact_value(ome_max)});
   cols.push_back({"centroid_x", ch_x});
   cols.push_back({"centroid_y", ch_y});
-  cols.push_back({"centroid_err", have_exact ? std::hypot(ch_x - ce_x, ch_y - ce_y) : 0.});
+  cols.push_back({"centroid_err",
+                  exact_value(std::hypot(ch_x - ce_x, ch_y - ce_y))});
 }
 
 void TimeNavierStokesSPG::obstacle_quantities(

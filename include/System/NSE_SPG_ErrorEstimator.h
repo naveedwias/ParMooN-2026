@@ -37,7 +37,10 @@
 // so that the effectivity index eta / error is available.
 //
 // Only 2D, conforming meshes (hanging nodes are not supported) and Dirichlet or
-// Neumann boundary conditions with zero Neumann data are supported.
+// Neumann boundary conditions are supported. On a Neumann facet
+//   r_F = g - (nu grad u_h - p_h I) n
+// with the boundary data g of the example (U1BoundValue, U2BoundValue: the
+// traction that the assembling adds to the right-hand side) and weight one.
 // =============================================================================
 
 #ifndef NSE_SPG_ERRORESTIMATOR_H
@@ -88,7 +91,9 @@ class NSE_SPG_ErrorEstimator : public ErrorEstimator<2>
     double get_eta_F() const { return eta_F; }
     double get_eta_delta() const { return eta_delta; }
     double get_eta_mu() const { return eta_mu; }
-    /// @brief error ||(u-u_h, p-p_h)||_spg (only if an exact solution is known)
+    /// @brief true if the example of the last estimate has an exact solution
+    bool exact_solution_known() const { return has_exact_solution; }
+    /// @brief error ||(u-u_h, p-p_h)||_spg (0 if no exact solution is known)
     double get_error_spg() const { return error_spg; }
     /// @brief contributions of the error: nu||grad e_u||^2, ||sigma^1/2 e_u||^2,
     /// sum mu_K||div e_u||^2, sum delta_K||(b.grad)e_u+grad e_p||^2, ||e_p||^2

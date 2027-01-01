@@ -43,7 +43,9 @@ class AdaptiveTimeSystem : public TrapezoidalAB2_System
     /// its solution and discrete time derivative in the way the estimator
     /// expects)
     virtual void estimate(ErrorEstimator<2>& estimator) = 0;
-    /// @brief the collection of the mesh the system lives on
+    /// @brief the collection of the mesh the system lives on, the first one
+    /// of TDomain::get_grid_collections() at the time of its construction (the
+    /// loop deletes it after the next mesh change, when the system is gone)
     virtual const TCollection* get_collection() const = 0;
     virtual int get_n_dofs() const = 0;
     /// @brief all data needed on a new mesh (u, d, d_old, ...), recorded by

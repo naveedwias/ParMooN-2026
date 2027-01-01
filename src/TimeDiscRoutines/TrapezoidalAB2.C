@@ -97,6 +97,12 @@ double TrapezoidalAB2::advance(TrapezoidalAB2_System& sys)
     sys.predict(k, r);
     sys.tr_step(t, k);
     err = sys.predictor_difference_norm()/(3.*(1. + 1./r));
+    // NaN would pass the test below as a small error, make k and t NaN, and the
+    // time loop would never end
+    if(!std::isfinite(err))
+      ErrThrow("TR-AB2: the error estimate of the step from t = ", t, " with dt = ",
+               k, " is not finite (", err, "). The solution has blown up or the "
+               "linear system could not be solved.");
     if(!fixed_step && err > tolt && k > k_low*(1. + 1e-12))
     {
       sys.restore_state();

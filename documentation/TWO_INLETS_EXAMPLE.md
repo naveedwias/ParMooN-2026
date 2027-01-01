@@ -73,8 +73,10 @@ The input file in the repository holds these values:
 | `USE_ISOPARAMETRIC` | 0 | the obstacle is polygonal on each level |
 
 Here eta_K is the cell indicator, not squared. A backward Euler step follows every
-mesh change (`trab2_be_after_mesh_change`). The effectivity column of the output table
-is meaningless for this example, because the "exact" solution is set to zero.
+mesh change (`trab2_be_after_mesh_change`). The exact solution is not known, so the error
+columns of the output table contain -1 and the effectivity column contains 0. Tables of runs
+before January 2027 have the norm of the discrete solution in the error column instead (the
+"exact" solution was taken as zero), and their effectivity column is meaningless.
 
 The geometry is a redesign. The first design had a narrow inlet A in front of an
 obstacle at (1, 0.75), and it was discarded because the jet bent below the obstacle.

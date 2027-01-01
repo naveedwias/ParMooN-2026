@@ -321,7 +321,7 @@ Uniform level 5 (2048 cells), nu = 1e-5, T = 0.5. Exact values: omega_min = -13.
 
 Adaptive, from 2048 cells, fixed dt = 0.005, at t = 0.3: 5035 cells; SPG error 1.10e-2 (uniform 2048 cells: 4.27e-2); L2(p) 6.9e-3 (uniform 1.35e-2); enstrophy ratio 1.11; vorticity extrema -29 ... -63 and 69 ... 76. The refinement covers the moving vortex and keeps a trailing region where the dispersive wake has real errors; faster coarsening behind the vortex is a matter of `adaptive_tol2`. The effectivity is about 13 on the graded meshes and about 20 on uniform ones: still above 1, but not mesh-independent (open).
 
-New table columns of the transient NSE program, for every example with an exact solution: `E_kin`, `E_kin_exact`, `enstrophy`, `enstrophy_exact`, `L2(omega)`, `omega_min`, `omega_max`, `omega_min_exact`, `omega_max_exact`, `centroid_x`, `centroid_y`, `centroid_err`. The script draws them over time in `<name>_flow.pdf`. The centroid is |omega|-weighted, so spurious vorticity elsewhere (a wake) biases it.
+New table columns of the transient NSE program, for every example with an exact solution: `E_kin`, `E_kin_exact`, `enstrophy`, `enstrophy_exact`, `L2(omega)`, `omega_min`, `omega_max`, `omega_min_exact`, `omega_max_exact`, `centroid_x`, `centroid_y`, `centroid_err`. The script draws them over time in `<name>_flow.pdf`. The centroid is |omega|-weighted, so spurious vorticity elsewhere (a wake) biases it. If the exact solution is not known (`unknown_solution_2d` in the example, e.g. examples 38 and 39), the error and all columns that need the exact solution contain -1, and the effectivity index is 0.
 
 ## Backward Euler first step: comparison (commit `6f853d7`)
 
@@ -352,8 +352,8 @@ Setup, flow, all two-inlet runs with figures: [TWO_INLETS_EXAMPLE.md](TWO_INLETS
 Examples without known solution: the accuracy is judged by quantities of interest
 (drag and lift on the obstacle, `tnse_obstacle_component`; for 2D-3 also the pressure
 difference, `tnse_pdiff_*`) under refinement of the tolerances, against a uniform
-reference run (two inlets) or the benchmark values (2D-3). The effectivity column of the
-table is meaningless here (the "exact" solution is zero).
+reference run (two inlets) or the benchmark values (2D-3). The error columns of the table
+contain -1 and the effectivity column 0 here.
 
 * Inputs: `tnse2d_adaptive_spg_two_inlets.dat` (mesh: `scripts/navier_stokes/time_dependent/make_two_inlets_mesh.py`,
   flow described in `TNSE_two_inlets.h`), `tnse2d_adaptive_spg_cylinder_2d3.dat`.

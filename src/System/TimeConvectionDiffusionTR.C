@@ -14,7 +14,7 @@
 TimeConvectionDiffusionTR::TimeConvectionDiffusionTR(
   const TDomain& domain, const ParameterDatabase& param_db,
   const Example_TimeCD2D& ex)
- : space(new TFESpace2D(domain.GetCollection(It_Finest, 0), "space",
+ : space(new TFESpace2D(domain.get_grid_collections().front(), "space",
                         ex.get_bc(0), TDatabase::ParamDB->ANSATZ_ORDER)),
    example(ex),
    steady_example(ex.get_exact(),

@@ -1,5 +1,6 @@
 #include "AuxiliaryProblemCheck.h"
 #include "BaseCell.h"
+#include "BoundEdge.h"
 #include "Joint.h"
 #include "RefDesc.h"
 #include "Vertex.h"
@@ -293,9 +294,7 @@ void AuxiliaryProblemCheck::check(double t, const Example_NSE2D& example,
       ref.get_pressure().project_into_L20();
 
     // --- integrals -----------------------------------------------------------
-    const bool has_exact = (example.get_exact().size() >= 3
-                            && example.get_exact(0) != nullptr
-                            && example.get_exact(2) != nullptr);
+    const bool has_exact = example.has_exact_solution(3);
     const TQuadFormula* qf = QuadratureFormulaDatabase::qf_from_degree(
       19, BFRefElements::BFUnitTriangle);
     int n_points;
@@ -540,13 +539,27 @@ void AuxiliaryProblemCheck::check(double t, const Example_NSE2D& example,
               nx = -nx;
               ny = -ny;
             }
-            const bool inner = K->GetJoint(e)->InnerJoint();
+            const TJoint* joint = K->GetJoint(e);
+            const bool inner = joint->InnerJoint();
             int other = -1;
             if(inner)
             {
               const double d = 1.e-6*length;
               other = snap_u[0].find_cell(0.5*(A->GetX() + B->GetX()) + d*nx,
                                           0.5*(A->GetY() + B->GetY()) + d*ny);
+            }
+            // boundary facets contribute if they carry a Neumann condition
+            bool neumann = false;
+            int bd_comp = -1;
+            double bd_t0 = 0., bd_t1 = 0.;
+            if(joint->GetType() == BoundaryEdge || joint->GetType() == IsoBoundEdge)
+            {
+              const TBoundEdge* bd_edge = static_cast<const TBoundEdge*>(joint);
+              bd_edge->GetParameters(bd_t0, bd_t1);
+              bd_comp = bd_edge->GetBoundComp()->GetID();
+              BoundCond cond;
+              example.get_bc(0)(bd_comp, 0.5*(bd_t0 + bd_t1), cond);
+              neumann = (cond == NEUMANN);
             }
             // nu grad(U) n on the facet from cell 'cell_no'
             auto flux = [&](int cell_no, double x, double y, double* r)
@@ -588,11 +601,25 @@ void AuxiliaryProblemCheck::check(double t, const Example_NSE2D& example,
                   jump2 += w*(std::pow(f1[0]-f2[0], 2) + std::pow(f1[1]-f2[1], 2));
                   T[2] -= w*(f1[0]*d1 + f1[1]*d2);
                 }
+                else if(neumann)
+                {
+                  // r_F = g - (nu grad U - P I) n
+                  double f1[2], g1, g2;
+                  flux(c, x, y, f1);
+                  const double t_bd = bd_t0 + s*(bd_t1 - bd_t0);
+                  example.get_bd(0)(bd_comp, t_bd, g1);
+                  example.get_bd(1)(bd_comp, t_bd, g2);
+                  const double P_F = snap_p.evaluate(x, y);
+                  const double R1 = g1 - f1[0] + P_F*nx;
+                  const double R2 = g2 - f1[1] + P_F*ny;
+                  jump2 += w*(R1*R1 + R2*R2);
+                  T[2] += w*(R1*d1 + R2*d2);
+                }
               }
             H3 += (inner ? 0.5 : 1.)*u_max2*l2;
-            if(inner)
-              W[2] += 0.5*std::min(length/(8.*nu), 40./std::max(u_max2, 1.e-300))
-                      *jump2;
+            if(inner || neumann)
+              W[2] += (inner ? 0.5 : 1.)*jump2
+                      *std::min(length/(8.*nu), 40./std::max(u_max2, 1.e-300));
           }
         }
         for(double v : {H1/aux2, H2/aux2, H3/aux2, H4/aux2,
