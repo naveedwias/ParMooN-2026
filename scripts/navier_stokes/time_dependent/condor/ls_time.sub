@@ -1,0 +1,36 @@
+# Layer-switch Example 1: time tolerance, nu = 1e-4, backward Euler step after mesh changes (Figures 4, 5, 9)
+# TOLT = 1e-3, 1e-4, 1e-5; P2/P1 at nu = 1e-4 on [0, 0.3]; backward Euler step after every mesh change or only after coarsening on [0.5, 0.65]; 6 jobs.
+#
+# Submit from the build folder (the folder with parMooN_tnse2d_adaptive_spg_SEQUENTIAL,
+# next to ParMooN-2026):
+#   mkdir -p condor_logs
+#   chmod +x ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
+#   condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_time.sub
+#   condor_q
+# Every job runs one simulation (ParMooN is sequential, so one CPU) and writes its own run
+# store, condor_runs/time/<name>/<prefix>_runs.jsonl. When all jobs have finished:
+#   bash ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh
+# merges the stores into one folder per study and draws the figures (README.md).
+# Example 1 = layer_switch_a (old example 36), Example 2 = layer_switch_b (old example 37).
+
+executable  = ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/run_tnse_study.sh
+arguments   = $(args)
+environment = "PARMOON_DIR=../ParMooN-2026 CONDA_ENV=myenv"
+
+request_cpus   = 1
+request_memory = $(mem)
+
+requirements = (TARGET.TotalGPUs == 0)
+
+output = condor_logs/time_$(name).out
+error  = condor_logs/time_$(name).err
+log    = condor_logs/time_$(name).log
+
+queue name, mem, args from (
+  ex1_tolt_1e-3,                      8GB,  --program tnse --base layer_switch_a --name time --set output_write_vtk=false --vary trab2_tolt=1e-3 --outdir condor_runs/time/ex1_tolt_1e-3
+  ex1_tolt_1e-4,                      8GB,  --program tnse --base layer_switch_a --name time --set output_write_vtk=false --vary trab2_tolt=1e-4 --outdir condor_runs/time/ex1_tolt_1e-4
+  ex1_tolt_1e-5,                      8GB,  --program tnse --base layer_switch_a --name time --set output_write_vtk=false --vary trab2_tolt=1e-5 --outdir condor_runs/time/ex1_tolt_1e-5
+  ex1_nu1e-4_t03,                     16GB, --program tnse --base layer_switch_a --name final_a_t03 --set reynolds_number=1.0e4 time_end=0.3 output_write_vtk=false --outdir condor_runs/time/ex1_nu1e-4_t03
+  ex1_be_only_after_coarsening_false, 8GB,  --program tnse --base layer_switch_a --name be --set time_start=0.5 time_end=0.65 output_write_vtk=false --vary adaptive_be_only_after_coarsening=false --outdir condor_runs/time/ex1_be_only_after_coarsening_false
+  ex1_be_only_after_coarsening_true,  8GB,  --program tnse --base layer_switch_a --name be --set time_start=0.5 time_end=0.65 output_write_vtk=false --vary adaptive_be_only_after_coarsening=true --outdir condor_runs/time/ex1_be_only_after_coarsening_true
+)

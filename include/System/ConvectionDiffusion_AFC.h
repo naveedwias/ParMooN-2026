@@ -20,6 +20,8 @@
 
 #include "ConvectionDiffusion.h"
 #include "anderson.h"
+#include "AlgebraicStabilization.h"
+#include <memory>
 
 template<int d>
 class LocalAssembling;
@@ -39,6 +41,12 @@ class ConvectionDiffusion_AFC : public ConvectionDiffusion<d>
     std::vector<double> afc_gamma;
     /** @brief entries of correction matrix for AFC schemes */
     FEMatrix afc_matrix_D;
+    /// separate algebraic stabilizations (AlgebraicStabilization), set up in
+    /// the first fixed point step if algstab_method is not 'none'
+    std::shared_ptr<AlgebraicStabilization::Operator> algstab;
+    /// the right-hand side g of the first AFC step (before the correction),
+    /// for solve_algstab_anderson
+    std::vector<double> algstab_g;
     /** @brief entries of D-B matrix for AFC schemes with MUAS-type methods */
     FEMatrix afc_matrix_D_B;
     /** @brief limiters */
@@ -71,6 +79,39 @@ class ConvectionDiffusion_AFC : public ConvectionDiffusion<d>
      * Returns whether or not the method is converged
      */
     bool solve(const int iteration);
+
+    /** @brief the whole nonlinear iteration of the separate algebraic
+     * stabilizations (AlgebraicStabilization) by the fixed point map
+     *   G(x) = (A + D)^{-1} (g + (D - B(x)) x)
+     * (one factorization) with Anderson acceleration of depth
+     * algstab_anderson_depth (Walker & Ni 2011), as galerkit _fp_anderson:
+     * algstab_solver fp_anderson, or fp_anderson_safe with the non-monotone
+     * safeguard (an accelerated iterate is accepted only if its residual is
+     * below the largest of the last algstab_anderson_window residuals;
+     * otherwise a damped fixed point step, omega halved down to
+     * algstab_omega_min, and the history is cleared); restart from the best
+     * iterate if the best residual has not halved within algstab_restart
+     * iterations. Start: the low-order solution (A + D) u = g. Stops at the
+     * Euclidean residual afc_nonlinloop_epsilon * sqrt(N) on the free nodes (the
+     * factor sqrt(N) is applied in solve(0)) or after afc_nonlinloop_maxit
+     * iterations; the solution is the best iterate. Call after assemble(0) and
+     * solve(0) with afc_initial_iterate afc_zero. */
+    void solve_algstab_anderson();
+
+    /** @brief Newton's method for the separate algebraic stabilizations, as
+     * galerkit solve_afc "newton" / "newton_cont": Jacobian of the residual
+     * g - (A + B(u)) u by coloured finite differences (rows depend on the
+     * nodes within graph distance 2), solved with UMFPACK; backtracking from
+     * lambda = 1 (|r(u + lambda dx)| <= (1 - 1e-4 lambda) |r(u)|, lambda >=
+     * 1e-4), otherwise a damped Picard step with A + B(u) (omega halved down to
+     * 1e-4 while the residual does not decrease, then omega * 1.25). The best
+     * iterate is returned. algstab_solver newton: limiters as they are, at most
+     * afc_nonlinloop_maxit iterations; newton_cont: regularized limiters with
+     * sigma = 0.1, 0.01, ..., algstab_reg (algstab_newton_maxit iterations per
+     * stage, each stage from the previous solution, stop at the first stage
+     * that does not converge), then Newton on sigma = 0 (at most 20
+     * iterations) from the last regularized solution ("polish"). */
+    void solve_algstab_newton();
     
     /** 
      * @brief measure AFC errors
@@ -166,6 +207,13 @@ class ConvectionDiffusion_AFC : public ConvectionDiffusion<d>
      */
      double residual, residual_old; 
      BlockVector old_solution;
+     /**
+      * best_residual, best_solution: the iterate with the smallest finite
+      * residual so far; returned when the iteration stops without converging
+      * (maximal number of iterations, or a residual that is not finite)
+      */
+     double best_residual = -1.;
+     BlockVector best_solution;
      
      BlockVector initial_solution;
      FEFunction initial_fe_function;

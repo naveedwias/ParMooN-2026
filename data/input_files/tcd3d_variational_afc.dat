@@ -1,0 +1,36 @@
+# Time-dependent convection-diffusion in 3D with cGP(k) / dG(k) in time and algebraic
+# stabilisation in space and time (program tcd3d_vtafc; parameters as in
+# tcd2d_variational_afc.dat). The settings below: cube of ones (example 5) transported by
+# b = (1, 0.5, 0.25), eps = 1e-6, T = 0.3, tau = 0.1, Default_UnitCube_Tetra refined 3 times,
+# dG(1), SMUAS, space-time AFC; bounds [0, 1]. Example 6: translating Gaussian
+# (diffusion_coefficient 1e-3, translating_sigma 0.25, time_end 0.2).
+[ ParMooN database for TCD3D, variational time AFC ]
+
+outfile: tcd3d_vtafc.out
+boundary_file: Default_UnitCube
+geo_file: Default_UnitCube_Tetra
+refinement_n_initial_steps: 3
+problem_type: 2
+example: 5
+diffusion_coefficient: 1e-6
+translating_sigma: 0.25
+output_compute_errors: false
+output_write_vtk: false
+
+time_start: 0.0
+time_end: 0.3
+time_step_length: 0.1
+
+vtafc_scheme: dg1
+vtafc_stabilisation: smuas
+vtafc_limiting: spacetime
+vtafc_mass: lumped
+vtafc_gamma_t: 1.0
+vtafc_relax: none
+vtafc_relax_space: none
+vtafc_bounds_given: true
+vtafc_bound_lo: 0.0
+vtafc_bound_hi: 1.0
+vtafc_f_zero: true
+vtafc_solver: newton
+vtafc_newton_tol: 1e-10

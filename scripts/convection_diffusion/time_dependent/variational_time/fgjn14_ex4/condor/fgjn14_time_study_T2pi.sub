@@ -1,0 +1,17 @@
+# FGJN14 Example 4 (ParMooN example 15): the time study of fgjn14_time_study.sub at the final time
+# T = 2 pi (one revolution) instead of 1.6. P1-SUPG h = 1/32, fixed mesh; reference cGP(3) with step
+# 2.5e-4 (25133 steps); uniform steps n = 98 ... 6283 (the step sizes of the study at T = 1.6) and
+# adaptive TOLT = 1e-2 ... 1e-6 for dG(1), dG(2), cGP(2), cGP(3). One job on 4 cores.
+# Output: condor_runs/fgjn14_ex4/time_study_T2pi/A/<run>/. From the build folder (program built):
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/condor/fgjn14_time_study_T2pi.sub
+# Figure: python3 ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/plot_time_study.py condor_runs/fgjn14_ex4/time_study_T2pi fgjn14_ex4_figures/time_study_T2pi.png
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/fgjn14_ex4/run_time_study.sh
+arguments   = "condor_runs/fgjn14_ex4/time_study_T2pi"
+environment = "PARMOON_DIR=../ParMooN-2026 NPROC=4 T=6.283185307179586"
+request_cpus   = 4
+request_memory = 12GB
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/fgjn14_time_study_T2pi.out
+error  = condor_logs/fgjn14_time_study_T2pi.err
+log    = condor_logs/fgjn14_time_study_T2pi.log
+queue

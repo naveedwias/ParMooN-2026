@@ -1,0 +1,79 @@
+[ transient SUPG/PSPG/grad-div Navier-Stokes, cross channel with a square obstacle (example 39, TNSE_cross_channel.h): inlet 1 (left) switched to inlet 2 (top) on [cross_channel_switch_start, cross_channel_switch_end] (cos^2 / sin^2); outlets right and bottom (do nothing); no known solution; adaptive meshes and time steps ]
+outfile: tnse2d_adaptive_spg_cross_channel.out
+boundary_file: ../ParMooN-2026/data/mesh/cross_channel/cross_channel.PRM
+geo_file: ../ParMooN-2026/data/mesh/cross_channel/cross_channel.mesh
+refinement_n_initial_steps: 0
+conforming_closure: true
+problem_type: 5
+example: 39
+verbosity: 2
+output_write_vtk: true
+output_compute_errors: true
+output_basename: tnse_cross_channel
+space_discretization_type: supg_pspg_graddiv
+spg_delta0: 0.5
+spg_mu0: 0.5
+spg_estimator_sigma0: 0.0
+nonlinloop_maxit: 30
+nonlinloop_epsilon: 1e-10
+solver_type: direct
+direct_solver_type: umfpack
+VELOCITY_SPACE: 2
+PRESSURE_SPACE: 1
+reynolds_number: 100.0
+NSTYPE: 14
+LAPLACETYPE: 0
+NSE_NONLINEAR_FORM: 0
+time_start: 0.0
+time_end: 2.0
+time_step_length: 1.0e-3
+trab2_adaptive: true
+trab2_tolt: 1.0e-5
+trab2_dt0: 1.0e-4
+trab2_dt_max: 0.02
+adaptive_mesh: true
+adaptive_tol1: 2.5e-2
+# coarsening by the predicted parent indicator: 7*sqrt(sum eta_child^2) < TOL2
+# (the measured ratio eta_parent/sqrt(sum eta_child^2) is ~5, 90 % quantile 7);
+# the old rule (eta_K < TOL2 for every child) needs TOL2 ~ TOL1/20 to avoid
+# refine/coarsen cycles (ADAPTIVE_RUNS.md)
+adaptive_tol2: 2.0e-2
+adaptive_coarsening_parent_factor: 7.0
+adaptive_max_cell_level: 6
+# meshes (vtk/<basename>_mesh_t<time>.vtk, mesh_t<time>.ps) and solutions every 0.05
+adaptive_output_time: 0.05
+adaptive_write_mesh: true
+tnse_write_table: tnse2d_adaptive_spg_cross_channel_table.txt
+trab2_averaging: periodic
+output_write_ps: false
+output_directory: vtk
+# initial velocity: L2 projection of u_0 (manuscript, Section 2)
+tnse_initial_value: l2_projection
+# first step: backward Euler. It damps the part of U^0 that is inconsistent with
+# the discrete constraint; the trapezoidal rule alone carries it on with factor
+# ~ -1 and the pressure error then stays O(1) on fine meshes (ADAPTIVE_RUNS.md)
+trab2_first_step: backward_euler
+# the state interpolated to a new mesh is inconsistent in the same way
+trab2_be_after_mesh_change: true
+# lower bound dt >= alpha min delta_K; alpha to be calibrated (manuscript, Section 4)
+tnse_dt_alpha: 0.5
+# remesh whenever cells are marked, backward Euler step after every mesh change
+# (defaults; LAYER_SWITCH_NOTES.md 3.13, 3.14)
+adaptive_remesh_min_steps: 1
+adaptive_be_only_after_coarsening: false
+# polygonal boundary: affine cells are exact
+USE_ISOPARAMETRIC: 0
+# example 39: reynolds_number 100 means nu = 1e-2, Re_D = U D/nu = 50 with the
+# obstacle side D = 0.5 and the maximum inflow speed U = 1 (laminar, as the sketch asks)
+# start-up ramp of inlet 1 on [0, 0.25] (C^2). The sketch has none (cross_channel_ramp: 0):
+# then the inflow is switched on at t = 0 against u_0 = 0, the trial step of the initial
+# mesh adaptation sees d_t u ~ 1/dt0 at the inlet, and the mesh is refined everywhere
+# (1794 -> 114692 cells in two steps, killed for lack of memory)
+# drag and lift on the obstacle (components 12-15), scaled to c_D, c_L = 2 F/(U^2 D)
+tnse_obstacle_component: 12
+tnse_obstacle_n_components: 4
+tnse_force_scale: 4.0
+cross_channel_velocity: 1.0
+cross_channel_ramp: 0.25
+cross_channel_switch_start: 0.5
+cross_channel_switch_end: 1.5

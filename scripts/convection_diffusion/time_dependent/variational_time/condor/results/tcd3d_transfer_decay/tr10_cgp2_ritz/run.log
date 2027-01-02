@@ -1,0 +1,92 @@
+gmsh_remesh: 4773 tetrahedra -> meshes/mesh_0001.mesh
+INFO (read_parameters): Parameter database (old) read with 4 parameters. Parameter file version 1
+INFO (read_parameters): Time database (old) read with 0 parameters.
+INFO (Domain): Initializing Domain using .mesh file /home/user/build_sva/condor_runs/tcd3d/tr10_cgp2_ritz/uni16.mesh and no .PRM file.
+INFO (Mesh::createInnerFaces()): 
+INFO (Mesh): Mesh::createInnerFaces() finished. Created 31261 triangles
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() is creating the faceToTetra map
+INFO (Mesh): Mesh::createFaceTetrahedraMap() is creating the hash vector
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() - I found 3722 boundary faces and 31261 inner faces
+INFO (Domain): TDomain::buildBoundary() - N_BoundComps: 3722
+INFO (Domain): TDomain::setVertices() total number of vertices: 3775
+INFO (Domain): number of joints: 34983
+concentrationOfSpecies_3d.h
+TCD3D variational SUPG: 25971 dofs, 16561 cells, scheme cGP(2)
+  check slab (0, 0.001] tau 0.001 eta_t 8.42624e-09 error 8.41662e-09 Pi_error 5.7643e-10 effectivity 1.00114 effectivity_coarse_ref nan ref_change nan (30.2867 s)
+  check slab (0.001, 0.003] tau 0.002 eta_t 4.82663e-08 error 4.80788e-08 Pi_error 6.15056e-09 effectivity 1.0039 effectivity_coarse_ref nan ref_change nan (27.6344 s)
+  check slab (0.003, 0.007] tau 0.004 eta_t 2.07637e-07 error 2.05987e-07 Pi_error 4.72856e-08 effectivity 1.00801 effectivity_coarse_ref nan ref_change nan (24.6317 s)
+  check slab (0.007, 0.015] tau 0.008 eta_t 6.50873e-07 error 6.73765e-07 Pi_error 2.3499e-07 effectivity 0.966022 effectivity_coarse_ref nan ref_change nan (27.1353 s)
+  check slab (0.015, 0.031] tau 0.016 eta_t 2.19791e-06 error 2.52684e-06 Pi_error 1.14817e-06 effectivity 0.869828 effectivity_coarse_ref nan ref_change nan (28.9508 s)
+  check slab (0.031, 0.063] tau 0.032 eta_t 8.4898e-06 error 1.11081e-05 Pi_error 6.38852e-06 effectivity 0.764286 effectivity_coarse_ref nan ref_change nan (26.3681 s)
+  check slab (0.063, 0.127] tau 0.064 eta_t 3.19636e-05 error 4.85854e-05 Pi_error 3.50673e-05 effectivity 0.657884 effectivity_coarse_ref nan ref_change nan (23.9644 s)
+  check slab (0.127, 0.227] tau 0.1 eta_t 6.75916e-05 error 0.000108951 Pi_error 8.87868e-05 effectivity 0.620383 effectivity_coarse_ref nan ref_change nan (21.5847 s)
+  check slab (0.227, 0.327] tau 0.1 eta_t 5.62788e-05 error 9.05978e-05 Pi_error 7.19488e-05 effectivity 0.621194 effectivity_coarse_ref nan ref_change nan (21.2636 s)
+  check slab (0.327, 0.427] tau 0.1 eta_t 4.72806e-05 error 7.76049e-05 Pi_error 5.98682e-05 effectivity 0.609248 effectivity_coarse_ref nan ref_change nan (20.8855 s)
+  bulk marking (3D) t 0.427 eta / |||u_h||| 3.57749 refine 61 coarsen 15015
+INFO (Domain): Initializing Domain using .mesh file meshes/mesh_0001.mesh and no .PRM file.
+INFO (Mesh::createInnerFaces()): 
+INFO (Mesh): Mesh::createInnerFaces() finished. Created 8837 triangles
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() is creating the faceToTetra map
+INFO (Mesh): Mesh::createFaceTetrahedraMap() is creating the hash vector
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() - I found 1418 boundary faces and 8837 inner faces
+INFO (Domain): TDomain::buildBoundary() - N_BoundComps: 1418
+INFO (Domain): TDomain::setVertices() total number of vertices: 1196
+INFO (Domain): number of joints: 10255
+  transfer t 0.427 dofs 7873 |d_tr| 0.0980507 mismatch_interp 4.13317 mismatch_ritz 0.0765949 sigma_tau 0.1
+  check slab (0.427, 0.527] tau 0.1 eta_t 4.78115e-05 error 5.83751e-05 Pi_error 5.48705e-05 effectivity 0.81904 effectivity_coarse_ref nan ref_change nan (3.97958 s)
+  check slab (0.527, 0.627] tau 0.1 eta_t 3.48652e-05 error 4.25367e-05 Pi_error 3.93926e-05 effectivity 0.819651 effectivity_coarse_ref nan ref_change nan (3.93197 s)
+  check slab (0.627, 0.727] tau 0.1 eta_t 2.73335e-05 error 3.21548e-05 Pi_error 2.94796e-05 effectivity 0.850057 effectivity_coarse_ref nan ref_change nan (3.70573 s)
+  check slab (0.727, 0.827] tau 0.1 eta_t 2.15759e-05 error 2.46669e-05 Pi_error 2.22509e-05 effectivity 0.874688 effectivity_coarse_ref nan ref_change nan (3.62526 s)
+  check slabgmsh_remesh: 6254 tetrahedra -> meshes/mesh_0002.mesh
+gmsh_remesh: 9520 tetrahedra -> meshes/mesh_0003.mesh
+ (0.827, 0.927] tau 0.1 eta_t 1.70287e-05 error 1.86615e-05 Pi_error 1.67118e-05 effectivity 0.912504 effectivity_coarse_ref nan ref_change nan (3.45924 s)
+  check slab (0.927, 1.027] tau 0.1 eta_t 1.27147e-05 error 1.26612e-05 Pi_error 1.21722e-05 effectivity 1.00423 effectivity_coarse_ref nan ref_change nan (3.97548 s)
+  check slab (1.027, 1.127] tau 0.1 eta_t 9.9019e-06 error 9.86177e-06 Pi_error 1.07358e-05 effectivity 1.00407 effectivity_coarse_ref nan ref_change nan (6.78882 s)
+  check slab (1.127, 1.227] tau 0.1 eta_t 7.49658e-06 error 7.71243e-06 Pi_error 8.52383e-06 effectivity 0.972013 effectivity_coarse_ref nan ref_change nan (6.49147 s)
+  check slab (1.227, 1.327] tau 0.1 eta_t 6.03907e-06 error 6.51623e-06 Pi_error 6.84701e-06 effectivity 0.926774 effectivity_coarse_ref nan ref_change nan (5.5683 s)
+  check slab (1.327, 1.427] tau 0.1 eta_t 4.93583e-06 error 5.34639e-06 Pi_error 5.50121e-06 effectivity 0.923207 effectivity_coarse_ref nan ref_change nan (5.6618 s)
+  bulk marking (3D) t 1.427 eta / |||u_h||| 3.87975 refine 218 coarsen 1034
+INFO (Domain): Initializing Domain using .mesh file meshes/mesh_0002.mesh and no .PRM file.
+INFO (Mesh::createInnerFaces()): 
+INFO (Mesh): Mesh::createInnerFaces() finished. Created 11683 triangles
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() is creating the faceToTetra map
+INFO (Mesh): Mesh::createFaceTetrahedraMap() is creating the hash vector
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() - I found 1650 boundary faces and 11683 inner faces
+INFO (Domain): TDomain::buildBoundary() - N_BoundComps: 1650
+INFO (Domain): TDomain::setVertices() total number of vertices: 1508
+INFO (Domain): number of joints: 13333
+  transfer t 1.427 dofs 10094 |d_tr| 0.0237245 mismatch_interp 26.5612 mismatch_ritz 0.64442 sigma_tau 0.1
+  check slab (1.427, 1.527] tau 0.1 eta_t 1.90298e-05 error 2.14058e-05 Pi_error 2.40847e-05 effectivity 0.889002 effectivity_coarse_ref nan ref_change nan (5.05617 s)
+  check slab (1.527, 1.627] tau 0.1 eta_t 1.28656e-05 error 1.46737e-05 Pi_error 1.77048e-05 effectivity 0.87678 effectivity_coarse_ref nan ref_change nan (5.00751 s)
+  check slab (1.627, 1.727] tau 0.1 eta_t 9.92269e-06 error 1.10933e-05 Pi_error 1.40165e-05 effectivity 0.894478 effectivity_coarse_ref nan ref_change nan (5.12762 s)
+  check slab (1.727, 1.827] tau 0.1 eta_t 8.05078e-06 error 8.79442e-06 Pi_error 1.14123e-05 effectivity 0.915442 effectivity_coarse_ref nan ref_change nan (4.6402 s)
+  check slab (1.827, 1.927] tau 0.1 eta_t 6.7736e-06 error 7.12064e-06 Pi_error 9.5003e-06 effectivity 0.951263 effectivity_coarse_ref nan ref_change nan (5.16144 s)
+  check slab (1.927, 2.027] tau 0.1 eta_t 5.83203e-06 error 6.45578e-06 Pi_error 8.36555e-06 effectivity 0.90338 effectivity_coarse_ref nan ref_change nan (4.92161 s)
+  check slab (2.027, 2.127] tau 0.1 eta_t 7.49041e-06 error 9.22913e-06 Pi_error 9.36841e-06 effectivity 0.811604 effectivity_coarse_ref nan ref_change nan (4.36328 s)
+  check slab (2.127, 2.227] tau 0.1 eta_t 6.62565e-06 error 8.18884e-06 Pi_error 8.32727e-06 effectivity 0.809107 effectivity_coarse_ref nan ref_change nan (4.73663 s)
+  check slab (2.227, 2.327] tau 0.1 eta_t 5.88756e-06 error 7.27935e-06 Pi_error 7.40483e-06 effectivity 0.808803 effectivity_coarse_ref nan ref_change nan (5.38656 s)
+  check slab (2.327, 2.427] tau 0.1 eta_t 5.24981e-06 error 6.4908e-06 Pi_error 6.60913e-06 effectivity 0.808807 effectivity_coarse_ref nan ref_change nan (6.04552 s)
+  bulk marking (3D) t 2.427 eta / |||u_h||| 3.2345 refine 458 coarsen 1269
+INFO (Domain): Initializing Domain using .mesh file meshes/mesh_0003.mesh and no .PRM file.
+INFO (Mesh::createInnerFaces()): 
+INFO (Mesh): Mesh::createInnerFaces() finished. Created 18043 triangles
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() is creating the faceToTetra map
+INFO (Mesh): Mesh::createFaceTetrahedraMap() is creating the hash vector
+INFO (Mesh): Mesh::computeNumberOfBoundaryFaces() - I found 1994 boundary faces and 18043 inner faces
+INFO (Domain): TDomain::buildBoundary() - N_BoundComps: 1994
+INFO (Domain): TDomain::setVertices() total number of vertices: 2157
+INFO (Domain): number of joints: 20037
+  transfer t 2.427 dofs 14830 |d_tr| 0.0425222 mismatch_interp 10.3405 mismatch_ritz 0.233953 sigma_tau 0.1
+  check slab (2.427, 2.527] tau 0.1 eta_t 2.20048e-05 error 2.22506e-05 Pi_error 2.75445e-05 effectivity 0.988951 effectivity_coarse_ref nan ref_change nan (11.79 s)
+  check slab (2.527, 2.627] tau 0.1 eta_t 1.52039e-05 error 1.58114e-05 Pi_error 2.08699e-05 effectivity 0.961581 effectivity_coarse_ref nan ref_change nan (9.44318 s)
+  check slab (2.627, 2.727] tau 0.1 eta_t 1.21398e-05 error 1.26381e-05 Pi_error 1.70251e-05 effectivity 0.960571 effectivity_coarse_ref nan ref_change nan (9.47226 s)
+  check slab (2.727, 2.827] tau 0.1 eta_t 1.01665e-05 error 1.05399e-05 Pi_error 1.44082e-05 effectivity 0.964576 effectivity_coarse_ref nan ref_change nan (10.2899 s)
+  check slab (2.827, 2.927] tau 0.1 eta_t 8.75911e-06 error 9.04842e-06 Pi_error 1.24529e-05 effectivity 0.968027 effectivity_coarse_ref nan ref_change nan (10.0954 s)
+  check slab (2.927, 3] tau 0.073 eta_t 5.0617e-06 error 5.67815e-06 Pi_error 7.52358e-06 effectivity 0.891434 effectivity_coarse_ref nan ref_change nan (10.6616 s)
+VariationalAdaptiveTimeLoop: 36 accepted and 0 rejected steps, 9520 cells at the end
+VariationalSUPG 3D result at t = 3 (cGP(2))
+  L2 error: 0.0182901207   H1-semi error: 1.130456912   SUPG-norm error: 0.02599023285   streamline part: 0.0187974124
+  min u: -0.06356065045   max u: 0.5674599995
+  steps 36 accepted, 0 rejected; dofs 14830; GMRES iterations 64350
+  solve time 443.181 s
+--- TIME: time for entire ParMooN program: 431.531, 443.371 s (CPU time, wall time)

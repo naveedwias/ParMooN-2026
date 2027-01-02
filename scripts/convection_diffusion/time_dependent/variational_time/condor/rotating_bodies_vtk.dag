@@ -1,0 +1,12 @@
+# Rotating bodies with variable speed: build the 2D program, run the best SUPG and AFC runs with
+# VTK files at the figure times (rotating_bodies_vtk.sub), then a Condor job writes the ParaView files with
+# u_h, the exact solution, the error and mesh-only files (ex20_vtk_exact.py) into
+# condor_runs/rotating_bodies_vtk/paraview. Submit from the build folder:
+#   condor_submit_dag ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/rotating_bodies_vtk.dag
+#   condor_q -dag
+# The ParaView files are written by a Condor job (rotating_bodies_paraview.sub, ex20_vtk_exact.py) after all runs.
+JOB build ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/build_vtadapt.sub
+JOB runs ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/rotating_bodies_vtk.sub
+JOB paraview ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/rotating_bodies_paraview.sub
+PARENT build CHILD runs
+PARENT runs CHILD paraview

@@ -1,0 +1,44 @@
+# Effectivity of the spatial estimator on the hump example (example 11, tab:effh of the paper):
+# uniform meshes h = 1/16 ... 1/128 (refinement levels 4 to 7) that are not changed during the run (the
+# maximal refinement level equals the initial level, no coarsening), the estimator evaluated at every
+# step; cGP(2), TOLT = 1e-5, T = 0.5 (tcd2d_vtsupg_space_study.dat). The diffusion coefficient eps varies
+# from 1e-20 to 1e-2 with the width of the layer fixed (hump_layer_eps = 1e-4, d = 200), so the exact
+# solution is the same in all runs.
+# Output: condor_runs/hump_effectivity/eps<eps>_l<level>/ (table.txt: eta_space and the SUPG-norm error at
+# every step). 20 jobs, 1 to 5 min each (level 7 the longest).
+# From the build folder (program built, e.g. build_vtadapt.sub):
+#   mkdir -p condor_logs
+#   condor_submit ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/hump_effectivity.sub
+# Table (tab:effh) when the jobs have finished:
+#   python3 ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/spatial_effectivity_table.py hump condor_runs/hump_effectivity effh.md
+executable  = ../ParMooN-2026/scripts/convection_diffusion/time_dependent/variational_time/condor/run_vtadapt.sh
+arguments   = "condor_runs/hump_effectivity/$(name) ../ParMooN-2026/data/input_files/tcd2d_vtsupg_space_study.dat $(args)"
+environment = "PARMOON_DIR=../ParMooN-2026"
+request_cpus   = 1
+request_memory = $(mem)
+requirements = (TARGET.TotalGPUs == 0)
+output = condor_logs/hump_effectivity_$(name).out
+error  = condor_logs/hump_effectivity_$(name).err
+log    = condor_logs/hump_effectivity_$(name).log
+queue name, mem, args from (
+  eps1e-20_l7, 6GB, diffusion_coefficient=1e-20 refinement_n_initial_steps=7 adaptive_max_cell_level=7 adaptive_coarsening=false
+  eps1e-20_l6, 2GB, diffusion_coefficient=1e-20 refinement_n_initial_steps=6 adaptive_max_cell_level=6 adaptive_coarsening=false
+  eps1e-20_l5, 2GB, diffusion_coefficient=1e-20 refinement_n_initial_steps=5 adaptive_max_cell_level=5 adaptive_coarsening=false
+  eps1e-20_l4, 2GB, diffusion_coefficient=1e-20 refinement_n_initial_steps=4 adaptive_max_cell_level=4 adaptive_coarsening=false
+  eps1e-6_l7, 6GB, diffusion_coefficient=1e-6 refinement_n_initial_steps=7 adaptive_max_cell_level=7 adaptive_coarsening=false
+  eps1e-6_l6, 2GB, diffusion_coefficient=1e-6 refinement_n_initial_steps=6 adaptive_max_cell_level=6 adaptive_coarsening=false
+  eps1e-6_l5, 2GB, diffusion_coefficient=1e-6 refinement_n_initial_steps=5 adaptive_max_cell_level=5 adaptive_coarsening=false
+  eps1e-6_l4, 2GB, diffusion_coefficient=1e-6 refinement_n_initial_steps=4 adaptive_max_cell_level=4 adaptive_coarsening=false
+  eps1e-4_l7, 6GB, diffusion_coefficient=1e-4 refinement_n_initial_steps=7 adaptive_max_cell_level=7 adaptive_coarsening=false
+  eps1e-4_l6, 2GB, diffusion_coefficient=1e-4 refinement_n_initial_steps=6 adaptive_max_cell_level=6 adaptive_coarsening=false
+  eps1e-4_l5, 2GB, diffusion_coefficient=1e-4 refinement_n_initial_steps=5 adaptive_max_cell_level=5 adaptive_coarsening=false
+  eps1e-4_l4, 2GB, diffusion_coefficient=1e-4 refinement_n_initial_steps=4 adaptive_max_cell_level=4 adaptive_coarsening=false
+  eps1e-3_l7, 6GB, diffusion_coefficient=1e-3 refinement_n_initial_steps=7 adaptive_max_cell_level=7 adaptive_coarsening=false
+  eps1e-3_l6, 2GB, diffusion_coefficient=1e-3 refinement_n_initial_steps=6 adaptive_max_cell_level=6 adaptive_coarsening=false
+  eps1e-3_l5, 2GB, diffusion_coefficient=1e-3 refinement_n_initial_steps=5 adaptive_max_cell_level=5 adaptive_coarsening=false
+  eps1e-3_l4, 2GB, diffusion_coefficient=1e-3 refinement_n_initial_steps=4 adaptive_max_cell_level=4 adaptive_coarsening=false
+  eps1e-2_l7, 6GB, diffusion_coefficient=1e-2 refinement_n_initial_steps=7 adaptive_max_cell_level=7 adaptive_coarsening=false
+  eps1e-2_l6, 2GB, diffusion_coefficient=1e-2 refinement_n_initial_steps=6 adaptive_max_cell_level=6 adaptive_coarsening=false
+  eps1e-2_l5, 2GB, diffusion_coefficient=1e-2 refinement_n_initial_steps=5 adaptive_max_cell_level=5 adaptive_coarsening=false
+  eps1e-2_l4, 2GB, diffusion_coefficient=1e-2 refinement_n_initial_steps=4 adaptive_max_cell_level=4 adaptive_coarsening=false
+)

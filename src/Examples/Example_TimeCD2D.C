@@ -28,6 +28,11 @@ namespace rotating_bodies_1
 #include "TCD_2D/Rotating_Bodies.h"
 }
 
+namespace rotating_bodies_variable_speed
+{
+#include "TCD_2D/Rotating_Bodies_Variable_Speed.h"
+}
+
 namespace Geothermal_Energy_TCD2D
 {
   #include "TCD_2D/Geothermal_Energy_TCD2D.h"
@@ -66,6 +71,31 @@ namespace rectangle_xyt_neumann
 #include "TCD_2D/Sin3_0_pi.h"  // 12
 
 #include "TCD_2D/exp_sin3_0_pi.h"  // 13
+
+namespace fgjn14_example3  // 14
+{
+#include "TCD_2D/FGJN14_Example3.h"
+}
+namespace fgjn14_example4  // 15
+{
+#include "TCD_2D/FGJN14_Example4.h"
+}
+namespace fgjn14_example5  // 16
+{
+#include "TCD_2D/FGJN14_Example5.h"
+}
+namespace translating_gaussian
+{
+#include "TCD_2D/translating_gaussian.h"  // 17
+}
+namespace flat_top
+{
+#include "TCD_2D/flat_top.h"  // 18
+}
+namespace corner_heat_kernel
+{
+#include "TCD_2D/corner_heat_kernel.h"  // 19
+}
 
 //=======================================================
 
@@ -342,6 +372,7 @@ Example_TimeCD2D::Example_TimeCD2D(
       problem_coefficients = BilinearCoeffs;
 
       DiffCoeff = getDiffCoeff();
+      LayerEps = this->example_database["hump_layer_eps"];
       ExampleFile();
      break;
     }
@@ -391,6 +422,100 @@ Example_TimeCD2D::Example_TimeCD2D(
       ExampleFile();
      break;
     }
+
+    case 14: // de Frutos, Garcia-Archilla, John, Novo 2014, Example 3
+    {
+      using namespace fgjn14_example3;
+      exact_solution.push_back( Exact );
+      initialCondition.push_back( InitialCondition );
+      boundary_conditions.push_back( BoundCondition );
+      boundary_data.push_back( BoundValue );
+      problem_coefficients = BilinearCoeffs;
+      diffusion_coefficient = getDiffCoeff();
+      ExampleFile();
+      break;
+    }
+
+    case 15: // de Frutos, Garcia-Archilla, John, Novo 2014, Example 4
+    {
+      using namespace fgjn14_example4;
+      exact_solution.push_back( Exact );
+      initialCondition.push_back( InitialCondition );
+      boundary_conditions.push_back( BoundCondition );
+      boundary_data.push_back( BoundValue );
+      problem_coefficients = BilinearCoeffs;
+      diffusion_coefficient = getDiffCoeff();
+      ExampleFile();
+      break;
+    }
+
+    case 16: // de Frutos, Garcia-Archilla, John, Novo 2014, Example 5
+    {
+      using namespace fgjn14_example5;
+      exact_solution.push_back( Exact );
+      initialCondition.push_back( InitialCondition );
+      boundary_conditions.push_back( BoundCondition );
+      boundary_data.push_back( BoundValue );
+      problem_coefficients = BilinearCoeffs;
+      diffusion_coefficient = getDiffCoeff();
+      ExampleFile();
+      break;
+    }
+
+    case 17: // translating Gaussian (galerkit AFC study)
+    case 18: // flat top
+    case 19: // corner heat kernel
+    {
+      double eps = this->example_database["diffusion_coefficient"];
+      double sigma = this->example_database["translating_sigma"];
+      if(example_code == 17)
+      {
+        translating_gaussian::eps = eps;
+        translating_gaussian::sigma = sigma;
+        exact_solution.push_back(translating_gaussian::Exact);
+        initialCondition.push_back(translating_gaussian::InitialCondition);
+        boundary_conditions.push_back(translating_gaussian::BoundCondition);
+        boundary_data.push_back(translating_gaussian::BoundValue);
+        problem_coefficients = translating_gaussian::BilinearCoeffs;
+        translating_gaussian::ExampleFile();
+      }
+      else if(example_code == 18)
+      {
+        flat_top::eps = eps;
+        flat_top::sigma = sigma;
+        flat_top::power = this->example_database["flat_top_power"];
+        exact_solution.push_back(flat_top::Exact);
+        initialCondition.push_back(flat_top::InitialCondition);
+        boundary_conditions.push_back(flat_top::BoundCondition);
+        boundary_data.push_back(flat_top::BoundValue);
+        problem_coefficients = flat_top::BilinearCoeffs;
+        flat_top::ExampleFile();
+      }
+      else
+      {
+        corner_heat_kernel::eps = eps;
+        corner_heat_kernel::sigma = sigma;
+        exact_solution.push_back(corner_heat_kernel::Exact);
+        initialCondition.push_back(corner_heat_kernel::InitialCondition);
+        boundary_conditions.push_back(corner_heat_kernel::BoundCondition);
+        boundary_data.push_back(corner_heat_kernel::BoundValue);
+        problem_coefficients = corner_heat_kernel::BilinearCoeffs;
+        corner_heat_kernel::ExampleFile();
+      }
+      break;
+    }
+
+    case 20: // rotating bodies, speed 1 / (1 + 0.98 sin 4t) (Ahmed & John 2015, Example 1)
+      exact_solution.push_back(rotating_bodies_variable_speed::Exact);
+      boundary_conditions.push_back(rotating_bodies_variable_speed::BoundCondition);
+      boundary_data.push_back(rotating_bodies_variable_speed::BoundValue);
+      problem_coefficients = rotating_bodies_variable_speed::BilinearCoeffs;
+      initialCondition.push_back(rotating_bodies_variable_speed::InitialCondition);
+      // b = speed(t) (1/2 - y, x - 1/2), eps = 1e-20 (scaled with b in the AFC operator: an
+      // error of relative size 1e-20), c = 0, f = 0
+      convection_time_factor = rotating_bodies_variable_speed::speed;
+      rotating_bodies_variable_speed::ExampleFile();
+      break;
 
     default:
       ErrThrow("Unknown name of the transient-convection-diffusion (Time_CD2D) "

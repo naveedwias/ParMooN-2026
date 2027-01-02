@@ -8,6 +8,10 @@
 namespace john_maubach_tobiska_inst
 {
   double DiffCoeff = 1.;
+  // width parameter of the circular layer: d = 2 / sqrt(LayerEps); <= 0: LayerEps = DiffCoeff
+  // (the original example); set separately for eps -> 0 (hump_layer_eps)
+  double LayerEps = 0.;
+  inline double layer_d() { return 2.0 * std::sqrt(1. / (LayerEps > 0. ? LayerEps : DiffCoeff)); }
   const double r0 = 0.25;
   const double x0 = 0.5;
   const double y0 = 0.5;
@@ -18,9 +22,13 @@ namespace john_maubach_tobiska_inst
   void ExampleFile()
   {
     Output::print("Example: JohnMaubachTobiska1997inst.h "
-                  "(hump changing its height)") ;
+                  "(hump changing its height), eps = ", DiffCoeff,
+                  ", layer width parameter ", LayerEps > 0. ? LayerEps : DiffCoeff);
     if(TDatabase::ParamDB->INTERNAL_QUAD_RULE != 99)
     {
+      // the message was printed before without setting the rule: the layer needs the
+      // quadrature of degree 20 (triangles) / 18 (quadrilaterals)
+      TDatabase::ParamDB->INTERNAL_QUAD_RULE = 99;
       Output::print("INTERNAL_QUAD_RULE set to 99");
     }
   }
@@ -31,7 +39,7 @@ namespace john_maubach_tobiska_inst
   void Exact(double x, double y, double* values)
   {
     double t = TDatabase::TimeDB->CURRENTTIME;
-    double d = 2.0 * std::sqrt(1./DiffCoeff);
+    double d = layer_d();
 
     double rxy = (x-x0)*(x-x0) + (y-y0)*(y-y0);
     double cxy = d*(r0*r0 - rxy);
@@ -106,7 +114,7 @@ namespace john_maubach_tobiska_inst
     double b2 = 3.;
     double c = 1.;
 
-    double d  = 2.0 * std::sqrt(1.0/DiffCoeff);
+    double d  = layer_d();
 
     for(int i=0 ; i<n_points ; i++)
     {

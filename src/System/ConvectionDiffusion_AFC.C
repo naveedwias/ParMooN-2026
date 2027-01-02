@@ -1,4 +1,10 @@
 #include "ConvectionDiffusion_AFC.h"
+#include "AlgebraicStabilization.h"
+#include <umfpack.h>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <list>
 #include "Database.h"
 #include "ConvDiff.h"
 #include "AlgebraicFluxCorrection.h"
@@ -53,6 +59,7 @@ ConvectionDiffusion_AFC<d>::ConvectionDiffusion_AFC(const TDomain& domain,
 {
   // A default AFC database. Use to merge AFC database with Parameter DB
   auto afc_db(AlgebraicFluxCorrection::default_afc_database());
+  afc_db.merge(AlgebraicStabilization::default_database(), true);
   afc_db.merge(param_db);
   this->db.merge(afc_db, true);
   
@@ -401,6 +408,14 @@ bool ConvectionDiffusion_AFC<d>::solve(const int iteration)
       dynamic_damping(iteration);
   }
 
+  // the best iterate so far (returned if the iteration does not converge)
+  const bool residual_finite = std::isfinite(residual);
+  if(residual_finite && (best_residual < 0. || residual < best_residual))
+  {
+    best_residual = residual;
+    best_solution = s.solution;
+  }
+
   old_solution.add_scaled(s.solution,-1.0);
 
   Output::print<2>("nonlinear step ", iteration, " residual: ", residual, 
@@ -422,13 +437,26 @@ bool ConvectionDiffusion_AFC<d>::solve(const int iteration)
                      time_total/(iteration+rejected_steps));
     return(true);
   }
-  //maximal number of iterations
-  if (iteration == (int)this->db["afc_nonlinloop_maxit"])
+  // maximal number of iterations, or a residual that is not finite (the
+  // iteration has blown up): stop and return the best iterate
+  if (iteration == (int)this->db["afc_nonlinloop_maxit"] || !residual_finite)
   {
     time_total = GetTime() - time_total;
+    const double last_residual = residual;
+    const bool use_best = best_residual >= 0.
+                          && (!residual_finite || best_residual < residual);
+    if(use_best)
+    {
+      s.solution = best_solution;
+      residual = best_residual;
+    }
     Output::print<1>("MAX_NONLINEAR ITERATION: ite ", iteration, " res ", 
                      residual, " rejections ", rejected_steps, " time ",
-                     time_total, " t/it ", time_total/(iteration+rejected_steps));
+                     time_total, " t/it ", time_total/(iteration+rejected_steps),
+                     use_best ? " (best iterate; last residual "
+                                + std::to_string(last_residual) + ")"
+                              : std::string(""),
+                     residual_finite ? "" : " (stopped: residual not finite)");
     return(true);
   }
   // storage of old solution
@@ -634,6 +662,571 @@ void ConvectionDiffusion_AFC<d>::dynamic_damping(const int iteration)
 }
 
 /* ************************************************************************* */
+namespace
+{
+// least squares min |F gamma - f| for a few columns: Householder QR, columns
+// with |R_kk| <= eps * max(m, n) * |R_11| are dropped (gamma_k = 0)
+std::vector<double> small_lstsq(const std::vector<std::vector<double>>& cols,
+                                const std::vector<double>& f)
+{
+  const size_t m = f.size(), n = cols.size();
+  std::vector<std::vector<double>> A(cols);
+  std::vector<double> b(f);
+  std::vector<double> diag(n, 0.);
+  for(size_t k = 0; k < n; ++k)
+  {
+    double nrm = 0.;
+    for(size_t i = k; i < m; ++i)
+      nrm += A[k][i]*A[k][i];
+    nrm = std::sqrt(nrm);
+    if(nrm == 0.)
+    {
+      diag[k] = 0.;
+      continue;
+    }
+    const double alpha = A[k][k] > 0. ? -nrm : nrm;
+    std::vector<double> v(m, 0.);
+    for(size_t i = k; i < m; ++i)
+      v[i] = A[k][i];
+    v[k] -= alpha;
+    double vv = 0.;
+    for(size_t i = k; i < m; ++i)
+      vv += v[i]*v[i];
+    if(vv > 0.)
+    {
+      for(size_t j = k; j < n; ++j)
+      {
+        double s = 0.;
+        for(size_t i = k; i < m; ++i)
+          s += v[i]*A[j][i];
+        s *= 2./vv;
+        for(size_t i = k; i < m; ++i)
+          A[j][i] -= s*v[i];
+      }
+      double s = 0.;
+      for(size_t i = k; i < m; ++i)
+        s += v[i]*b[i];
+      s *= 2./vv;
+      for(size_t i = k; i < m; ++i)
+        b[i] -= s*v[i];
+    }
+    diag[k] = A[k][k];
+  }
+  const double cut = std::numeric_limits<double>::epsilon()*std::max(m, n)
+                     *(n > 0 ? std::abs(diag[0]) : 0.);
+  std::vector<double> gamma(n, 0.);
+  for(size_t kk = n; kk-- > 0;)
+  {
+    if(std::abs(diag[kk]) <= cut)
+      continue;
+    double s = b[kk];
+    for(size_t j = kk + 1; j < n; ++j)
+      s -= A[j][kk]*gamma[j];
+    gamma[kk] = s/diag[kk];
+  }
+  return gamma;
+}
+}
+
+template<int d>
+void ConvectionDiffusion_AFC<d>::solve_algstab_anderson()
+{
+  if(!algstab)
+    ErrThrow("solve_algstab_anderson: no algebraic stabilization (call after "
+             "assemble(0) with algstab_method and afc_initial_iterate afc_zero)");
+  double t0 = GetTime();
+  auto& s = this->systems.front();
+  const bool safeguard = this->db["algstab_solver"].is("fp_anderson_safe");
+  const int depth = this->db["algstab_anderson_depth"];
+  const int window = this->db["algstab_anderson_window"];
+  const int restart = this->db["algstab_restart"];
+  const double omega_min = this->db["algstab_omega_min"];
+  const int maxit = (int)(size_t) this->db["afc_nonlinloop_maxit"];
+  const int N = s.solution.length();
+  const int n_free = s.fe_space->get_n_active();
+  // afc_nonlinloop_epsilon has been multiplied by sqrt(N) in solve(0)
+  const double tol = (double) this->db["afc_nonlinloop_epsilon"];
+  // s.matrix = A + D (Dirichlet rows identity); g stored at the first AFC
+  // step; the Dirichlet values are those of the solution vector
+  if((int) algstab_g.size() != N)
+    ErrThrow("solve_algstab_anderson: the right-hand side g was not stored");
+  std::vector<double> g(algstab_g);
+  for(int i = n_free; i < N; ++i)
+    g[i] = s.solution[i];
+  this->ConvectionDiffusion<d>::solver.update_matrix(s.matrix);
+  BlockVector rhs_bv(s.rhs), sol_bv(s.solution), Av(s.rhs);
+  // G(x): (A + D)^{-1} (g + (D - B(x)) x) and the residual |g - (A + B(x)) x|
+  auto G = [&](const std::vector<double>& v, std::vector<double>& gv, double& res)
+  {
+    std::vector<double> r(g);
+    algstab->add_rhs_correction(v, r);          // g + (D - B(v)) v (free rows)
+    for(int i = 0; i < N; ++i)
+      rhs_bv[i] = r[i];
+    for(int i = n_free; i < N; ++i)
+      rhs_bv[i] = g[i];                          // Dirichlet values
+    for(int i = 0; i < N; ++i)
+      sol_bv[i] = v[i];
+    Av.reset();
+    s.matrix.apply(sol_bv, Av);                  // (A + D) v
+    double rr = 0.;
+    for(int i = 0; i < n_free; ++i)
+      rr += (r[i] - Av[i])*(r[i] - Av[i]);
+    res = std::sqrt(rr);
+    this->ConvectionDiffusion<d>::solver.solve(rhs_bv, sol_bv);
+    gv.assign(sol_bv.get_entries(), sol_bv.get_entries() + N);
+  };
+  // start: the low-order solution (A + D) u = g
+  for(int i = 0; i < N; ++i)
+    rhs_bv[i] = g[i];
+  this->ConvectionDiffusion<d>::solver.solve(rhs_bv, sol_bv);
+  std::vector<double> x(sol_bv.get_entries(), sol_bv.get_entries() + N), gx;
+  double res;
+  G(x, gx, res);
+  std::vector<double> hist{res};
+  std::vector<double> best_x(x);
+  double best_res = res;
+  std::list<std::vector<double>> dF, dG;
+  std::vector<double> f_old, g_old;
+  int it = 0, restarts = 0, safe_rej = 0, mark_it = 0;
+  double mark_res = res;
+  auto hist_max = [&]()
+  {
+    double m = 0.;
+    const int k0 = std::max(0, (int) hist.size() - window);
+    for(int k = k0; k < (int) hist.size(); ++k)
+      m = std::max(m, hist[k]);
+    return m;
+  };
+  while(res > tol && it < maxit)
+  {
+    ++it;
+    if(restart > 0 && it - mark_it >= restart)
+    {
+      if(best_res > 0.5*mark_res)                // stagnation: restart from the best
+      {
+        dF.clear(); dG.clear(); f_old.clear(); g_old.clear();
+        x = best_x;
+        G(x, gx, res);
+        ++restarts;
+      }
+      mark_it = it;
+      mark_res = best_res;
+    }
+    std::vector<double> f(N, 0.);
+    for(int i = 0; i < n_free; ++i)
+      f[i] = gx[i] - x[i];
+    if(!f_old.empty())
+    {
+      std::vector<double> df(n_free), dg(n_free);
+      for(int i = 0; i < n_free; ++i)
+      {
+        df[i] = f[i] - f_old[i];
+        dg[i] = gx[i] - g_old[i];
+      }
+      dF.push_back(df);
+      dG.push_back(dg);
+      if((int) dF.size() > depth)
+      {
+        dF.pop_front();
+        dG.pop_front();
+      }
+    }
+    f_old = f;
+    g_old = gx;
+    std::vector<double> xn(gx);
+    if(!dF.empty())
+    {
+      std::vector<std::vector<double>> cols(dF.begin(), dF.end());
+      std::vector<double> ff(f.begin(), f.begin() + n_free);
+      const std::vector<double> gam = small_lstsq(cols, ff);
+      size_t k = 0;
+      for(const auto& dg : dG)
+      {
+        for(int i = 0; i < n_free; ++i)
+          xn[i] -= gam[k]*dg[i];
+        ++k;
+      }
+    }
+    std::vector<double> gn;
+    double resn;
+    G(xn, gn, resn);
+    if(safeguard && !(resn < hist_max()))        // damped fixed point step from x
+    {
+      if(!dF.empty())
+      {
+        dF.clear(); dG.clear(); f_old.clear(); g_old.clear();
+        ++safe_rej;
+      }
+      double omega = 1.;
+      while(true)
+      {
+        for(int i = 0; i < n_free; ++i)
+          xn[i] = x[i] + omega*f[i];
+        G(xn, gn, resn);
+        if(resn < hist_max() || omega <= omega_min)
+          break;
+        omega *= 0.5;
+      }
+    }
+    x = xn; gx = gn; res = resn;
+    hist.push_back(res);
+    if(res < best_res)
+    {
+      best_res = res;
+      best_x = x;
+    }
+  }
+  for(int i = 0; i < N; ++i)
+    s.solution[i] = best_x[i];
+  const double t_total = GetTime() - t0;
+  Output::print<1>(best_res <= tol ? "" : "MAX_", "NONLINEAR ITERATION: ite ", it,
+                   " res ", best_res, " rejections ", safe_rej, " time ", t_total,
+                   " restarts ", restarts, " (", this->db["algstab_solver"], ")");
+}
+
+namespace
+{
+// solve the n x n system with the CSR matrix (rp, ci, v) by UMFPACK
+bool umfpack_solve_csr(int n, const std::vector<int>& rp, const std::vector<int>& ci,
+                       const std::vector<double>& v, const std::vector<double>& b,
+                       std::vector<double>& x)
+{
+  void *Symbolic = nullptr, *Numeric = nullptr;
+  x.assign(n, 0.);
+  // the CSR arrays are the CSC arrays of the transpose: solve with UMFPACK_At
+  int st = umfpack_di_symbolic(n, n, rp.data(), ci.data(), v.data(), &Symbolic,
+                               nullptr, nullptr);
+  if(st != UMFPACK_OK)
+    return false;
+  st = umfpack_di_numeric(rp.data(), ci.data(), v.data(), Symbolic, &Numeric,
+                          nullptr, nullptr);
+  umfpack_di_free_symbolic(&Symbolic);
+  if(st != UMFPACK_OK)                           // also UMFPACK_WARNING_singular_matrix
+  {
+    if(Numeric)
+      umfpack_di_free_numeric(&Numeric);
+    return false;
+  }
+  st = umfpack_di_solve(UMFPACK_At, rp.data(), ci.data(), v.data(), x.data(),
+                        b.data(), Numeric, nullptr, nullptr);
+  umfpack_di_free_numeric(&Numeric);
+  if(st != UMFPACK_OK)
+    return false;
+  for(double xi : x)
+    if(!std::isfinite(xi))
+      return false;
+  return true;
+}
+}
+
+template<int d>
+void ConvectionDiffusion_AFC<d>::solve_algstab_newton()
+{
+  if(!algstab)
+    ErrThrow("solve_algstab_newton: no algebraic stabilization (call after "
+             "assemble(0) and solve(0) with algstab_method and afc_initial_iterate "
+             "afc_zero)");
+  const double t0 = GetTime();
+  auto& s = this->systems.front();
+  const bool cont = this->db["algstab_solver"].is("newton_cont");
+  const double fd_step = this->db["algstab_fd_step"];
+  const int N = s.solution.length();
+  const int n_free = s.fe_space->get_n_active();
+  const double tol = this->db["afc_nonlinloop_epsilon"];  // * sqrt(N), from solve(0)
+  if((int) algstab_g.size() != N)
+    ErrThrow("solve_algstab_newton: the right-hand side g was not stored");
+  std::vector<double> g(algstab_g);
+  for(int i = n_free; i < N; ++i)
+    g[i] = s.solution[i];
+  const FEMatrix& AD = *s.matrix.get_blocks().at(0);       // A + D
+  const int* rowp = AD.get_row_ptr();
+  const int* cols = AD.get_vector_columns();
+  const double* ent = AD.GetEntries();
+  const TStructure& st = AD.GetStructure();
+  const auto& EI = algstab->edge_I();
+  const auto& EJ = algstab->edge_J();
+  const size_t ne = EI.size();
+
+  // residual g - (A + B(v)) v = g + (D - B(v)) v - (A + D) v on the free rows
+  auto residual = [&](const std::vector<double>& v, std::vector<double>& r)
+  {
+    std::vector<double> c(g);
+    algstab->add_rhs_correction(v, c);
+    r.assign(n_free, 0.);
+    for(int i = 0; i < n_free; ++i)
+    {
+      double av = 0.;
+      for(int k = rowp[i]; k < rowp[i+1]; ++k)
+        av += ent[k]*v[cols[k]];
+      r[i] = c[i] - av;
+    }
+  };
+  auto norm = [](const std::vector<double>& r)
+  {
+    double q = 0.;
+    for(double x : r) q += x*x;
+    return std::sqrt(q);
+  };
+
+  // pattern of the Jacobian (free x free): nodes within graph distance 2, and a
+  // greedy colouring of the columns (no two columns of one colour in a row)
+  std::vector<std::vector<int>> nb(N);
+  for(size_t e = 0; e < ne; ++e)
+  {
+    nb[EI[e]].push_back(EJ[e]);
+    nb[EJ[e]].push_back(EI[e]);
+  }
+  std::vector<int> prow(n_free + 1, 0), pcol;
+  {
+    std::vector<int> mark(N, -1);
+    for(int i = 0; i < n_free; ++i)
+    {
+      std::vector<int> row;
+      auto add = [&](int k) { if(k < n_free && mark[k] != i) { mark[k] = i; row.push_back(k); } };
+      add(i);
+      for(int j : nb[i])
+      {
+        add(j);
+        for(int k : nb[j])
+          add(k);
+      }
+      std::sort(row.begin(), row.end());
+      pcol.insert(pcol.end(), row.begin(), row.end());
+      prow[i+1] = (int) pcol.size();
+    }
+  }
+  std::vector<int> color(n_free, -1);
+  int n_colors = 0;
+  {
+    std::vector<int> stamp(n_free + 1, -1);
+    for(int c = 0; c < n_free; ++c)
+    {
+      for(int a = prow[c]; a < prow[c+1]; ++a)       // rows containing column c
+      {
+        const int i = pcol[a];                       // (the pattern is symmetric)
+        for(int b = prow[i]; b < prow[i+1]; ++b)
+        {
+          const int k = pcol[b];
+          if(color[k] >= 0)
+            stamp[color[k]] = c;
+        }
+      }
+      int col = 0;
+      while(stamp[col] == c) ++col;
+      color[c] = col;
+      n_colors = std::max(n_colors, col + 1);
+    }
+  }
+  std::vector<std::vector<int>> by_color(n_colors);
+  for(int c = 0; c < n_free; ++c)
+    by_color[color[c]].push_back(c);
+
+  // finite-difference Jacobian at u (r0 = residual(u)); values in CSR (prow, pcol)
+  auto jacobian = [&](const std::vector<double>& u, const std::vector<double>& r0,
+                      std::vector<double>& jv)
+  {
+    double umax = 0.;
+    for(double x : u) umax = std::max(umax, std::abs(x));
+    const double h = fd_step*std::max(1., umax);
+    jv.assign(pcol.size(), 0.);
+    std::vector<double> v(u), r;
+    for(int c = 0; c < n_colors; ++c)
+    {
+      for(int k : by_color[c]) v[k] = u[k] + h;
+      residual(v, r);
+      for(int k : by_color[c]) v[k] = u[k];
+      for(int k : by_color[c])
+        for(int a = prow[k]; a < prow[k+1]; ++a)     // rows i depending on column k
+        {
+          const int i = pcol[a];
+          // entry (i, k): position of k in row i
+          const int* p = std::lower_bound(&pcol[prow[i]], &pcol[prow[i+1]], k);
+          jv[p - &pcol[0]] = (r[i] - r0[i])/h;
+        }
+    }
+  };
+
+  // Picard step: (A + B(u)) ut = g on the free rows
+  auto picard = [&](const std::vector<double>& u, std::vector<double>& ut)
+  {
+    const std::vector<double> bb = algstab->b_edges(u);
+    std::vector<int> rp(n_free + 1, 0), ci;
+    std::vector<double> vv, rhs(n_free);
+    std::vector<double> adj(AD.get_n_entries(), 0.);  // (b - d) added to A + D
+    for(size_t e = 0; e < ne; ++e)
+    {
+      const double w = bb[e] - algstab->d_edge(e);
+      const int i = EI[e], j = EJ[e];
+      adj[st.get_index_of_entry(i, j)] += w;
+      adj[st.get_index_of_entry(j, i)] += w;
+      adj[st.get_index_of_entry(i, i)] -= w;
+      adj[st.get_index_of_entry(j, j)] -= w;
+    }
+    for(int i = 0; i < n_free; ++i)
+    {
+      rhs[i] = g[i];
+      for(int k = rowp[i]; k < rowp[i+1]; ++k)
+      {
+        const double val = ent[k] + adj[k];
+        if(cols[k] < n_free)
+        {
+          ci.push_back(cols[k]);
+          vv.push_back(val);
+        }
+        else
+          rhs[i] -= val*u[cols[k]];
+      }
+      rp[i+1] = (int) ci.size();
+    }
+    std::vector<double> x;
+    if(!umfpack_solve_csr(n_free, rp, ci, vv, rhs, x))
+      return false;
+    ut = u;
+    for(int i = 0; i < n_free; ++i) ut[i] = x[i];
+    return true;
+  };
+
+  struct Info { int it = 0, rejections = 0; double res = 0.; bool converged = false; };
+  // Newton (galerkit solve_afc "newton") from u; returns the best iterate in u
+  auto newton = [&](std::vector<double>& u, int maxit)
+  {
+    Info info;
+    std::vector<double> r, rn, jv, dx, un, best(u);
+    residual(u, r);
+    double res = norm(r), best_res = res, omega = 1.;
+    while(res > tol && info.it < maxit)
+    {
+      ++info.it;
+      jacobian(u, r, jv);
+      std::vector<double> mr(n_free);
+      for(int i = 0; i < n_free; ++i) mr[i] = -r[i];
+      bool accepted = false;
+      if(umfpack_solve_csr(n_free, prow, pcol, jv, mr, dx))
+      {
+        double lam = 1.;
+        while(lam >= 1e-4)
+        {
+          un = u;
+          for(int i = 0; i < n_free; ++i) un[i] += lam*dx[i];
+          residual(un, rn);
+          if(norm(rn) <= (1. - 1e-4*lam)*res)
+          {
+            accepted = true;
+            break;
+          }
+          lam *= 0.5;
+        }
+      }
+      if(!accepted)                                   // damped Picard step
+      {
+        std::vector<double> ut;
+        if(!picard(u, ut))
+          break;
+        while(true)
+        {
+          for(int i = 0; i < n_free; ++i) un[i] = u[i] + omega*(ut[i] - u[i]);
+          residual(un, rn);
+          if(norm(rn) < res || omega <= 1e-4)
+            break;
+          omega *= 0.5;
+          ++info.rejections;
+        }
+        omega = std::min(1., omega*1.25);
+      }
+      u = un;
+      r = rn;
+      res = norm(r);
+      if(res < best_res)
+      {
+        best_res = res;
+        best = u;
+      }
+    }
+    u = best;
+    info.res = best_res;
+    info.converged = best_res <= tol;
+    return info;
+  };
+
+  // start: the low-order solution (A + D) u = g
+  BlockVector rhs_bv(s.rhs), sol_bv(s.solution);
+  for(int i = 0; i < N; ++i) rhs_bv[i] = g[i];
+  this->ConvectionDiffusion<d>::solver.update_matrix(s.matrix);
+  this->ConvectionDiffusion<d>::solver.solve(rhs_bv, sol_bv);
+  std::vector<double> u(sol_bv.get_entries(), sol_bv.get_entries() + N);
+  for(int i = n_free; i < N; ++i) u[i] = g[i];
+
+  int it_total = 0, rej_total = 0;
+  double res_final = 0., reg_final = -1.;
+  bool converged = false, polished = false;
+  std::string stages;
+  if(!cont)
+  {
+    algstab->set_reg(0.);
+    const Info inf = newton(u, (int)(size_t) this->db["afc_nonlinloop_maxit"]);
+    it_total = inf.it; rej_total = inf.rejections; res_final = inf.res;
+    converged = inf.converged;
+    reg_final = 0.;
+  }
+  else
+  {
+    const double target = algstab->reg_target();
+    if(!(target > 0.))
+      ErrThrow("newton_cont needs algstab_reg > 0");
+    const int maxit = this->db["algstab_newton_maxit"];
+    const int kmax = (int) std::ceil(std::log10(std::max(1., 0.1/target)) - 1e-9);
+    std::vector<double> u_ok;
+    double res_ok = 0.;
+    for(int k = kmax; k >= 0; --k)
+    {
+      const double r = target*std::pow(10., k);
+      algstab->set_reg(r);
+      std::vector<double> un(u);
+      const Info inf = newton(un, maxit);
+      it_total += inf.it; rej_total += inf.rejections;
+      stages += " " + std::to_string(r).substr(0, 8) + ":" + std::to_string(inf.it)
+                + (inf.converged ? "" : "*");
+      if(!inf.converged)
+      {
+        if(u_ok.empty()) { u = un; res_final = inf.res; }
+        break;
+      }
+      u = un; u_ok = un; res_ok = inf.res; reg_final = r;
+    }
+    algstab->set_reg(0.);
+    if(!u_ok.empty())
+    {
+      std::vector<double> up(u_ok);
+      const Info inf = newton(up, std::min(maxit, 20));
+      it_total += inf.it; rej_total += inf.rejections;
+      stages += " 0:" + std::to_string(inf.it) + (inf.converged ? "" : "*");
+      if(inf.converged)
+      {
+        u = up; res_final = inf.res; reg_final = 0.; polished = true;
+      }
+      else
+      {
+        u = u_ok; res_final = res_ok;
+      }
+    }
+    converged = !u_ok.empty() && reg_final >= 0. && reg_final <= target;
+  }
+  for(int i = 0; i < N; ++i)
+    s.solution[i] = u[i];
+  // the residual of the original scheme (sigma = 0) at the returned solution: res is that of
+  // the last regularized stage when the continuation stops before sigma = 0
+  algstab->set_reg(0.);
+  std::vector<double> r0;
+  residual(u, r0);
+  const double res0 = norm(r0);
+  Output::print<1>(converged ? "" : "MAX_", "NONLINEAR ITERATION: ite ", it_total,
+                   " res ", res_final, " rejections ", rej_total, " time ",
+                   GetTime() - t0, " restarts 0 (", this->db["algstab_solver"],
+                   ", colours ", n_colors, cont ? ", stages" + stages : std::string(""),
+                   cont ? (polished ? ", polished" : ", reg_final " + std::to_string(reg_final))
+                        : std::string(""), ", res0 ", res0, ")");
+}
+
 template<int d>
 void ConvectionDiffusion_AFC<d>::anderson_acceleration_damping(
   int N_Unknowns, const int iteration,
@@ -1146,8 +1739,46 @@ void ConvectionDiffusion_AFC<d>::do_algebraic_flux_correction(
         afc_gamma.resize(feSpace.get_n_dof(),0.0);  
       }
       
+      // the Galerkin matrix with full rows, for the DMP mesh conditions
+      const std::string edges_file = this->db["algstab_write_edges"];
+      if(is_not_afc_fixed_point_rhs == 1 && iteration <= 1 && !edges_file.empty())
+        AlgebraicStabilization::write_edges(one_block, edges_file);
       // apply AFC
-      if(is_not_afc_fixed_point_rhs == 1)
+      if(AlgebraicStabilization::active(this->db))
+      {
+        // separate module AlgebraicStabilization (afc_limiter is not used):
+        // first call A (full rows) -> A + D and the operator is set up; then
+        // only the right-hand side g + (D - B(u)) u is corrected
+        if(it_scheme != AlgebraicFluxCorrection::Iteration_Scheme::FIXEDPOINT_RHS)
+          ErrThrow("algstab_method ", this->db["algstab_method"],
+                   " needs afc_iteration_scheme fixed_point_rhs");
+        if(is_not_afc_fixed_point_rhs == 1)
+        {
+#ifdef __2D__
+          algstab = std::make_shared<AlgebraicStabilization::Operator>(one_block,
+                                                                       this->db,
+                                                                       bilinear_coeffs);
+#else
+          // the module is implemented for P1 on triangles only (CoeffFct2D)
+          ErrThrow("algstab_method ", this->db["algstab_method"],
+                   ": the module AlgebraicStabilization is implemented in 2D only; "
+                   "use afc_limiter in 3D");
+#endif
+          if(!edges_file.empty())                 // with d_ij and the switches
+            algstab->write_edges(edges_file);
+          algstab_g = rhsEntries;                 // g, before the correction
+          const std::string test_file = this->db["algstab_test_b"];
+          if(!test_file.empty())
+            algstab->test_b(test_file);
+          algstab->add_D(one_block);
+          algstab->add_rhs_correction(solEntries, rhsEntries);
+          if(iteration == 1)
+            matrix_copy = s.matrix;
+        }
+        else
+          algstab->add_rhs_correction(solEntries, rhsEntries);
+      }
+      else if(is_not_afc_fixed_point_rhs == 1)
       {
         AlgebraicFluxCorrection::steady_state_algorithm(
           this->get_example(),
