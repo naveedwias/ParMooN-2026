@@ -119,6 +119,12 @@ class TimeConvectionDiffusion
     { return this->systems.front().fe_function; }
     const BlockFEMatrix & get_stiff_matrix() const
     { return this->systems.front().stiffness_matrix; }
+    BlockFEMatrix & get_stiff_matrix()
+    { return this->systems.front().stiffness_matrix; }
+    const BlockFEMatrix & get_mass_matrix() const
+    { return this->systems.front().mass_matrix; }
+    BlockFEMatrix & get_mass_matrix()
+    { return this->systems.front().mass_matrix; }
     const BlockVector & get_rhs() const
     { return this->systems.front().rhs; }
     BlockVector & get_rhs()

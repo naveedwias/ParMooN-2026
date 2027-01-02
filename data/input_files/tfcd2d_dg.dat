@@ -1,0 +1,31 @@
+[ ParMooN database for the time-fractional CDR equation, dG(k) in time, LPS in space ]
+outfile: tfcd2d_dg.out
+boundary_file: ../parmoon-2026/data/mesh/UnitSquare.PRM
+geo_file: ../parmoon-2026/data/mesh/UnitSquareCrissCross.GEO
+# level L of the paper
+refinement_n_initial_steps: 3
+problem_type: 2
+verbosity: 1
+example: 0
+output_write_vtk: false
+output_compute_errors: false
+space_discretization_type: galerkin
+solver_type: direct
+time_discretization: backward_euler
+time_start: 0.
+time_end: 1.
+time_step_length: 1.
+
+# 1: smooth solution, 2: boundary layers, 3: block and cone
+frac_example: 1
+frac_alpha: 0.5
+# dG(k) with N steps on the mesh t_n = (n/N)^g
+frac_dg_order: 2
+frac_n_steps: 16
+frac_grading: 6.
+frac_eps: 1e-7
+# LPS parameter mu_0, mu_K = mu_0 h_K
+frac_mu0: 0.1
+frac_energy_error: 1
+# 100: P1 + bubble / P0, 201: P2 + bubbles / P1 discontinuous
+ANSATZ_ORDER: 100

@@ -2637,8 +2637,8 @@ void UltraLocalProjectionStreamlinePLaplacian(TSquareMatrix2D* A,
     for(int j=0;j<N_Points;j++)
     {
       auto p = qf_orig.get_point(j);
-      X[i] = p.x;
-      Y[i] = p.y;
+      X[j] = p.x;
+      Y[j] = p.y;
     }
 
     // number of dof in the local coarse space
@@ -3067,8 +3067,8 @@ void UltraLocalProjectionStreamlinePLaplacian(TSquareMatrix2D* A,
     } // end LP_CROSSWIND
 
   } // endfor i
-  delete params;
-  delete coeffs;
+  delete [] params;
+  delete [] coeffs;
   Output::print<2>("LPS streamline done");
 } // UltraLocalProjectionStreamlinePLaplacian
 

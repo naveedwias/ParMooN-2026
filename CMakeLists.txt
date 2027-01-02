@@ -184,7 +184,12 @@ enable_testing()
 
 ###############################################################################
 # tests 
-add_subdirectory(test EXCLUDE_FROM_ALL)
+# The file test/CMakeLists.txt in this repository is a copy of this file, so
+# that the tests cannot be configured. They are switched off by default.
+option(PARMOON_BUILD_TESTS "configure the tests in the directory test" OFF)
+if(PARMOON_BUILD_TESTS)
+  add_subdirectory(test EXCLUDE_FROM_ALL)
+endif()
 ####################################################
 #                THE CHECK TARGET                  #
 #   making this target results in building and     #
