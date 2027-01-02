@@ -18,7 +18,8 @@
 // Parameters (all in the input file):
 //   frac_example        1: smooth solution, 2: boundary layers,
 //                       3: block and cone (nonsmooth initial data, f=0)
-//   frac_alpha          order of the time derivative
+//   frac_alpha          order of the time derivative (alpha = 1: classical
+//                       dG(k), only for example 3)
 //   frac_dg_order       polynomial degree k in time
 //   frac_n_steps        number of time steps N
 //   frac_grading        t_n = T (n/N)^g
@@ -137,6 +138,8 @@ double block_cone_exact(double t, double x, double y)
 {
   if(t <= 0.)
     return block_cone(x, y);
+  if(alpha >= 1.)
+    return block_cone(x-b1*t, y-b2*t);
   double lo = std::max((x-BL[1])/b1, (y-BL[3])/b2);
   double hi = std::min((x-BL[0])/b1, (y-BL[2])/b2);
   lo = std::max(lo, 0.);
@@ -408,7 +411,10 @@ int main(int argc, char* argv[])
     case 2: frac::b1 = 2.; frac::b2 = 3.; frac::sigma = 1.; break;
     case 3: frac::b1 = 0.2; frac::b2 = 0.1; frac::sigma = 0.; break;
   }
-  if(frac::example == 3)
+  const bool integer_order = (frac::alpha >= 1.);
+  if(integer_order && frac::example != 3)
+    ErrThrow("alpha = 1 is only implemented for example 3");
+  if(frac::example == 3 && !integer_order)
   {
     std::ifstream in(cdf_file);
     if(!in)
@@ -576,7 +582,18 @@ int main(int argc, char* argv[])
   // time stepping
   // =========================================================================
   std::vector<double> t = FractionalDG::graded_mesh(N, T, grading);
-  FractionalDG dg(k, al, t);
+  // for alpha = 1 the time coefficients of the classical dG(k) method are
+  // used, the object dg then only provides the mesh and the mass matrix
+  FractionalDG dg(k, integer_order ? 0.5 : al, t);
+  // int phi_i phi_j' dt + phi_i(0) phi_j(0) and the values phi_i(0)
+  std::vector<double> G1(K*K), m1(K);
+  for(int i = 0; i < K; ++i)
+  {
+    m1[i] = (i % 2) ? -1. : 1.;
+    for(int j = 0; j < K; ++j)
+      G1[i*K+j] = ((j > i && (i+j) % 2) ? 2. : 0.)
+                  + ((i % 2) ? -1. : 1.)*((j % 2) ? -1. : 1.);
+  }
   // U[m*K+j] is the coefficient of phi_j on the interval I_m
   std::vector<std::vector<double>> U(N*K, std::vector<double>(n, 0.));
   Factorization step_solver;
@@ -600,7 +617,23 @@ int main(int argc, char* argv[])
         for(int q = 0; q < n; ++q)
           r[i*n+q] += term.coef*mom[i]*term.load[q];
     }
-    if(frac::example != 1)
+    if(integer_order)
+    {
+      // value at the end of the previous interval
+      std::vector<double> prev(u0);
+      if(m > 0)
+      {
+        std::fill(prev.begin(), prev.end(), 0.);
+        for(int j = 0; j < K; ++j)
+          for(int q = 0; q < n; ++q)
+            prev[q] += U[(m-1)*K+j][q];
+      }
+      M.multiply(prev.data(), MH.data());
+      for(int i = 0; i < K; ++i)
+        for(int q = 0; q < n; ++q)
+          r[i*n+q] += m1[i]*MH[q];
+    }
+    else if(frac::example != 1)
     {
       auto mom = dg.power_moments(m, -al);
       for(int i = 0; i < K; ++i)
@@ -608,7 +641,7 @@ int main(int argc, char* argv[])
           r[i*n+q] += mom[i]/std::tgamma(1.-al)*Mu0[q];
     }
     // history
-    if(m > 0)
+    if(m > 0 && !integer_order)
     {
       std::vector<FractionalDG::Mat> B(m);
       for(int l = 0; l < m; ++l)
@@ -631,8 +664,8 @@ int main(int argc, char* argv[])
     }
     if(std::abs(h-h_factorized) > 1e-12*h)
     {
-      block_system(M, A, dg.diagonal_block(m), dg.mass(m), K, brow, bcol,
-                   bval);
+      block_system(M, A, integer_order ? G1 : dg.diagonal_block(m),
+                   dg.mass(m), K, brow, bcol, bval);
       step_solver.factorize(K*n, brow, bcol, bval);
       h_factorized = h;
     }
